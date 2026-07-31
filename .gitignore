@@ -4,3 +4,53 @@
 .Ruserdata
 renv/library/
 renv/staging/
+
+# Large or reproducible data products
+data/raw/**
+data/processed/**
+
+# Rendered outputs and model artifacts
+output/figures/**
+output/tables/**
+output/model_summaries/**
+
+# Local logs/caches
+*.log
+*.rds
+*.RDS
+*.parquet
+*.nc
+*.zip
+*.dbc
+*.xls
+*.xlsx
+.DS_Store
+
+# ---------------------------------------------------------------------------
+# Committed exceptions. These come last: for any path, the last matching
+# pattern wins, so these must follow the blanket *.rds rule above.
+# ---------------------------------------------------------------------------
+!data/README.md
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+!output/figures/.gitkeep
+!output/tables/.gitkeep
+!output/model_summaries/.gitkeep
+
+# Small derived inputs, committed so Figure 1 runs from a clean clone.
+!data/processed/biomes/
+!data/processed/biomes/municipality_biome_lookup.rds
+!data/processed/population_data/
+!data/processed/population_data/brazil_states_population_2001_2025.rds
+!data/processed/population_data/brazil_municip_population_2001_2025.rds
+!data/processed/TB_data/
+!data/processed/TB_data/Brazil_TB_diagnoses_state_monthly_2001_2024.rds
+
+# Saved model summaries read by the Figure 3 and Figure 4 scripts. Only the
+# small result objects are committed; the fitted model objects (3-7 GB per run)
+# are not.
+!output/model_summaries/*/
+!output/model_summaries/*/*/
+!output/model_summaries/*/*/README.txt
+!output/model_summaries/*/*/results/
+!output/model_summaries/*/*/results/*.rds
