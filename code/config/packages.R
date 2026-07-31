@@ -33,7 +33,8 @@ attached_packages <- c(
 # MASS::select() would mask dplyr::select().
 namespaced_packages <- c(
     "MASS",
-    "matrixStats"
+    "matrixStats",
+    "stringr"
 )
 
 # Loaded only where used, so a missing one is a warning rather than an error:
@@ -45,11 +46,21 @@ namespaced_packages <- c(
 #   flextable,
 #   officer     Table 1 .docx export; the .csv and .rds outputs are written
 #               regardless.
+#   readxl      reads the IBGE population workbook in the data-preparation
+#               step.
+#   terra,
+#   exactextractr
+#               area-weighted zonal extraction of the GFED PM2.5 grids in the
+#               data-preparation step. Both need system GDAL/PROJ, so they are
+#               not required just to redraw the figures.
 optional_packages <- c(
     "Rcpp",
     "spdep",
     "flextable",
-    "officer"
+    "officer",
+    "readxl",
+    "terra",
+    "exactextractr"
 )
 
 required_packages <- c(attached_packages, namespaced_packages)

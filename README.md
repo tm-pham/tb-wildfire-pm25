@@ -25,6 +25,7 @@ code/
   config/                 Paths, packages, georeference and plotting constants
   functions/              DLM fitting, Conley SEs, PAF, lag construction,
                           diagnostics
+  scripts/data_prep/      Raw sources to the municipality-month panel
   scripts/analysis/       Model fitting and attributable-fraction scripts
   scripts/main/           Figure 1-4 and Table 1 entry scripts
 
@@ -71,6 +72,38 @@ Figures and tables are written to `output/figures/manuscript/` and
 `output/tables/manuscript/`, each alongside the CSV of the plotted values and a
 caption text file.
 
+## Building the analysis panel
+
+`code/scripts/data_prep/` takes the raw sources to the municipality-month panel
+the models are fitted on. Run in order:
+
+| Script | Produces |
+| --- | --- |
+| `01_prepare_tb_counts.R` | Municipality-month and state-month TB counts from SINAN |
+| `02_prepare_genexpert_coverage.R` | Rapid molecular test coverage per municipality-year |
+| `03_prepare_population.R` | IBGE population denominators, interpolated |
+| `04_extract_gfed_pm25.R` | Area-weighted GFED4.1s PM2.5 and exceedance days per municipality |
+| `05_prepare_climate.R` | Monthly temperature, precipitation and NO2 |
+| `06_prepare_land_use.R` | Urban land share from MapBiomas |
+| `07_assign_municipality_biomes.R` | Majority-overlap biome per municipality |
+| `08_build_analysis_panel.R` | Joins the above and builds the distributed lags |
+
+This is a lean build: the panel carries only the ~165 columns the manuscript
+analyses read. The co-pollutant (CO, O3), humidity, AIDS-rate, exposure-lead,
+dose-metric and collapsed-lag families that the wider project panel also holds
+are omitted, as are the age-, sex- and HIV-stratified variants.
+
+The exposure columns are `pm25_exceed{15,25,35}_dist_lag{1..24}mo`, the
+individual lag-*k* exceedance-day counts that the penalized spline DLM projects
+onto its lag basis. The climate columns `avg_temp_mean_lag{k}mo` and
+`avg_precip_mean_lag{k}mo` are rolling means over lags 1 to *k*.
+
+Raw inputs are not redistributed here. SINAN notifications, the GFED4.1s grids,
+ERA5-Land, CAMS EAC4, MapBiomas and the IBGE population workbook must be
+obtained from the sources listed below and placed under `data/raw/` as
+described in `data/README.md`. Step 4 in particular is slow: area-weighted
+extraction over 5,570 polygons for every day from 2000 to 2023.
+
 ## Fitting the models
 
 The figure scripts read saved results rather than refitting. The scripts that
@@ -86,12 +119,13 @@ produced those results are in `code/scripts/analysis/`:
 The four run folders under `output/model_summaries/` came from these scripts;
 each folder's `README.txt` records the exact parameters used.
 
-Refitting is not possible from a clone alone: it needs the 3.1 GB
-municipality-month panel, and the PAF scripts additionally load the fitted
-model object (3-7 GB) that the corresponding fit script writes. The fits are
-`mgcv::bam(fREML)` over roughly 1.37 million municipality-months and are
-memory-hungry. These scripts are included so the model specification, the
-Conley spatial-HAC variance, and the g-computation are open to inspection.
+Refitting is not possible from a clone alone: it needs the municipality-month
+panel built by `code/scripts/data_prep/`, and the PAF scripts additionally load
+the fitted model object (3-7 GB) that the corresponding fit script writes. The
+fits are `mgcv::bam(fREML)` over roughly 1.37 million municipality-months and
+are memory-hungry. With raw-data access the chain is complete end to end:
+`data_prep/` builds the panel, `analysis/` fits the models and computes the
+attributable fractions, and `main/` draws the figures.
 
 ## Data sources
 
