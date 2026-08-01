@@ -4,7 +4,10 @@ Paths are resolved by `code/config/config.R` relative to the repository root.
 
 ## Committed here
 
-These are small enough to version, and are what Figure 1 runs on:
+These files are the demo dataset. Together with the saved model results under
+`output/model_summaries/`, they are what Figures 1, 3 and 4 run on from a clean
+clone, with no further downloads. They are real (not simulated) data, small
+enough to version:
 
 | Path | Size | Used by |
 | --- | --- | --- |

@@ -44,37 +44,124 @@ output/
 `code/functions/` contains only code reachable from these scripts. Earlier
 modelling tracks that did not produce the reported results are not included.
 
-## Requirements
+## 1. System requirements
 
-R (>= 4.2) with the packages listed in `code/config/packages.R`. Sourcing
-`code/config/init.R` checks for them and names any that are missing. Spatial
-layers are pulled with `geobr` on first use and cached under
-`data/processed/georeference/geobr_cache/`, so the first run needs a network
-connection.
+### Software dependencies
 
-## Running the scripts
+R (>= 4.2). The analysis was developed and run on R 4.5.2 (2025-10-31) with the
+package versions below. Sourcing `code/config/init.R` checks for each package
+and names any that are missing. Later versions are expected to work.
 
-Run from the repository root, so that `here::here()` resolves correctly:
+| Package | Version | Package | Version |
+| --- | --- | --- | --- |
+| arrow | 22.0.0 | mgcv | 1.9.4 |
+| colorspace | 2.1.2 | patchwork | 1.3.2 |
+| cowplot | 1.2.0 | purrr | 1.1.0 |
+| curl | 7.1.0 | scales | 1.4.0 |
+| data.table | 1.18.4 | sf | 1.1.1 |
+| dplyr | 1.2.1 | tibble | 3.3.1 |
+| fixest | 0.13.2 | tidyr | 1.3.1 |
+| geobr | 1.9.1 | MASS | 7.3.65 |
+| ggplot2 | 4.0.0 | matrixStats | 1.5.0 |
+| ggthemes | 5.1.0 | stringr | 1.5.2 |
+| here | 1.0.2 | | |
+| lubridate | 1.9.5 | | |
+
+Optional, needed only outside the main figures: Rcpp 1.1.1 (C++ rolling-quantile
+helper), spdep 1.4.2 (Moran's I by distance band), terra
+1.9.11 and exactextractr 0.10.1 (area-weighted zonal extraction of the PM2.5
+grids). The last two need system GDAL/PROJ and are not required to redraw the
+figures.
+
+### Operating systems tested on
+
+macOS 26.5.2 (Darwin 25.5.0) on Apple silicon (arm64) with 48 GB RAM. No platform-specific code is used. 
+
+### Network
+
+The first run downloads spatial layers with `geobr` (~16 MB) and caches them
+under `data/processed/georeference/geobr_cache/`, so it needs a network
+connection. Later runs work offline.
+
+## 2. Installation guide
+
+There is no build or compilation step. Clone the repository and install the R
+packages:
+
+```r
+install.packages(c(
+    "arrow", "colorspace", "cowplot", "curl", "data.table", "dplyr",
+    "fixest", "geobr", "ggplot2", "ggthemes", "here", "lubridate",
+    "mgcv", "patchwork", "purrr", "scales", "sf", "tibble", "tidyr",
+    "MASS", "matrixStats", "stringr"
+))
+```
+
+These 22 packages pull in a dependency closure of 85 CRAN packages, about 0.5 GB
+of pre-built binaries on macOS and Windows. Typical install time on a normal
+desktop computer is 5-10 minutes on a broadband connection, almost all of it
+download time, dominated by `arrow`, `sf` and `duckdb`. 
+
+Cloning the repository takes well under a minute (~25 MB).
+
+## 3. Demo
+
+The repository works with the small derived inputs and the saved model results
+that Figures 1, 3 and 4 are drawn from, so the demo runs from a clean clone with
+no further downloads. Run from the repository root, so that `here::here()`
+resolves correctly:
 
 ```r
 source("code/scripts/main/00_render_main_assets.R")
 ```
 
-Individual assets can also be rendered on their own:
+### Expected output
+
+Written to `output/figures/manuscript/`, each figure alongside the CSV of its
+plotted values and a caption text file:
+
+| File | Content |
+| --- | --- |
+| `Figure1/Fig1_Brazil_TB_incidence_state_map_timeseries_2003_2023.png` | TB notification rates across Brazil |
+| `Figure3/Fig3_threshold_biome_composite_GFED_fire_stageB.{png,pdf}` | Threshold and biome-specific lag-response estimates |
+| `Figure3/Fig3_panel{A,B,C,D}_*.csv` | Plotted values for each Figure 3 panel |
+| `Figure4/Fig4_AFE_microregion_year_biome.png` | Attributable fraction in the exposed and attributable cases |
+| `Figure4/Fig4_panel{A,B,C,D}_*.csv`, `Fig4_biome_interaction_test.csv` | Plotted values and the biome interaction test |
+
+Figure 2 and Table 1 report that they were skipped, because they need the large
+exposure, land-use and panel files described in `data/README.md`. Given those
+files they are written to `output/figures/manuscript/Figure2/` and
+`output/tables/manuscript/`.
+
+### Expected run time
+
+Under 30 seconds on a normal desktop computer once the `geobr` cache exists:
+5.5 s, 4.1 s and 7.5 s for Figures 1, 3 and 4 respectively on the machine
+described above. The first run adds a minute or two while `geobr` downloads and
+caches the spatial layers.
+
+## 4. Instructions for use
+
+Individual assets can be rendered on their own:
 
 ```r
 source("code/scripts/main/Figure3_threshold_biome_lag_response.R")
 ```
 
-Figures 1, 3 and 4 run against the inputs committed here. Figure 2 and Table 1
-additionally need the large exposure, land-use and panel files described in
-`data/README.md`.
+To run the analysis on your own data, rebuild the municipality-month panel with
+the scripts in `code/scripts/data_prep/`, then refit with
+`code/scripts/analysis/`; both are described under "Reproduction instructions"
+below. `PM25_SOURCE` in `code/config/config.R` selects which exposure panel is
+read, and the analysis constants used throughout (exceedance threshold, maximum
+lag, Conley cutoff, spline dimension, analysis window) are set in the same file.
 
-Figures and tables are written to `output/figures/manuscript/` and
-`output/tables/manuscript/`, each alongside the CSV of the plotted values and a
-caption text file.
+## Reproduction instructions
 
-## Building the analysis panel
+The two sections below reproduce every quantitative result in the manuscript
+from the raw sources, rather than from the saved results the figure scripts
+read by default.
+
+### Building the analysis panel
 
 `code/scripts/data_prep/` takes the raw sources to the municipality-month panel
 the models are fitted on. Run in order:
@@ -101,7 +188,7 @@ obtained from the sources listed below and placed under `data/raw/` as
 described in `data/README.md`. Step 4 in particular is slow: area-weighted
 extraction over 5,570 polygons for every day from 2000 to 2023.
 
-## Fitting the models
+### Fitting the models
 
 The figure scripts read saved results rather than refitting. The scripts that
 produced those results are in `code/scripts/analysis/`:
