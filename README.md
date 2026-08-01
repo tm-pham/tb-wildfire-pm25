@@ -88,11 +88,6 @@ the models are fitted on. Run in order:
 | `07_assign_municipality_biomes.R` | Majority-overlap biome per municipality |
 | `08_build_analysis_panel.R` | Joins the above and builds the distributed lags |
 
-This is a lean build: the panel carries only the ~165 columns the manuscript
-analyses read. The co-pollutant (CO, O3), humidity, AIDS-rate, exposure-lead,
-dose-metric and collapsed-lag families that the wider project panel also holds
-are omitted, as are the age-, sex- and HIV-stratified variants.
-
 The exposure columns are `pm25_exceed{15,25,35}_dist_lag{1..24}mo`, the
 individual lag-*k* exceedance-day counts that the penalized spline DLM projects
 onto its lag basis. The climate columns `avg_temp_mean_lag{k}mo` and
@@ -119,13 +114,9 @@ produced those results are in `code/scripts/analysis/`:
 The four run folders under `output/model_summaries/` came from these scripts;
 each folder's `README.txt` records the exact parameters used.
 
-Refitting is not possible from a clone alone: it needs the municipality-month
+Refitting needs the municipality-month
 panel built by `code/scripts/data_prep/`, and the PAF scripts additionally load
-the fitted model object (3-7 GB) that the corresponding fit script writes. The
-fits are `mgcv::bam(fREML)` over roughly 1.37 million municipality-months and
-are memory-hungry. With raw-data access the chain is complete end to end:
-`data_prep/` builds the panel, `analysis/` fits the models and computes the
-attributable fractions, and `main/` draws the figures.
+the fitted model object that the corresponding fit script in `analysis/` writes. 
 
 ## Data sources
 
