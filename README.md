@@ -8,6 +8,8 @@ Thi Mui Pham, PhD; Thiago Mendonça, MSc; Yue Zhang, PhD; Derek Mallia, PhD; Jul
 
 \* These authors contributed equally to this work and are senior co-authors.
 
+The preprint can be found [here](https://doi.org/10.64898/2026.07.01.26356762). 
+
 ## Scope
 
 The scripts here reproduce the main-text figures and table:
