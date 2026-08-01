@@ -27,7 +27,7 @@
 #   1. Have {DATA_PROCESSED}/biomes/municipality_biome_lookup.rds in place
 #      (committed here; see data/README.md)
 #   2. Rscript code/scripts/analysis/03_fit_biome_stratified.R   (this file)
-#   3. Rscript code/scripts/analysis/04_compute_paf_biome.R      (PAF from step 2)
+#   3. Rscript code/scripts/analysis/04_compute_paf_biome.R      (AF from step 2)
 #
 # Outputs (each run in its own timestamped folder):
 #   {PANEL_RESULTS}/biome_stratified/
@@ -162,10 +162,11 @@ ADDITIONAL_COVARS <- c(
 )
 
 # --- Biome merging (optional) ---
-# Set to NULL for the original 6 biomes. Set to a named character vector to
-# merge biomes into larger groups. Names = original biome names, values = new
-# group names. Any biome not listed keeps its original name.
-# Example: merge Pantanal+Cerrado and Pampa+Mata Atlantica into 4 groups:
+# NULL keeps the six original biomes. Otherwise a named vector mapping
+# original biome name -> group name; biomes not listed keep their own name.
+# The manuscript merges Caatinga into Cerrado and Pampa into Mata Atlantica,
+# leaving four groups, because Caatinga and Pampa carry too few exceedance
+# muni-months to support their own lag block.
 BIOME_MERGE <- c(
     "Pantanal"       = "Pantanal",
     "Cerrado"        = "Cerrado + Caatinga",
@@ -173,16 +174,6 @@ BIOME_MERGE <- c(
     "Pampa"          = "Mata Atlântica + Pampa",
     "Mata Atlântica" = "Mata Atlântica + Pampa"
 )
-
-# BIOME_MERGE <- c(
-#   "Pantanal"       = "Pantanal",
-#   "Cerrado"        = "Cerrado",
-#   "Caatinga"       = "Mata Atlântica + Pampa + Caatinga",
-#   "Pampa"          = "Mata Atlântica + Pampa + Caatinga",
-#   "Mata Atlântica" = "Mata Atlântica + Pampa + Caatinga"
-# )
-# Set to NULL for 6 original biomes:
-# BIOME_MERGE <- NULL
 
 # --- Biome colors ---
 # BIOME_COLORS_6 (and the BIOME_COLORS / BIOME_LEVELS aliases) are loaded
@@ -428,12 +419,10 @@ log_msg("\n--- Mapping municipalities to biomes ---")
 # Load the municipality-biome lookup (data-preparation input)
 biome_lookup <- readRDS(file.path(DATA_PROCESSED, "biomes", "municipality_biome_lookup.rds"))
 
-# Merge biome onto analysis data by code_municip.
-# The lookup has columns (code_municip, biome) where biome is a character
-# string like "Amazônia", "Cerrado", etc.
 analysis_df <- merge(analysis_df, biome_lookup, by = "code_municip", all.x = TRUE)
 
-# Apply biome merging if configured
+# Remap in place. This is safe only because no group name is also an original
+# biome name; a chained mapping (A -> B, B -> C) would depend on the order.
 if (!is.null(BIOME_MERGE)) {
     log_msg(sprintf("  Merging biomes: %d original -> %d groups",
         length(unique(biome_lookup$biome)),
@@ -444,12 +433,11 @@ if (!is.null(BIOME_MERGE)) {
     }
 }
 
-# Convert to ordered factor (levels depend on whether merging was applied)
+# Factor levels follow the original biome order, with each merged group taking
+# the position of its first constituent.
 biome_levels <- if (is.null(BIOME_MERGE)) {
     c("Amazônia", "Cerrado", "Caatinga", "Mata Atlântica", "Pampa", "Pantanal")
 } else {
-    # Preserve order: use the order of first appearance in the original level set,
-    # with merged names replacing their first constituent
     orig_order <- c("Amazônia", "Cerrado", "Caatinga", "Mata Atlântica", "Pampa", "Pantanal")
     mapped <- ifelse(orig_order %in% names(BIOME_MERGE), BIOME_MERGE[orig_order], orig_order)
     unique(mapped)
@@ -689,8 +677,7 @@ if (INCLUDE_NO2) {
 }
 
 # ---- Create group-specific blocks ----
-# Explicit clean names to avoid encoding issues with accented characters
-# Generate clean names from the actual GROUP_LEVELS (handles both 6 and merged)
+# ASCII-safe block names, since the group labels carry accents and " + ".
 region_clean <- tolower(gsub("[^a-zA-Z0-9]+", "_", GROUP_LEVELS))
 region_clean <- gsub("_$", "", region_clean)  # trim trailing underscores
 
@@ -909,12 +896,12 @@ log_msg(sprintf(
 ))
 
 # ---- FE rank diagnostics --------------------------------------------------
-# Report nominal vs effective number of estimated coefficients for each
-# parametric FE. mgcv drops empty factor levels (drop.unused.levels = TRUE)
-# and perfectly-aliased columns appear as NA in coef(model). The reviewer
-# flagged that state_pandemic has nominal 27 x 5 = 135 levels but is
-# largely collinear with state_year outside the three split years
-# (2020/2021/2022); effective added rank should be ~80, not 135.
+# Nominal vs effective number of estimated coefficients per parametric FE.
+# mgcv drops empty factor levels (drop.unused.levels = TRUE) and aliased
+# columns come back as NA in coef(model), so the nominal level count
+# overstates how much a term adds. state_pandemic is the clearest case: 27 x 5
+# = 135 nominal levels, but it is largely collinear with state_year outside
+# the three years a pandemic phase splits (2020-2022).
 .coef_nm <- names(coef(model))
 .coef_na <- is.na(coef(model))
 fe_rank_summary <- function(prefix, nominal_levels) {
@@ -1044,10 +1031,12 @@ if (!is.null(CONLEY_CUTOFF)) {
     )
 }
 
-# Backward-compat alias: extract_lag_response_bam() slices the supplied
-# vcov_override by coefficient name, so the same JOINT matrix serves all
-# six per-biome extractions. The list is kept for fit_metadata.rds
-# consumers but now stores the two joint matrices, not 6+6 per-block ones.
+# Saved into fit_metadata.rds for the post-fit scripts. This holds ONE joint
+# matrix per pollutant, keyed "pm25" / "no2" — not one matrix per biome block.
+# Consumers pass the whole joint matrix as vcov_override and let
+# extract_lag_response_bam() / attributable_paf_bam() slice it by coefficient
+# name; indexing it by a dl_pm_<biome> prefix returns NULL and silently falls
+# back to the model's Bayesian posterior.
 conley_vcovs <- list(pm25 = V_conley_pm, no2 = V_conley_no2)
 
 
@@ -1211,14 +1200,13 @@ print(cumulative_summary)
 
 log_msg("\n--- Omnibus interaction test: PM2.5 effect heterogeneity across biomes ---")
 
-# Wald test: H0 = cumulative PM2.5 effect is equal across all 6 biomes
-# We test 5 contrasts (each biome vs. the reference, Amazonia) jointly.
+# Wald test of H0: the cumulative PM2.5 effect is equal across all groups,
+# as a joint test of the (n_groups - 1) contrasts against the first group.
 #
-# The test is performed on the log-scale (linear predictor), where the
-# normal approximation for the Wald statistic holds. The cumulative log-RR
-# for biome i is: theta_i = w' gamma_i, where w = colSums(B_pm) maps
-# the basis coefficients to the cumulative effect for a 1-unit increase in
-# high-exposure days. SCALE_PER is applied only for display, not in the test.
+# Carried out on the log scale, where the normal approximation behind the Wald
+# statistic holds. The cumulative log-RR for group i is theta_i = w' gamma_i,
+# with w = colSums(B_pm) mapping the basis coefficients to the effect of one
+# extra high-exposure day. SCALE_PER is a display factor only.
 w_pm <- colSums(B_pm)
 
 # Get coefficient indices for each biome's PM2.5 block
@@ -1428,7 +1416,7 @@ for (i in seq_len(nrow(biome_dist))) {
 
 log_lines <- c(log_lines, "",
     "--- MODEL RESULTS ---",
-    sprintf("  Model type: Biome interaction (6 biomes)"),
+    sprintf("  Model type: Biome interaction (%d groups)", length(GROUP_LEVELS)),
     sprintf(
         "  AIC: %.1f | Deviance explained: %.1f%%",
         AIC(model), summary(model)$dev.expl * 100

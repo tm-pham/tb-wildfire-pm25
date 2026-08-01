@@ -590,7 +590,7 @@ if (RUN_STAGE_A) {
         p_stageA,
         width = 8, height = 5, dpi = 300
     )
-    log_msg("✓ Stage A lag-response plot saved")
+    log_msg("Stage A lag-response plot saved")
 } else {
     log_msg("\nStage A skipped (RUN_STAGE_A = FALSE).")
 }
@@ -813,7 +813,7 @@ if (run_stageB) {
         p_stageB,
         width = 8, height = 5, dpi = 300
     )
-    log_msg("✓ Stage B lag-response plot saved")
+    log_msg("Stage B lag-response plot saved")
 
     # --- Conley cutoff sensitivity sweep (single fit, multiple kernels) ------
     # The fitted coefficients are identical across cutoffs; only the Conley
@@ -887,7 +887,7 @@ if (run_stageB) {
             width = 4 * length(CONLEY_CUTOFF_LADDER), height = 5, dpi = 300)
         saveRDS(sweep_df,
             file.path(run_dirs$results_dir, "conley_cutoff_sweep_stageB.rds"))
-        log_msg("✓ Stage B Conley cutoff sweep (faceted) plot saved")
+        log_msg("Stage B Conley cutoff sweep (faceted) plot saved")
 
         # Summary table: avg-monthly + cumulative effect and CI at each cutoff.
         sweep_table <- do.call(rbind, lapply(sweep_curves, function(s) {
@@ -932,7 +932,7 @@ if (run_stageB) {
             p_AvsB,
             width = 9, height = 5.5, dpi = 300
         )
-        log_msg("✓ Stage A vs B comparison plot saved")
+        log_msg("Stage A vs B comparison plot saved")
     }
 } else {
     log_msg("\nStage B skipped: climate lag variables not available.")
@@ -1094,7 +1094,7 @@ if (run_stageC) {
         p_stageC_no2,
         width = 8, height = 5, dpi = 300
     )
-    log_msg("✓ Stage C NO2 lag-response plot saved")
+    log_msg("Stage C NO2 lag-response plot saved")
 
     # --- Plot B vs C: PM2.5 comparison ---
     edf_pm_C <- sum(modelC$edf[grepl("dl_mat", names(coef(modelC)))])
@@ -1111,7 +1111,7 @@ if (run_stageC) {
         p_BvsC,
         width = 9, height = 5.5, dpi = 300
     )
-    log_msg("✓ Stage B vs C comparison plot saved")
+    log_msg("Stage B vs C comparison plot saved")
 } else {
     log_msg("\nStage C skipped: NO2 exceedance lag variables not available or Stage B unavailable.")
 }
@@ -1272,7 +1272,7 @@ if (run_stageD) {
         p_stageD_no2,
         width = 8, height = 5, dpi = 300
     )
-    log_msg("✓ Stage D NO2 lag-response plot saved")
+    log_msg("Stage D NO2 lag-response plot saved")
 
     # --- Plot B vs D: PM2.5 comparison ---
     edf_pm_D <- sum(modelD$edf[grepl("dl_mat", names(coef(modelD)))])
@@ -1289,7 +1289,7 @@ if (run_stageD) {
         p_BvsD,
         width = 9, height = 5.5, dpi = 300
     )
-    log_msg("✓ Stage B vs D comparison plot saved")
+    log_msg("Stage B vs D comparison plot saved")
 } else {
     log_msg("\nStage D skipped: NO2 exceedance lag variables not available or Stage B unavailable.")
 }

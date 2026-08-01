@@ -95,7 +95,6 @@ tb_data <- tb_state_raw %>%
 
 if (!is.null(YEAR_START)) tb_data <- tb_data %>% filter(year >= YEAR_START)
 if (!is.null(YEAR_END))   tb_data <- tb_data %>% filter(year <= YEAR_END)
-year_range <- paste(range(tb_data$year), collapse = "–")
 
 # Annual incidence per state (for the choropleth)
 tb_annual <- tb_data %>%
@@ -203,10 +202,6 @@ plot_map <- ggplot(map_data) +
         title.position = "top",
         title.hjust    = 0.5
     )) +
-    labs(
-        # title   = paste0("Average TB notification rate per state (", year_range, ")"),
-        # caption = "Source: SINAN"
-    ) +
     theme_void(base_size = 22) +
     theme(
         plot.title       = element_text(face = "bold", hjust = 0.5, size = 26),
@@ -329,18 +324,7 @@ ggsave(
   bg       = "white"
 )
 
-# ggsave(
-#     plot     = composite,
-#     filename = file.path(output_dir, paste0(base_name, ".pdf")),
-#     width    = OUT_WIDTH,
-#     height   = OUT_HEIGHT,
-#     dpi      = FIGURE_DPI,
-#     device   = cairo_pdf,
-#     bg       = "white"
-# )
-
-
-cat("\n✓ Composite map + time series saved to:", output_dir, "\n")
+cat("\nComposite map + time series saved to:", output_dir, "\n")
 
 # ==============================================================================
 # Figure caption (saved alongside as .txt)
@@ -350,10 +334,15 @@ selected_names <- state_table$name_state[
 ]
 selected_names_str <- paste(selected_names, collapse = ", ")
 
+# Full study-period label, matching the convention used in the other
+# manuscript captions (month-start convention, as the panel is monthly).
+STUDY_PERIOD <- sprintf("Jan 1, %d - Dec 1, %d",
+                        min(tb_data$year), max(tb_data$year))
+
 caption_lines <- c(
     paste0(
         "Figure 1. Tuberculosis (TB) notification rates across Brazilian",
-        " states, ", year_range, "."
+        " states, ", STUDY_PERIOD, "."
     ),
     "",
     paste0(
@@ -380,5 +369,5 @@ writeLines(
     caption_lines,
     con = file.path(output_dir, paste0(base_name, "_caption.txt"))
 )
-cat("✓ Caption written to:",
+cat("Caption written to:",
     file.path(output_dir, paste0(base_name, "_caption.txt")), "\n")

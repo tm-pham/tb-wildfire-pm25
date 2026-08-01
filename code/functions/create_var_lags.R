@@ -97,7 +97,7 @@ create_var_lags <- function(data,
     data[[new_var_name]] <- apply_distributed_lag(data, var, weights)
   }
 
-  cat("✓ ", var_name, " lags created\n\n")
+  cat(var_name, "lags created\n\n")
 
   return(data)
 }

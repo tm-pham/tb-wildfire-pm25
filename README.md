@@ -25,8 +25,8 @@ The scripts here reproduce the main-text figures and table:
 ```text
 code/
   config/                 Paths, packages, georeference and plotting constants
-  functions/              DLM fitting, Conley SEs, PAF, lag construction,
-                          diagnostics
+  functions/              DLM fitting, Conley SEs, attributable fractions,
+                          lag construction, diagnostics
   scripts/data_prep/      Raw sources to the municipality-month panel
   scripts/analysis/       Model fitting and attributable-fraction scripts
   scripts/main/           Figure 1-4 and Table 1 entry scripts
@@ -203,9 +203,21 @@ produced those results are in `code/scripts/analysis/`:
 The four run folders under `output/model_summaries/` came from these scripts;
 each folder's `README.txt` records the exact parameters used.
 
-Refitting needs the municipality-month
-panel built by `code/scripts/data_prep/`, and the PAF scripts additionally load
-the fitted model object that the corresponding fit script in `analysis/` writes. 
+The quantity reported in Figure 4 is the **attributable fraction in the exposed
+(AFE)**: the denominator is observed cases in municipality-months whose
+preceding 24-month window contained at least one exceedance day. A population
+attributable fraction, over all observed cases, is computed alongside it.
+
+In the code and in the exported Figure 4 CSVs both carry a historical `paf_`
+prefix: `paf_exposed*` is the AFE, `paf*` is the population attributable
+fraction, and `paf_exposed_muni_ever*` is the AFE under a broader
+ever-exposed-municipality denominator. The terminology note at the top of
+`code/functions/attributable_paf_bam.R` gives the full mapping.
+
+Refitting needs the municipality-month panel built by
+`code/scripts/data_prep/`, and the attributable-fraction scripts additionally
+load the fitted model object that the corresponding fit script in `analysis/`
+writes.
 
 ## Data sources
 

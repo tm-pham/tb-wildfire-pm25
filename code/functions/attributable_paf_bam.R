@@ -1,12 +1,27 @@
 # ==============================================================================
 # Project: TB air pollution
 # Author: Thi Mui Pham
-# Title: Population Attributable Fraction (PAF) for penalized spline DLM (bam)
+# Title: Attributable fractions for penalized spline DLM (bam)
 # ------------------------------------------------------------------------------
 # Description:
-# Computes the backward population attributable fraction (PAF) via
-# G-computation for a Poisson panel model with a penalized distributed-lag
-# exposure block, fitted via mgcv::bam().
+# Computes backward attributable fractions via G-computation for a Poisson
+# panel model with a penalized distributed-lag exposure block, fitted via
+# mgcv::bam().
+#
+# Terminology:
+#   The quantity reported in the manuscript is the attributable fraction in
+#   the exposed (AFE): the denominator is restricted to observed cases in
+#   muni-months whose preceding lag window contained at least one exceedance
+#   day. A population attributable fraction (denominator = all observed cases)
+#   is also computed and returned alongside it.
+#
+#   For historical reasons the variable and column names all carry a `paf_`
+#   prefix. The mapping is:
+#     paf, paf_lo, paf_hi                  population attributable fraction
+#     paf_exposed, paf_exposed_lo/_hi      AFE — the reported quantity
+#     paf_exposed_muni_ever*               AFE with the broader ever-exposed
+#                                          municipality denominator
+#   The same names appear as columns in the exported Figure 4 CSVs.
 #
 # Conceptual framework:
 #   Gasparrini A, Leone M. Attributable risk from distributed lag models.
@@ -21,8 +36,9 @@
 #   - Population offset
 #
 # The algebra is identical to Gasparrini & Leone (2014):
-#   PAF = sum(mu_obs - mu_cf) / sum(mu_obs)
-# where mu_obs = E[Y | X_observed] and mu_cf = E[Y | X_counterfactual].
+#   AF = sum(mu_obs - mu_cf) / sum(mu_obs)
+# where mu_obs = E[Y | X_observed] and mu_cf = E[Y | X_counterfactual]. The
+# AFE uses the same numerator with the denominator restricted to exposed rows.
 # Only the estimation backend (GAM with paraPen vs GLM) and variance
 # structure (Bayesian posterior or Conley spatial HAC vs MLE) differ.
 #
@@ -31,11 +47,12 @@
 #   then reweight predictions using the Poisson log-link identity:
 #     mu_k = mu_hat * exp(Z %*% (gamma_k - gamma_hat))
 #   This avoids re-calling predict() on each draw. Empirical quantiles of
-#   the PAF draws give the CI (Gasparrini & Leone 2014, Section 2.3).
+#   the attributable-fraction draws give the CI (Gasparrini & Leone 2014,
+#   Section 2.3).
 # ==============================================================================
 
 
-#' Compute PAF for a penalized spline DLM fitted via bam().
+#' Compute attributable fractions for a penalized spline DLM fitted via bam().
 #'
 #' @param model  Fitted bam()/gam() model. May be slimmed via
 #'   \code{slim_bam_model()} as long as \code{predict(model, newdata)} works.
@@ -51,7 +68,7 @@
 #'   pulled from \code{attr(model, "lag_basis")}. When supplied explicitly,
 #'   it must match the model's stored basis (asserted via \code{all.equal})
 #'   — otherwise \code{Z = lag_mat \%*\% B} would be inconsistent with the
-#'   coefficients \code{gamma_hat} and silently produce wrong PAFs.
+#'   coefficients \code{gamma_hat} and silently produce wrong AFs.
 #' @param dl_prefix  Name of the matrix column in the model formula (default
 #'   \code{"dl_mat"}).
 #' @param counterfactual  Numeric. The counterfactual exposure level. For
@@ -63,8 +80,8 @@
 #' @param n_draws  Number of Monte Carlo draws from the posterior distribution
 #'   of the basis coefficients. Default 2000.
 #' @param seed  Random seed for reproducibility.
-#' @param by_year  Logical. If TRUE, compute PAFs separately for each
-#'   calendar year in the data. Default FALSE (global PAF). Note that with
+#' @param by_year  Logical. If TRUE, compute attributable fractions separately
+#'   for each calendar year in the data. Default FALSE (whole panel). With
 #'   \code{by_year = TRUE}, \code{attributable_cases} is the count
 #'   attributable in that calendar year only (not cumulative); with
 #'   \code{by_year = FALSE} it is the count over the full panel period.
@@ -87,64 +104,39 @@
 #'   computed at this level. Used by forest plots that draw an inner thick
 #'   bar (e.g. 80%) inside thinner outer whiskers (e.g. 95%). Default 0.80.
 #'
-#'   Two flavours of "exposed" PAF are returned:
-#'   \itemize{
-#'     \item \code{paf_exposed} — denominator is observed cases summed only
-#'       over rows whose 24-month lagged exposure profile differs from the
-#'       counterfactual (row-level / lag-window definition; smaller
-#'       denominator, larger PAF).
-#'     \item \code{paf_exposed_muni_ever} — denominator is observed cases
-#'       summed over all rows from any municipality that has at least one
-#'       exposed row anywhere in the panel (broader muni-level definition;
-#'       larger denominator, smaller PAF).
-#'   }
-#'   The numerator (\code{attributable_cases}) is identical across all three
-#'   PAF flavours; only the denominator changes.
-#'   See \code{@section Plain-English interpretation} below for the
-#'   natural-language framing of each flavour.
 #' @param outcome_var  Name of the outcome column in data (default
 #'   \code{"total_cases"}).
 #'
 #' @return A tibble with one row per year (if \code{by_year = TRUE}) or one
-#'   row (global). The \code{significant} column flags PAF reliably greater
-#'   than zero (\code{paf_lo > 0}) — a one-sided check appropriate for a
-#'   harmful exposure under a cap-at-zero counterfactual. See Details for
-#'   column descriptions.
+#'   row (global). The \code{significant} column flags an AF reliably
+#'   greater than zero (\code{paf_lo > 0}) — a one-sided check appropriate
+#'   for a harmful exposure under a cap-at-zero counterfactual. See Details
+#'   for column descriptions.
 #'
 #' @references
 #' Gasparrini A, Leone M. Attributable risk from distributed lag models.
 #' BMC Medical Research Methodology 2014; 14:55.
 #' \doi{10.1186/1471-2288-14-55}
 #'
-#' @section Plain-English interpretation:
-#' Each PAF flavour answers a different question. They share the same
-#' numerator (\code{attributable_cases}); only the denominator changes.
+#' @section The three denominators:
+#' All three columns share the numerator \code{attributable_cases}; only the
+#' denominator changes. Reading them as questions:
 #'
 #' \describe{
 #'   \item{\code{paf}}{Of all TB cases in the group, what fraction is
-#'     attributable to wildfire-PM2.5 exceedance exposure?}
-#'   \item{\code{paf_exposed_muni_ever}}{Of TB cases occurring in
-#'     municipalities that had at least one exceedance day anywhere in the
-#'     panel, what fraction is attributable?}
-#'   \item{\code{paf_exposed}}{Of TB cases occurring in muni-months whose
-#'     preceding 24-month window contained at least one exceedance day,
-#'     what fraction is attributable?}
+#'     attributable to wildfire-related PM2.5 exceedance?}
+#'   \item{\code{paf_exposed_muni_ever}}{Of TB cases in municipalities that had
+#'     at least one exceedance day anywhere in the panel, what fraction is
+#'     attributable?}
+#'   \item{\code{paf_exposed}}{Of TB cases in muni-months whose preceding
+#'     24-month window contained at least one exceedance day, what fraction is
+#'     attributable? This is the AFE reported in the manuscript.}
 #' }
 #'
-#' Under the project default \code{counterfactual = 0}, \code{cf_type =
-#' "cap"}, and a 25 ug/m3 exceedance threshold (set upstream when building
-#' \code{lag_varnames}), the \code{paf_exposed} question reads:
-#' \emph{"Among muni-months that had at least one day above the 25 ug/m3
-#' wildfire-PM2.5 threshold in any of the previous 1-24 months, what
-#' fraction of observed TB cases is attributable to that exceedance
-#' exposure?"}
-#'
-#' Because unexposed rows contribute zero to the numerator
-#' (\eqn{af_i = 1 - \exp(-\Delta Z_i \gamma) = 0} when \eqn{Z_{obs,i} =
-#' Z_{cf,i}}), the numerator is identical across all three flavours and
-#' PAF rises monotonically as the denominator tightens
-#' (\code{paf} \eqn{\le} \code{paf_exposed_muni_ever} \eqn{\le}
-#' \code{paf_exposed}).
+#' Unexposed rows contribute nothing to the numerator (\eqn{af_i = 1 -
+#' \exp(-\Delta Z_i \gamma) = 0} when \eqn{Z_{obs,i} = Z_{cf,i}}), so the
+#' attributable fraction rises as the denominator narrows: \code{paf}
+#' \eqn{\le} \code{paf_exposed_muni_ever} \eqn{\le} \code{paf_exposed}.
 #'
 #' @export
 attributable_paf_bam <- function(model,
@@ -168,14 +160,10 @@ attributable_paf_bam <- function(model,
 
   cf_type <- match.arg(cf_type)
 
-  # ---------------------------------------------------------------------------
-  # Assertions
-  # ---------------------------------------------------------------------------
   stopifnot(inherits(model, c("bam", "gam")))
 
-  # Pull stored basis / lag_varnames from the model when not supplied.
-  # spline_DLM_bam.R attaches both attributes after fit, and slim_bam_model()
-  # preserves them.
+  # fit_dlm() attaches the basis and lag names to the model and
+  # slim_bam_model() keeps them, so both arguments are usually redundant.
   model_basis     <- attr(model, "lag_basis")
   model_varnames  <- attr(model, "lag_varnames")
 
@@ -218,7 +206,6 @@ attributable_paf_bam <- function(model,
   B <- lag_basis
   K <- ncol(B)
 
-  # Identify basis coefficient names in the model
   gamma_names <- grep(paste0("^", dl_prefix), names(coef(model)), value = TRUE)
   if (length(gamma_names) == 0) {
     stop("No coefficients matching prefix '", dl_prefix, "' in model.")
@@ -232,18 +219,15 @@ attributable_paf_bam <- function(model,
     vcov(model)[gamma_names, gamma_names, drop = FALSE]
   }
 
-  # ---------------------------------------------------------------------------
-  # Coerce to data.frame (matrix columns behave unexpectedly in data.table)
-  # ---------------------------------------------------------------------------
+  # data.table handles matrix columns badly, so work on a plain data.frame.
   data <- as.data.frame(data)
 
   # ---------------------------------------------------------------------------
-  # Build observed cross-basis Z_obs and counterfactual Z_cf
+  # Observed and counterfactual cross-bases
   # ---------------------------------------------------------------------------
   lag_mat_obs <- as.matrix(data[, lag_varnames, drop = FALSE])
   Z_obs <- lag_mat_obs %*% B
 
-  # Counterfactual lag matrix
   lag_mat_cf <- lag_mat_obs
   if (cf_type == "cap") {
     lag_mat_cf <- pmin(lag_mat_cf, counterfactual)
@@ -252,25 +236,18 @@ attributable_paf_bam <- function(model,
   }
   Z_cf <- lag_mat_cf %*% B
 
-  # Data-based "exposed" indicator: rows whose observed lag profile differs
-  # from the counterfactual profile in any lag position. This is a property
-  # of the data and the counterfactual definition — not of the fitted gamma —
-  # so it is stable across MC draws (unlike af_i > 0, which can flip sign
-  # for draws where some basis coefficients are negative).
+  # "Exposed" = the observed lag profile differs from the counterfactual in at
+  # least one lag position. This depends only on the data and the
+  # counterfactual, not on gamma, so it is stable across MC draws — unlike
+  # af_i > 0, which flips sign on draws with negative basis coefficients.
   exposed_row_obs <- rowSums(lag_mat_obs != lag_mat_cf, na.rm = TRUE) > 0
 
-  # Broader "muni-ever-exposed" indicator: TRUE for ALL rows of any
-  # municipality that has at least one exposed row anywhere in the panel.
-  # Powers the alternative `paf_exposed_muni_ever` denominator (cases summed
-  # over all rows from ever-exposed munis, not just the rows whose own
-  # 24-month lag window is non-zero). Like exposed_row_obs, this is data-
-  # based and stable across MC draws.
+  # Broader indicator behind `paf_exposed_muni_ever`: TRUE for every row of a
+  # municipality with at least one exposed row anywhere in the panel.
   muni_ids <- as.character(data[[muni_var]])
   muni_ever_exposed <- ave(as.integer(exposed_row_obs), muni_ids,
                            FUN = function(x) as.integer(any(x == 1L))) == 1L
 
-  # Replace the dl_mat matrix column in data for predict()
-  # Observed: ensure it's present (should be, but rebuild to be safe)
   data[[dl_prefix]] <- I(Z_obs)
   stopifnot(identical(dim(data[[dl_prefix]]), dim(Z_obs)))
 
@@ -279,38 +256,26 @@ attributable_paf_bam <- function(model,
   stopifnot(identical(dim(data_cf[[dl_prefix]]), dim(Z_cf)))
 
   # ---------------------------------------------------------------------------
-  # Compute mu_obs and the counterfactual ratio
+  # Per-row attributable fraction
   # ---------------------------------------------------------------------------
-  # We avoid predict(model, newdata) entirely because slimmed bam models with
-  # thousands of FE levels produce incorrect predictions (FE coefficients not
-  # applied properly when the model frame is gone).
+  # predict(model, newdata) is not used: on a slimmed bam with thousands of FE
+  # levels the fixed effects are not applied correctly once the model frame is
+  # gone. The log link makes it unnecessary anyway —
+  #   log(mu_obs) = Z_obs %*% gamma + (FE + climate + offset)
+  #   log(mu_cf)  = Z_cf  %*% gamma + (the same terms)
+  # so everything but the exposure cross-basis cancels in the ratio
+  #   mu_cf = mu_obs * exp((Z_cf - Z_obs) %*% gamma).
   #
-  # Instead, we use the Poisson log-link structure directly:
-  #   log(mu_obs) = Z_obs %*% gamma + (other terms including FE + offset)
-  #   log(mu_cf)  = Z_cf  %*% gamma + (same other terms)
-  # Therefore:
-  #   mu_cf = mu_obs * exp((Z_cf - Z_obs) %*% gamma)
-  #
-  # The FE, climate, NO2, and offset cancel in the ratio — only the PM2.5
-  # cross-basis matters. This is algebraically equivalent to the predict()
-  # approach but numerically stable and doesn't require a working predict().
-  #
-  # For mu_obs, we use the OBSERVED case count Y_{it} as the best available
-  # estimate of E[Y | X_observed]. This is the standard "plug-in" approach
-  # for backward attributable fractions (Gasparrini & Leone 2014, eq. 5):
+  # mu_obs is taken as the observed count Y_it: the plug-in backward AF of
+  # Gasparrini & Leone (2014, eq. 5),
   #   AN = sum_i (1 - exp(-(Z_obs_i - Z_cf_i) %*% gamma)) * Y_i
-  #   PAF = AN / sum(Y_i)
-
-  # Extract observed cases first (needed for the plug-in approach below)
+  #   AF = AN / sum(Y_i)
   y_obs <- data[[outcome_var]]
 
-  delta_Z <- Z_obs - Z_cf                          # N x K
-  delta_eta <- as.numeric(delta_Z %*% gamma_hat)    # N x 1
-  # risk_ratio_i = mu_obs_i / mu_cf_i = exp(delta_eta_i)
-  # attributable_fraction_i = 1 - 1/RR_i = 1 - exp(-delta_eta_i)
-  af_i <- 1 - exp(-delta_eta)                       # per-row attributable fraction
+  delta_Z   <- Z_obs - Z_cf                       # N x K
+  delta_eta <- as.numeric(delta_Z %*% gamma_hat)  # N
+  af_i      <- 1 - exp(-delta_eta)                # 1 - 1/RR_i
 
-  # Identify valid rows (non-NA in both exposure and outcome)
   valid <- !is.na(y_obs) & !is.na(delta_eta)
   n_dropped <- sum(!valid)
   if (n_dropped > 0) {
@@ -361,19 +326,14 @@ attributable_paf_bam <- function(model,
   }
 
   # ---------------------------------------------------------------------------
-  # Vectorised MC loop: compute per-group PAF across all draws
+  # Per-group AF over the draws
   # ---------------------------------------------------------------------------
-  # For by_municipality with ~5500 groups × 2000 draws, we use a fully
-  # vectorised approach: pre-compute delta_eta for ALL rows per draw, then
-  # aggregate by group using rowsum(). This is pure matrix arithmetic.
-
+  # by_municipality means ~5,500 groups x n_draws, so each draw computes
+  # delta_eta for all rows at once and aggregates with rowsum().
   groups <- sort(unique(grp_var))
   n_groups <- length(groups)
+  grp_idx  <- match(grp_var, groups)
 
-  # Map each row to a group index (integer, for rowsum)
-  grp_idx <- match(grp_var, groups)
-
-  # Restrict to valid rows
   valid_idx <- which(valid)
   y_obs_v        <- y_obs[valid_idx]
   af_v           <- af_i[valid_idx]
@@ -395,9 +355,7 @@ attributable_paf_bam <- function(model,
     out
   }
 
-  # Point estimates per group
-  # AN_g = sum_i(af_i * Y_i) for i in group g
-  # PAF_g = AN_g / sum_i(Y_i) for i in group g
+  # AN_g = sum_{i in g} af_i * Y_i ; AF_g = AN_g / sum_{i in g} Y_i
   an_point_v  <- af_v * y_obs_v
   an_by_grp   <- rowsum_full(an_point_v, grp_v, n_groups)
   yobs_by_grp <- rowsum_full(y_obs_v, grp_v, n_groups)
@@ -405,37 +363,31 @@ attributable_paf_bam <- function(model,
   paf_by_grp  <- ifelse(yobs_by_grp > 0,
     100 * an_by_grp / yobs_by_grp, NA_real_)
 
-  # Exposed-only PAF: denominator restricted to rows where the observed lag
-  # profile differs from the counterfactual (data-based, computed above as
-  # exposed_row_obs / exposed_v). Stable across MC draws.
+  # AFE: same numerator, denominator restricted to exposed rows.
   yobs_exposed_v <- ifelse(exposed_v, y_obs_v, 0)
   yobs_exposed_by_grp <- rowsum_full(yobs_exposed_v, grp_v, n_groups)
   paf_exposed_by_grp  <- ifelse(yobs_exposed_by_grp > 0,
     100 * an_by_grp / yobs_exposed_by_grp, NA_real_)
 
-  # Muni-ever-exposed PAF: denominator restricted to rows from any muni that
-  # has >= 1 exposed row anywhere in the panel (broader than the row-level
-  # definition above; same numerator AN_g). NA when no muni in the group is
-  # ever exposed.
+  # AFE under the ever-exposed municipality denominator. NA when no
+  # municipality in the group is ever exposed.
   yobs_exposed_muni_v <- ifelse(exposed_muni_v, y_obs_v, 0)
   yobs_exposed_muni_by_grp <- rowsum_full(yobs_exposed_muni_v, grp_v, n_groups)
   paf_exposed_muni_by_grp  <- ifelse(yobs_exposed_muni_by_grp > 0,
     100 * an_by_grp / yobs_exposed_muni_by_grp, NA_real_)
 
-  # Count dropped rows per group
-  grp_all <- grp_idx  # includes invalid rows
-  nobs_all_by_grp <- as.integer(tabulate(grp_all, nbins = n_groups))
-  ndrop_by_grp <- nobs_all_by_grp - nobs_by_grp
+  # Dropped (invalid) rows per group
+  nobs_all_by_grp <- as.integer(tabulate(grp_idx, nbins = n_groups))
+  ndrop_by_grp    <- nobs_all_by_grp - nobs_by_grp
 
-  # MC draws: n_draws x n_groups matrices
+  # n_draws x n_groups
   an_draws_mat               <- matrix(NA_real_, nrow = n_draws, ncol = n_groups)
   paf_draws_mat              <- matrix(NA_real_, nrow = n_draws, ncol = n_groups)
   paf_exposed_draws_mat      <- matrix(NA_real_, nrow = n_draws, ncol = n_groups)
   paf_exposed_muni_draws_mat <- matrix(NA_real_, nrow = n_draws, ncol = n_groups)
 
   for (k in seq_len(n_draws)) {
-    # For each MC draw, the per-row attributable fraction changes because
-    # gamma changes: af_i(k) = 1 - exp(-delta_Z_i %*% gamma_k)
+    # af_i(k) = 1 - exp(-delta_Z_i %*% gamma_k)
     delta_eta_k <- as.numeric(delta_Z_v %*% gamma_draws[k, ])
     af_k        <- 1 - exp(-delta_eta_k)
     an_k_v      <- af_k * y_obs_v
@@ -451,7 +403,6 @@ attributable_paf_bam <- function(model,
       100 * an_k / yobs_exposed_muni_by_grp, NA_real_)
   }
 
-  # Assemble results per group
   results_list <- vector("list", n_groups)
   for (g_idx in seq_len(n_groups)) {
     an_draws_g  <- an_draws_mat[, g_idx]
@@ -460,10 +411,8 @@ attributable_paf_bam <- function(model,
     paf_exposed_draws_g      <- paf_exposed_draws_mat[, g_idx]
     paf_exposed_muni_draws_g <- paf_exposed_muni_draws_mat[, g_idx]
 
-    # Empty / yobs == 0 groups produce all-NA paf_draws; use na.rm so the
-    # tibble row gets NA quantiles instead of an error. quantile() of an
-    # empty / all-NA vector returns NA_real_ with na.rm = TRUE; wrap with
-    # `if (all(is.na(...)))` to keep the result tidy.
+    # Empty groups, and groups with no observed cases, give all-NA draws;
+    # return NA rather than letting quantile() error.
     safe_quantile <- function(x, q) {
       if (length(x) == 0 || all(is.na(x))) return(NA_real_)
       as.numeric(stats::quantile(x, q, na.rm = TRUE))
@@ -529,9 +478,9 @@ attributable_paf_bam <- function(model,
 }
 
 
-#' Plot MC convergence diagnostic for PAF draws.
+#' Plot MC convergence diagnostic for AF draws.
 #'
-#' Shows the running mean of PAF across Monte Carlo draws. Useful for
+#' Shows the running mean of the AF across Monte Carlo draws. Useful for
 #' assessing whether \code{n_draws} is sufficient.
 #'
 #' @param paf_result  Return value from \code{attributable_paf_bam()}
@@ -577,13 +526,13 @@ plot_paf_convergence <- function(paf_result, path, title = "PAF MC convergence")
 }
 
 
-#' Plot municipality-level PAF and attributable number as side-by-side
+#' Plot municipality-level AF and attributable number as side-by-side
 #' choropleth maps.
 #'
-#' Joins per-municipality PAF results from \code{attributable_paf_bam(...,
+#' Joins per-municipality AF results from \code{attributable_paf_bam(...,
 #' by_municipality = TRUE)} onto \code{geobr::read_municipality()} shapes
-#' and produces two maps: (1) PAF (%) and (2) attributable number (AN).
-#' Municipalities with zero exceedance (PAF = 0) are shown in grey.
+#' and produces two maps: (1) population AF (%) and (2) attributable number
+#' (AN). Municipalities with zero exceedance (AF = 0) are shown in grey.
 #'
 #' @param paf_muni  Tibble from \code{attributable_paf_bam(...,
 #'   by_municipality = TRUE)}. Must have \code{code_municip}, \code{paf},
@@ -617,10 +566,10 @@ plot_paf_map <- function(paf_muni,
     dplyr::mutate(code_municip = as.numeric(floor(code_muni / 10))) %>%
     dplyr::left_join(paf_muni, by = "code_municip")
 
-  # Municipalities with zero or NA PAF → grey
+  # Municipalities with zero or NA AF → grey
   has_data <- !is.na(map_df$paf) & map_df$paf != 0
 
-  # --- PAF map ---
+  # --- Population attributable fraction map ---
   p_paf <- ggplot2::ggplot(map_df) +
     ggplot2::geom_sf(ggplot2::aes(fill = ifelse(has_data, paf, NA)),
       color = NA, linewidth = 0) +
@@ -680,12 +629,12 @@ plot_paf_map <- function(paf_muni,
 }
 
 
-#' Plot biome-level PAF and attributable number as choropleth maps.
+#' Plot biome-level AF and attributable number as choropleth maps.
 #'
-#' Joins per-biome PAF results from \code{attributable_paf_bam(...,
+#' Joins per-biome AF results from \code{attributable_paf_bam(...,
 #' by_group = "biome")} onto \code{geobr::read_biomes()} polygons and
-#' produces two maps: (1) PAF (%) and (2) attributable number (AN), plus
-#' their exposed-only variants. Each biome polygon is filled by its PAF/AN
+#' produces two maps: (1) population AF (%) and (2) attributable number (AN),
+#' plus their AFE variants. Each biome polygon is filled by its AF/AN
 #' value with the numeric value labeled on the map.
 #'
 #' @param paf_biome  Tibble from \code{attributable_paf_bam()} with a
@@ -711,10 +660,8 @@ plot_paf_biome_map <- function(paf_biome,
 
   formats <- match.arg(formats, choices = c("pdf", "png"), several.ok = TRUE)
 
-  # Local geobr cache (populated by cached_geobr_layer() in
-  # 05_visualization/exploratory/27_PM25_exceedance_distribution_by_biome.R and friends).
-  # Prefer the cache: geobr's data server is intermittently unreachable, and a
-  # silent NULL return there used to crash downstream on dplyr::filter().
+  # Prefer the local RDS cache written by cached_geobr_layer(): geobr's data
+  # server is intermittently unreachable and returns NULL rather than erroring.
   geobr_cache_dir <- if (exists("DATA_PROCESSED", envir = .GlobalEnv)) {
     file.path(get("DATA_PROCESSED", envir = .GlobalEnv),
               "georeference", "geobr_cache")
@@ -736,9 +683,9 @@ plot_paf_biome_map <- function(paf_biome,
     if (is.null(biomes_sf)) {
       stop("plot_paf_biome_map(): could not load biome polygons. ",
            "geobr's data server appears unreachable and no local cache was ",
-           "found at ", geobr_cache_dir, ". Pass `biomes_sf` explicitly or ",
-           "run a script that populates the cache (e.g. ",
-           "05_visualization/exploratory/27_PM25_exceedance_distribution_by_biome.R).")
+           "found at ", geobr_cache_dir, ". Pass `biomes_sf` explicitly, or ",
+           "run a figure script that calls cached_geobr_layer() to populate ",
+           "the cache (e.g. Figure2_wildfire_pm25_exceedance_biome.R).")
     }
     biomes_sf <- biomes_sf %>%
       dplyr::filter(name_biome != "Sistema Costeiro")
@@ -758,7 +705,7 @@ plot_paf_biome_map <- function(paf_biome,
     }
   }
 
-  # Join PAF results onto biome polygons
+  # Join AF results onto biome polygons
   map_df <- biomes_sf %>%
     dplyr::left_join(paf_biome, by = c("name_biome" = "group"))
 
@@ -800,7 +747,7 @@ plot_paf_biome_map <- function(paf_biome,
     p
   }
 
-  # --- PAF map ---
+  # --- Population attributable fraction map ---
   p_paf <- .make_biome_map(
     fill_col   = "paf",
     label_fmt  = "%.1f%%",
@@ -816,7 +763,7 @@ plot_paf_biome_map <- function(paf_biome,
   }
   .save_one(p_paf, "_paf")
 
-  # --- PAF exposed (row-level / lag-window) map ---
+  # --- AFE (row-level / lag-window) map ---
   p_paf_exp <- .make_biome_map(
     fill_col   = "paf_exposed",
     label_fmt  = "%.1f%%",
@@ -826,7 +773,7 @@ plot_paf_biome_map <- function(paf_biome,
   )
   .save_one(p_paf_exp, "_paf_exposed")
 
-  # --- PAF among ever-exposed municipalities map ---
+  # --- AFE among ever-exposed municipalities map ---
   has_muni_ever <- "paf_exposed_muni_ever" %in% names(paf_biome)
   p_paf_exp_muni <- if (has_muni_ever) {
     .make_biome_map(
@@ -848,7 +795,7 @@ plot_paf_biome_map <- function(paf_biome,
     title      = paste0("Attributable TB Cases by Biome", title_suffix),
     subtitle   = "Absolute burden by biome"
   )
-  # Use magma for AN (distinct from PAF's inferno)
+  # Use magma for AN (distinct from the AF's inferno)
   p_an <- p_an + ggplot2::scale_fill_viridis_c(
     name = "Attributable\ncases", na.value = "grey90", option = "magma",
     direction = -1

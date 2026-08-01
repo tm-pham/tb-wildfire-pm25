@@ -21,7 +21,7 @@
 #   - TB cases in exposed muni-months: notifications occurring in a
 #     municipality-month whose preceding 1-24 months contained >= 1
 #     wildfire-PM2.5 day above 15 / 25 / 35 µg/m³, n (% of total) — the same
-#     lagged-exposure window used to define "exposed" observations in the PAF
+#     lagged-exposure window used to define "exposed" observations in the AF
 #     G-computation; exposure window from the panel, monthly case counts from
 #     full SINAN
 #   - Mean annual notification rate per 100,000 (per-muni mean across years
@@ -110,11 +110,18 @@ muni_area <- muni_sf %>%
                                                       1, 6)),
                      area_km2)
 
-# Full SINAN TB notifications, classified by entry type. Aggregated to the
-# municipality from DT_DIAG (date of diagnosis) and ID_MUNIC_2 — the same
-# basis the panel uses, but WITHOUT restricting to the analysis cohort, so the
-# TB-burden rows describe the full notified burden rather than the modelled
-# subset. SINAN TRATAMENTO (tipo de entrada): 1 = Caso Novo (new); 2 =
+# Full SINAN TB notifications, classified by entry type, aggregated by
+# DT_DIAG (date of diagnosis) and ID_MUNIC_2 (municipality of residence),
+# without restricting to the analysis cohort, so the TB-burden rows describe
+# the full notified burden rather than the modelled subset.
+#
+# NOTE: the panel itself keys on coalesce_municip(ID_MUNIC_2, ID_MUNICIP)
+# because Sao Paulo stops populating ID_MUNIC_2 in 2013 (see
+# code/functions/coalesce_municip.R). Using ID_MUNIC_2 alone here sends those
+# records to the unknown-municipality bucket, so they appear in the National
+# column but in no biome column.
+#
+# SINAN TRATAMENTO (tipo de entrada): 1 = Caso Novo (new); 2 =
 # Recidiva (relapse) + 3 = Reingresso após abandono (re-entry after default)
 # → recurrent; all other codes (transfer, post-mortem, unknown) stay in the
 # total but are neither. Records with a missing municipality code are dropped;
@@ -188,12 +195,12 @@ muni_tb_full <- muni_tb_full %>%
 
 # "Exposed muni-month" flag per municipality-month: TRUE if the preceding
 # 1-24 months contained >= 1 wildfire-PM2.5 day above the threshold. This is
-# the same lagged-exposure window the PAF G-computation uses to define an
+# the same lagged-exposure window the AF G-computation uses to define an
 # "exposed" observation (a row whose distributed-lag exceedance profile is
 # nonzero). Built positionally from days_above_* — equivalent to the panel's
 # pm25_exceed{T}_dist_lag{1..24}mo columns, which are themselves constructed
 # positionally via dplyr::lag(). The window uses whatever history is available
-# in a municipality's first <24 months (matching the na.rm sum the PAF uses).
+# in a municipality's first <24 months (matching the na.rm sum the AF uses).
 # Munis without panel/PM2.5 coverage have no flagged rows -> not exposed.
 MAXLAG <- 24L
 panel_expo <- panel %>%

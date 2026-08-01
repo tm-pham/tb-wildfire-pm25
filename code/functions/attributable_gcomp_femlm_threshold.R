@@ -4,13 +4,13 @@
 #' Plug-in (Gasparrini & Leone 2014) backward AF: uses the observed outcome
 #' Y_i as the estimate of E[Y | X_obs] and computes the per-row attributable
 #' fraction af_i = 1 - exp(-(x_obs_i - x_cf_i) * beta). The attributable
-#' number is then sum(af_i * Y_i) and PAF = AN / sum(Y_i). All FE / climate /
+#' number is then sum(af_i * Y_i) and AF = AN / sum(Y_i). All FE / climate /
 #' offset terms cancel in the log-link ratio mu_cf / mu_obs = exp((x_cf - x_obs) * beta),
 #' so we never call predict() — which is fragile on slimmed/serialized fixest
 #' objects where the model frame is gone.
 #'
 #' Monte Carlo CIs: draw b_k ~ N(b_hat, se_b^2) and recompute af_i_k for
-#' each draw; empirical quantiles of the AN / PAF draws give the CI.
+#' each draw; empirical quantiles of the AN / AF draws give the CI.
 #' Uncertainty in beta is propagated; observed Y_i is treated as fixed
 #' (the plug-in convention).
 #'
@@ -68,7 +68,7 @@ attributable_gcomp_femlm <- function(
   # --- plug-in backward AF (predict-free) ---
   # delta_x_i = x_obs_i - x_cf_i (>= 0 for "cap" with cf = 0)
   # af_i = 1 - exp(-delta_x_i * b_hat)
-  # AN   = sum_i af_i * Y_i ;  PAF = 100 * AN / sum_i Y_i
+  # AN   = sum_i af_i * Y_i ;  AF = 100 * AN / sum_i Y_i
   y_obs    <- data[[outcome_var]]
   delta_x  <- x_obs - x_cf
   valid    <- !is.na(y_obs) & !is.na(delta_x)

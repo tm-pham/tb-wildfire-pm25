@@ -12,17 +12,14 @@
 # This helper coalesces ID_MUNIC_2 -> ID_MUNICIP, treating 0 as missing, so
 # those records are retained.
 #
-# ##### IMPORTANT METHODOLOGICAL CAVEAT ######################################
-# ID_MUNICIP is the municipality of NOTIFICATION, not of RESIDENCE. For every
-# record that falls back, we are therefore NO LONGER using the patient's
-# residential municipality for exposure assignment - we are using where the
-# case was notified. The two fields disagree for ~16% of records where both are
-# recorded (notification often happens at a referral facility in a different
-# municipality). For SP from 2013 on, residence is simply unavailable, so
-# notification is the only option; elsewhere the fallback is rare (<~1% of
-# records). Any analysis that strictly requires municipality of residence should
-# exclude the fallback records using municip_from_notification() below.
-# ############################################################################
+# Caveat: ID_MUNICIP is the municipality of NOTIFICATION, not of RESIDENCE, so
+# every record that falls back has its exposure assigned by where the case was
+# notified. The two fields disagree for about 16% of records where both are
+# recorded, notification often being at a referral facility elsewhere. For SP
+# from 2013 residence is simply unavailable, so notification is the only
+# option; elsewhere the fallback is rare (under ~1% of records). An analysis
+# that strictly needs residence should drop the fallback records using
+# municip_from_notification() below.
 #
 # coalesce_municip(residence, notification) -> numeric municipality code
 #   (residence where valid, else notification). Logs how many records fell back.

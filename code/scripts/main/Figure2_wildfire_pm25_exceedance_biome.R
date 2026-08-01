@@ -48,9 +48,9 @@ OUT_WIDTH    <- 15
 OUT_HEIGHT   <- 7
 PANEL_WIDTHS <- c(1, 1.45)             # relative widths: map vs bars
 
-# Colour-blindness-friendly beige -> gold -> red sequential ramp. Monotonically
-# darkening, warm-only (no green), so luminance carries the signal for
-# deuteranopia / protanopia viewers. Replaces the old green -> red ramp.
+# Colour-blindness-friendly beige -> gold -> red ramp: monotonically darkening
+# and warm-only, so luminance carries the signal for deuteranopia and
+# protanopia viewers.
 pm25_palette_cb <- c(
     "#F6E8C3",   # beige
     "#EFC97A",   # gold
@@ -61,15 +61,15 @@ pm25_palette_cb <- c(
 )
 
 # ==============================================================================
-# 1. PANEL A DATA — mean days/year above threshold (GFED, as in Fig 2 panel B)
+# 1. PANEL A DATA — mean days/year above threshold
 # ==============================================================================
 GFED_DIR <- file.path(DATA_PROCESSED, "GFED_pm25")
 
 pm25_municip_A <- readRDS(file.path(GFED_DIR, "pm25_gfed_municip_monthly.rds")) %>%
     filter(year >= YEAR_START, year <= YEAR_END)
 
-# Fig 2 convention: sum exceedance days within each year, then average across
-# years -> one value per municipality.
+# Sum exceedance days within each year, then average across years, giving
+# one value per municipality.
 municip_avg_A <- pm25_municip_A %>%
     group_by(code_municip7, year) %>%
     summarise(days_year = sum(.data[[exceed_col]], na.rm = TRUE),
@@ -79,9 +79,8 @@ municip_avg_A <- pm25_municip_A %>%
               .groups = "drop")
 
 # ==============================================================================
-# 2. PANEL B DATA — binned exceedance-day shares by biome (as in Fig 4 panel B)
+# 2. PANEL B DATA — binned exceedance-day shares by biome
 # ==============================================================================
-# Exceedance-day bins (identical to Fig 4)
 bin_breaks <- c(1, 6, 11, 21, 31, Inf)
 bin_labels <- c("1-5", "6-10", "11-20", "21-30", "31+")
 
@@ -100,7 +99,6 @@ BIN_COLORS <- unlist(lapply(BIOME_LEVELS, function(b) {
              paste(b, bin_labels, sep = "|"))
 }))
 
-# GFED fire-PM2.5 monthly municipality file (Fig 4 source for panel B).
 gfed_exceed <- paste0("fire_exceed_", THRESHOLD)
 pm25_municip_B <- readRDS(file.path(
     GFED_DIR, "fire_pm25_monthly_municipality.rds"
@@ -207,8 +205,8 @@ sf::sf_use_s2(prev_s2)
 # ==============================================================================
 map_data_muni <- munis_sf %>% left_join(municip_avg_A, by = "code_municip7")
 
-# Upper limit = 99th percentile rounded up to the nearest 10 (Fig 2 convention).
-# Values above are squished into the top colour; the top legend tick gets a "+".
+# Upper limit = 99th percentile rounded up to the nearest 10. Values above it
+# are squished into the top colour and the top legend tick gets a "+".
 upper       <- quantile(map_data_muni$mean_days_year, 0.99, na.rm = TRUE)
 upper       <- ceiling(upper / 10) * 10
 is_squished <- any(map_data_muni$mean_days_year > upper, na.rm = TRUE)
@@ -329,7 +327,7 @@ cat("\nFigure 2 saved to:",
 # ==============================================================================
 caption_lines <- c(
     paste0(
-        "Figure 2. Wildfire-attributable PM2.5 exceedance days across Brazilian ",
+        "Figure 2. Wildfire-related PM2.5 exceedance days across Brazilian ",
         "biomes, Jan 1, 2003 - Dec 1, 2023."
     ),
     "",
@@ -366,5 +364,5 @@ writeLines(
     caption_lines,
     con = file.path(output_dir, paste0(base_name, "_caption.txt"))
 )
-cat("✓ Caption written to:",
+cat("Caption written to:",
     file.path(output_dir, paste0(base_name, "_caption.txt")), "\n")

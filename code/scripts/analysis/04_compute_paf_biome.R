@@ -1,18 +1,23 @@
 # ==============================================================================
 # Project: TB air pollution
 # Author: Thi Mui Pham
-# Title: Compute PAF for the biome interaction model
+# Title: Compute AF for the biome interaction model
 # ------------------------------------------------------------------------------
 # Description:
-# Loads the biome interaction model fitted by 03_fit_biome_stratified.R and computes the
-# population attributable fraction (PAF) of TB incidence due to PM2.5
+# Loads the biome interaction model fitted by 03_fit_biome_stratified.R and
+# computes the attributable fraction of TB incidence due to PM2.5
 # exceedance days. Adapts the G-computation framework of Gasparrini & Leone
 # (2014, BMC Med Res Methodol 14:55) to a model with separate PM2.5 lag
 # blocks per biome (`dl_pm_<biome>`).
 #
-# Per-biome PAF is computed by restricting data to rows in that biome and
+# The quantity reported in the manuscript is the attributable fraction in the
+# exposed (AFE) — the `paf_exposed*` columns. A population AF (`paf*`) is
+# computed alongside it. The `paf_` prefix on both is historical; see the
+# terminology note in code/functions/attributable_paf_bam.R.
+#
+# Per-biome AF is computed by restricting data to rows in that biome and
 # calling attributable_paf_bam() with dl_prefix = "dl_pm_<biome_clean>" and
-# the shared P-spline basis B_pm. National PAF is aggregated by summing per-
+# the shared P-spline basis B_pm. National AF is aggregated by summing per-
 # biome AN draws (this matches the per-block Conley variance setup, which
 # already assumes between-block independence).
 #
@@ -53,7 +58,7 @@ RUN_DIR <- file.path(
 # Model file inside {RUN_DIR}/models/
 MODEL_FILE <- "interaction_model.rds"
 
-# --- PAF parameters ---
+# --- AF parameters ---
 COUNTERFACTUAL <- 0       # cap/set exceedance to this value (0 = eliminate all)
 CF_TYPE        <- "cap"   # "cap" = pmin(observed, cf); "set" = set all to cf
 N_DRAWS        <- 5000    # Monte Carlo draws for empirical CIs
@@ -74,11 +79,10 @@ cat("==============================================================\n\n")
 # ==============================================================================
 # 0. RESOLVE PM25_SOURCE BEFORE SOURCING init.R
 # ==============================================================================
-# REGRESSION_DATA in code/config/config.R is set conditionally on PM25_SOURCE,
-# so the source must be resolved (from the saved fit metadata, or parsed from
-# the run-dir name) before init.R runs. We do a minimal manual lookup here.
+# config.R picks REGRESSION_DATA from PM25_SOURCE, so the source has to be
+# known before init.R runs. Read it from the run's fit metadata (or its
+# directory name) using paths built by hand rather than from the config.
 
-# Resolve PROJECT_ROOT and PANEL_RESULTS without sourcing the full config.
 .PROJECT_ROOT_TMP   <- here::here()
 .PANEL_RESULTS_TMP  <- file.path(.PROJECT_ROOT_TMP,
                                   "output/model_summaries")
@@ -93,7 +97,6 @@ if (RUN_DIR == "") {
     cat("Auto-detected most recent run:", basename(RUN_DIR), "\n")
 }
 
-# Try fit_metadata first (newer runs)
 .meta_path <- file.path(RUN_DIR, "results", "fit_metadata.rds")
 .pm_source_resolved <- NULL
 if (file.exists(.meta_path)) {
@@ -101,7 +104,6 @@ if (file.exists(.meta_path)) {
     .pm_source_resolved <- .meta_tmp$PM25_SOURCE
     rm(.meta_tmp)
 }
-# Fallback: parse from run dir basename (e.g. "..._GFED_fire_biome_...")
 if (is.null(.pm_source_resolved)) {
     .b <- basename(RUN_DIR)
     if (grepl("GFED_fire", .b))      .pm_source_resolved <- "GFED_fire"
@@ -156,10 +158,8 @@ TYPE_CLEAN    <- fit_meta$TYPE_CLEAN  %||% "pm25"
 POLLUTANT_TYPE <- fit_meta$POLLUTANT_TYPE %||% "PM2.5"
 conley_vcovs  <- fit_meta$conley_vcovs
 
-# Defensive fallbacks for downstream sprintf() labels. THRESHOLD and
-# SCALE_PER must be defined before any plot title/subtitle uses them; if
-# fit_metadata is missing them (older runs) or this section was skipped
-# (e.g., partial re-run from RStudio), parse from the run-dir basename.
+# Older runs may not carry THRESHOLD / SCALE_PER in fit_metadata, but the plot
+# titles below need both.
 if (is.null(THRESHOLD)) {
     thr_match <- regmatches(basename(RUN_DIR),
         regexpr("exceed(\\d+)", basename(RUN_DIR)))
@@ -227,15 +227,14 @@ if (is.null(fit_start_date) || is.null(fit_end_date)) {
         }
     }
 }
-if (is.null(fit_start_date)) {
-    fit_start_date <- START_DATE
-    warning("Could not determine fit START_DATE — falling back to global ",
-            as.character(START_DATE))
-}
-if (is.null(fit_end_date)) {
-    fit_end_date <- END_DATE
-    warning("Could not determine fit END_DATE — falling back to global ",
-            as.character(END_DATE))
+if (is.null(fit_start_date) || is.null(fit_end_date)) {
+    stop("Cannot determine the date window this model was fit on: no ",
+         "train_start_date/train_end_date attributes on the model and no ",
+         "'Actual date range' line in ", file.path(RUN_DIR, "README.txt"), ".\n",
+         "Not falling back to the global START_DATE/END_DATE (",
+         as.character(START_DATE), " to ", as.character(END_DATE),
+         "): the fit may cover a narrower window, and evaluating the model ",
+         "outside its fit window yields AFs for months it never saw.")
 }
 cat(sprintf("  Fit window: %s to %s\n", fit_start_date, fit_end_date))
 
@@ -247,12 +246,19 @@ analysis_data <- readRDS(file.path(
 )) %>%
     filter(date_month >= fit_start_date & date_month <= fit_end_date)
 
+exceed_lag_cols <- paste0(TYPE_CLEAN, "_exceed", THRESHOLD, "_dist_lag", lags, "mo")
+missing_lags <- setdiff(exceed_lag_cols, names(analysis_data))
+if (length(missing_lags) > 0) {
+    stop("Missing lag columns in data: ",
+         paste(head(missing_lags, 5), collapse = ", "))
+}
+
 if (CLEAN_MODE == "full") {
-    cat("Applying clean_panel_data()\n")
+    cat("Applying clean_panel_data() — mirrors 03_fit_biome_stratified.R\n")
     cleaned_result <- clean_panel_data(
         data = analysis_data,
-        min_population = 30000,
-        max_zero_frac = 0.85,
+        min_population = 1000,
+        max_zero_frac = 1.0,
         min_pm25_coverage = 0.5,
         max_lag = 24,
         require_full_panel = TRUE,
@@ -260,13 +266,20 @@ if (CLEAN_MODE == "full") {
     )
     analysis_df <- cleaned_result$data
 } else {
-    cat("CLEAN_MODE = 'none': dropping first MAX_LAG months per muni + NA lat/lon only.\n")
+    # Keep only rows whose exposure lag window is complete, and drop rows bam
+    # could not use. Testing NA-completeness on the lag columns (rather than
+    # slicing off the first MAX_LAG rows per muni) is idempotent, so
+    # re-applying it to data already trimmed to the fit window is a no-op.
+    cat("CLEAN_MODE = 'none': dropping rows with an incomplete exposure lag window",
+        " + NA lat/lon.\n", sep = "")
+    n_before <- nrow(analysis_data)
     analysis_df <- analysis_data %>%
-        dplyr::group_by(code_municip) %>%
-        dplyr::arrange(date_month, .by_group = TRUE) %>%
-        dplyr::slice(-(1:MAX_LAG)) %>%
-        dplyr::ungroup() %>%
+        filter(dplyr::if_all(dplyr::all_of(exceed_lag_cols), ~ !is.na(.x))) %>%
         filter(!is.na(lat), !is.na(lon))
+    cat(sprintf("  %s -> %s rows (dropped %s)\n",
+        format(n_before, big.mark = ","),
+        format(nrow(analysis_df), big.mark = ","),
+        format(n_before - nrow(analysis_df), big.mark = ",")))
 }
 
 cat(sprintf("  %s rows, %d municipalities\n",
@@ -328,20 +341,14 @@ prefix_for_orig <- vapply(group_for_orig, function(g) {
 # 5. RECONSTRUCT lag_varnames AND VERIFY
 # ==============================================================================
 
-lag_varnames <- paste0(TYPE_CLEAN, "_exceed", THRESHOLD,
-                       "_dist_lag", lags, "mo")
-missing_lags <- setdiff(lag_varnames, names(analysis_df))
-if (length(missing_lags) > 0) {
-    stop("Missing lag columns in data: ",
-         paste(head(missing_lags, 5), collapse = ", "))
-}
+lag_varnames <- exceed_lag_cols   # presence verified at load time (section 3)
 cat(sprintf("Lag variables: %s ... %s (%d cols)\n",
     lag_varnames[1], lag_varnames[length(lag_varnames)],
     length(lag_varnames)))
 
 
 # ==============================================================================
-# 6. COMPUTE PAF PER BIOME (calls attributable_paf_bam once per biome)
+# 6. COMPUTE AF PER BIOME (calls attributable_paf_bam once per biome)
 # ==============================================================================
 
 cat("\n--- Computing PAF per biome ---\n")
@@ -417,17 +424,13 @@ write.csv(paf_biome, file.path(results_dir, "paf_by_biome.csv"),
 
 
 # ==============================================================================
-# 6b. PAF DISAGGREGATED TO ORIGINAL (UN-MERGED) BIOMES
+# 6b. AF DISAGGREGATED TO ORIGINAL (UN-MERGED) BIOMES
 # ==============================================================================
-# When biomes were merged for fitting, each original biome shares the merged
-# group's coefficient block. We still want per-original-biome AN/PAF for the
-# choropleth map so each geobr polygon gets a number. We obtain these by
-# restricting data to one original biome at a time and calling
-# attributable_paf_bam() with the merged group's dl_pm_<reg_clean> prefix.
-#
-# By construction: sum_{b in g} AN_b == AN_g (linearity in Y) so the
-# disaggregation is consistent with the merged-group totals. PAF differs
-# across original biomes within a merged group because Y_obs differs.
+# The choropleth needs a value for every geobr biome polygon, including the
+# ones that were merged for fitting. Each original biome is therefore run on
+# its own rows against the merged group's dl_pm_<reg_clean> block. AN is
+# linear in Y, so sum_{b in g} AN_b == AN_g; AF still differs between original
+# biomes in the same group because their observed case totals differ.
 # ==============================================================================
 
 cat("\n--- Computing PAF per ORIGINAL biome (for maps) ---\n")
@@ -526,13 +529,19 @@ write.csv(paf_biome_orig, file.path(results_dir, "paf_by_biome_original.csv"),
 
 
 # ==============================================================================
-# 7. NATIONAL PAF — sum AN draws across biomes
+# 7. NATIONAL AF — sum AN draws across biomes
 # ==============================================================================
-# Each per-biome MC uses its own block of vcov(model), drawn independently
-# (the same SEED gives a deterministic coupling but the marginals are
-# independent). Per-biome conley vcovs already assume between-block
-# independence, so summing AN draws is consistent with the existing
-# variance setup.
+# The national point estimate is exact: AN is linear in the per-row
+# contributions, so the biome totals add up.
+#
+# The national interval is not. Every per-biome call above runs with the same
+# SEED and the same basis dimension, so MASS::mvrnorm() reuses the same
+# standard-normal draws for each biome. Draw k is therefore the same quantile
+# of every biome's posterior, and summing across biomes behaves like assuming
+# perfectly correlated blocks rather than drawing the biome coefficients
+# jointly. Draw the whole coefficient vector from the joint Conley matrix
+# (fit_metadata$conley_vcovs$pm25) if a calibrated national interval is
+# needed; the per-biome intervals are unaffected.
 
 cat("\n--- Aggregating national PAF ---\n")
 
@@ -646,7 +655,7 @@ if (all(GROUP_LEVELS %in% names(default_colors_6))) {
 paf_biome_plot <- paf_biome %>%
     dplyr::mutate(group = factor(group, levels = rev(GROUP_LEVELS)))
 
-# Forest plot — PAF (95% thin outer + 80% thick inner)
+# Forest plot — AF (95% thin outer + 80% thick inner)
 p_forest <- ggplot(paf_biome_plot,
         aes(x = paf, y = group, color = group)) +
     geom_vline(xintercept = 0, linetype = "dashed", color = "grey50") +

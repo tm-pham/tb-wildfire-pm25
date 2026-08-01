@@ -73,7 +73,7 @@ if (!exists("CI_LEVEL"))       CI_LEVEL       <- 0.95
 if (!exists("CI_LEVEL_INNER")) CI_LEVEL_INNER <- 0.80
 if (!exists("AVG_WINDOW_LAGS")) AVG_WINDOW_LAGS <- c(6, 18)
 
-# Optional per-month contrast override for panel A (see Fig 3 for examples).
+# Optional per-month contrast override for panel A.
 if (!exists("AVG_CONTRAST_PER_MONTH")) AVG_CONTRAST_PER_MONTH <- NULL
 if (!exists("AVG_CONTRAST_LABEL"))     AVG_CONTRAST_LABEL     <- NULL
 
@@ -127,7 +127,7 @@ x_breaks <- seq_along(threshold_levels)
 
 
 # ------------------------------------------------------------------------------
-# Helpers (mirrors Fig 3)
+# Helpers
 # ------------------------------------------------------------------------------
 locate_in_run <- function(run_dir, filename) {
     if (file.exists(filename)) return(filename)
@@ -208,7 +208,7 @@ round_numeric_cols <- function(df, digits = 2) {
 
 
 # ------------------------------------------------------------------------------
-# Shared theme — boxed white panels at manuscript font sizes (Fig 3 style)
+# Shared theme — boxed white panels at manuscript font sizes
 # ------------------------------------------------------------------------------
 theme_fig <- theme_template() +
     theme(
@@ -387,7 +387,7 @@ p_lag <- ggplot(main_lag_curve, aes(x = lag, y = pct_change)) +
 
 
 # ==============================================================================
-# PANELS C & D — biome side (from Fig 4 results)
+# PANELS C & D — biome side
 # ==============================================================================
 biome_fit_meta <- readRDS(file.path(biome_results_dir, "fit_metadata.rds"))
 GROUP_LEVELS_M <- biome_fit_meta$GROUP_LEVELS

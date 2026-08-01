@@ -1,32 +1,22 @@
 # ==============================================================================
 # Project: TB air pollution
 # Author: Thi Mui Pham
-# Title: Penalized Spline Distributed Lag Model - Continuous PM2.5 (mgcv::bam)
+# Title: Distributed lag models over PM2.5 exceedance days (mgcv::bam)
 # ------------------------------------------------------------------------------
 # Description:
-# Implements a distributed lag model for continuous PM2.5 using a penalized
-# spline basis over the lag dimension (lags 1-18 months), fitted via
-# mgcv::bam for scalability with large panel data.
+# Fitting and post-fit extraction for the distributed lag models used in the
+# manuscript. The lag-response function f(l) is carried by the cross-basis
+# trick: build K basis variables CB_k = sum_l B_k(l) * X_{i,t-l} over the lag
+# index, then enter them in the regression.
 #
-# Approach:
-#   The lag-response function f(l) is modeled via the cross-basis trick:
-#   construct K basis variables CB_k = sum_l B_k(l) * X_{t-l}, then include
-#   them as parametric terms in bam(). The smoothness of f(l) is NOT penalized
-#   in the GAM sense (cross-basis terms are parametric), but the basis
-#   dimension K controls flexibility — set K generously and compare results
-#   across K values to assess sensitivity, or treat it as an unpenalized
-#   spline with fixed K (same as the fixest version).
-#
-#   NOTE: If you want true REML-penalized smoothness over lags, see the
-#   alternative formulation in fit_penalized_dlm_smooth() which uses a
-#   custom smooth constructor. The parametric cross-basis approach here
-#   is simpler and directly comparable to the fixest pipeline.
-#
-# Fixed effects strategy for bam():
-#   - Municipality, state×year, and state×month are included as parametric
-#     factor terms (true fixed effects — no shrinkage, no distributional
-#     assumptions). bam(discrete=TRUE) handles the large factor levels
-#     efficiently via its discretized sparse matrix approach.
+# Two lag bases are supported:
+#   - Penalized P-spline ("penalized_ps"): the CB block is a single matrix
+#     column with a smoothness penalty supplied through bam(paraPen = ...),
+#     so the smoothing parameter is chosen by fREML. This is the manuscript
+#     specification.
+#   - Unpenalized natural spline ("unpenalized_ns"): the CB columns are
+#     ordinary parametric regressors with fixed df, fitted with
+#     fixest::fepois(), which is much faster when nothing is penalized.
 #
 # Model:
 #   log(E[Y_it]) = sum_{k=1}^{K} gamma_k * CB_k(i,t)
@@ -34,17 +24,23 @@
 #                + f_municip + state_year + state_month
 #                + offset(log(pop))
 #
-# Dependencies:
-#   - fixest (fepois, for unpenalized cross-basis models)
-#   - mgcv (bam, for penalized lag models)
-#   - splines (ns, for cross-basis construction)
-#   - ggplot2, dplyr
+# Municipality, state x year and state x month enter as parametric factor
+# terms, i.e. true fixed effects with no shrinkage. bam() does not concentrate
+# them out, so the fits are memory-hungry.
+#
+# Contents:
+#   1  create_spline_crossbasis(), create_penalized_lag_block()  bases
+#   2  prepare_bam_factors(), save_bam_diagnostics(), slim_bam_model()
+#   3  fit_dlm() and its two backends; vcov_conley_bam()
+#   4  extract_lag_response_bam(), avg_from_cumulative()
+#   5  plotting helpers
+#   6  run-directory management
+#   7  map of included municipalities
+#
+# Packages (mgcv, fixest, splines, dplyr, ggplot2) are attached centrally by
+# code/config/packages.R via init.R.
 # ==============================================================================
 
-# Note: packages (mgcv, fixest, splines, dplyr, ggplot2) are loaded
-# centrally via 00_config/packages.R → init.R
-
-# Null-coalescing operator (used for optional attribute fallbacks)
 `%||%` <- function(a, b) if (!is.null(a)) a else b
 
 
@@ -138,7 +134,7 @@ create_spline_crossbasis <- function(data,
 
   if (verbose) {
     cat("  Cross-basis variables:", paste(cb_names, collapse = ", "), "\n")
-    cat("✓ Cross-basis creation complete\n\n")
+    cat("Cross-basis creation complete\n\n")
   }
 
   list(
@@ -245,7 +241,7 @@ create_penalized_lag_block <- function(data,
 
   if (verbose) {
     cat("  Basis matrix:", nrow(B), "lags x", ncol(B), "basis functions\n")
-    cat("✓ Penalized lag block basis/penalty constructed\n\n")
+    cat("Penalized lag block basis/penalty constructed\n\n")
   }
 
   lag_mat <- as.matrix(data[, lag_varnames, drop = FALSE]) # (N x n_lags)
@@ -270,36 +266,6 @@ create_penalized_lag_block <- function(data,
 # PART 2: PREPARE DATA FOR BAM
 # ==============================================================================
 
-#' Prepare Factor Variables for bam() Fixed Effects
-#'
-#' Ensures the columns needed for parametric fixed effects in bam() are factors.
-#' Assumes state_year and state_month interaction columns already exist in the
-#' data (e.g., created during data preparation). This function converts
-#' code_municip, state_year, and state_month to factors if they are not already.
-#'
-#' Slim down a fitted bam/gam model before saving
-#'
-#' Strips large internal structures from a fitted bam() or gam() object that
-#' are not needed for downstream extraction (lag-response curves, vcov,
-#' predictions on new data with predict.gam, summary, AIC). With thousands of
-#' fixed-effect levels, the default model object can be 5+ GB; this typically
-#' reduces it by 90-99%.
-#'
-#' Preserved fields: coefficients, Vp/Ve (posterior vcov), edf, edf1, family,
-#' formula, smooth, paraPen info, sp, scale, sig2, deviance, aic, df.residual,
-#' nsdf, rank, null.deviance, iter, conv, method, prior.weights summary, and
-#' all custom attributes (e.g., conley_vcov, elapsed_min, vcov_type).
-#'
-#' Removed fields: model frame, fitted values, residuals, weights, offset,
-#' linear predictors, Q/R workspace (qrx, R), bam internal setup matrices (G).
-#'
-#' Note: predict() on new data still works because the smooth specification
-#' and coefficients are preserved. Re-fitting (update()) does NOT work because
-#' the model frame is gone.
-#'
-#' @param model A fitted bam() or gam() object.
-#' @return The same object with bulky internal slots removed.
-#' @export
 #' Save residual diagnostics for a (soon-to-be-slimmed) bam model.
 #'
 #' Writes a small RDS containing fitted values, response/Pearson/deviance
@@ -345,10 +311,9 @@ save_bam_diagnostics <- function(model, data, path,
   )
   saveRDS(diag_df, path)
 
-  # Optional: persist the artifacts needed for the posterior-predictive ACF
-  # envelope diagnostic (see run_penalized_DLM_diagnostics.R, section 5).
-  # Saved as a sibling file so the main diag_df stays small for users who
-  # don't need the envelope.
+  # With cb_prefixes set, also persist what a posterior-predictive diagnostic
+  # needs from the cross-basis block (coefficients, their covariance and the
+  # design columns). Written as a sibling file so diag_df itself stays small.
   if (!is.null(cb_prefixes)) {
     coef_all <- names(coef(model))
     block_names <- unlist(lapply(cb_prefixes, function(p) {
@@ -520,8 +485,30 @@ plot_bam_diagnostics <- function(diag_df,
 }
 
 
+#' Slim a fitted bam/gam model before saving.
+#'
+#' Strips the internal structures that downstream extraction does not need
+#' (lag-response curves, vcov, predict.gam on new data, summary, AIC). With
+#' thousands of fixed-effect levels the fitted object runs to several GB; this
+#' typically removes 90-99% of it.
+#'
+#' Kept: coefficients, Vp/Ve, edf, edf1, family, formula, smooth, paraPen info,
+#' sp, scale, sig2, deviance, aic, df.residual, nsdf, rank, null.deviance,
+#' iter, conv, method, and all custom attributes (conley_vcov, lag_basis,
+#' lag_varnames, elapsed_min, vcov_type, ...).
+#'
+#' Dropped: model frame, fitted values, residuals, weights, offset, linear
+#' predictors, the Q/R workspace and bam's setup matrices.
+#'
+#' predict() on new data still works; update() does not, because the model
+#' frame is gone.
+#'
+#' @param model A fitted bam() or gam() object.
+#' @return The same object with the bulky slots removed.
+#' @export
 slim_bam_model <- function(model) {
-  # Save attributes (custom ones like conley_vcov are not slot fields)
+  # Custom attributes (conley_vcov, lag_basis, ...) are not list slots, so
+  # keep a copy and restore them after the list surgery below.
   attrs <- attributes(model)
 
   drop_fields <- c(
@@ -561,7 +548,6 @@ slim_bam_model <- function(model) {
     }
   }
 
-  # Restore attributes (slimming above only modifies list contents, but be safe)
   for (a in names(attrs)) {
     if (a %in% c("names", "class", "row.names")) next
     attr(model, a) <- attrs[[a]]
@@ -571,8 +557,13 @@ slim_bam_model <- function(model) {
 }
 
 
-#' @param data Data frame with code_municip, state_year, and state_month columns.
-#' @return Data frame with factor columns ready for bam().
+#' Coerce the fixed-effect columns to factors for bam().
+#'
+#' The state_year and state_month interaction columns are built during data
+#' preparation; this only converts them (and code_municip) to factors.
+#'
+#' @param data Data frame with code_municip, state_year and state_month.
+#' @return The same data frame with those three columns as factors.
 #' @export
 prepare_bam_factors <- function(data) {
   required <- c("code_municip", "state_year", "state_month")
@@ -762,7 +753,7 @@ fit_dlm <- function(data,
   } else {
     attr(model, "dl_prefix") <- dl_prefix
     attr(model, "dl_k") <- dl_k
-    # Store the lag basis and variable names for downstream PAF computation.
+    # Store the lag basis and variable names for downstream AF computation.
     # These are small objects (~200 bytes each) and survive slim_bam_model()
     # because it preserves custom attributes.
     if (!is.null(lag_basis))     attr(model, "lag_basis")     <- lag_basis
@@ -835,7 +826,7 @@ fit_dlm <- function(data,
   attr(model, "elapsed_min") <- elapsed
 
   if (verbose) {
-    cat(sprintf("✓ Model fitted in %.1f minutes\n", elapsed))
+    cat(sprintf("Model fitted in %.1f minutes\n", elapsed))
     cat("  N observations:", nobs(model), "\n")
     cat("  Pseudo R²:", sprintf("%.4f", fixest::r2(model, type = "pr2")), "\n\n")
   }
@@ -925,7 +916,7 @@ fit_dlm <- function(data,
   attr(model, "elapsed_min") <- elapsed
 
   if (verbose) {
-    cat(sprintf("✓ Model fitted in %.1f minutes\n", elapsed))
+    cat(sprintf("Model fitted in %.1f minutes\n", elapsed))
     cat("  N observations:", nobs(model), "\n")
     cat("  AIC:", round(AIC(model), 1), "\n")
     cat("  Deviance explained:", sprintf("%.1f%%", summary(model)$dev.expl * 100), "\n\n")
@@ -1008,17 +999,11 @@ vcov_conley_bam <- function(model,
                             time_cutoff = 12,
                             unconditional = FALSE,
                             verbose = TRUE) {
-  # -------------------------------------------------------------------------
-  # (a) Find dl_mat coefficient names
-  #
-  # Caveat: grep("^p", ...) matches by start-anchored substring. If any two
-  # entries of dl_prefix share a common prefix string (e.g. "dl_pm_cerrado"
-  # and "dl_pm_cerrado_sul"), the longer-named block's coefficients will be
-  # double-matched, producing a singular X_dl and wrong off-diagonal blocks
-  # in the joint sandwich. The stopifnot() below catches that at runtime;
-  # callers building dl_prefix from machine-generated names should ensure
-  # uniqueness up to start-anchored substring.
-  # -------------------------------------------------------------------------
+  # Coefficient names of the lag block(s). Matching is by start-anchored
+  # substring, so if one entry of dl_prefix is a prefix of another (e.g.
+  # "dl_pm_cerrado" and "dl_pm_cerrado_sul") its coefficients are matched
+  # twice, giving a singular X_dl and wrong off-diagonal blocks. The
+  # duplicate check below catches that.
   dl_names <- unlist(lapply(dl_prefix, function(p) {
     grep(paste0("^", p), names(coef(model)), value = TRUE)
   }))
@@ -1033,26 +1018,15 @@ vcov_conley_bam <- function(model,
   }
   k <- length(dl_names)
 
-  # -------------------------------------------------------------------------
-  # (b) Get bread: V_bread = vcov(model)[dl_block]  (Bayesian posterior)
-  #
-  # For bam() with paraPen, vcov(model) returns the well-conditioned Bayesian
-  # posterior covariance. vcov(model, freq=TRUE) returns a penalized Hessian
-  # inverse that is near-singular for penalized terms, producing an unstable
-  # sandwich. We use the Bayesian posterior as the bread.
-  #
-  # If unconditional = TRUE, mgcv returns the Marra & Wood (2012) corrected
-  # posterior Vc, which adds the variance contribution from smoothing-parameter
-  # uncertainty. Default FALSE preserves the conditional Vp.
-  # -------------------------------------------------------------------------
+  # Bread. For bam() with paraPen the Bayesian posterior covariance is
+  # well-conditioned, whereas vcov(model, freq = TRUE) is a near-singular
+  # penalized Hessian inverse that makes the sandwich unstable. With
+  # unconditional = TRUE mgcv returns the Marra & Wood (2012) corrected
+  # posterior Vc, which adds smoothing-parameter uncertainty.
   V_bread <- vcov(model, unconditional = unconditional)[dl_names, dl_names, drop = FALSE]
 
-  # -------------------------------------------------------------------------
-  # (c) Extract X_dl from the MODEL FRAME (not the original data)
-  #
-  # bam() may drop rows (NAs, unused factor levels), so model$y can have
-  # fewer elements than nrow(data). We must use the same rows throughout.
-  # -------------------------------------------------------------------------
+  # X_dl comes from the model frame, not from `data`: bam() drops rows (NAs,
+  # unused factor levels), so the two need not have the same length.
   used_rows <- as.integer(rownames(model$model))
   X_dl <- do.call(cbind, lapply(dl_prefix, function(p) as.matrix(model$model[[p]]))) # n_used x k
   stopifnot(ncol(X_dl) == k, ncol(X_dl) == length(unique(dl_names)))
@@ -1063,31 +1037,19 @@ vcov_conley_bam <- function(model,
     cat(sprintf("  Rows used by model: %d (of %d in data)\n", N, nrow(data)))
   }
 
-  # -------------------------------------------------------------------------
-  # (d) Compute raw residuals (y - mu_hat, correct for Poisson score)
-  # -------------------------------------------------------------------------
-  raw_resid <- residuals(model, type = "response") # length = N (fitted rows)
+  # Poisson score: raw residual y - mu_hat times the design row.
+  raw_resid <- residuals(model, type = "response") # length N (fitted rows)
+  S_mat <- X_dl * raw_resid                        # N x k
 
-  # -------------------------------------------------------------------------
-  # (e) Score matrix: S_mat = X_dl * raw_resid (N x k, row-wise multiply)
-  # -------------------------------------------------------------------------
-  S_mat <- X_dl * raw_resid # element-wise: each row scaled by its residual
-
-  # -------------------------------------------------------------------------
-  # (f) Compute Conley meat — aggregated by unique location
-  #
-  # Panel data has N observations but only M unique (lat, lon) locations
-  # (M << N, typically ~5000 municipalities observed over ~100+ months).
-  # Instead of the O(N²) pairwise approach, we:
-  #   1. Aggregate score vectors by unique location: S_loc[m,] = sum_{i in m} S_mat[i,]
-  #   2. Compute an M×M spatial kernel matrix
-  #   3. Accumulate meat as: M_meat = t(S_loc) %*% K_loc %*% S_loc
-  # This reduces the distance computation from O(N²) to O(M²).
-  # -------------------------------------------------------------------------
+  # Meat, aggregated by unique location. The panel has N observations but only
+  # M distinct (lat, lon) municipality centroids (M << N: ~5,000 municipalities
+  # over ~250 months), so summing scores within a location first turns the
+  # O(N^2) pairwise kernel into O(M^2):
+  #   S_loc[m, ] = sum_{i at m} S_mat[i, ]
+  #   M_meat     = t(S_loc) %*% K_loc %*% S_loc
   lat_vals <- data[[lat]][used_rows]
   lon_vals <- data[[lon]][used_rows]
 
-  # Create location key and find unique locations
   loc_key <- paste(lat_vals, lon_vals, sep = "_")
   ulocs <- unique(data.frame(
     lat = lat_vals, lon = lon_vals, key = loc_key,
@@ -1095,17 +1057,14 @@ vcov_conley_bam <- function(model,
   ))
   M <- nrow(ulocs)
 
-  # Map each observation to its unique location index
   loc_idx <- match(loc_key, ulocs$key)
 
-  # Aggregate scores by location: S_loc (M x k)
   S_loc <- matrix(0, M, k)
   for (m in seq_len(M)) {
     rows_m <- which(loc_idx == m)
     S_loc[m, ] <- colSums(S_mat[rows_m, , drop = FALSE])
   }
 
-  # Convert unique locations to radians
   lat_rad <- ulocs$lat * pi / 180
   lon_rad <- ulocs$lon * pi / 180
 
@@ -1124,8 +1083,8 @@ vcov_conley_bam <- function(model,
     ))
   }
 
-  # Compute M×M spatial kernel using vectorized haversine
-  # Process in chunks to avoid materializing huge intermediate matrices
+  # M x M uniform kernel via haversine distance, in chunks so no huge
+  # intermediate matrix is materialized.
   K_loc <- matrix(0, M, M)
   chunk_size <- min(2000, M)
   n_chunks <- ceiling(M / chunk_size)
@@ -1135,17 +1094,15 @@ vcov_conley_bam <- function(model,
     i_end <- min(ch * chunk_size, M)
     rows_i <- i_start:i_end
 
-    # Latitude pre-filter: max possible distance from lat difference alone
-    # 1 degree latitude ≈ 111 km, so if |dlat| > cutoff/111, skip
+    # Latitude pre-filter: 1 degree of latitude is about 111 km, so pairs
+    # with |dlat| > cutoff / 111 cannot be within the cutoff.
     lat_threshold <- cutoff / 111.0
 
     for (j in seq_len(M)) {
-      # Quick latitude pre-filter (vectorized over chunk)
       dlat_deg <- abs(ulocs$lat[rows_i] - ulocs$lat[j])
       candidates <- which(dlat_deg <= lat_threshold)
       if (length(candidates) == 0) next
 
-      # Haversine only for candidates
       ci <- rows_i[candidates]
       dlat <- lat_rad[j] - lat_rad[ci]
       dlon <- lon_rad[j] - lon_rad[ci]
@@ -1160,19 +1117,14 @@ vcov_conley_bam <- function(model,
     }
   }
 
-  # Force symmetry (should already be, but numerical safety)
-  K_loc <- pmax(K_loc, t(K_loc))
+  K_loc <- pmax(K_loc, t(K_loc))   # symmetrise (only the lower half is filled)
 
-  # Meat: t(S_loc) %*% K_loc %*% S_loc  (k×M %*% M×M %*% M×k = k×k)
-  M_meat <- t(S_loc) %*% K_loc %*% S_loc
+  M_meat <- t(S_loc) %*% K_loc %*% S_loc   # k x k
 
-  # -------------------------------------------------------------------------
-  # (g) Sandwich: V_conley = V_bread %*% M_meat %*% V_bread, force symmetry
-  # -------------------------------------------------------------------------
   V_conley <- V_bread %*% M_meat %*% V_bread
-  V_conley <- (V_conley + t(V_conley)) / 2 # force symmetry
+  V_conley <- (V_conley + t(V_conley)) / 2
 
-  # Enforce positive semi-definiteness by clamping negative eigenvalues
+  # Clamp negative eigenvalues so the result is positive semi-definite.
   eig <- eigen(V_conley, symmetric = TRUE)
   if (any(eig$values < 0)) {
     n_neg <- sum(eig$values < 0)
@@ -1183,15 +1135,12 @@ vcov_conley_bam <- function(model,
       ))
     }
     eig$values <- pmax(eig$values, 0)
-    # Use diag(..., nrow = k) so a length-1 eigenvalue vector produces a
-    # 1x1 matrix (default diag() interprets a length-1 numeric as a size).
+    # nrow = is needed so a single eigenvalue gives a 1x1 matrix rather than
+    # being read as a dimension.
     V_conley <- eig$vectors %*% diag(eig$values, nrow = length(eig$values)) %*% t(eig$vectors)
     V_conley <- (V_conley + t(V_conley)) / 2
   }
 
-  # -------------------------------------------------------------------------
-  # (h) Attach attributes
-  # -------------------------------------------------------------------------
   attr(V_conley, "vcov_type") <- sprintf("Conley spatial HAC (cutoff = %g km)", cutoff)
   attr(V_conley, "cutoff_km") <- cutoff
   attr(V_conley, "dl_names") <- dl_names
@@ -1204,9 +1153,6 @@ vcov_conley_bam <- function(model,
   rownames(V_conley) <- dl_names
   colnames(V_conley) <- dl_names
 
-  # -------------------------------------------------------------------------
-  # (i) Print SE comparison (Bayesian posterior vs Conley)
-  # -------------------------------------------------------------------------
   if (verbose) {
     se_bayesian <- sqrt(diag(vcov(model, unconditional = unconditional)[dl_names, dl_names, drop = FALSE]))
     se_conley <- sqrt(diag(V_conley))
@@ -1224,7 +1170,7 @@ vcov_conley_bam <- function(model,
       "    Ratio (Conley/Bayesian): range [%.2f, %.2f]\n",
       min(se_conley / se_bayesian), max(se_conley / se_bayesian)
     ))
-    cat("✓ Conley spatial HAC vcov computed\n\n")
+    cat("Conley spatial HAC vcov computed\n\n")
   }
 
   V_conley
@@ -1543,17 +1489,14 @@ extract_and_plot_climate_lag_response <- function(model,
     stop("Package 'patchwork' is required for combined climate lag-response plots.")
   }
 
-  # NOTE: We do NOT pass Conley HAC vcov here. The Conley vcov stored on the
-  # model is computed only for the pollutant (PM2.5/NO2) lag block and does
-  # not contain rows/columns for the climate cross-basis coefficients
-  # (temp_cb_b*, precip_cb_b*). For climate covariates (which are adjustment
-  # terms, not the exposure of interest), the model's default Bayesian
-  # posterior vcov is appropriate.
+  # The Conley vcov attached to the model covers only the pollutant lag block,
+  # with no rows or columns for temp_cb_b* / precip_cb_b*, so these curves use
+  # the model's Bayesian posterior. Climate here is an adjustment term, not
+  # the exposure of interest.
 
   # ---- Temperature lag-response ----
-  # Climate blocks may be either an unpenalized cross-basis (cb_names set,
-  # dl_prefix NULL) or a penalized P-spline (cb_names NULL, dl_prefix set,
-  # the latter created by create_penalized_lag_block()).
+  # A climate block is either an unpenalized cross-basis (cb_names set) or a
+  # penalized P-spline from create_penalized_lag_block() (dl_prefix set).
   lag_curve_temp <- extract_lag_response_bam(
     model         = model,
     lag_basis     = cb_temp$lag_basis,
@@ -1788,40 +1731,18 @@ create_run_output_dir <- function(base_dir,
 }
 
 
-#' Register automatic cleanup of a run directory on error.
+#' Delete a run directory that failed early.
 #'
-#' Call this right after \code{create_run_output_dir()} to ensure that
-#' the newly created run folder is deleted if the script errors out before
-#' finishing. On successful completion, call \code{cancel_run_cleanup()} to
-#' disarm it. Uses \code{reg.finalizer()} on a sentinel environment that
-#' fires when R's garbage collector runs — but the recommended pattern is
-#' the explicit \code{on.exit()} wrapper shown below.
+#' Called by the handler that \code{arm_run_cleanup()} registers, so a script
+#' that dies before producing anything does not leave an empty run folder
+#' behind. A directory with more than five files is kept: partial results are
+#' usually worth inspecting.
 #'
-#' Recommended usage pattern at the TOP of every analysis script, right
-#' after \code{create_run_output_dir()}:
-#' \preformatted{
-#'   run_dirs <- create_run_output_dir(...)
-#'   on.exit(cleanup_failed_run(run_dirs$run_dir), add = TRUE)
-#'
-#'   # ... analysis code ...
-#'
-#'   # At the very end, if everything succeeded:
-#'   on.exit(NULL)  # disarm the cleanup
-#' }
-#'
-#' @param run_dir Character path to the run directory to delete on error.
+#' @param run_dir Character path to the run directory.
 #' @param verbose Logical. Print a message when cleaning up.
 #' @export
 cleanup_failed_run <- function(run_dir, verbose = TRUE) {
-  # Only clean up if there was actually an error. Check sys.calls() for
-  # error-handling frames — if we're inside normal exit (successful
-  # completion forgot to call on.exit(NULL)), don't delete.
-  # The presence of on.exit(NULL) at the end of the script disarms this,
-  # so if we reach here it means the script errored.
   if (!is.null(run_dir) && dir.exists(run_dir)) {
-    # Check if any files beyond the initial README/subdirs were created.
-    # If the run produced substantial output, don't delete (partial results
-    # may be useful for debugging).
     files <- list.files(run_dir, recursive = TRUE, all.files = FALSE)
     n_files <- length(files)
     if (n_files > 5) {

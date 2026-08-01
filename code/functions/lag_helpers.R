@@ -8,26 +8,19 @@
 # ==============================================================================
 # Lag-matrix cache + builder
 # ------------------------------------------------------------------------------
-# Per-row reductions (rowSums for collapsed, rowMeans for mean, rowMaxs for max,
-# rowQuantiles for q90, etc.) share an N x max_lag shift matrix per
-# (source variable, direction). Building that matrix once and slicing it for
-# every metric is the speedup over the original
-# lapply(1:p, dplyr::lag) %>% cbind() %>% apply() pattern.
+# Every per-row reduction (rowSums for a collapsed lag, rowMeans for a mean,
+# rowMaxs for a max, a row quantile for q90) reads the same N x max_lag matrix
+# of shifted values for a given (variable, direction). It is built once and
+# sliced for each metric.
 #
-# Backend: flat shift on the underlying vector with vectorised NA-stamping at
-# group boundaries. Faster than data.table::shift(..., by = group_var) when
-# group_var has many levels (per-group dispatch overhead dominates there);
-# produces identical output.
+# The shift is done flat on the underlying vector, with NA stamped at group
+# boundaries. That is faster than data.table::shift(..., by = group_var) when
+# the grouping variable has thousands of levels, and gives identical output.
+# Note that the boundary rows hold NA, not values carried over from the
+# previous municipality.
 #
-# Correctness note: the original helpers asserted grouped_df status but called
-# dplyr::lag on an extracted vector — which ignores grouping and silently leaks
-# values across municipality boundaries. This builder inserts NA at boundaries
-# instead. The downstream model slices the first MAX_LAG rows per muni so the
-# fit is unchanged, but interim lag columns will now have NA at muni boundaries
-# rather than leaked values from the previous muni.
-#
-# Requires: data sorted so rows for the same group_var are contiguous
-# (arrange(code_municip, date_month) before calling).
+# Requires rows for the same group_var to be contiguous and in date order:
+# arrange(code_municip, date_month) before calling.
 # ==============================================================================
 
 .lag_matrix_cache <- new.env(parent = emptyenv())
@@ -204,65 +197,6 @@ create_individual_lags <- function(data, var_name, lag_months) {
 }
 
 # ------------------------------------------------------------------------------
-#' Create all exceedance lags for testing
-# ------------------------------------------------------------------------------
-#' This function creates lagged cumulative exposure variables that summarize
-#' how often air pollution exceeded a given threshold over a past time window.
-#' It answers questions like:
-#' “In the last 6 months, how many days did PM2.5 exceed 25 µg/m³?”
-#' Before this function runs, your data must already contain variables like:
-#' - days_above_15
-#' - days_above_25
-#' - days_above_35
-#'
-#' @param data Grouped data frame
-#' @param type Type of variable (default "PM2.5")
-#' @param var_name Name of variable with exceedance days
-#' @param thresholds Vector of PM2.5 thresholds
-#' @param lag_months Vector of lag periods
-#' @return Data frame with all exceedance lags
-# create_exceedance_lags <- function(data,
-#                                    type = "PM2.5",
-#                                    var_name = "days_above",
-#                                    thresholds = TEST_PM25_THRESHOLDS,
-#                                    lag_months = PM25_LAG_MONTHS) {
-#
-#   cat("Creating", type, "exceedance lags...\n")
-#
-#   for (threshold in thresholds) {
-#
-#     # Variable name in original data
-#     days_var <- paste0(var_name, threshold)
-#
-#     if (!days_var %in% names(data)) {
-#       warning("Variable ", days_var, " not found in data. Skipping.")
-#       next
-#     }
-#
-#     cat("  Threshold", threshold, "μg/m³:", lag_months, "months\n")
-#
-#     # Create lags with threshold in name
-#     for (lag_period in lag_months) {
-#       # Remove special characters from type variable
-#       type_clean <- tolower(gsub("[^A-Za-z0-9]", "", type))
-#
-#       new_var_name <- paste0(type_clean, "_exceed", threshold, "_lag", lag_period, "mo")
-#
-#       # Calculate rolling sum
-#       lag_values <- lapply(1:lag_period, function(i) {
-#         dplyr::lag(data[[days_var]], n = i)
-#       })
-#
-#       data[[new_var_name]] <- rowSums(do.call(cbind, lag_values), na.rm = FALSE)
-#     }
-#   }
-#
-#   cat("✓", type, "exceedance lags created\n\n")
-#
-#   return(data)
-# }
-
-# ------------------------------------------------------------------------------
 # Wrapper to add dose-response metrics (supports mean, max, and quantiles)
 # ------------------------------------------------------------------------------
 #'
@@ -433,7 +367,7 @@ apply_distributed_lag <- function(data, var, weights) {
 #' @param data Data frame with lags
 #' @param municip_id Sample municipality to check
 verify_lags <- function(data, municip_id = NULL) {
-  cat("\n🔍 Verifying lag creation...\n")
+  cat("\nVerifying lag creation...\n")
 
   # Select a municipality
   if (is.null(municip_id)) {
@@ -453,7 +387,7 @@ verify_lags <- function(data, municip_id = NULL) {
 
   # Manual check: calculate lag12 manually
   if ("pm25_exceed35_lag12mo" %in% names(municip_data)) {
-    cat("\n📊 Manual verification for lag 12:\n")
+    cat("\nManual verification for lag 12:\n")
 
     # For row 13, lag12 should equal sum of rows 1-12 of days_above_35
     if (nrow(municip_data) >= 13) {
@@ -464,9 +398,9 @@ verify_lags <- function(data, municip_id = NULL) {
       cat("  Row 13 computed lag12:", computed_lag, "\n")
 
       if (abs(manual_sum - computed_lag) < 0.001) {
-        cat("  ✓ Lag calculation CORRECT\n")
+        cat("  Lag calculation correct\n")
       } else {
-        cat("  ✗ Lag calculation INCORRECT - check grouping!\n")
+        cat("  Lag calculation INCORRECT - check grouping!\n")
       }
     }
   }

@@ -328,18 +328,11 @@ clean_panel_data <- function(data,
     first_date <- tapply(data[[date_var]], data[[muni_var]], min, na.rm = TRUE)
     first_date <- as.Date(first_date, origin = "1970-01-01")
 
-    # Require municipalities to have data by January of the analysis start year
-    # (allowing max_lag months before analysis_start_year for lead-in)
-    # The cutoff is: the municipality must have data starting at or before
-    # the earliest possible date that would allow a complete lag window
-    # by the analysis start
-    earliest_allowed <- as.Date(paste0(analysis_start_year - ceiling(max_lag / 12) - 1,
-                                       "-01-01"))
-
-    # More lenient: just require the muni to be present from the start of data
-    # i.e., first_date should be within the first 2 months of the dataset
+    # Require the municipality to be reporting from the start of the panel,
+    # with a two-month grace period. analysis_start_year is not used for the
+    # cutoff itself; it only labels the step.
     data_start <- min(data[[date_var]], na.rm = TRUE)
-    reporting_cutoff <- data_start + 62  # ~2 months grace period
+    reporting_cutoff <- data_start + 62
 
     keep_munis <- names(first_date[first_date <= reporting_cutoff])
     drop_munis <- setdiff(unique(data[[muni_var]]), keep_munis)

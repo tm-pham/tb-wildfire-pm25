@@ -8,8 +8,10 @@
 # Used for the urban land share row of Table 1; it is a descriptive covariate,
 # not an adjustment in the primary model.
 #
-# The source file is wide, with one column per land-use class and lag. Only the
-# contemporaneous urban share (Urban_Area_lag_0) is kept.
+# The source file is wide, with one column per land-use class and lag. All
+# Urban_Area columns are reshaped to long format here and the panel build
+# (08_build_analysis_panel.R) selects the contemporaneous one,
+# land_use_type == "Urban_Area_lag_0".
 #
 # Data source: MapBiomas Collection 10.
 #

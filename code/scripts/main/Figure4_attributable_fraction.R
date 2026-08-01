@@ -53,7 +53,7 @@ BIOME_COLORS <- c(BIOME_COLORS_6,
 )
 
 # ==============================================================================
-# 1. LOAD PAF RESULTS
+# 1. LOAD AF RESULTS
 # ==============================================================================
 
 paf_micro  <- readRDS(file.path(SPLINE_RUN_DIR, "results",
@@ -76,59 +76,9 @@ if (length(missing_groups) > 0) {
 # 2. GEOMETRIES (cached, with offline fallback)
 # ==============================================================================
 
-geobr_cache_dir <- file.path(DATA_PROCESSED, "georeference", "geobr_cache")
-dir.create(geobr_cache_dir, recursive = TRUE, showWarnings = FALSE)
-
-GEOBR_RELEASE_BASE <-
-    "https://github.com/ipeaGIT/geobr/releases/download/v1.7.0"
-
-cached_geobr_layer <- function(name, geobr_call, urls_fallback,
-                               max_retries = 3) {
-    cache_path <- file.path(geobr_cache_dir, paste0(name, ".rds"))
-    if (file.exists(cache_path)) {
-        message("geobr cache hit: ", basename(cache_path))
-        return(readRDS(cache_path))
-    }
-    out <- tryCatch(geobr_call(cache = TRUE), error = function(e) NULL)
-    if (is.null(out)) {
-        stale <- list.files(tempdir(), pattern = "\\.gpkg$", full.names = TRUE)
-        if (length(stale) > 0) unlink(stale, force = TRUE)
-        out <- tryCatch(geobr_call(cache = FALSE), error = function(e) NULL)
-    }
-    if (is.null(out)) {
-        message("geobr unreachable - falling back to GitHub release URLs.")
-        dest_dir <- file.path(tempdir(), paste0("geobr_fallback_", name))
-        dir.create(dest_dir, showWarnings = FALSE, recursive = TRUE)
-        dests <- file.path(dest_dir, basename(urls_fallback))
-        for (i in seq_along(urls_fallback)) {
-            ok <- FALSE
-            for (attempt in seq_len(max_retries)) {
-                ok <- tryCatch({
-                    curl::curl_download(urls_fallback[i],
-                        destfile = dests[i], quiet = TRUE, mode = "wb")
-                    file.exists(dests[i]) && file.info(dests[i])$size > 0
-                }, error = function(e) FALSE)
-                if (ok) break
-                Sys.sleep(1.5)
-            }
-            if (!ok) stop("Failed to download ", basename(urls_fallback[i]))
-        }
-        out <- if (length(dests) > 1) {
-            do.call(rbind, lapply(dests, sf::st_read, quiet = TRUE))
-        } else {
-            sf::st_read(dests, quiet = TRUE)
-        }
-    }
-    saveRDS(out, cache_path)
-    message("geobr cache written: ", cache_path)
-    out
-}
-
-state_codes_for_fallback <- c(11, 12, 13, 14, 15, 16, 17,
-                              21, 22, 23, 24, 25, 26, 27, 28, 29,
-                              31, 32, 33, 35,
-                              41, 42, 43,
-                              50, 51, 52, 53)
+# cached_geobr_layer(), GEOBR_RELEASE_BASE and GEOBR_STATE_CODES come from
+# code/functions/ and code/config/ via init.R: RDS cache first, then geobr,
+# then a direct download from the geobr GitHub release.
 
 micro_sf <- cached_geobr_layer(
     name = "micro_region_2010_simplified",
@@ -138,7 +88,7 @@ micro_sf <- cached_geobr_layer(
     },
     urls_fallback = paste0(
         GEOBR_RELEASE_BASE, "/",
-        state_codes_for_fallback, "micro_region_2010_simplified.gpkg")
+        GEOBR_STATE_CODES, "micro_region_2010_simplified.gpkg")
 )
 biomes_sf <- cached_geobr_layer(
     name = "biomes_2019_simplified",
