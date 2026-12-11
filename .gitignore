@@ -4,38 +4,36 @@
 .Ruserdata
 renv/library/
 renv/staging/
+.DS_Store
+*.log
 
-# Large or reproducible data products
+# Raw and derived data are not redistributed (see data/README.md).
 data/raw/**
 data/processed/**
 
-# Rendered outputs and model artifacts
-output/figures/**
-output/tables/**
-output/model_summaries/**
-
-# Local logs/caches
-*.log
+# Model objects and binary data never go into the repository.
 *.rds
 *.RDS
 *.parquet
 *.nc
 *.zip
 *.dbc
+*.dbf
 *.xls
 *.xlsx
-.DS_Store
+
+# Figures and tables rendered locally.
+output/**/*.png
+output/**/*.pdf
+output/**/*.docx
 
 # ---------------------------------------------------------------------------
 # Committed exceptions. These come last: for any path, the last matching
-# pattern wins, so these must follow the blanket *.rds rule above.
+# pattern wins, so these must follow the blanket rules above.
 # ---------------------------------------------------------------------------
 !data/README.md
 !data/raw/.gitkeep
 !data/processed/.gitkeep
-!output/figures/.gitkeep
-!output/tables/.gitkeep
-!output/model_summaries/.gitkeep
 
 # Small derived inputs, committed so Figure 1 runs from a clean clone.
 !data/processed/biomes/
@@ -45,12 +43,3 @@ output/model_summaries/**
 !data/processed/population_data/brazil_municip_population_2001_2025.rds
 !data/processed/TB_data/
 !data/processed/TB_data/Brazil_TB_diagnoses_state_monthly_2001_2024.rds
-
-# Saved model summaries read by the Figure 3 and Figure 4 scripts. Only the
-# small result objects are committed; the fitted model objects (3-7 GB per run)
-# are not.
-!output/model_summaries/*/
-!output/model_summaries/*/*/
-!output/model_summaries/*/*/README.txt
-!output/model_summaries/*/*/results/
-!output/model_summaries/*/*/results/*.rds
