@@ -1,0 +1,19 @@
+[03:56:06] Loading analysis data...
+[03:57:38] Applying clean_panel_data() — full sample restrictions (headline settings).
+[03:58:39] Dropped 15 of 5544 municipalities, 3,780 of 1,397,088 rows, 4,334 of 1,670,743 TB cases (0.26%)
+[03:58:47] 
+Building cross-basis blocks (PM2.5 penalized + temp/precip ns)...
+[03:58:49] Analytic sample: 1,260,576 of 1,393,308 rows (dropped 132,732 / 9.53%, lag warm-up + NA population)
+[03:58:49] Municipalities: 5529 | TB cases covered: 1,500,379
+[03:58:49] 
+Fitting migration sensitivity model (no_roraima)...
+[18:20:41]   fit done in 2301.9 min
+[18:34:50] 
+============================================================
+[18:34:50] Migration sensitivity PM2.5 effect (no_roraima)
+[18:34:50] ============================================================
+[18:34:50] PM2.5 avg monthly (per 14 days >25): +2.741% [+1.423, +4.075]   (Conley 95% CI)
+[18:34:50] Peak lag (point estimate): 11 months
+[18:34:50] PM2.5 cumulative (per 14 days >25): +91.345% [+40.378, +160.817]
+[18:34:50] 
+Generating plot...

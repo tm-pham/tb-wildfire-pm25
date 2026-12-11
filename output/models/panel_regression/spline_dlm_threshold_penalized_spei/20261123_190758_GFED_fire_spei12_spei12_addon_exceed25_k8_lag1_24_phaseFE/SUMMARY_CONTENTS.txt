@@ -1,0 +1,21 @@
+Public summary of run folder: 20261123_190758_GFED_fire_spei12_spei12_addon_exceed25_k8_lag1_24_phaseFE
+Fitted models (.rds, several GB) and large diagnostic objects are not included.
+Small .rds result objects were converted to CSV (see summarise_run.R in code/00_release/).
+
+Files:
+  log/spei12_sensitivity_run_20261123_190758.txt
+  README.txt
+  results/lag_response_pm25_spei12_addon_attributes.csv
+  results/lag_response_pm25_spei12_addon_coef_vcov.csv
+  results/lag_response_pm25_spei12_addon_cumulative.csv
+  results/lag_response_pm25_spei12_addon_lag_basis.csv
+  results/lag_response_pm25_spei12_addon.csv
+  results/lag_response_spei12_attributes.csv
+  results/lag_response_spei12_coef_vcov.csv
+  results/lag_response_spei12_cumulative.csv
+  results/lag_response_spei12_lag_basis.csv
+  results/lag_response_spei12.csv
+  results/pm25_effect_spei12_addon.csv
+
+Not exported:
+  (none)

@@ -1,0 +1,31 @@
+[23:18:18] Loading analysis panel...
+[23:19:55] Applying clean_panel_data() - full sample restrictions (headline spec).
+[23:21:02] Panel: 1397088 rows x 1051 cols | 5544 municipalities | 1,670,743 TB cases
+[23:21:04] Pandemic-phase levels: pre_pandemic, wave1_ancestral, wave2_gamma, wave3_omicron, post_acute
+[23:21:04] Real exposure lags: pm25_exceed25_dist_lag1mo ... pm25_exceed25_dist_lag24mo
+[23:21:04] Donor (placebo) lags: rnce_pm25_exceed25_dist_lag1mo ... rnce_pm25_exceed25_dist_lag24mo
+[23:21:04] 
+Building municipality centroids (EPSG:5880) and distance matrix...
+[23:21:17] Eligible donor pool: 5544 / 5544 munis (>= 90% coverage)
+[23:21:18] Random donor assignment (seed 5): 5544 pairs | distance mean 2136 km, min 1500 km, max 4135 km
+[23:21:19] 
+Attaching donor PM2.5 exceedance lag block (the substituted exposure)...
+[23:21:49] Rows with >=1 NA donor lag: 133056 / 1397088 (9.52%) - dropped by na.action at fit time
+[23:21:51] Real-vs-donor raw correlation: mean |r| = 0.036, max |r| = 0.038 (per lag)
+[23:21:51] 
+============================================================
+[23:21:51] Fitting penalized DLM on the DONOR exposure (placebo)...
+[23:21:51] Engine: bam(fREML), no discrete | this is the slow step (~6-7 h).
+[23:21:51] ============================================================
+[18:46:03] Model fitted in 2592.2 minutes | n = 1,263,996 | edf = 0.0
+[18:46:03] PLACEBO (donor) cumulative (per 14 days >25): 4.396% [-9.831, 20.868]
+[18:46:03] 
+Securing scientific outputs before post-processing...
+[18:46:23] [OK] Model + curve saved; cleanup DISARMED. Remaining steps are best-effort.
+[18:46:23] Generating diagnostics and lag-response plots (best-effort)...
+[18:49:30]   (no headline curve supplied -- plotting placebo only)
+[18:49:32] 
+============================================================
+[18:49:32] SUMMARY - placebo cumulative effect (per 14 days >25)
+[18:49:32] ============================================================
+[18:49:32] [OK] Placebo (donor) effect is NULL - consistent with a local, causal interpretation.

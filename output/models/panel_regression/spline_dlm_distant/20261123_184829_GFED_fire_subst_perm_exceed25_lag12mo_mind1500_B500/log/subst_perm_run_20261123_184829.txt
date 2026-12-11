@@ -1,0 +1,24 @@
+[18:48:29] Loading panel data...
+[18:49:59] Applying clean_panel_data() - full sample restrictions.
+[18:51:00] Cleaned panel: 1397088 rows, 5544 municipalities
+[18:51:00] Pruned panel columns 1051 -> 21 (kept all 5544 munis / 1397088 rows)
+[18:51:00] Building centroid sf object (EPSG:5880)...
+[18:51:01]   5544 centroids
+[18:51:01] 
+Fitting REFERENCE model (real exposure alone)...
+[18:51:56] Reference real-exposure beta: 0.00153  SE = 0.00066   95% CI [0.00024, 0.00281]   n = 1295382
+[18:51:56] 
+Running 500 placebo permutation draws (donor substituted)...
+[03:09:25] 
+============================================================
+[03:09:25] PLACEBO PERMUTATION RESULT
+[03:09:25] ============================================================
+[03:09:25] Converged placebo draws : 500 / 500
+[03:09:25] Real-exposure effect    : +2.163% (beta +0.00153)  (per 14 days >25)
+[03:09:25] Placebo mean / median   : +0.212% / +0.224%
+[03:09:25] Placebo 95% range       : [-0.811%, +1.253%]
+[03:09:25] Permutation p (two-sided, |placebo| >= |real|) = 0.0000
+[03:09:25] Permutation p (one-sided, placebo >= real)     = 0.0000
+[03:09:25] Mean donor distance     : 2140 km (floor 1500 km)
+[03:09:25] Mean real-donor cor     : -0.0053
+[03:09:25] [OK] Real effect is extreme vs the placebo null (two-sided p<0.05).

@@ -1,0 +1,45 @@
+Public summary of run folder: 20261123_181524_GFED_fire_age_interaction_microregion_microregion_age_interact_exceed25_penalized_k8_lag1_24_phaseFE
+Fitted models (.rds, several GB) and large diagnostic objects are not included.
+Small .rds result objects were converted to CSV (see summarise_run.R in code/00_release/).
+
+Files:
+  log/age_interaction_microregion_run_20261123_181524.txt
+  README.txt
+  results/cumulative_effects.csv
+  results/fit_metadata_B_pm.csv
+  results/fit_metadata_conley_vcovs_pm25.csv
+  results/fit_metadata_GROUP_COLORS.csv
+  results/fit_metadata_GROUP_LABELS.csv
+  results/fit_metadata_GROUP_LEVELS.csv
+  results/fit_metadata_lags.csv
+  results/fit_metadata_region_clean.csv
+  results/fit_metadata_values.csv
+  results/interaction_test_pm25.csv
+  results/lag_response_pm25_elderly_60_plus_attributes.csv
+  results/lag_response_pm25_elderly_60_plus_coef_vcov.csv
+  results/lag_response_pm25_elderly_60_plus_cumulative.csv
+  results/lag_response_pm25_elderly_60_plus_lag_basis.csv
+  results/lag_response_pm25_elderly_60_plus.csv
+  results/lag_response_pm25_pediatric_0_14_attributes.csv
+  results/lag_response_pm25_pediatric_0_14_coef_vcov.csv
+  results/lag_response_pm25_pediatric_0_14_cumulative.csv
+  results/lag_response_pm25_pediatric_0_14_lag_basis.csv
+  results/lag_response_pm25_pediatric_0_14.csv
+  results/lag_response_pm25_working_age_15_59_attributes.csv
+  results/lag_response_pm25_working_age_15_59_coef_vcov.csv
+  results/lag_response_pm25_working_age_15_59_cumulative.csv
+  results/lag_response_pm25_working_age_15_59_lag_basis.csv
+  results/lag_response_pm25_working_age_15_59.csv
+  results/lag_response_precip_interaction_attributes.csv
+  results/lag_response_precip_interaction_coef_vcov.csv
+  results/lag_response_precip_interaction_cumulative.csv
+  results/lag_response_precip_interaction_lag_basis.csv
+  results/lag_response_precip_interaction.csv
+  results/lag_response_temp_interaction_attributes.csv
+  results/lag_response_temp_interaction_coef_vcov.csv
+  results/lag_response_temp_interaction_cumulative.csv
+  results/lag_response_temp_interaction_lag_basis.csv
+  results/lag_response_temp_interaction.csv
+
+Not exported:
+  (none)

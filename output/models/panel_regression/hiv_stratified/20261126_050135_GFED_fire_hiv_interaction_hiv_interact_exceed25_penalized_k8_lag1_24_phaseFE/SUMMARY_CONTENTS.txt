@@ -1,0 +1,29 @@
+Public summary of run folder: 20261126_050135_GFED_fire_hiv_interaction_hiv_interact_exceed25_penalized_k8_lag1_24_phaseFE
+Fitted models (.rds, several GB) and large diagnostic objects are not included.
+Small .rds result objects were converted to CSV (see summarise_run.R in code/00_release/).
+
+Files:
+  log/hiv_interaction_run_20261126_050135.txt
+  README.txt
+  results/cumulative_effects.csv
+  results/fit_metadata_B_pm.csv
+  results/fit_metadata_GROUP_COLORS.csv
+  results/fit_metadata_GROUP_LABELS.csv
+  results/fit_metadata_GROUP_LEVELS.csv
+  results/fit_metadata_lags.csv
+  results/fit_metadata_region_clean.csv
+  results/fit_metadata_values.csv
+  results/interaction_test_pm25.csv
+  results/lag_response_pm25_hiv_neg_attributes.csv
+  results/lag_response_pm25_hiv_neg_coef_vcov.csv
+  results/lag_response_pm25_hiv_neg_cumulative.csv
+  results/lag_response_pm25_hiv_neg_lag_basis.csv
+  results/lag_response_pm25_hiv_neg.csv
+  results/lag_response_pm25_hiv_pos_attributes.csv
+  results/lag_response_pm25_hiv_pos_coef_vcov.csv
+  results/lag_response_pm25_hiv_pos_cumulative.csv
+  results/lag_response_pm25_hiv_pos_lag_basis.csv
+  results/lag_response_pm25_hiv_pos.csv
+
+Not exported:
+  (none)

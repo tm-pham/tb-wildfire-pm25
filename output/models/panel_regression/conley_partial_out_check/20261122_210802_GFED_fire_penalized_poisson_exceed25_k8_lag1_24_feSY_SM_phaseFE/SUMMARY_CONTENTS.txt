@@ -1,0 +1,21 @@
+Public summary of run folder: 20261122_210802_GFED_fire_penalized_poisson_exceed25_k8_lag1_24_feSY_SM_phaseFE
+Fitted models (.rds, several GB) and large diagnostic objects are not included.
+Small .rds result objects were converted to CSV (see summarise_run.R in code/00_release/).
+
+Files:
+  scpc/scpc_avg_effect.csv
+  scpc/scpc_influence_loc.csv
+  scpc/scpc_influence_phi.csv
+  scpc/scpc_influence_values.csv
+  scpc/scpc_rho0.01_result.csv
+  scpc/scpc_rho0.01_setup_q_table.csv
+  scpc/scpc_rho0.01_values.csv
+  scpc/scpc_rho0.01_W_cond.csv
+  scpc/scpc_rho0.03_result.csv
+  scpc/scpc_rho0.03_setup_q_table.csv
+  scpc/scpc_rho0.03_values.csv
+  scpc/scpc_rho0.03_W_cond.csv
+  scpc/sim_real_design_coverage.csv
+
+Not exported:
+  scpc/scpc_design.rds (large .rds (diagnostics or model frame))

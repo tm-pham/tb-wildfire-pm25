@@ -1,0 +1,22 @@
+Public summary of run folder: 20261123_182853_GFED_fire_humidity_rh_addon_exceed25_k8_lag1_24_phaseFE
+Fitted models (.rds, several GB) and large diagnostic objects are not included.
+Small .rds result objects were converted to CSV (see summarise_run.R in code/00_release/).
+
+Files:
+  log/humidity_sensitivity_run_20261123_182853.txt
+  README.txt
+  results/lag_response_pm25_rh_addon_attributes.csv
+  results/lag_response_pm25_rh_addon_coef_vcov.csv
+  results/lag_response_pm25_rh_addon_cumulative.csv
+  results/lag_response_pm25_rh_addon_lag_basis.csv
+  results/lag_response_pm25_rh_addon.csv
+  results/lag_response_rh_attributes.csv
+  results/lag_response_rh_coef_vcov.csv
+  results/lag_response_rh_cumulative.csv
+  results/lag_response_rh_lag_basis.csv
+  results/lag_response_rh.csv
+  results/pm25_effect_rh_addon.csv
+  results/rh_climate_collinearity.csv
+
+Not exported:
+  (none)

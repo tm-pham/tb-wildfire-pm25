@@ -1,0 +1,31 @@
+[09:39:01] Loading analysis panel...
+[09:40:34] Applying clean_panel_data() - full sample restrictions (headline spec).
+[09:41:36] Panel: 1397088 rows x 1051 cols | 5544 municipalities | 1,670,743 TB cases
+[09:41:38] Pandemic-phase levels: pre_pandemic, wave1_ancestral, wave2_gamma, wave3_omicron, post_acute
+[09:41:38] Real exposure lags: pm25_exceed25_dist_lag1mo ... pm25_exceed25_dist_lag24mo
+[09:41:38] Donor (placebo) lags: rnce_pm25_exceed25_dist_lag1mo ... rnce_pm25_exceed25_dist_lag24mo
+[09:41:38] 
+Building municipality centroids (EPSG:5880) and distance matrix...
+[09:41:50] Eligible donor pool: 5544 / 5544 munis (>= 90% coverage)
+[09:41:51] Random donor assignment (seed 24): 5544 pairs | distance mean 2143 km, min 1500 km, max 4000 km
+[09:41:51] 
+Attaching donor PM2.5 exceedance lag block (the substituted exposure)...
+[09:42:19] Rows with >=1 NA donor lag: 133056 / 1397088 (9.52%) - dropped by na.action at fit time
+[09:42:21] Real-vs-donor raw correlation: mean |r| = 0.045, max |r| = 0.047 (per lag)
+[09:42:21] 
+============================================================
+[09:42:21] Fitting penalized DLM on the DONOR exposure (placebo)...
+[09:42:21] Engine: bam(fREML), no discrete | this is the slow step (~6-7 h).
+[09:42:21] ============================================================
+[00:01:47] Model fitted in 2285.2 minutes | n = 1,263,996 | edf = 0.0
+[00:01:47] PLACEBO (donor) cumulative (per 14 days >25): -7.450% [-21.862, 9.620]
+[00:01:47] 
+Securing scientific outputs before post-processing...
+[00:02:07] [OK] Model + curve saved; cleanup DISARMED. Remaining steps are best-effort.
+[00:02:07] Generating diagnostics and lag-response plots (best-effort)...
+[00:05:30]   (no headline curve supplied -- plotting placebo only)
+[00:05:32] 
+============================================================
+[00:05:32] SUMMARY - placebo cumulative effect (per 14 days >25)
+[00:05:32] ============================================================
+[00:05:32] [OK] Placebo (donor) effect is NULL - consistent with a local, causal interpretation.

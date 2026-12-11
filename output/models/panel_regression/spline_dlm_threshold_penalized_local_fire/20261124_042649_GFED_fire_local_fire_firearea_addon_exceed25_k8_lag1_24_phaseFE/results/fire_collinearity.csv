@@ -1,0 +1,5 @@
+"window","pair","pearson_r"
+"lag 1","fire vs PM2.5 exceedance",0.201910891589757
+"1-24 mo mean","fire vs PM2.5 exceedance",0.19519591686057
+"lag 1","fire vs precipitation",-0.143212267749172
+"1-24 mo mean","fire vs temperature",0.233773346332175

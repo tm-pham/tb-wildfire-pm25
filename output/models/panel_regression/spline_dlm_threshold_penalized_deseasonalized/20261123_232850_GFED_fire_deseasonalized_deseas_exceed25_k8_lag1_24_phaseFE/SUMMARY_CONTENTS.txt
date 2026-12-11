@@ -1,0 +1,16 @@
+Public summary of run folder: 20261123_232850_GFED_fire_deseasonalized_deseas_exceed25_k8_lag1_24_phaseFE
+Fitted models (.rds, several GB) and large diagnostic objects are not included.
+Small .rds result objects were converted to CSV (see summarise_run.R in code/00_release/).
+
+Files:
+  log/deseasonalized_run_20261123_232850.txt
+  README.txt
+  results/lag_response_pm25_deseasonalized_attributes.csv
+  results/lag_response_pm25_deseasonalized_coef_vcov.csv
+  results/lag_response_pm25_deseasonalized_cumulative.csv
+  results/lag_response_pm25_deseasonalized_lag_basis.csv
+  results/lag_response_pm25_deseasonalized.csv
+  results/pm25_effect_deseasonalized.csv
+
+Not exported:
+  (none)

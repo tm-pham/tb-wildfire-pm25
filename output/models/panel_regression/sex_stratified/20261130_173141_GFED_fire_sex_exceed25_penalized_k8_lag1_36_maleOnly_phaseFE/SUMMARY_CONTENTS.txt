@@ -1,0 +1,31 @@
+Public summary of run folder: 20261130_173141_GFED_fire_sex_exceed25_penalized_k8_lag1_36_maleOnly_phaseFE
+Fitted models (.rds, several GB) and large diagnostic objects are not included.
+Small .rds result objects were converted to CSV (see summarise_run.R in code/00_release/).
+
+Files:
+  log/sex_stratified_run_20261130_173141.txt
+  README.txt
+  results/cumulative_effects_by_sex.csv
+  results/lag_response_all_sex_attributes.csv
+  results/lag_response_all_sex_coef_vcov.csv
+  results/lag_response_all_sex_cumulative.csv
+  results/lag_response_all_sex_lag_basis.csv
+  results/lag_response_all_sex.csv
+  results/lag_response_male_attributes.csv
+  results/lag_response_male_coef_vcov.csv
+  results/lag_response_male_cumulative.csv
+  results/lag_response_male_lag_basis.csv
+  results/lag_response_male.csv
+  results/lag_response_precip_male_attributes.csv
+  results/lag_response_precip_male_coef_vcov.csv
+  results/lag_response_precip_male_cumulative.csv
+  results/lag_response_precip_male_lag_basis.csv
+  results/lag_response_precip_male.csv
+  results/lag_response_temp_male_attributes.csv
+  results/lag_response_temp_male_coef_vcov.csv
+  results/lag_response_temp_male_cumulative.csv
+  results/lag_response_temp_male_lag_basis.csv
+  results/lag_response_temp_male.csv
+
+Not exported:
+  (none)

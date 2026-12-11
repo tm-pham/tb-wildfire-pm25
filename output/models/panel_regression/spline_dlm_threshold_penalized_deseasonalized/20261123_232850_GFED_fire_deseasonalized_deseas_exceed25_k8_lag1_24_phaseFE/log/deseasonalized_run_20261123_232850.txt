@@ -1,0 +1,21 @@
+[23:28:50] Loading analysis data...
+[23:30:31] Lag-1 check passed: dist_lag1mo == previous month's days_above_25 (1,392,297 rows)
+[23:30:31] Applying clean_panel_data() — full sample restrictions (headline settings).
+[23:33:02] Exposure SD across lag columns: raw 1.669, anomaly 1.210 (53% of raw variance retained)
+[23:33:02] Corr(raw lag12, anomaly lag12) = 0.745
+[23:33:08] 
+Building cross-basis blocks (PM2.5 anomaly penalized + temp/precip ns)...
+[23:33:10] Analytic sample: 1,263,996 of 1,397,088 rows (dropped 133,092 / 9.53%, lag warm-up + NA population)
+[23:33:10] Municipalities: 5544 | TB cases covered: 1,504,346
+[23:33:10] 
+Fitting de-seasonalised exposure model...
+[12:03:59]   fit done in 2190.8 min
+[12:18:18] 
+============================================================
+[12:18:18] De-seasonalised PM2.5 exposure effect
+[12:18:18] ============================================================
+[12:18:18] PM2.5 cumulative (per 14 days >25): +91.199% [+39.884, +161.339]   (Conley 95% CI)
+[12:18:18] PM2.5 avg monthly (per 14 days >25): +2.737% [+1.408, +4.084]
+[12:18:18] Peak lag of point estimate: 11 months
+[12:18:18] 
+Generating plots...

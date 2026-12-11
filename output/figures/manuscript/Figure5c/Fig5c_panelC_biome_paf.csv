@@ -1,0 +1,5 @@
+"group","n_obs","total_cases_observed","total_cases_exposed","paf","paf_lo","paf_hi","paf_lo_inner","paf_hi_inner","paf_exposed","paf_exposed_lo","paf_exposed_hi","paf_exposed_lo_inner","paf_exposed_hi_inner","significant","counterfactual","cf_type","ci_level","ci_level_inner"
+"Amazônia",114456,195932,65066,2.16,1.73,2.56,1.88,2.43,6.51,5.22,7.72,5.67,7.31,TRUE,0,"cap",0.95,0.8
+"Cerrado + Caatinga",491076,274538,57846,0.19,-0.02,0.41,0.04,0.33,0.9,-0.11,1.94,0.21,1.56,FALSE,0,"cap",0.95,0.8
+"Mata Atlântica + Pampa",656412,1030094,197458,-0.08,-0.16,0.01,-0.13,-0.02,-0.41,-0.85,0.04,-0.7,-0.13,FALSE,0,"cap",0.95,0.8
+"Pantanal",2052,3782,3636,11.78,8.24,15.02,9.53,13.9,12.25,8.57,15.63,9.92,14.46,TRUE,0,"cap",0.95,0.8

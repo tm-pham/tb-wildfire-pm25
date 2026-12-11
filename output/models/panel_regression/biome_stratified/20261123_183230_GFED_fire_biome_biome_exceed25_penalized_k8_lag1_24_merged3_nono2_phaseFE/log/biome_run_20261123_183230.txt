@@ -1,0 +1,145 @@
+[18:32:30] Loading analysis data...
+[18:34:02] Applying clean_panel_data() - full sample restrictions.
+[18:34:58] Data: 1397088 rows x 1051 cols
+[18:34:58] Municipalities: 5544
+[18:35:01] Pandemic phase levels: pre_pandemic, wave1_ancestral, wave2_gamma, wave3_omicron, post_acute (n per level: 1142064, 44352, 66528, 33264, 110880)
+[18:35:01] Pandemic adjustment: FACTOR (state_pandemic_phase fixed effects)
+[18:35:01] FE levels -- municipality: 5544 | state-year: 567 | state-month: 324
+[18:35:01] 
+--- Mapping municipalities to biomes ---
+[18:35:21]   Merging biomes: 6 original -> 3 groups
+[18:35:21]     Pantanal -> Pantanal
+[18:35:21]     Cerrado -> Cerrado + Caatinga
+[18:35:21]     Caatinga -> Cerrado + Caatinga
+[18:35:21]     Pampa -> Mata Atlântica + Pampa
+[18:35:21]     Mata Atlântica -> Mata Atlântica + Pampa
+[18:35:21]   Amazônia: 126,504 obs, 502 municipalities, pop=5,072,455,716, cases=214,365
+[18:35:21]   Cerrado + Caatinga: 542,808 obs, 2154 municipalities, pop=14,085,494,088, cases=306,033
+[18:35:21]   Mata Atlântica + Pampa: 725,508 obs, 2879 municipalities, pop=30,757,741,428, cases=1,146,135
+[18:35:21]   Pantanal: 2,268 obs, 9 municipalities, pop=89,661,576, cases=4,210
+[18:35:21] 
+Urban x pandemic interaction: DISABLED (INCLUDE_URBAN_PANDEMIC_INTERACTION = FALSE)
+[18:35:21] Config: threshold=25, max_lag=24, min_lag=1, penalized_k8, scale_per=14
+[18:35:21] 
+--- Building interaction lag blocks ---
+[18:35:21]   Basis mode: PENALIZED P-spline (k=8)
+[18:35:21]   PM2.5 basis: 24 lags x 8 basis functions
+[18:35:21]   NO2 basis:   SKIPPED (INCLUDE_NO2 = FALSE)
+[18:35:22]   Created dl_pm_amaz_nia
+[18:35:22]   Created dl_pm_cerrado_caatinga
+[18:35:22]   Created dl_pm_mata_atl_ntica_pampa
+[18:35:22]   Created dl_pm_pantanal
+[18:35:22]   Total penalized blocks: 4
+[18:35:22] 
+--- Building climate cross-bases ---
+[18:35:23] 
+============================================================
+[18:35:23] FITTING INTERACTION MODEL: PM2.5 x biome (no NO2) (penalized)
+[18:35:23] ============================================================
+[18:35:23]   Penalized blocks: 4 (dl_pm_amaz_nia, dl_pm_cerrado_caatinga, dl_pm_mata_atl_ntica_pampa, dl_pm_pantanal)
+[18:35:23] 
+Fitting bam(fREML, discrete = TRUE) model...
+[17:21:11] Model fitted in 2805.8 minutes
+[17:21:11]   AIC: 1755967.1 | Deviance explained: 89.6%
+[17:21:52] Parametric FE rank (effective vs nominal):
+[17:21:52]   FE rank -- code_municip           : nominal levels=5544, columns in design=5543, non-NA coefs=5543
+[17:21:52]   FE rank -- state_year             : nominal levels=567, columns in design=512, non-NA coefs=512
+[17:21:52]   FE rank -- state_month            : nominal levels=324, columns in design=323, non-NA coefs=323
+[17:21:52]   Total coefs in model: 6555 | non-NA: 6555 | dropped (NA, aliased): 0
+[17:21:52] 
+--- Computing JOINT Conley spatial HAC vcov: PM2.5 across biomes (bread = Vp conditional) ---
+[18:24:25]   PM2.5 joint Conley — mean |V| per block (diagonal vs cross-biome):
+[18:24:25]     Amazônia              diag=3.426e-07  off=1.093e-07  ratio=0.319
+[18:24:25]     Cerrado + Caatinga     diag=1.063e-06  off=2.772e-07  ratio=0.261
+[18:24:25]     Mata Atlântica + Pampa diag=1.126e-05  off=2.778e-07  ratio=0.025
+[18:24:25]     Pantanal               diag=3.644e-07  off=2.469e-07  ratio=0.678
+[18:24:25] 
+--- Extracting lag-response curves ---
+[18:24:26]   Amazônia -- PM2.5 cumulative (per 14 days >25): 109.913% [51.056, 191.703]
+[18:24:26]   Amazônia -- edf: PM2.5=2.8/8
+[18:24:26]   Cerrado + Caatinga -- PM2.5 cumulative (per 14 days >25): 24.254% [-33.173, 131.030]
+[18:24:26]   Cerrado + Caatinga -- edf: PM2.5=3.0/8
+[18:24:26]   Mata Atlântica + Pampa -- PM2.5 cumulative (per 14 days >25): -39.764% [-92.169, 363.359]
+[18:24:26]   Mata Atlântica + Pampa -- edf: PM2.5=2.4/8
+[18:24:26]   Pantanal -- PM2.5 cumulative (per 14 days >25): 205.666% [115.748, 333.060]
+[18:24:26]   Pantanal -- edf: PM2.5=3.3/8
+[18:24:49] 
+--- Cumulative effects summary ---
+[18:24:49] 
+--- Omnibus interaction test: PM2.5 effect heterogeneity across biomes ---
+[18:24:49]   Inference: V_full[cb_block] replaced with JOINT Conley HAC (32 x 32, cutoff 300 km)
+[18:24:49]   Omnibus Wald chi2(3) = 14.214 | p = 0.0026
+[18:24:49]   Cochran Q(3) = 8.266 | p = 0.0408
+[18:24:49]   tau^2 (DL, log-RR^2 per day) = 0.0005622 | tau (log-RR per 14 days) = 0.332 | I^2 = 63.7%
+[18:24:49]   => Significant heterogeneity in cumulative PM2.5 effect across biomes
+[18:24:49]   Amazônia: cumulative 109.913% per 14 high-exposure days
+[18:24:49]   Cerrado + Caatinga: cumulative 24.254% per 14 high-exposure days
+[18:24:49]   Mata Atlântica + Pampa: cumulative -39.764% per 14 high-exposure days
+[18:24:49]   Pantanal: cumulative 205.666% per 14 high-exposure days
+[18:24:49] 
+--- Model diagnostics ---
+[18:24:49] 
+Model -- AIC: 1755967.1 | Deviance explained: 89.6% | Elapsed: 2805.8 min
+[18:25:19] 
+PM2.5 lag-specific effects (Amazônia):
+[18:25:19] 
+PM2.5 lag-specific effects (Cerrado + Caatinga):
+[18:25:19] 
+PM2.5 lag-specific effects (Mata Atlântica + Pampa):
+[18:25:19] 
+PM2.5 lag-specific effects (Pantanal):
+[18:25:19] 
+Run completed: 2026-11-25 18:25:19
+
+============================================================
+SUMMARY
+============================================================
+
+--- USER CONFIGURATION ---
+  PM2.5 source:          GFED_fire
+  Pollutant:             PM2.5
+  PM2.5 threshold:       25
+  Include NO2:           NO
+  NO2 threshold:         n/a (NO2 excluded)
+  Lag range:             1-24 months
+  Basis mode:            Penalized P-spline, k=8
+  Scale per:             14 high-exposure days
+  Threads:               1
+  Conley cutoff:         300 km
+  Posterior vcov bread:  Vp (conditional)
+  Population weights:    NO
+  Pandemic phase:        YES
+  Urban x pandemic FE:   NO (pandemic_phase as scalar covariate only)
+  Additional covariates: prop_geneXpert, state_pandemic_phase
+
+--- BIOME DISTRIBUTION ---
+  Biomes: Amazônia, Cerrado + Caatinga, Mata Atlântica + Pampa, Pantanal
+  Amazônia: 502 municipalities, 126,504 obs, pop=5,072,455,716
+  Cerrado + Caatinga: 2154 municipalities, 542,808 obs, pop=14,085,494,088
+  Mata Atlântica + Pampa: 2879 municipalities, 725,508 obs, pop=30,757,741,428
+  Pantanal: 9 municipalities, 2,268 obs, pop=89,661,576
+
+--- MODEL RESULTS ---
+  Model type: Biome interaction (6 biomes)
+  AIC: 1755967.1 | Deviance explained: 89.6%
+  Omnibus interaction test: chi2(3)=14.214, p=0.0026
+
+  Amazônia / PM2.5: 109.913% [51.056, 191.703] | n=126,504 | municip=502
+  Cerrado + Caatinga / PM2.5: 24.254% [-33.173, 131.030] | n=542,808 | municip=2154
+  Mata Atlântica + Pampa / PM2.5: -39.764% [-92.169, 363.359] | n=725,508 | municip=2879
+  Pantanal / PM2.5: 205.666% [115.748, 333.060] | n=2,268 | municip=9
+
+Files saved:
+  models/interaction_model.rds
+  plots/lag_response_climate_interaction.pdf
+  README.txt
+  results/biome_distribution.rds
+  results/cumulative_effects.rds
+  results/fit_metadata.rds
+  results/interaction_test_pm25.rds
+  results/lag_response_pm25_amaz_nia.rds
+  results/lag_response_pm25_cerrado_caatinga.rds
+  results/lag_response_pm25_mata_atl_ntica_pampa.rds
+  results/lag_response_pm25_pantanal.rds
+  results/lag_response_precip_interaction.rds
+  results/lag_response_temp_interaction.rds

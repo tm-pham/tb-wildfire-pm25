@@ -1,0 +1,2 @@
+"test","reference_group","df","chi2_stat","p_value","vcov"
+"omnibus_chi2","HIV+ (positive)",1,5.67520642716278,0.0172063151438679,"Conley HAC (cutoff = 300 km)"

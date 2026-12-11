@@ -1,0 +1,20 @@
+[19:07:58] Loading analysis data...
+[19:09:31] Applying clean_panel_data() — full sample restrictions (headline settings).
+[19:10:39] Joined SPEI-12 lags: +24 columns, rows unchanged (1,397,088)
+[19:10:42] 
+Building cross-basis blocks (PM2.5 penalized + temp/precip/SPEI-12 ns)...
+[19:10:53] Analytic sample: 1,263,768 of 1,397,088 rows (dropped 133,320 / 9.54%, mostly coastal SPEI NA)
+[19:10:53] Municipalities: 5543 | TB cases covered: 1,504,306
+[19:10:53] 
+Fitting SPEI-12 add-on model...
+[18:02:28]   fit done in 2811.6 min
+[18:30:08] 
+============================================================
+[18:30:08] SPEI-12 drought-adjusted PM2.5 effect
+[18:30:08] ============================================================
+[18:30:08] PM2.5 cumulative (per 14 days >25): +84.065% [+37.437, +146.512]   (Conley 95% CI)
+[18:30:08] PM2.5 avg monthly (per 14 days >25): +2.575% [+1.334, +3.831]
+[18:30:08] SPEI-12 cumulative (per +1 SPEI, wetter): +3.621% [+2.976, +4.270]
+[18:30:08] Compare the PM2.5 lag-response to the main-analysis Stage B output separately.
+[18:30:08] 
+Generating plots...

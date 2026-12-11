@@ -1,0 +1,31 @@
+[00:27:49] Loading analysis panel...
+[00:29:16] Applying clean_panel_data() - full sample restrictions (headline spec).
+[00:30:19] Panel: 1397088 rows x 1051 cols | 5544 municipalities | 1,670,743 TB cases
+[00:30:21] Pandemic-phase levels: pre_pandemic, wave1_ancestral, wave2_gamma, wave3_omicron, post_acute
+[00:30:21] Real exposure lags: pm25_exceed25_dist_lag1mo ... pm25_exceed25_dist_lag24mo
+[00:30:21] Donor (placebo) lags: rnce_pm25_exceed25_dist_lag1mo ... rnce_pm25_exceed25_dist_lag24mo
+[00:30:21] 
+Building municipality centroids (EPSG:5880) and distance matrix...
+[00:30:33] Eligible donor pool: 5544 / 5544 munis (>= 90% coverage)
+[00:30:35] Random donor assignment (seed 13): 5544 pairs | distance mean 2141 km, min 1500 km, max 4011 km
+[00:30:35] 
+Attaching donor PM2.5 exceedance lag block (the substituted exposure)...
+[00:31:14] Rows with >=1 NA donor lag: 133056 / 1397088 (9.52%) - dropped by na.action at fit time
+[00:31:15] Real-vs-donor raw correlation: mean |r| = 0.040, max |r| = 0.042 (per lag)
+[00:31:15] 
+============================================================
+[00:31:15] Fitting penalized DLM on the DONOR exposure (placebo)...
+[00:31:15] Engine: bam(fREML), no discrete | this is the slow step (~6-7 h).
+[00:31:15] ============================================================
+[02:59:13] Model fitted in 3015.0 minutes | n = 1,263,996 | edf = 0.0
+[02:59:13] PLACEBO (donor) cumulative (per 14 days >25): 9.199% [2.701, 16.107]
+[02:59:13] 
+Securing scientific outputs before post-processing...
+[02:59:33] [OK] Model + curve saved; cleanup DISARMED. Remaining steps are best-effort.
+[02:59:33] Generating diagnostics and lag-response plots (best-effort)...
+[03:02:51]   (no headline curve supplied -- plotting placebo only)
+[03:02:54] 
+============================================================
+[03:02:54] SUMMARY - placebo cumulative effect (per 14 days >25)
+[03:02:54] ============================================================
+[03:02:54] [WARN] Placebo (donor) effect is SIGNIFICANT - potential residual spatial confounding.

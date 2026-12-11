@@ -1,0 +1,16 @@
+Public summary of run folder: 20261123_233310_GFED_fire_malnutrition_malnut_principal_exceed25_k8_lag1_24_phaseFE
+Fitted models (.rds, several GB) and large diagnostic objects are not included.
+Small .rds result objects were converted to CSV (see summarise_run.R in code/00_release/).
+
+Files:
+  log/malnutrition_outcome_run_20261123_233310.txt
+  README.txt
+  results/lag_response_pm25_malnutrition_attributes.csv
+  results/lag_response_pm25_malnutrition_coef_vcov.csv
+  results/lag_response_pm25_malnutrition_cumulative.csv
+  results/lag_response_pm25_malnutrition_lag_basis.csv
+  results/lag_response_pm25_malnutrition.csv
+  results/pm25_effect_malnutrition.csv
+
+Not exported:
+  (none)

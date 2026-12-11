@@ -1,0 +1,32 @@
+Public summary of run folder: 20261123_180305_GFED_fire_microregion_microregion_exceed15_k8_lag1_24_phaseFE
+Fitted models (.rds, several GB) and large diagnostic objects are not included.
+Small .rds result objects were converted to CSV (see summarise_run.R in code/00_release/).
+
+Files:
+  log/spline_dlm_threshold_microregion_run_20261123_180305.txt
+  models/primary_model.txt
+  README.txt
+  results/cumulative_effects.csv
+  results/lag_response_precip_stageB_attributes.csv
+  results/lag_response_precip_stageB_coef_vcov.csv
+  results/lag_response_precip_stageB_cumulative.csv
+  results/lag_response_precip_stageB_lag_basis.csv
+  results/lag_response_precip_stageB.csv
+  results/lag_response_primary_attributes.csv
+  results/lag_response_primary_coef_vcov.csv
+  results/lag_response_primary_cumulative.csv
+  results/lag_response_primary_lag_basis.csv
+  results/lag_response_primary.csv
+  results/lag_response_stageB_attributes.csv
+  results/lag_response_stageB_coef_vcov.csv
+  results/lag_response_stageB_cumulative.csv
+  results/lag_response_stageB_lag_basis.csv
+  results/lag_response_stageB.csv
+  results/lag_response_temp_stageB_attributes.csv
+  results/lag_response_temp_stageB_coef_vcov.csv
+  results/lag_response_temp_stageB_cumulative.csv
+  results/lag_response_temp_stageB_lag_basis.csv
+  results/lag_response_temp_stageB.csv
+
+Not exported:
+  results/diagnostics_stageB.rds (large .rds (diagnostics or model frame))

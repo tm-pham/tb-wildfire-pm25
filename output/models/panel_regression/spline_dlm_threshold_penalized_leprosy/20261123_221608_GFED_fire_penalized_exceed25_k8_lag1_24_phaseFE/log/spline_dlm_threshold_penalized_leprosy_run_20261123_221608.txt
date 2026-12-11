@@ -1,0 +1,92 @@
+[22:16:08] Loading analysis data...
+[22:17:52] Leprosy joined: 272319 (muni, month) rows had non-zero counts (out of 1397844 total).
+[22:17:52] CLEAN_MODE = 'none': dropping first MAX_LAG months per muni + NA lat/lon only.
+[22:18:16]   1397844 -> 1264716 rows (dropped 133128)
+[22:18:16] Data: 1264716 rows x 1052 cols
+[22:18:16] Municipalities: 5547
+[22:18:16] Pandemic phase levels: pre_pandemic, wave1_ancestral, wave2_gamma, wave3_omicron, post_acute (n per level: 1009554, 44376, 66564, 33282, 110940)
+[22:18:16] FE levels — municipality: 5547 | state-year: 513 | state-month: 324
+[22:18:16] Config: threshold=25, max_lag=24, min_lag=1, k=8, scale_per=14, nthreads=1
+[22:18:16] Exceedance lags: pm25_exceed25_dist_lag1mo ... pm25_exceed25_dist_lag24mo (using lags 1-24)
+[22:18:16] Temp lags:   avg_temp_mean_lag1mo ... avg_temp_mean_lag24mo
+[22:18:16] Precip lags: avg_precip_mean_lag1mo ... avg_precip_mean_lag24mo
+[22:18:16] NO2 >25 exceedance lags missing or Stage B unavailable — Stage C will be skipped
+[22:18:16] NO2 >40 exceedance lags missing or Stage B unavailable — Stage D will be skipped
+[22:18:16] 
+Stage A skipped (RUN_STAGE_A = FALSE).
+[22:18:16] 
+============================================================
+[22:18:16] STAGE B: PM2.5 > 25 exceedance + Temperature + Precipitation
+[22:18:16]   Climate: temp unpenalized ns (df=3), precip unpenalized ns (df=3)
+[22:18:16] ============================================================
+[22:18:17] 
+Fitting Stage B model...
+[14:52:28] Stage B cumulative (per 14 days >25): -32.658% [-64.337, 27.161]
+[14:52:28] Stage B avg monthly effect (per 14 days >25): -1.634% [-4.205, 1.006]
+[14:52:58] ✓ Stage B lag-response plot saved
+[14:52:58] 
+Stage C skipped: NO2 exceedance lag variables not available or Stage B unavailable.
+[14:52:58] 
+Stage D skipped: NO2 exceedance lag variables not available or Stage B unavailable.
+[14:52:58] 
+--- Model diagnostics ---
+[14:52:58] 
+Stage B summary:
+[14:53:42] 
+Stage B — AIC: 1443063.3 | Deviance explained: 74.5%
+[14:54:27] Stage B — Effective df for PM2.5 lag term: 4.75 (of 8 basis functions)
+[14:54:27] 
+Lag-specific effects — Stage B:
+[14:54:28] 
+Basis correlation matrix — Stage B: PM2.5 > 25 (k = 8, n = 1,264,716):
+[14:54:28]       B1    B2    B3    B4    B5    B6    B7    B8
+B1 1.000 0.846 0.282 0.208 0.359 0.076 0.103 0.177
+B2 0.846 1.000 0.624 0.254 0.481 0.212 0.078 0.105
+B3 0.282 0.624 1.000 0.583 0.458 0.523 0.232 0.093
+B4 0.208 0.254 0.583 1.000 0.600 0.490 0.533 0.417
+B5 0.359 0.481 0.458 0.600 1.000 0.588 0.286 0.246
+B6 0.076 0.212 0.523 0.490 0.588 1.000 0.647 0.321
+B7 0.103 0.078 0.232 0.533 0.286 0.647 1.000 0.859
+B8 0.177 0.105 0.093 0.417 0.246 0.321 0.859 1.000
+[14:54:28]   max |off-diagonal r| = 0.859
+[14:54:28] 
+Run completed: 2026-11-26 14:54:28
+
+============================================================
+SUMMARY
+============================================================
+
+--- USER CONFIGURATION ---
+  PM2.5 source:          GFED_fire
+  Pollutant:             PM2.5
+  PM2.5 threshold:       25
+  NO2 threshold (C):     25
+  NO2 threshold (D):     40
+  Lag range:             1-24 months
+  Basis dimension (k):   PM2.5=8, NO2=8
+  Scale per:             14 high-exposure days
+  Threads:               1
+  Temp cross-basis df:   3
+  Precip cross-basis df: 3
+  Conley cutoff:         300 km
+  Population weights:    NO
+  Additional covariates: state_pandemic_phase
+  Stage A:               SKIPPED
+
+Stage B — AIC: 1443063.3 | PM2.5 edf: 4.75/8 | elapsed: 3856.4 min
+Stage B cumulative (per 14 days >25): -32.658% [-64.337, 27.161]
+Stage B avg monthly effect (per 14 days >25): -1.634% [-4.205, 1.006]
+
+Files saved:
+  models/primary_model.txt
+  models/stageB_exceedance_climate.rds
+  plots/basis_correlation_matrix.pdf
+  plots/lag_response_climate_stageB.pdf
+  plots/lag_response_stageB.pdf
+  README.txt
+  results/cumulative_effects.rds
+  results/diagnostics_stageB.rds
+  results/lag_response_precip_stageB.rds
+  results/lag_response_primary.rds
+  results/lag_response_stageB.rds
+  results/lag_response_temp_stageB.rds

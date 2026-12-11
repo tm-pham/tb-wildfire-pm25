@@ -1,0 +1,15 @@
+Run: 20261123_183227_GFED_fire_penalized_dlnm_pm25_q90_varps_K8_lagns_df4_no_no2_lag1_24_phaseFE 
+Saved model: 6552 coefficients; saved Conley block 32 x 32 (cutoff 300 km) 
+Rebuilt design: 1263996 rows, 5544 municipalities, 1,504,346 cases 
+Sum(y) = 1504346.0, sum(mu) = 1504346.0 (ratio 1.000000) 
+Check: legacy recompute vs saved conley_vcov, max rel diff = 3.81e-13 
+Corrected Conley computed in 16.6 min; partial-out used: TRUE 
+ 5 -> 15 ug/m3 [old]: cumulative RR 1.040 (0.797, 1.355) 
+ 5 -> 15 ug/m3 [new]: cumulative RR 1.040 (0.877, 1.232) 
+15 -> 25 ug/m3 [old]: cumulative RR 1.198 (0.923, 1.555) 
+15 -> 25 ug/m3 [new]: cumulative RR 1.198 (1.026, 1.400) 
+25 -> 35 ug/m3 [old]: cumulative RR 1.757 (1.140, 2.710) 
+25 -> 35 ug/m3 [new]: cumulative RR 1.757 (1.119, 2.760) 
+35 -> 45 ug/m3 [old]: cumulative RR 1.783 (1.032, 3.078) 
+35 -> 45 ug/m3 [new]: cumulative RR 1.783 (0.981, 3.240) 
+Wrote corrected model, crosspred and comparison to <project root>/output/models/panel_regression/spline_dlnm_pm25/20261123_183227_GFED_fire_penalized_dlnm_pm25_q90_varps_K8_lagns_df4_no_no2_lag1_24_phaseFE 

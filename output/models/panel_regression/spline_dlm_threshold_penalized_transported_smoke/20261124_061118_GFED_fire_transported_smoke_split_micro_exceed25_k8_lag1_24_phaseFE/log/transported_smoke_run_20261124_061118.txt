@@ -1,0 +1,22 @@
+[06:11:18] Loading analysis data...
+[06:13:10] Applying clean_panel_data() — full sample restrictions (headline settings).
+[06:14:23] 
+Building local-fire indicator (unit = microregion)...
+[06:14:24]   GFA: 1,459,340 muni-months, 2002-03-01 to 2023-12-01; 12.1% with burned area
+[06:14:27]   Microregion scale: 558 microregions; 0 panel rows without a microregion
+[06:14:32]   Exceedance days in months WITHOUT local fire: 12.9% (lag 1: 12.8%, lag 24: 13.2%)
+[06:14:32]   Rows with unclassifiable lag months (no GFA record): 77,616
+[06:14:34] 
+Building penalized lag blocks (no-fire / with-fire) + temp/precip ns...
+[06:14:37] Analytic sample: 1,263,996 of 1,397,088 rows (dropped 133,092 / 9.53%, lag warm-up + NA population + no GFA record)
+[06:14:37] Municipalities: 5544 | TB cases covered: 1,504,346
+[06:14:37] 
+Fitting split-exposure model...
+[23:12:25]   fit done in 2457.8 min
+[23:35:19] 
+============================================================
+[23:35:19] Transported-smoke split (local fire = microregion), Conley 95% CI
+[23:35:19] ============================================================
+[23:35:19] Smoke, no local fire   avg monthly (per 14 days >25): -3.59% [-11.62, +5.17], peak lag 8, EDF 3.6
+[23:35:19] Smoke with local fire  avg monthly (per 14 days >25): +3.02% [+1.86, +4.20], peak lag 11, EDF 4.4
+[23:35:19] Contrast (Smoke, no local fire vs Smoke with local fire): avg monthly RR ratio 0.9358 [0.8591, 1.0193], p = 0.128

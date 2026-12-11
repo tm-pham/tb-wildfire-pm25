@@ -1,0 +1,5571 @@
+"code_municip7","name_muni","abbrev_state","mean_days_per_year"
+1100015,"Alta Floresta D'oeste","RO",34.143
+1100023,"Ariquemes","RO",41.238
+1100031,"Cabixi","RO",34.476
+1100049,"Cacoal","RO",38.429
+1100056,"Cerejeiras","RO",33.333
+1100064,"Colorado Do Oeste","RO",33
+1100072,"Corumbiara","RO",30.619
+1100080,"Costa Marques","RO",33.143
+1100098,"Espigão D'oeste","RO",41.143
+1100106,"Guajará-Mirim","RO",37.857
+1100114,"Jaru","RO",42.667
+1100122,"Ji-Paraná","RO",42.286
+1100130,"Machadinho D'oeste","RO",37.048
+1100148,"Nova Brasilândia D'oeste","RO",35.667
+1100155,"Ouro Preto Do Oeste","RO",45.667
+1100189,"Pimenta Bueno","RO",33.905
+1100205,"Porto Velho","RO",38.238
+1100254,"Presidente Médici","RO",44.238
+1100262,"Rio Crespo","RO",37.19
+1100288,"Rolim De Moura","RO",30.381
+1100296,"Santa Luzia D'oeste","RO",36.762
+1100304,"Vilhena","RO",33.048
+1100320,"São Miguel Do Guaporé","RO",34
+1100338,"Nova Mamoré","RO",40.762
+1100346,"Alvorada D'oeste","RO",35.905
+1100379,"Alto Alegre Dos Parecis","RO",33.857
+1100403,"Alto Paraíso","RO",38.048
+1100452,"Buritis","RO",36.286
+1100502,"Novo Horizonte Do Oeste","RO",33
+1100601,"Cacaulândia","RO",41.667
+1100700,"Campo Novo De Rondônia","RO",35.667
+1100809,"Candeias Do Jamari","RO",38.714
+1100908,"Castanheiras","RO",37.095
+1100924,"Chupinguaia","RO",31.429
+1100940,"Cujubim","RO",37.095
+1101005,"Governador Jorge Teixeira","RO",37.476
+1101104,"Itapuã Do Oeste","RO",39.333
+1101203,"Ministro Andreazza","RO",40.952
+1101302,"Mirante Da Serra","RO",39.905
+1101401,"Monte Negro","RO",40
+1101435,"Nova União","RO",42.095
+1101450,"Parecis","RO",28.762
+1101468,"Pimenteiras Do Oeste","RO",34.952
+1101476,"Primavera De Rondônia","RO",36.762
+1101484,"São Felipe D'oeste","RO",34.667
+1101492,"São Francisco Do Guaporé","RO",33.143
+1101500,"Seringueiras","RO",33.333
+1101559,"Teixeirópolis","RO",39.81
+1101609,"Theobroma","RO",44.381
+1101708,"Urupá","RO",39.619
+1101757,"Vale Do Anari","RO",40.286
+1101807,"Vale Do Paraíso","RO",46.476
+1200013,"Acrelândia","AC",33.143
+1200054,"Assis Brasil","AC",13.571
+1200104,"Brasiléia","AC",17.476
+1200138,"Bujari","AC",22.476
+1200179,"Capixaba","AC",27.667
+1200203,"Cruzeiro Do Sul","AC",6.762
+1200252,"Epitaciolândia","AC",22.571
+1200302,"Feijó","AC",10.857
+1200328,"Jordão","AC",7.857
+1200336,"Mâncio Lima","AC",5.81
+1200344,"Manoel Urbano","AC",13.333
+1200351,"Marechal Thaumaturgo","AC",6.667
+1200385,"Plácido De Castro","AC",31.381
+1200393,"Porto Walter","AC",6.524
+1200401,"Rio Branco","AC",22.571
+1200427,"Rodrigues Alves","AC",5.905
+1200435,"Santa Rosa Do Purus","AC",11.81
+1200450,"Senador Guiomard","AC",30.667
+1200500,"Sena Madureira","AC",15.81
+1200609,"Tarauacá","AC",8.524
+1200708,"Xapuri","AC",21.524
+1200807,"Porto Acre","AC",25.952
+1300029,"Alvarães","AM",6.143
+1300060,"Amaturá","AM",5.095
+1300086,"Anamã","AM",4.857
+1300102,"Anori","AM",6.857
+1300144,"Apuí","AM",26.381
+1300201,"Atalaia Do Norte","AM",5.429
+1300300,"Autazes","AM",3.571
+1300409,"Barcelos","AM",1.238
+1300508,"Barreirinha","AM",0.714
+1300607,"Benjamin Constant","AM",5.667
+1300631,"Beruri","AM",7.81
+1300680,"Boa Vista Do Ramos","AM",0.524
+1300706,"Boca Do Acre","AM",19.333
+1300805,"Borba","AM",9.81
+1300839,"Caapiranga","AM",3.619
+1300904,"Canutama","AM",24.905
+1301001,"Carauari","AM",7.905
+1301100,"Careiro","AM",4.81
+1301159,"Careiro Da Várzea","AM",2.476
+1301209,"Coari","AM",7.905
+1301308,"Codajás","AM",5.286
+1301407,"Eirunepé","AM",8.476
+1301506,"Envira","AM",9.571
+1301605,"Fonte Boa","AM",4.095
+1301654,"Guajará","AM",6
+1301704,"Humaitá","AM",28.905
+1301803,"Ipixuna","AM",7.619
+1301852,"Iranduba","AM",2.286
+1301902,"Itacoatiara","AM",1.19
+1301951,"Itamarati","AM",12.095
+1302009,"Itapiranga","AM",0.476
+1302108,"Japurá","AM",2.571
+1302207,"Juruá","AM",5.381
+1302306,"Jutaí","AM",5.714
+1302405,"Lábrea","AM",27.333
+1302504,"Manacapuru","AM",3.286
+1302553,"Manaquiri","AM",4.905
+1302603,"Manaus","AM",1.81
+1302702,"Manicoré","AM",20.952
+1302801,"Maraã","AM",3.619
+1302900,"Maués","AM",7.381
+1303007,"Nhamundá","AM",0
+1303106,"Nova Olinda Do Norte","AM",3.143
+1303205,"Novo Airão","AM",1.762
+1303304,"Novo Aripuanã","AM",24.095
+1303403,"Parintins","AM",0.19
+1303502,"Pauini","AM",15.143
+1303536,"Presidente Figueiredo","AM",0.286
+1303569,"Rio Preto Da Eva","AM",1
+1303601,"Santa Isabel Do Rio Negro","AM",1.238
+1303700,"Santo Antônio Do Içá","AM",4.429
+1303809,"São Gabriel Da Cachoeira","AM",1.143
+1303908,"São Paulo De Olivença","AM",4.81
+1303957,"São Sebastião Do Uatumã","AM",0.19
+1304005,"Silves","AM",0.476
+1304062,"Tabatinga","AM",5.19
+1304104,"Tapauá","AM",13.905
+1304203,"Tefé","AM",7.476
+1304237,"Tonantins","AM",4.143
+1304260,"Uarini","AM",5.143
+1304302,"Urucará","AM",0.143
+1304401,"Urucurituba","AM",0.286
+1400027,"Amajari","RR",0
+1400050,"Alto Alegre","RR",0.429
+1400100,"Boa Vista","RR",0
+1400159,"Bonfim","RR",0
+1400175,"Cantá","RR",1.19
+1400209,"Caracaraí","RR",2
+1400233,"Caroebe","RR",0.571
+1400282,"Iracema","RR",2.619
+1400308,"Mucajaí","RR",2
+1400407,"Normandia","RR",0
+1400456,"Pacaraima","RR",0
+1400472,"Rorainópolis","RR",2.333
+1400506,"São João Da Baliza","RR",1.238
+1400605,"São Luiz","RR",2.381
+1400704,"Uiramutã","RR",0
+1500107,"Abaetetuba","PA",0
+1500131,"Abel Figueiredo","PA",1.619
+1500206,"Acará","PA",0
+1500305,"Afuá","PA",0
+1500347,"Água Azul Do Norte","PA",10.143
+1500404,"Alenquer","PA",0
+1500503,"Almeirim","PA",0
+1500602,"Altamira","PA",18
+1500701,"Anajás","PA",0
+1500800,"Ananindeua","PA",0
+1500859,"Anapu","PA",1.143
+1500909,"Augusto Corrêa","PA",0
+1500958,"Aurora Do Pará","PA",0.048
+1501006,"Aveiro","PA",1.143
+1501105,"Bagre","PA",0
+1501204,"Baião","PA",0
+1501253,"Bannach","PA",11.048
+1501303,"Barcarena","PA",0
+1501402,"Belém","PA",0
+1501451,"Belterra","PA",0.238
+1501501,"Benevides","PA",0
+1501576,"Bom Jesus Do Tocantins","PA",3.286
+1501600,"Bonito","PA",0
+1501709,"Bragança","PA",0
+1501725,"Brasil Novo","PA",0.048
+1501758,"Brejo Grande Do Araguaia","PA",5.524
+1501782,"Breu Branco","PA",0.571
+1501808,"Breves","PA",0
+1501907,"Bujaru","PA",0
+1501956,"Cachoeira Do Piriá","PA",0
+1502004,"Cachoeira Do Arari","PA",0
+1502103,"Cametá","PA",0
+1502152,"Canaã Dos Carajás","PA",8.524
+1502202,"Capanema","PA",0
+1502301,"Capitão Poço","PA",0
+1502400,"Castanhal","PA",0
+1502509,"Chaves","PA",0
+1502608,"Colares","PA",0
+1502707,"Conceição Do Araguaia","PA",10.571
+1502756,"Concórdia Do Pará","PA",0
+1502764,"Cumaru Do Norte","PA",13.762
+1502772,"Curionópolis","PA",7.762
+1502806,"Curralinho","PA",0
+1502855,"Curuá","PA",0
+1502905,"Curuçá","PA",0
+1502939,"Dom Eliseu","PA",1.048
+1502954,"Eldorado Do Carajás","PA",7.19
+1503002,"Faro","PA",0
+1503044,"Floresta Do Araguaia","PA",9.476
+1503077,"Garrafão Do Norte","PA",0
+1503093,"Goianésia Do Pará","PA",1.571
+1503101,"Gurupá","PA",0
+1503200,"Igarapé-Açu","PA",0
+1503309,"Igarapé-Miri","PA",0
+1503408,"Inhangapi","PA",0
+1503457,"Ipixuna Do Pará","PA",0.286
+1503507,"Irituia","PA",0
+1503606,"Itaituba","PA",16.238
+1503705,"Itupiranga","PA",2.476
+1503754,"Jacareacanga","PA",22.81
+1503804,"Jacundá","PA",2.048
+1503903,"Juruti","PA",0.19
+1504000,"Limoeiro Do Ajuru","PA",0
+1504059,"Mãe Do Rio","PA",0.095
+1504109,"Magalhães Barata","PA",0
+1504208,"Marabá","PA",5.048
+1504307,"Maracanã","PA",0
+1504406,"Marapanim","PA",0
+1504422,"Marituba","PA",0
+1504455,"Medicilândia","PA",0
+1504505,"Melgaço","PA",0
+1504604,"Mocajuba","PA",0
+1504703,"Moju","PA",0
+1504752,"Mojuí Dos Campos","PA",NA
+1504802,"Monte Alegre","PA",0
+1504901,"Muaná","PA",0
+1504950,"Nova Esperança Do Piriá","PA",0
+1504976,"Nova Ipixuna","PA",2.952
+1505007,"Nova Timboteua","PA",0
+1505031,"Novo Progresso","PA",27.095
+1505064,"Novo Repartimento","PA",1.286
+1505106,"Óbidos","PA",0
+1505205,"Oeiras Do Pará","PA",0
+1505304,"Oriximiná","PA",0
+1505403,"Ourém","PA",0
+1505437,"Ourilândia Do Norte","PA",11.905
+1505486,"Pacajá","PA",0.286
+1505494,"Palestina Do Pará","PA",6.048
+1505502,"Paragominas","PA",0.381
+1505536,"Parauapebas","PA",7.619
+1505551,"Pau D'arco","PA",13.476
+1505601,"Peixe-Boi","PA",0
+1505635,"Piçarra","PA",8.476
+1505650,"Placas","PA",1.143
+1505700,"Ponta De Pedras","PA",0
+1505809,"Portel","PA",0
+1505908,"Porto De Moz","PA",0
+1506005,"Prainha","PA",0
+1506104,"Primavera","PA",0
+1506112,"Quatipuru","PA",0
+1506138,"Redenção","PA",12.714
+1506161,"Rio Maria","PA",11.429
+1506187,"Rondon Do Pará","PA",1.571
+1506195,"Rurópolis","PA",2.429
+1506203,"Salinópolis","PA",0
+1506302,"Salvaterra","PA",0
+1506351,"Santa Bárbara Do Pará","PA",0
+1506401,"Santa Cruz Do Arari","PA",0
+1506500,"Santa Izabel Do Pará","PA",0
+1506559,"Santa Luzia Do Pará","PA",0
+1506583,"Santa Maria Das Barreiras","PA",14.952
+1506609,"Santa Maria Do Pará","PA",0
+1506708,"Santana Do Araguaia","PA",21.714
+1506807,"Santarém","PA",0.048
+1506906,"Santarém Novo","PA",0
+1507003,"Santo Antônio Do Tauá","PA",0
+1507102,"São Caetano De Odivelas","PA",0
+1507151,"São Domingos Do Araguaia","PA",4.857
+1507201,"São Domingos Do Capim","PA",0
+1507300,"São Félix Do Xingu","PA",13.81
+1507409,"São Francisco Do Pará","PA",0
+1507458,"São Geraldo Do Araguaia","PA",8.048
+1507466,"São João Da Ponta","PA",0
+1507474,"São João De Pirabas","PA",0
+1507508,"São João Do Araguaia","PA",2.81
+1507607,"São Miguel Do Guamá","PA",0
+1507706,"São Sebastião Da Boa Vista","PA",0
+1507755,"Sapucaia","PA",9.524
+1507805,"Senador José Porfírio","PA",2
+1507904,"Soure","PA",0
+1507953,"Tailândia","PA",0.048
+1507961,"Terra Alta","PA",0
+1507979,"Terra Santa","PA",0.048
+1508001,"Tomé-Açu","PA",0.048
+1508035,"Tracuateua","PA",0
+1508050,"Trairão","PA",11.286
+1508084,"Tucumã","PA",14
+1508100,"Tucuruí","PA",0.762
+1508126,"Ulianópolis","PA",0.476
+1508159,"Uruará","PA",0.238
+1508209,"Vigia","PA",0
+1508308,"Viseu","PA",0
+1508357,"Vitória Do Xingu","PA",0
+1508407,"Xinguara","PA",9.143
+1600055,"Serra Do Navio","AP",0
+1600105,"Amapá","AP",0
+1600154,"Pedra Branca Do Amapari","AP",0
+1600204,"Calçoene","AP",0
+1600212,"Cutias","AP",0
+1600238,"Ferreira Gomes","AP",0
+1600253,"Itaubal","AP",0
+1600279,"Laranjal Do Jari","AP",0
+1600303,"Macapá","AP",0
+1600402,"Mazagão","AP",0
+1600501,"Oiapoque","AP",0
+1600535,"Porto Grande","AP",0
+1600550,"Pracuúba","AP",0
+1600600,"Santana","AP",0
+1600709,"Tartarugalzinho","AP",0
+1600808,"Vitória Do Jari","AP",0
+1700251,"Abreulândia","TO",15.476
+1700301,"Aguiarnópolis","TO",3.952
+1700350,"Aliança Do Tocantins","TO",15.524
+1700400,"Almas","TO",1.857
+1700707,"Alvorada","TO",11.143
+1701002,"Ananás","TO",6.476
+1701051,"Angico","TO",5.095
+1701101,"Aparecida Do Rio Negro","TO",6.381
+1701309,"Aragominas","TO",7.333
+1701903,"Araguacema","TO",14.381
+1702000,"Araguaçu","TO",12.095
+1702109,"Araguaína","TO",7.476
+1702158,"Araguanã","TO",8.238
+1702208,"Araguatins","TO",5
+1702307,"Arapoema","TO",8.333
+1702406,"Arraias","TO",5.143
+1702554,"Augustinópolis","TO",5.19
+1702703,"Aurora Do Tocantins","TO",0.81
+1702901,"Axixá Do Tocantins","TO",4.381
+1703008,"Babaçulândia","TO",3.714
+1703057,"Bandeirantes Do Tocantins","TO",8.571
+1703073,"Barra Do Ouro","TO",1.381
+1703107,"Barrolândia","TO",19.143
+1703206,"Bernardo Sayão","TO",6.667
+1703305,"Bom Jesus Do Tocantins","TO",9
+1703602,"Brasilândia Do Tocantins","TO",5.19
+1703701,"Brejinho De Nazaré","TO",12.286
+1703800,"Buriti Do Tocantins","TO",3.095
+1703826,"Cachoeirinha","TO",6.524
+1703842,"Campos Lindos","TO",1.19
+1703867,"Cariri Do Tocantins","TO",14.381
+1703883,"Carmolândia","TO",7.333
+1703891,"Carrasco Bonito","TO",4.238
+1703909,"Caseara","TO",21.286
+1704105,"Centenário","TO",2.286
+1704600,"Chapada De Areia","TO",16.714
+1705102,"Chapada Da Natividade","TO",7.571
+1705508,"Colinas Do Tocantins","TO",5.238
+1705557,"Combinado","TO",0.476
+1705607,"Conceição Do Tocantins","TO",6.333
+1706001,"Couto Magalhães","TO",7.524
+1706100,"Cristalândia","TO",20.381
+1706258,"Crixás Do Tocantins","TO",15.905
+1706506,"Darcinópolis","TO",2.857
+1707009,"Dianópolis","TO",1.095
+1707108,"Divinópolis Do Tocantins","TO",17.81
+1707207,"Dois Irmãos Do Tocantins","TO",12.143
+1707306,"Dueré","TO",19.095
+1707405,"Esperantina","TO",5.952
+1707553,"Fátima","TO",18.857
+1707652,"Figueirópolis","TO",14.143
+1707702,"Filadélfia","TO",1.857
+1708205,"Formoso Do Araguaia","TO",25.048
+1708254,"Tabocão","TO",6.952
+1708304,"Goianorte","TO",8.429
+1709005,"Goiatins","TO",1.81
+1709302,"Guaraí","TO",7.905
+1709500,"Gurupi","TO",13.524
+1709807,"Ipueiras","TO",11.762
+1710508,"Itacajá","TO",3.714
+1710706,"Itaguatins","TO",4
+1710904,"Itapiratins","TO",6.381
+1711100,"Itaporã Do Tocantins","TO",6.714
+1711506,"Jaú Do Tocantins","TO",12.429
+1711803,"Juarina","TO",6.81
+1711902,"Lagoa Da Confusão","TO",28.333
+1711951,"Lagoa Do Tocantins","TO",1.619
+1712009,"Lajeado","TO",14.095
+1712157,"Lavandeira","TO",0.952
+1712405,"Lizarda","TO",0.667
+1712454,"Luzinópolis","TO",6.667
+1712504,"Marianópolis Do Tocantins","TO",21.524
+1712702,"Mateiros","TO",0.381
+1712801,"Maurilândia Do Tocantins","TO",6.19
+1713205,"Miracema Do Tocantins","TO",13.286
+1713304,"Miranorte","TO",13.952
+1713601,"Monte Do Carmo","TO",10.81
+1713700,"Monte Santo Do Tocantins","TO",17.476
+1713809,"Palmeiras Do Tocantins","TO",4.381
+1713957,"Muricilândia","TO",7.762
+1714203,"Natividade","TO",7.381
+1714302,"Nazaré","TO",6.476
+1714880,"Nova Olinda","TO",4.429
+1715002,"Nova Rosalândia","TO",14.619
+1715101,"Novo Acordo","TO",2.619
+1715150,"Novo Alegre","TO",0.667
+1715259,"Novo Jardim","TO",0.619
+1715507,"Oliveira De Fátima","TO",18.667
+1715705,"Palmeirante","TO",3.333
+1715754,"Palmeirópolis","TO",7.714
+1716109,"Paraíso Do Tocantins","TO",15.19
+1716208,"Paranã","TO",7.238
+1716307,"Pau D'arco","TO",8.524
+1716505,"Pedro Afonso","TO",9.381
+1716604,"Peixe","TO",11.381
+1716653,"Pequizeiro","TO",6.333
+1716703,"Colméia","TO",12.333
+1717008,"Pindorama Do Tocantins","TO",6.381
+1717206,"Piraquê","TO",7.524
+1717503,"Pium","TO",23.667
+1717800,"Ponte Alta Do Bom Jesus","TO",1.381
+1717909,"Ponte Alta Do Tocantins","TO",1.905
+1718006,"Porto Alegre Do Tocantins","TO",3.571
+1718204,"Porto Nacional","TO",11.81
+1718303,"Praia Norte","TO",4.81
+1718402,"Presidente Kennedy","TO",7.333
+1718451,"Pugmil","TO",12.952
+1718501,"Recursolândia","TO",1.048
+1718550,"Riachinho","TO",6.429
+1718659,"Rio Da Conceição","TO",0.524
+1718709,"Rio Dos Bois","TO",6.905
+1718758,"Rio Sono","TO",2.667
+1718808,"Sampaio","TO",4.143
+1718840,"Sandolândia","TO",15.905
+1718865,"Santa Fé Do Araguaia","TO",8.905
+1718881,"Santa Maria Do Tocantins","TO",7.286
+1718899,"Santa Rita Do Tocantins","TO",19.476
+1718907,"Santa Rosa Do Tocantins","TO",9.857
+1719004,"Santa Tereza Do Tocantins","TO",9.81
+1720002,"Santa Terezinha Do Tocantins","TO",7.143
+1720101,"São Bento Do Tocantins","TO",5.619
+1720150,"São Félix Do Tocantins","TO",0.429
+1720200,"São Miguel Do Tocantins","TO",4.857
+1720259,"São Salvador Do Tocantins","TO",9.381
+1720309,"São Sebastião Do Tocantins","TO",3.286
+1720499,"São Valério","TO",12.429
+1720655,"Silvanópolis","TO",9.619
+1720804,"Sítio Novo Do Tocantins","TO",4.381
+1720853,"Sucupira","TO",11.667
+1720903,"Taguatinga","TO",1.095
+1720937,"Taipas Do Tocantins","TO",0.905
+1720978,"Talismã","TO",10.048
+1721000,"Palmas","TO",12.952
+1721109,"Tocantínia","TO",10.714
+1721208,"Tocantinópolis","TO",5.905
+1721257,"Tupirama","TO",5.762
+1721307,"Tupiratins","TO",4.905
+1722081,"Wanderlândia","TO",4.619
+1722107,"Xambioá","TO",8.143
+2100055,"Açailândia","MA",1.667
+2100105,"Afonso Cunha","MA",0
+2100154,"Água Doce Do Maranhão","MA",0
+2100204,"Alcântara","MA",0
+2100303,"Aldeias Altas","MA",0
+2100402,"Altamira Do Maranhão","MA",1.714
+2100436,"Alto Alegre Do Maranhão","MA",0
+2100477,"Alto Alegre Do Pindaré","MA",1.095
+2100501,"Alto Parnaíba","MA",0.19
+2100550,"Amapá Do Maranhão","MA",0
+2100600,"Amarante Do Maranhão","MA",2.333
+2100709,"Anajatuba","MA",0
+2100808,"Anapurus","MA",0
+2100832,"Apicum-Açu","MA",0
+2100873,"Araguanã","MA",0.286
+2100907,"Araioses","MA",0
+2100956,"Arame","MA",1.19
+2101004,"Arari","MA",0
+2101103,"Axixá","MA",0
+2101202,"Bacabal","MA",0.476
+2101251,"Bacabeira","MA",0
+2101301,"Bacuri","MA",0
+2101350,"Bacurituba","MA",0
+2101400,"Balsas","MA",0.381
+2101509,"Barão De Grajaú","MA",0.19
+2101608,"Barra Do Corda","MA",3.19
+2101707,"Barreirinhas","MA",0
+2101731,"Belágua","MA",0
+2101772,"Bela Vista Do Maranhão","MA",0.429
+2101806,"Benedito Leite","MA",2.857
+2101905,"Bequimão","MA",0
+2101939,"Bernardo Do Mearim","MA",3.095
+2101970,"Boa Vista Do Gurupi","MA",0
+2102002,"Bom Jardim","MA",0.571
+2102036,"Bom Jesus Das Selvas","MA",0.952
+2102077,"Bom Lugar","MA",2.476
+2102101,"Brejo","MA",0
+2102150,"Brejo De Areia","MA",1.429
+2102200,"Buriti","MA",0
+2102309,"Buriti Bravo","MA",1.143
+2102325,"Buriticupu","MA",0.571
+2102358,"Buritirana","MA",3
+2102374,"Cachoeira Grande","MA",0
+2102408,"Cajapió","MA",0
+2102507,"Cajari","MA",0
+2102556,"Campestre Do Maranhão","MA",6.333
+2102606,"Cândido Mendes","MA",0
+2102705,"Cantanhede","MA",0
+2102754,"Capinzal Do Norte","MA",0.19
+2102804,"Carolina","MA",1.429
+2102903,"Carutapera","MA",0
+2103000,"Caxias","MA",0
+2103109,"Cedral","MA",0
+2103125,"Central Do Maranhão","MA",0
+2103158,"Centro Do Guilherme","MA",0.048
+2103174,"Centro Novo Do Maranhão","MA",0.143
+2103208,"Chapadinha","MA",0
+2103257,"Cidelândia","MA",2.667
+2103307,"Codó","MA",0
+2103406,"Coelho Neto","MA",0
+2103505,"Colinas","MA",1.952
+2103554,"Conceição Do Lago-Açu","MA",0
+2103604,"Coroatá","MA",0
+2103703,"Cururupu","MA",0
+2103752,"Davinópolis","MA",5.429
+2103802,"Dom Pedro","MA",0.476
+2103901,"Duque Bacelar","MA",0
+2104008,"Esperantinópolis","MA",1.952
+2104057,"Estreito","MA",3.238
+2104073,"Feira Nova Do Maranhão","MA",1.667
+2104081,"Fernando Falcão","MA",4.095
+2104099,"Formosa Da Serra Negra","MA",5.19
+2104107,"Fortaleza Dos Nogueiras","MA",3.667
+2104206,"Fortuna","MA",1.238
+2104305,"Godofredo Viana","MA",0
+2104404,"Gonçalves Dias","MA",0.714
+2104503,"Governador Archer","MA",0.905
+2104552,"Governador Edison Lobão","MA",4.857
+2104602,"Governador Eugênio Barros","MA",0.714
+2104628,"Governador Luiz Rocha","MA",0.857
+2104651,"Governador Newton Bello","MA",0.81
+2104677,"Governador Nunes Freire","MA",0.095
+2104701,"Graça Aranha","MA",1.905
+2104800,"Grajaú","MA",3.095
+2104909,"Guimarães","MA",0
+2105005,"Humberto De Campos","MA",0
+2105104,"Icatu","MA",0
+2105153,"Igarapé Do Meio","MA",0.048
+2105203,"Igarapé Grande","MA",3.333
+2105302,"Imperatriz","MA",4.381
+2105351,"Itaipava Do Grajaú","MA",1.381
+2105401,"Itapecuru Mirim","MA",0
+2105427,"Itinga Do Maranhão","MA",0.762
+2105450,"Jatobá","MA",2.714
+2105476,"Jenipapo Dos Vieiras","MA",2.524
+2105500,"João Lisboa","MA",1.952
+2105609,"Joselândia","MA",1.095
+2105658,"Junco Do Maranhão","MA",0.048
+2105708,"Lago Da Pedra","MA",2
+2105807,"Lago Do Junco","MA",3.667
+2105906,"Lago Verde","MA",0.238
+2105922,"Lagoa Do Mato","MA",0.905
+2105948,"Lago Dos Rodrigues","MA",3.238
+2105963,"Lagoa Grande Do Maranhão","MA",1.19
+2105989,"Lajeado Novo","MA",5.095
+2106003,"Lima Campos","MA",0.333
+2106102,"Loreto","MA",2.762
+2106201,"Luís Domingues","MA",0
+2106300,"Magalhães De Almeida","MA",0
+2106326,"Maracaçumé","MA",0.095
+2106359,"Marajá Do Sena","MA",0.667
+2106375,"Maranhãozinho","MA",0.095
+2106409,"Mata Roma","MA",0
+2106508,"Matinha","MA",0
+2106607,"Matões","MA",0
+2106631,"Matões Do Norte","MA",0
+2106672,"Milagres Do Maranhão","MA",0
+2106706,"Mirador","MA",4.286
+2106755,"Miranda Do Norte","MA",0
+2106805,"Mirinzal","MA",0
+2106904,"Monção","MA",0.048
+2107001,"Montes Altos","MA",4.333
+2107100,"Morros","MA",0
+2107209,"Nina Rodrigues","MA",0
+2107258,"Nova Colinas","MA",2.619
+2107308,"Nova Iorque","MA",1.762
+2107357,"Nova Olinda Do Maranhão","MA",0.19
+2107407,"Olho D'água Das Cunhãs","MA",0.667
+2107456,"Olinda Nova Do Maranhão","MA",0
+2107506,"Paço Do Lumiar","MA",0
+2107605,"Palmeirândia","MA",0
+2107704,"Paraibano","MA",0.667
+2107803,"Parnarama","MA",0.19
+2107902,"Passagem Franca","MA",0.857
+2108009,"Pastos Bons","MA",0.81
+2108058,"Paulino Neves","MA",0
+2108108,"Paulo Ramos","MA",2.238
+2108207,"Pedreiras","MA",1.19
+2108256,"Pedro Do Rosário","MA",0
+2108306,"Penalva","MA",0
+2108405,"Peri Mirim","MA",0
+2108454,"Peritoró","MA",0
+2108504,"Pindaré-Mirim","MA",0.381
+2108603,"Pinheiro","MA",0
+2108702,"Pio Xii","MA",0.381
+2108801,"Pirapemas","MA",0
+2108900,"Poção De Pedras","MA",3.048
+2109007,"Porto Franco","MA",6.333
+2109056,"Porto Rico Do Maranhão","MA",0
+2109106,"Presidente Dutra","MA",1.095
+2109205,"Presidente Juscelino","MA",0
+2109239,"Presidente Médici","MA",0.095
+2109270,"Presidente Sarney","MA",0
+2109304,"Presidente Vargas","MA",0
+2109403,"Primeira Cruz","MA",0
+2109452,"Raposa","MA",0
+2109502,"Riachão","MA",1.333
+2109551,"Ribamar Fiquene","MA",4.571
+2109601,"Rosário","MA",0
+2109700,"Sambaíba","MA",0.81
+2109759,"Santa Filomena Do Maranhão","MA",2.952
+2109809,"Santa Helena","MA",0
+2109908,"Santa Inês","MA",0.619
+2110005,"Santa Luzia","MA",0.571
+2110039,"Santa Luzia Do Paruá","MA",0.095
+2110104,"Santa Quitéria Do Maranhão","MA",0
+2110203,"Santa Rita","MA",0
+2110237,"Santana Do Maranhão","MA",0.095
+2110278,"Santo Amaro Do Maranhão","MA",0
+2110302,"Santo Antônio Dos Lopes","MA",0.571
+2110401,"São Benedito Do Rio Preto","MA",0
+2110500,"São Bento","MA",0
+2110609,"São Bernardo","MA",0
+2110658,"São Domingos Do Azeitão","MA",4.714
+2110708,"São Domingos Do Maranhão","MA",2.714
+2110807,"São Félix De Balsas","MA",3.905
+2110856,"São Francisco Do Brejão","MA",2.333
+2110906,"São Francisco Do Maranhão","MA",0.19
+2111003,"São João Batista","MA",0
+2111029,"São João Do Carú","MA",0.524
+2111052,"São João Do Paraíso","MA",5.81
+2111078,"São João Do Soter","MA",0
+2111102,"São João Dos Patos","MA",0.429
+2111201,"São José De Ribamar","MA",0
+2111250,"São José Dos Basílios","MA",0.429
+2111300,"São Luís","MA",0
+2111409,"São Luís Gonzaga Do Maranhão","MA",0.857
+2111508,"São Mateus Do Maranhão","MA",0
+2111532,"São Pedro Da Água Branca","MA",3.048
+2111573,"São Pedro Dos Crentes","MA",1.429
+2111607,"São Raimundo Das Mangabeiras","MA",1.381
+2111631,"São Raimundo Do Doca Bezerra","MA",1.524
+2111672,"São Roberto","MA",1.429
+2111706,"São Vicente Ferrer","MA",0
+2111722,"Satubinha","MA",0.476
+2111748,"Senador Alexandre Costa","MA",0.476
+2111763,"Senador La Rocque","MA",1.571
+2111789,"Serrano Do Maranhão","MA",0
+2111805,"Sítio Novo","MA",4.81
+2111904,"Sucupira Do Norte","MA",2.619
+2111953,"Sucupira Do Riachão","MA",0.048
+2112001,"Tasso Fragoso","MA",1.19
+2112100,"Timbiras","MA",0
+2112209,"Timon","MA",0.095
+2112233,"Trizidela Do Vale","MA",3.048
+2112274,"Tufilândia","MA",0.762
+2112308,"Tuntum","MA",3.286
+2112407,"Turiaçu","MA",0
+2112456,"Turilândia","MA",0
+2112506,"Tutóia","MA",0
+2112605,"Urbano Santos","MA",0
+2112704,"Vargem Grande","MA",0
+2112803,"Viana","MA",0
+2112852,"Vila Nova Dos Martírios","MA",2.476
+2112902,"Vitória Do Mearim","MA",0
+2113009,"Vitorino Freire","MA",1.048
+2114007,"Zé Doca","MA",0.429
+2200053,"Acauã","PI",0
+2200103,"Agricolândia","PI",0.143
+2200202,"Água Branca","PI",0.381
+2200251,"Alagoinha Do Piauí","PI",0
+2200277,"Alegrete Do Piauí","PI",0
+2200301,"Alto Longá","PI",0.238
+2200400,"Altos","PI",0.571
+2200459,"Alvorada Do Gurguéia","PI",0
+2200509,"Amarante","PI",0.429
+2200608,"Angical Do Piauí","PI",0.333
+2200707,"Anísio De Abreu","PI",0
+2200806,"Antônio Almeida","PI",0.143
+2200905,"Aroazes","PI",0.238
+2200954,"Aroeiras Do Itaim","PI",0
+2201002,"Arraial","PI",0.429
+2201051,"Assunção Do Piauí","PI",0
+2201101,"Avelino Lopes","PI",0
+2201150,"Baixa Grande Do Ribeiro","PI",0.619
+2201176,"Barra D'alcântara","PI",0.286
+2201200,"Barras","PI",0
+2201309,"Barreiras Do Piauí","PI",0.143
+2201408,"Barro Duro","PI",0.571
+2201507,"Batalha","PI",0.095
+2201556,"Bela Vista Do Piauí","PI",0.048
+2201572,"Belém Do Piauí","PI",0
+2201606,"Beneditinos","PI",0.143
+2201705,"Bertolínia","PI",0.238
+2201739,"Betânia Do Piauí","PI",0
+2201770,"Boa Hora","PI",0.619
+2201804,"Bocaina","PI",0
+2201903,"Bom Jesus","PI",0
+2201919,"Bom Princípio Do Piauí","PI",0
+2201929,"Bonfim Do Piauí","PI",0
+2201945,"Boqueirão Do Piauí","PI",3
+2201960,"Brasileira","PI",0.048
+2201988,"Brejo Do Piauí","PI",0
+2202000,"Buriti Dos Lopes","PI",0
+2202026,"Buriti Dos Montes","PI",0.048
+2202059,"Cabeceiras Do Piauí","PI",4.476
+2202075,"Cajazeiras Do Piauí","PI",0.143
+2202083,"Cajueiro Da Praia","PI",0
+2202091,"Caldeirão Grande Do Piauí","PI",0
+2202109,"Campinas Do Piauí","PI",0
+2202117,"Campo Alegre Do Fidalgo","PI",0
+2202133,"Campo Grande Do Piauí","PI",0
+2202174,"Campo Largo Do Piauí","PI",0
+2202208,"Campo Maior","PI",0.095
+2202251,"Canavieira","PI",0.143
+2202307,"Canto Do Buriti","PI",0
+2202406,"Capitão De Campos","PI",0.095
+2202455,"Capitão Gervásio Oliveira","PI",0
+2202505,"Caracol","PI",0
+2202539,"Caraúbas Do Piauí","PI",0
+2202554,"Caridade Do Piauí","PI",0
+2202604,"Castelo Do Piauí","PI",0.143
+2202653,"Caxingó","PI",0
+2202703,"Cocal","PI",0
+2202711,"Cocal De Telha","PI",0.238
+2202729,"Cocal Dos Alves","PI",0
+2202737,"Coivaras","PI",0.19
+2202752,"Colônia Do Gurguéia","PI",0
+2202778,"Colônia Do Piauí","PI",0
+2202802,"Conceição Do Canindé","PI",0
+2202851,"Coronel José Dias","PI",0
+2202901,"Corrente","PI",0.571
+2203008,"Cristalândia Do Piauí","PI",0.667
+2203107,"Cristino Castro","PI",0
+2203206,"Curimatá","PI",0.667
+2203230,"Currais","PI",0.333
+2203255,"Curralinhos","PI",0.048
+2203271,"Curral Novo Do Piauí","PI",0
+2203305,"Demerval Lobão","PI",0
+2203354,"Dirceu Arcoverde","PI",0
+2203404,"Dom Expedito Lopes","PI",0.429
+2203420,"Domingos Mourão","PI",2.571
+2203453,"Dom Inocêncio","PI",0
+2203503,"Elesbão Veloso","PI",0.095
+2203602,"Eliseu Martins","PI",0.095
+2203701,"Esperantina","PI",0
+2203750,"Fartura Do Piauí","PI",0
+2203800,"Flores Do Piauí","PI",0.238
+2203859,"Floresta Do Piauí","PI",0
+2203909,"Floriano","PI",0.19
+2204006,"Francinópolis","PI",0.238
+2204105,"Francisco Ayres","PI",0.952
+2204154,"Francisco Macedo","PI",0
+2204204,"Francisco Santos","PI",0
+2204303,"Fronteiras","PI",0
+2204352,"Geminiano","PI",0
+2204402,"Gilbués","PI",0.143
+2204501,"Guadalupe","PI",2
+2204550,"Guaribas","PI",0
+2204600,"Hugo Napoleão","PI",0.476
+2204659,"Ilha Grande","PI",0
+2204709,"Inhuma","PI",0.286
+2204808,"Ipiranga Do Piauí","PI",0.524
+2204907,"Isaías Coelho","PI",0
+2205003,"Itainópolis","PI",0
+2205102,"Itaueira","PI",0.143
+2205151,"Jacobina Do Piauí","PI",0
+2205201,"Jaicós","PI",0
+2205250,"Jardim Do Mulato","PI",0.286
+2205276,"Jatobá Do Piauí","PI",1.286
+2205300,"Jerumenha","PI",0.952
+2205359,"João Costa","PI",0.048
+2205409,"Joaquim Pires","PI",0
+2205458,"Joca Marques","PI",0
+2205508,"José De Freitas","PI",0.238
+2205516,"Juazeiro Do Piauí","PI",0.095
+2205524,"Júlio Borges","PI",0.19
+2205532,"Jurema","PI",0
+2205540,"Lagoinha Do Piauí","PI",0.333
+2205557,"Lagoa Alegre","PI",0.048
+2205565,"Lagoa Do Barro Do Piauí","PI",0
+2205573,"Lagoa De São Francisco","PI",4.19
+2205581,"Lagoa Do Piauí","PI",0.19
+2205599,"Lagoa Do Sítio","PI",0.571
+2205607,"Landri Sales","PI",1.333
+2205706,"Luís Correia","PI",0
+2205805,"Luzilândia","PI",0
+2205854,"Madeiro","PI",0
+2205904,"Manoel Emídio","PI",0.095
+2205953,"Marcolândia","PI",0
+2206001,"Marcos Parente","PI",2.238
+2206050,"Massapê Do Piauí","PI",0
+2206100,"Matias Olímpio","PI",0
+2206209,"Miguel Alves","PI",0
+2206308,"Miguel Leão","PI",0.095
+2206357,"Milton Brandão","PI",0
+2206407,"Monsenhor Gil","PI",0.238
+2206506,"Monsenhor Hipólito","PI",0
+2206605,"Monte Alegre Do Piauí","PI",0.524
+2206654,"Morro Cabeça No Tempo","PI",0.048
+2206670,"Morro Do Chapéu Do Piauí","PI",0
+2206696,"Murici Dos Portelas","PI",0
+2206704,"Nazaré Do Piauí","PI",0.333
+2206720,"Nazária","PI",0
+2206753,"Nossa Senhora De Nazaré","PI",2.952
+2206803,"Nossa Senhora Dos Remédios","PI",0
+2206902,"Novo Oriente Do Piauí","PI",0.286
+2206951,"Novo Santo Antônio","PI",0.524
+2207009,"Oeiras","PI",0.19
+2207108,"Olho D'água Do Piauí","PI",0.524
+2207207,"Padre Marcos","PI",0
+2207306,"Paes Landim","PI",0
+2207355,"Pajeú Do Piauí","PI",0.048
+2207405,"Palmeira Do Piauí","PI",0.905
+2207504,"Palmeirais","PI",0.19
+2207553,"Paquetá","PI",0.048
+2207603,"Parnaguá","PI",0
+2207702,"Parnaíba","PI",0
+2207751,"Passagem Franca Do Piauí","PI",0.619
+2207777,"Patos Do Piauí","PI",0
+2207793,"Pau D'arco Do Piauí","PI",0.333
+2207801,"Paulistana","PI",0
+2207850,"Pavussu","PI",0
+2207900,"Pedro Ii","PI",0.143
+2207934,"Pedro Laurentino","PI",0.095
+2207959,"Nova Santa Rita","PI",0.048
+2208007,"Picos","PI",0
+2208106,"Pimenteiras","PI",0
+2208205,"Pio Ix","PI",0
+2208304,"Piracuruca","PI",0
+2208403,"Piripiri","PI",0
+2208502,"Porto","PI",0.048
+2208551,"Porto Alegre Do Piauí","PI",2.524
+2208601,"Prata Do Piauí","PI",2.19
+2208650,"Queimada Nova","PI",0
+2208700,"Redenção Do Gurguéia","PI",0
+2208809,"Regeneração","PI",0.19
+2208858,"Riacho Frio","PI",0.143
+2208874,"Ribeira Do Piauí","PI",0.048
+2208908,"Ribeiro Gonçalves","PI",1.286
+2209005,"Rio Grande Do Piauí","PI",0.048
+2209104,"Santa Cruz Do Piauí","PI",0.048
+2209153,"Santa Cruz Dos Milagres","PI",0.476
+2209203,"Santa Filomena","PI",1.333
+2209302,"Santa Luz","PI",0
+2209351,"Santana Do Piauí","PI",0
+2209377,"Santa Rosa Do Piauí","PI",0.571
+2209401,"Santo Antônio De Lisboa","PI",0
+2209450,"Santo Antônio Dos Milagres","PI",0.381
+2209500,"Santo Inácio Do Piauí","PI",0
+2209559,"São Braz Do Piauí","PI",0
+2209609,"São Félix Do Piauí","PI",0.571
+2209658,"São Francisco De Assis Do Piauí","PI",0
+2209708,"São Francisco Do Piauí","PI",0.143
+2209757,"São Gonçalo Do Gurguéia","PI",0.19
+2209807,"São Gonçalo Do Piauí","PI",0.381
+2209856,"São João Da Canabrava","PI",0.333
+2209872,"São João Da Fronteira","PI",0.048
+2209906,"São João Da Serra","PI",0.333
+2209955,"São João Da Varjota","PI",0.19
+2209971,"São João Do Arraial","PI",0
+2210003,"São João Do Piauí","PI",0.048
+2210052,"São José Do Divino","PI",0.048
+2210102,"São José Do Peixe","PI",0.238
+2210201,"São José Do Piauí","PI",0.095
+2210300,"São Julião","PI",0
+2210359,"São Lourenço Do Piauí","PI",0
+2210375,"São Luis Do Piauí","PI",0.714
+2210383,"São Miguel Da Baixa Grande","PI",1.429
+2210391,"São Miguel Do Fidalgo","PI",0.048
+2210409,"São Miguel Do Tapuio","PI",1.762
+2210508,"São Pedro Do Piauí","PI",0.143
+2210607,"São Raimundo Nonato","PI",0
+2210623,"Sebastião Barros","PI",0.19
+2210631,"Sebastião Leal","PI",0.476
+2210656,"Sigefredo Pacheco","PI",0.238
+2210706,"Simões","PI",0
+2210805,"Simplício Mendes","PI",0.048
+2210904,"Socorro Do Piauí","PI",0
+2210938,"Sussuapara","PI",0
+2210953,"Tamboril Do Piauí","PI",0
+2210979,"Tanque Do Piauí","PI",0.333
+2211001,"Teresina","PI",0.048
+2211100,"União","PI",0
+2211209,"Uruçuí","PI",0.667
+2211308,"Valença Do Piauí","PI",0.238
+2211357,"Várzea Branca","PI",0
+2211407,"Várzea Grande","PI",0.429
+2211506,"Vera Mendes","PI",0
+2211605,"Vila Nova Do Piauí","PI",0
+2211704,"Wall Ferraz","PI",0.048
+2300101,"Abaiara","CE",0
+2300150,"Acarape","CE",0
+2300200,"Acaraú","CE",0
+2300309,"Acopiara","CE",0
+2300408,"Aiuaba","CE",0
+2300507,"Alcântaras","CE",0.095
+2300606,"Altaneira","CE",0.095
+2300705,"Alto Santo","CE",0
+2300754,"Amontada","CE",0
+2300804,"Antonina Do Norte","CE",0
+2300903,"Apuiarés","CE",0.143
+2301000,"Aquiraz","CE",0
+2301109,"Aracati","CE",0
+2301208,"Aracoiaba","CE",0
+2301257,"Ararendá","CE",0
+2301307,"Araripe","CE",0
+2301406,"Aratuba","CE",0
+2301505,"Arneiroz","CE",0
+2301604,"Assaré","CE",0
+2301703,"Aurora","CE",0
+2301802,"Baixio","CE",0
+2301851,"Banabuiú","CE",0
+2301901,"Barbalha","CE",0
+2301950,"Barreira","CE",0
+2302008,"Barro","CE",0
+2302057,"Barroquinha","CE",0.095
+2302107,"Baturité","CE",0
+2302206,"Beberibe","CE",0
+2302305,"Bela Cruz","CE",0
+2302404,"Boa Viagem","CE",0
+2302503,"Brejo Santo","CE",0
+2302602,"Camocim","CE",2.81
+2302701,"Campos Sales","CE",0
+2302800,"Canindé","CE",0.048
+2302909,"Capistrano","CE",0
+2303006,"Caridade","CE",0
+2303105,"Cariré","CE",0
+2303204,"Caririaçu","CE",0
+2303303,"Cariús","CE",0
+2303402,"Carnaubal","CE",0
+2303501,"Cascavel","CE",0
+2303600,"Catarina","CE",0
+2303659,"Catunda","CE",0
+2303709,"Caucaia","CE",0
+2303808,"Cedro","CE",0
+2303907,"Chaval","CE",0
+2303931,"Choró","CE",0
+2303956,"Chorozinho","CE",0
+2304004,"Coreaú","CE",0
+2304103,"Crateús","CE",0
+2304202,"Crato","CE",0
+2304236,"Croatá","CE",0
+2304251,"Cruz","CE",0
+2304269,"Deputado Irapuan Pinheiro","CE",0
+2304277,"Ereré","CE",0
+2304285,"Eusébio","CE",0
+2304301,"Farias Brito","CE",0
+2304350,"Forquilha","CE",0
+2304400,"Fortaleza","CE",0
+2304459,"Fortim","CE",0
+2304509,"Frecheirinha","CE",0
+2304608,"General Sampaio","CE",1.381
+2304657,"Graça","CE",0
+2304707,"Granja","CE",0.143
+2304806,"Granjeiro","CE",0
+2304905,"Groaíras","CE",0
+2304954,"Guaiúba","CE",0
+2305001,"Guaraciaba Do Norte","CE",0
+2305100,"Guaramiranga","CE",0
+2305209,"Hidrolândia","CE",0
+2305233,"Horizonte","CE",0
+2305266,"Ibaretama","CE",0
+2305308,"Ibiapina","CE",0
+2305332,"Ibicuitinga","CE",0
+2305357,"Icapuí","CE",0
+2305407,"Icó","CE",0
+2305506,"Iguatu","CE",0
+2305605,"Independência","CE",0
+2305654,"Ipaporanga","CE",0
+2305704,"Ipaumirim","CE",0
+2305803,"Ipu","CE",0
+2305902,"Ipueiras","CE",0
+2306009,"Iracema","CE",0
+2306108,"Irauçuba","CE",0
+2306207,"Itaiçaba","CE",0
+2306256,"Itaitinga","CE",0
+2306306,"Itapajé","CE",0.048
+2306405,"Itapipoca","CE",0.381
+2306504,"Itapiúna","CE",0
+2306553,"Itarema","CE",0
+2306603,"Itatira","CE",0.476
+2306702,"Jaguaretama","CE",0
+2306801,"Jaguaribara","CE",0
+2306900,"Jaguaribe","CE",0
+2307007,"Jaguaruana","CE",0
+2307106,"Jardim","CE",0
+2307205,"Jati","CE",0
+2307254,"Jijoca De Jericoacoara","CE",0
+2307304,"Juazeiro Do Norte","CE",0
+2307403,"Jucás","CE",0
+2307502,"Lavras Da Mangabeira","CE",0
+2307601,"Limoeiro Do Norte","CE",0
+2307635,"Madalena","CE",0
+2307650,"Maracanaú","CE",0
+2307700,"Maranguape","CE",0
+2307809,"Marco","CE",0
+2307908,"Martinópole","CE",0.143
+2308005,"Massapê","CE",0
+2308104,"Mauriti","CE",0
+2308203,"Meruoca","CE",0.143
+2308302,"Milagres","CE",0
+2308351,"Milhã","CE",0
+2308377,"Miraíma","CE",0
+2308401,"Missão Velha","CE",0
+2308500,"Mombaça","CE",0
+2308609,"Monsenhor Tabosa","CE",0
+2308708,"Morada Nova","CE",0
+2308807,"Moraújo","CE",0.143
+2308906,"Morrinhos","CE",0
+2309003,"Mucambo","CE",0
+2309102,"Mulungu","CE",0
+2309201,"Nova Olinda","CE",0
+2309300,"Nova Russas","CE",0
+2309409,"Novo Oriente","CE",0
+2309458,"Ocara","CE",0
+2309508,"Orós","CE",0.048
+2309607,"Pacajus","CE",0
+2309706,"Pacatuba","CE",0
+2309805,"Pacoti","CE",0
+2309904,"Pacujá","CE",0
+2310001,"Palhano","CE",0
+2310100,"Palmácia","CE",0
+2310209,"Paracuru","CE",0.095
+2310258,"Paraipaba","CE",0
+2310308,"Parambu","CE",0
+2310407,"Paramoti","CE",0
+2310506,"Pedra Branca","CE",0
+2310605,"Penaforte","CE",0
+2310704,"Pentecoste","CE",0.048
+2310803,"Pereiro","CE",0
+2310852,"Pindoretama","CE",0
+2310902,"Piquet Carneiro","CE",0
+2310951,"Pires Ferreira","CE",0
+2311009,"Poranga","CE",0.048
+2311108,"Porteiras","CE",0
+2311207,"Potengi","CE",0
+2311231,"Potiretama","CE",0
+2311264,"Quiterianópolis","CE",0
+2311306,"Quixadá","CE",0
+2311355,"Quixelô","CE",0
+2311405,"Quixeramobim","CE",0
+2311504,"Quixeré","CE",0
+2311603,"Redenção","CE",0
+2311702,"Reriutaba","CE",0
+2311801,"Russas","CE",0
+2311900,"Saboeiro","CE",0
+2311959,"Salitre","CE",0
+2312007,"Santana Do Acaraú","CE",0
+2312106,"Santana Do Cariri","CE",0
+2312205,"Santa Quitéria","CE",0
+2312304,"São Benedito","CE",0
+2312403,"São Gonçalo Do Amarante","CE",0
+2312502,"São João Do Jaguaribe","CE",0
+2312601,"São Luís Do Curu","CE",0.048
+2312700,"Senador Pompeu","CE",0
+2312809,"Senador Sá","CE",0.048
+2312908,"Sobral","CE",0
+2313005,"Solonópole","CE",0
+2313104,"Tabuleiro Do Norte","CE",0
+2313203,"Tamboril","CE",0
+2313252,"Tarrafas","CE",0
+2313302,"Tauá","CE",0
+2313351,"Tejuçuoca","CE",0.476
+2313401,"Tianguá","CE",0
+2313500,"Trairi","CE",0.048
+2313559,"Tururu","CE",1.19
+2313609,"Ubajara","CE",0
+2313708,"Umari","CE",0
+2313757,"Umirim","CE",0.095
+2313807,"Uruburetama","CE",0.81
+2313906,"Uruoca","CE",0.048
+2313955,"Varjota","CE",0
+2314003,"Várzea Alegre","CE",0
+2314102,"Viçosa Do Ceará","CE",0
+2400109,"Acari","RN",0
+2400208,"Açu","RN",0
+2400307,"Afonso Bezerra","RN",0
+2400406,"Água Nova","RN",0
+2400505,"Alexandria","RN",0
+2400604,"Almino Afonso","RN",0
+2400703,"Alto Do Rodrigues","RN",0
+2400802,"Angicos","RN",0
+2400901,"Antônio Martins","RN",0
+2401008,"Apodi","RN",0
+2401107,"Areia Branca","RN",0
+2401206,"Arês","RN",0
+2401305,"Campo Grande","RN",0
+2401404,"Baía Formosa","RN",0
+2401453,"Baraúna","RN",0
+2401503,"Barcelona","RN",0
+2401602,"Bento Fernandes","RN",0
+2401651,"Bodó","RN",0
+2401701,"Bom Jesus","RN",0
+2401800,"Brejinho","RN",0
+2401859,"Caiçara Do Norte","RN",0
+2401909,"Caiçara Do Rio Do Vento","RN",0
+2402006,"Caicó","RN",0
+2402105,"Campo Redondo","RN",0
+2402204,"Canguaretama","RN",0
+2402303,"Caraúbas","RN",0
+2402402,"Carnaúba Dos Dantas","RN",0
+2402501,"Carnaubais","RN",0
+2402600,"Ceará-Mirim","RN",0
+2402709,"Cerro Corá","RN",0
+2402808,"Coronel Ezequiel","RN",0
+2402907,"Coronel João Pessoa","RN",0
+2403004,"Cruzeta","RN",0
+2403103,"Currais Novos","RN",0
+2403202,"Doutor Severiano","RN",0
+2403251,"Parnamirim","RN",0
+2403301,"Encanto","RN",0
+2403400,"Equador","RN",0
+2403509,"Espírito Santo","RN",0
+2403608,"Extremoz","RN",0
+2403707,"Felipe Guerra","RN",0
+2403756,"Fernando Pedroza","RN",0
+2403806,"Florânia","RN",0
+2403905,"Francisco Dantas","RN",0
+2404002,"Frutuoso Gomes","RN",0
+2404101,"Galinhos","RN",0
+2404200,"Goianinha","RN",0
+2404309,"Governador Dix-Sept Rosado","RN",0
+2404408,"Grossos","RN",0
+2404507,"Guamaré","RN",0
+2404606,"Ielmo Marinho","RN",0
+2404705,"Ipanguaçu","RN",0
+2404804,"Ipueira","RN",0
+2404853,"Itajá","RN",0
+2404903,"Itaú","RN",0
+2405009,"Jaçanã","RN",0
+2405108,"Jandaíra","RN",0
+2405207,"Janduís","RN",0
+2405306,"Januário Cicco","RN",0
+2405405,"Japi","RN",0
+2405504,"Jardim De Angicos","RN",0
+2405603,"Jardim De Piranhas","RN",0
+2405702,"Jardim Do Seridó","RN",0
+2405801,"João Câmara","RN",0
+2405900,"João Dias","RN",0
+2406007,"José Da Penha","RN",0
+2406106,"Jucurutu","RN",0
+2406155,"Jundiá","RN",0
+2406205,"Lagoa D'anta","RN",0
+2406304,"Lagoa De Pedras","RN",0
+2406403,"Lagoa De Velhos","RN",0
+2406502,"Lagoa Nova","RN",0
+2406601,"Lagoa Salgada","RN",0
+2406700,"Lajes","RN",0
+2406809,"Lajes Pintadas","RN",0
+2406908,"Lucrécia","RN",0
+2407005,"Luís Gomes","RN",0
+2407104,"Macaíba","RN",0
+2407203,"Macau","RN",0
+2407252,"Major Sales","RN",0
+2407302,"Marcelino Vieira","RN",0
+2407401,"Martins","RN",0
+2407500,"Maxaranguape","RN",0
+2407609,"Messias Targino","RN",0
+2407708,"Montanhas","RN",0
+2407807,"Monte Alegre","RN",0
+2407906,"Monte Das Gameleiras","RN",0
+2408003,"Mossoró","RN",0
+2408102,"Natal","RN",0
+2408201,"Nísia Floresta","RN",0
+2408300,"Nova Cruz","RN",0
+2408409,"Olho D'água Do Borges","RN",0
+2408508,"Ouro Branco","RN",0
+2408607,"Paraná","RN",0
+2408706,"Paraú","RN",0
+2408805,"Parazinho","RN",0
+2408904,"Parelhas","RN",0
+2408953,"Rio Do Fogo","RN",0
+2409100,"Passa E Fica","RN",0
+2409209,"Passagem","RN",0
+2409308,"Patu","RN",0
+2409332,"Santa Maria","RN",0
+2409407,"Pau Dos Ferros","RN",0
+2409506,"Pedra Grande","RN",0
+2409605,"Pedra Preta","RN",0
+2409704,"Pedro Avelino","RN",0
+2409803,"Pedro Velho","RN",0
+2409902,"Pendências","RN",0
+2410009,"Pilões","RN",0
+2410108,"Poço Branco","RN",0
+2410207,"Portalegre","RN",0
+2410256,"Porto Do Mangue","RN",0
+2410306,"Serra Caiada","RN",0
+2410405,"Pureza","RN",0
+2410504,"Rafael Fernandes","RN",0
+2410603,"Rafael Godeiro","RN",0
+2410702,"Riacho Da Cruz","RN",0
+2410801,"Riacho De Santana","RN",0
+2410900,"Riachuelo","RN",0
+2411007,"Rodolfo Fernandes","RN",0
+2411056,"Tibau","RN",0
+2411106,"Ruy Barbosa","RN",0
+2411205,"Santa Cruz","RN",0
+2411403,"Santana Do Matos","RN",0
+2411429,"Santana Do Seridó","RN",0
+2411502,"Santo Antônio","RN",0
+2411601,"São Bento Do Norte","RN",0
+2411700,"São Bento Do Trairí","RN",0
+2411809,"São Fernando","RN",0
+2411908,"São Francisco Do Oeste","RN",0
+2412005,"São Gonçalo Do Amarante","RN",0
+2412104,"São João Do Sabugi","RN",0
+2412203,"São José De Mipibu","RN",0
+2412302,"São José Do Campestre","RN",0
+2412401,"São José Do Seridó","RN",0
+2412500,"São Miguel","RN",0
+2412559,"São Miguel Do Gostoso","RN",0
+2412609,"São Paulo Do Potengi","RN",0
+2412708,"São Pedro","RN",0
+2412807,"São Rafael","RN",0
+2412906,"São Tomé","RN",0
+2413003,"São Vicente","RN",0
+2413102,"Senador Elói De Souza","RN",0
+2413201,"Senador Georgino Avelino","RN",0
+2413300,"Serra De São Bento","RN",0
+2413359,"Serra Do Mel","RN",0
+2413409,"Serra Negra Do Norte","RN",0
+2413508,"Serrinha","RN",0
+2413557,"Serrinha Dos Pintos","RN",0
+2413607,"Severiano Melo","RN",0
+2413706,"Sítio Novo","RN",0
+2413805,"Taboleiro Grande","RN",0
+2413904,"Taipu","RN",0
+2414001,"Tangará","RN",0
+2414100,"Tenente Ananias","RN",0
+2414159,"Tenente Laurentino Cruz","RN",0
+2414209,"Tibau Do Sul","RN",0
+2414308,"Timbaúba Dos Batistas","RN",0
+2414407,"Touros","RN",0
+2414456,"Triunfo Potiguar","RN",0
+2414506,"Umarizal","RN",0
+2414605,"Upanema","RN",0
+2414704,"Várzea","RN",0
+2414753,"Venha-Ver","RN",0
+2414803,"Vera Cruz","RN",0
+2414902,"Viçosa","RN",0
+2415008,"Vila Flor","RN",0
+2500106,"Água Branca","PB",0
+2500205,"Aguiar","PB",0
+2500304,"Alagoa Grande","PB",0
+2500403,"Alagoa Nova","PB",0
+2500502,"Alagoinha","PB",0
+2500536,"Alcantil","PB",0
+2500577,"Algodão De Jandaíra","PB",0
+2500601,"Alhandra","PB",0
+2500700,"São João Do Rio Do Peixe","PB",0
+2500734,"Amparo","PB",0
+2500775,"Aparecida","PB",0
+2500809,"Araçagi","PB",0
+2500908,"Arara","PB",0
+2501005,"Araruna","PB",0
+2501104,"Areia","PB",0
+2501153,"Areia De Baraúnas","PB",0
+2501203,"Areial","PB",0
+2501302,"Aroeiras","PB",0
+2501351,"Assunção","PB",0
+2501401,"Baía Da Traição","PB",0
+2501500,"Bananeiras","PB",0
+2501534,"Baraúna","PB",0
+2501575,"Barra De Santana","PB",0
+2501609,"Barra De Santa Rosa","PB",0
+2501708,"Barra De São Miguel","PB",0
+2501807,"Bayeux","PB",0
+2501906,"Belém","PB",0
+2502003,"Belém Do Brejo Do Cruz","PB",0
+2502052,"Bernardino Batista","PB",0
+2502102,"Boa Ventura","PB",0
+2502151,"Boa Vista","PB",0
+2502201,"Bom Jesus","PB",0
+2502300,"Bom Sucesso","PB",0
+2502409,"Bonito De Santa Fé","PB",0
+2502508,"Boqueirão","PB",0
+2502607,"Igaracy","PB",0
+2502706,"Borborema","PB",0
+2502805,"Brejo Do Cruz","PB",0
+2502904,"Brejo Dos Santos","PB",0
+2503001,"Caaporã","PB",0
+2503100,"Cabaceiras","PB",0
+2503209,"Cabedelo","PB",0
+2503308,"Cachoeira Dos Índios","PB",0
+2503407,"Cacimba De Areia","PB",0
+2503506,"Cacimba De Dentro","PB",0
+2503555,"Cacimbas","PB",0
+2503605,"Caiçara","PB",0
+2503704,"Cajazeiras","PB",0
+2503753,"Cajazeirinhas","PB",0
+2503803,"Caldas Brandão","PB",0
+2503902,"Camalaú","PB",0
+2504009,"Campina Grande","PB",0
+2504033,"Capim","PB",0
+2504074,"Caraúbas","PB",0
+2504108,"Carrapateira","PB",0
+2504157,"Casserengue","PB",0
+2504207,"Catingueira","PB",0
+2504306,"Catolé Do Rocha","PB",0
+2504355,"Caturité","PB",0
+2504405,"Conceição","PB",0
+2504504,"Condado","PB",0
+2504603,"Conde","PB",0
+2504702,"Congo","PB",0
+2504801,"Coremas","PB",0
+2504850,"Coxixola","PB",0
+2504900,"Cruz Do Espírito Santo","PB",0
+2505006,"Cubati","PB",0
+2505105,"Cuité","PB",0
+2505204,"Cuitegi","PB",0
+2505238,"Cuité De Mamanguape","PB",0
+2505279,"Curral De Cima","PB",0
+2505303,"Curral Velho","PB",0
+2505352,"Damião","PB",0
+2505402,"Desterro","PB",0
+2505501,"Vista Serrana","PB",0
+2505600,"Diamante","PB",0
+2505709,"Dona Inês","PB",0
+2505808,"Duas Estradas","PB",0
+2505907,"Emas","PB",0
+2506004,"Esperança","PB",0
+2506103,"Fagundes","PB",0
+2506202,"Frei Martinho","PB",0
+2506251,"Gado Bravo","PB",0
+2506301,"Guarabira","PB",0
+2506400,"Gurinhém","PB",0
+2506509,"Gurjão","PB",0
+2506608,"Ibiara","PB",0
+2506707,"Imaculada","PB",0
+2506806,"Ingá","PB",0
+2506905,"Itabaiana","PB",0
+2507002,"Itaporanga","PB",0
+2507101,"Itapororoca","PB",0
+2507200,"Itatuba","PB",0
+2507309,"Jacaraú","PB",0
+2507408,"Jericó","PB",0
+2507507,"João Pessoa","PB",0
+2507606,"Juarez Távora","PB",0
+2507705,"Juazeirinho","PB",0
+2507804,"Junco Do Seridó","PB",0
+2507903,"Juripiranga","PB",0
+2508000,"Juru","PB",0
+2508109,"Lagoa","PB",0
+2508208,"Lagoa De Dentro","PB",0
+2508307,"Lagoa Seca","PB",0
+2508406,"Lastro","PB",0
+2508505,"Livramento","PB",0
+2508554,"Logradouro","PB",0
+2508604,"Lucena","PB",0
+2508703,"Mãe D'água","PB",0
+2508802,"Malta","PB",0
+2508901,"Mamanguape","PB",0
+2509008,"Manaíra","PB",0
+2509057,"Marcação","PB",0
+2509107,"Mari","PB",0
+2509156,"Marizópolis","PB",0
+2509206,"Massaranduba","PB",0
+2509305,"Mataraca","PB",0
+2509339,"Matinhas","PB",0
+2509370,"Mato Grosso","PB",0
+2509396,"Maturéia","PB",0
+2509404,"Mogeiro","PB",0
+2509503,"Montadas","PB",0
+2509602,"Monte Horebe","PB",0
+2509701,"Monteiro","PB",0
+2509800,"Mulungu","PB",0
+2509909,"Natuba","PB",0
+2510006,"Nazarezinho","PB",0
+2510105,"Nova Floresta","PB",0
+2510204,"Nova Olinda","PB",0
+2510303,"Nova Palmeira","PB",0
+2510402,"Olho D'água","PB",0
+2510501,"Olivedos","PB",0
+2510600,"Ouro Velho","PB",0
+2510659,"Parari","PB",0
+2510709,"Passagem","PB",0
+2510808,"Patos","PB",0
+2510907,"Paulista","PB",0
+2511004,"Pedra Branca","PB",0
+2511103,"Pedra Lavrada","PB",0
+2511202,"Pedras De Fogo","PB",0
+2511301,"Piancó","PB",0
+2511400,"Picuí","PB",0
+2511509,"Pilar","PB",0
+2511608,"Pilões","PB",0
+2511707,"Pilõezinhos","PB",0
+2511806,"Pirpirituba","PB",0
+2511905,"Pitimbu","PB",0
+2512002,"Pocinhos","PB",0
+2512036,"Poço Dantas","PB",0
+2512077,"Poço De José De Moura","PB",0
+2512101,"Pombal","PB",0
+2512200,"Prata","PB",0
+2512309,"Princesa Isabel","PB",0
+2512408,"Puxinanã","PB",0
+2512507,"Queimadas","PB",0
+2512606,"Quixaba","PB",0
+2512705,"Remígio","PB",0
+2512721,"Pedro Régis","PB",0
+2512747,"Riachão","PB",0
+2512754,"Riachão Do Bacamarte","PB",0
+2512762,"Riachão Do Poço","PB",0
+2512788,"Riacho De Santo Antônio","PB",0
+2512804,"Riacho Dos Cavalos","PB",0
+2512903,"Rio Tinto","PB",0
+2513000,"Salgadinho","PB",0
+2513109,"Salgado De São Félix","PB",0
+2513158,"Santa Cecília","PB",0
+2513208,"Santa Cruz","PB",0
+2513307,"Santa Helena","PB",0
+2513356,"Santa Inês","PB",0
+2513406,"Santa Luzia","PB",0
+2513505,"Santana De Mangueira","PB",0
+2513604,"Santana Dos Garrotes","PB",0
+2513653,"Joca Claudino","PB",0
+2513703,"Santa Rita","PB",0
+2513802,"Santa Teresinha","PB",0
+2513851,"Santo André","PB",0
+2513901,"São Bento","PB",0
+2513927,"São Bentinho","PB",0
+2513943,"São Domingos Do Cariri","PB",0
+2513968,"São Domingos","PB",0
+2513984,"São Francisco","PB",0
+2514008,"São João Do Cariri","PB",0
+2514107,"São João Do Tigre","PB",0
+2514206,"São José Da Lagoa Tapada","PB",0
+2514305,"São José De Caiana","PB",0
+2514404,"São José De Espinharas","PB",0
+2514453,"São José Dos Ramos","PB",0
+2514503,"São José De Piranhas","PB",0
+2514552,"São José De Princesa","PB",0
+2514602,"São José Do Bonfim","PB",0
+2514651,"São José Do Brejo Do Cruz","PB",0
+2514701,"São José Do Sabugi","PB",0
+2514800,"São José Dos Cordeiros","PB",0
+2514909,"São Mamede","PB",0
+2515005,"São Miguel De Taipu","PB",0
+2515104,"São Sebastião De Lagoa De Roça","PB",0
+2515203,"São Sebastião Do Umbuzeiro","PB",0
+2515302,"Sapé","PB",0
+2515401,"São Vicente Do Seridó","PB",0
+2515500,"Serra Branca","PB",0
+2515609,"Serra Da Raiz","PB",0
+2515708,"Serra Grande","PB",0
+2515807,"Serra Redonda","PB",0
+2515906,"Serraria","PB",0
+2515930,"Sertãozinho","PB",0
+2515971,"Sobrado","PB",0
+2516003,"Solânea","PB",0
+2516102,"Soledade","PB",0
+2516151,"Sossêgo","PB",0
+2516201,"Sousa","PB",0
+2516300,"Sumé","PB",0
+2516409,"Tacima","PB",0
+2516508,"Taperoá","PB",0
+2516607,"Tavares","PB",0
+2516706,"Teixeira","PB",0
+2516755,"Tenório","PB",0
+2516805,"Triunfo","PB",0
+2516904,"Uiraúna","PB",0
+2517001,"Umbuzeiro","PB",0
+2517100,"Várzea","PB",0
+2517209,"Vieirópolis","PB",0
+2517407,"Zabelê","PB",0
+2600054,"Abreu E Lima","PE",0
+2600104,"Afogados Da Ingazeira","PE",0
+2600203,"Afrânio","PE",0
+2600302,"Agrestina","PE",0
+2600401,"Água Preta","PE",0
+2600500,"Águas Belas","PE",0
+2600609,"Alagoinha","PE",0
+2600708,"Aliança","PE",0
+2600807,"Altinho","PE",0
+2600906,"Amaraji","PE",0
+2601003,"Angelim","PE",0
+2601052,"Araçoiaba","PE",0
+2601102,"Araripina","PE",0
+2601201,"Arcoverde","PE",0
+2601300,"Barra De Guabiraba","PE",0
+2601409,"Barreiros","PE",0.048
+2601508,"Belém De Maria","PE",0
+2601607,"Belém Do São Francisco","PE",0
+2601706,"Belo Jardim","PE",0
+2601805,"Betânia","PE",0
+2601904,"Bezerros","PE",0
+2602001,"Bodocó","PE",0
+2602100,"Bom Conselho","PE",0
+2602209,"Bom Jardim","PE",0
+2602308,"Bonito","PE",0
+2602407,"Brejão","PE",0
+2602506,"Brejinho","PE",0
+2602605,"Brejo Da Madre De Deus","PE",0
+2602704,"Buenos Aires","PE",0
+2602803,"Buíque","PE",0
+2602902,"Cabo De Santo Agostinho","PE",0
+2603009,"Cabrobó","PE",0
+2603108,"Cachoeirinha","PE",0
+2603207,"Caetés","PE",0
+2603306,"Calçado","PE",0
+2603405,"Calumbi","PE",0
+2603454,"Camaragibe","PE",0
+2603504,"Camocim De São Félix","PE",0
+2603603,"Camutanga","PE",0
+2603702,"Canhotinho","PE",0
+2603801,"Capoeiras","PE",0
+2603900,"Carnaíba","PE",0
+2603926,"Carnaubeira Da Penha","PE",0
+2604007,"Carpina","PE",0
+2604106,"Caruaru","PE",0
+2604155,"Casinhas","PE",0
+2604205,"Catende","PE",0.143
+2604304,"Cedro","PE",0
+2604403,"Chã De Alegria","PE",0
+2604502,"Chã Grande","PE",0
+2604601,"Condado","PE",0
+2604700,"Correntes","PE",0
+2604809,"Cortês","PE",0
+2604908,"Cumaru","PE",0
+2605004,"Cupira","PE",0
+2605103,"Custódia","PE",0
+2605152,"Dormentes","PE",0
+2605202,"Escada","PE",0
+2605301,"Exu","PE",0
+2605400,"Feira Nova","PE",0
+2605459,"Fernando De Noronha","PE",0
+2605509,"Ferreiros","PE",0
+2605608,"Flores","PE",0
+2605707,"Floresta","PE",0
+2605806,"Frei Miguelinho","PE",0
+2605905,"Gameleira","PE",0
+2606002,"Garanhuns","PE",0
+2606101,"Glória Do Goitá","PE",0
+2606200,"Goiana","PE",0
+2606309,"Granito","PE",0
+2606408,"Gravatá","PE",0
+2606507,"Iati","PE",0
+2606606,"Ibimirim","PE",0
+2606705,"Ibirajuba","PE",0
+2606804,"Igarassu","PE",0
+2606903,"Iguaracy","PE",0
+2607000,"Inajá","PE",0
+2607109,"Ingazeira","PE",0
+2607208,"Ipojuca","PE",0
+2607307,"Ipubi","PE",0
+2607406,"Itacuruba","PE",0
+2607505,"Itaíba","PE",0
+2607604,"Ilha De Itamaracá","PE",0
+2607653,"Itambé","PE",0
+2607703,"Itapetim","PE",0
+2607752,"Itapissuma","PE",0
+2607802,"Itaquitinga","PE",0
+2607901,"Jaboatão Dos Guararapes","PE",0
+2607950,"Jaqueira","PE",0.143
+2608008,"Jataúba","PE",0
+2608057,"Jatobá","PE",0
+2608107,"João Alfredo","PE",0
+2608206,"Joaquim Nabuco","PE",0
+2608255,"Jucati","PE",0
+2608305,"Jupi","PE",0
+2608404,"Jurema","PE",0
+2608453,"Lagoa Do Carro","PE",0
+2608503,"Lagoa De Itaenga","PE",0
+2608602,"Lagoa Do Ouro","PE",0
+2608701,"Lagoa Dos Gatos","PE",0
+2608750,"Lagoa Grande","PE",0
+2608800,"Lajedo","PE",0
+2608909,"Limoeiro","PE",0
+2609006,"Macaparana","PE",0
+2609105,"Machados","PE",0
+2609154,"Manari","PE",0
+2609204,"Maraial","PE",0.143
+2609303,"Mirandiba","PE",0
+2609402,"Moreno","PE",0
+2609501,"Nazaré Da Mata","PE",0
+2609600,"Olinda","PE",0
+2609709,"Orobó","PE",0
+2609808,"Orocó","PE",0
+2609907,"Ouricuri","PE",0
+2610004,"Palmares","PE",0
+2610103,"Palmeirina","PE",0
+2610202,"Panelas","PE",0
+2610301,"Paranatama","PE",0
+2610400,"Parnamirim","PE",0
+2610509,"Passira","PE",0
+2610608,"Paudalho","PE",0
+2610707,"Paulista","PE",0
+2610806,"Pedra","PE",0
+2610905,"Pesqueira","PE",0
+2611002,"Petrolândia","PE",0
+2611101,"Petrolina","PE",0
+2611200,"Poção","PE",0
+2611309,"Pombos","PE",0
+2611408,"Primavera","PE",0
+2611507,"Quipapá","PE",0
+2611533,"Quixaba","PE",0
+2611606,"Recife","PE",0
+2611705,"Riacho Das Almas","PE",0
+2611804,"Ribeirão","PE",0
+2611903,"Rio Formoso","PE",0
+2612000,"Sairé","PE",0
+2612109,"Salgadinho","PE",0
+2612208,"Salgueiro","PE",0
+2612307,"Saloá","PE",0
+2612406,"Sanharó","PE",0
+2612455,"Santa Cruz","PE",0
+2612471,"Santa Cruz Da Baixa Verde","PE",0
+2612505,"Santa Cruz Do Capibaribe","PE",0
+2612554,"Santa Filomena","PE",0
+2612604,"Santa Maria Da Boa Vista","PE",0
+2612703,"Santa Maria Do Cambucá","PE",0
+2612802,"Santa Terezinha","PE",0
+2612901,"São Benedito Do Sul","PE",0
+2613008,"São Bento Do Una","PE",0
+2613107,"São Caitano","PE",0
+2613206,"São João","PE",0
+2613305,"São Joaquim Do Monte","PE",0
+2613404,"São José Da Coroa Grande","PE",0
+2613503,"São José Do Belmonte","PE",0
+2613602,"São José Do Egito","PE",0
+2613701,"São Lourenço Da Mata","PE",0
+2613800,"São Vicente Férrer","PE",0
+2613909,"Serra Talhada","PE",0
+2614006,"Serrita","PE",0
+2614105,"Sertânia","PE",0
+2614204,"Sirinhaém","PE",0
+2614303,"Moreilândia","PE",0
+2614402,"Solidão","PE",0
+2614501,"Surubim","PE",0
+2614600,"Tabira","PE",0
+2614709,"Tacaimbó","PE",0
+2614808,"Tacaratu","PE",0
+2614857,"Tamandaré","PE",0
+2615003,"Taquaritinga Do Norte","PE",0
+2615102,"Terezinha","PE",0
+2615201,"Terra Nova","PE",0
+2615300,"Timbaúba","PE",0
+2615409,"Toritama","PE",0
+2615508,"Tracunhaém","PE",0
+2615607,"Trindade","PE",0
+2615706,"Triunfo","PE",0
+2615805,"Tupanatinga","PE",0
+2615904,"Tuparetama","PE",0
+2616001,"Venturosa","PE",0
+2616100,"Verdejante","PE",0
+2616183,"Vertente Do Lério","PE",0
+2616209,"Vertentes","PE",0
+2616308,"Vicência","PE",0
+2616407,"Vitória De Santo Antão","PE",0
+2616506,"Xexéu","PE",0.143
+2700102,"Água Branca","AL",0
+2700201,"Anadia","AL",0
+2700300,"Arapiraca","AL",0
+2700409,"Atalaia","AL",0
+2700508,"Barra De Santo Antônio","AL",0
+2700607,"Barra De São Miguel","AL",0
+2700706,"Batalha","AL",0
+2700805,"Belém","AL",0
+2700904,"Belo Monte","AL",0
+2701001,"Boca Da Mata","AL",0
+2701100,"Branquinha","AL",0
+2701209,"Cacimbinhas","AL",0
+2701308,"Cajueiro","AL",0
+2701357,"Campestre","AL",0
+2701407,"Campo Alegre","AL",0
+2701506,"Campo Grande","AL",0
+2701605,"Canapi","AL",0
+2701704,"Capela","AL",0
+2701803,"Carneiros","AL",0
+2701902,"Chã Preta","AL",0
+2702009,"Coité Do Nóia","AL",0
+2702108,"Colônia Leopoldina","AL",0.048
+2702207,"Coqueiro Seco","AL",0
+2702306,"Coruripe","AL",0
+2702355,"Craíbas","AL",0
+2702405,"Delmiro Gouveia","AL",0
+2702504,"Dois Riachos","AL",0
+2702553,"Estrela De Alagoas","AL",0
+2702603,"Feira Grande","AL",0
+2702702,"Feliz Deserto","AL",0
+2702801,"Flexeiras","AL",0
+2702900,"Girau Do Ponciano","AL",0
+2703007,"Ibateguara","AL",0
+2703106,"Igaci","AL",0
+2703205,"Igreja Nova","AL",0
+2703304,"Inhapi","AL",0
+2703403,"Jacaré Dos Homens","AL",0
+2703502,"Jacuípe","AL",0
+2703601,"Japaratinga","AL",0
+2703700,"Jaramataia","AL",0
+2703759,"Jequiá Da Praia","AL",0
+2703809,"Joaquim Gomes","AL",0
+2703908,"Jundiá","AL",0
+2704005,"Junqueiro","AL",0
+2704104,"Lagoa Da Canoa","AL",0
+2704203,"Limoeiro De Anadia","AL",0
+2704302,"Maceió","AL",0
+2704401,"Major Isidoro","AL",0
+2704500,"Maragogi","AL",0
+2704609,"Maravilha","AL",0
+2704708,"Marechal Deodoro","AL",0
+2704807,"Maribondo","AL",0
+2704906,"Mar Vermelho","AL",0
+2705002,"Mata Grande","AL",0
+2705101,"Matriz De Camaragibe","AL",0
+2705200,"Messias","AL",0
+2705309,"Minador Do Negrão","AL",0
+2705408,"Monteirópolis","AL",0
+2705507,"Murici","AL",0
+2705606,"Novo Lino","AL",0
+2705705,"Olho D'água Das Flores","AL",0
+2705804,"Olho D'água Do Casado","AL",0
+2705903,"Olho D'água Grande","AL",0
+2706000,"Olivença","AL",0
+2706109,"Ouro Branco","AL",0
+2706208,"Palestina","AL",0
+2706307,"Palmeira Dos Índios","AL",0
+2706406,"Pão De Açúcar","AL",0
+2706422,"Pariconha","AL",0
+2706448,"Paripueira","AL",0
+2706505,"Passo De Camaragibe","AL",0
+2706604,"Paulo Jacinto","AL",0
+2706703,"Penedo","AL",0
+2706802,"Piaçabuçu","AL",0
+2706901,"Pilar","AL",0
+2707008,"Pindoba","AL",0
+2707107,"Piranhas","AL",0
+2707206,"Poço Das Trincheiras","AL",0
+2707305,"Porto Calvo","AL",0
+2707404,"Porto De Pedras","AL",0
+2707503,"Porto Real Do Colégio","AL",0
+2707602,"Quebrangulo","AL",0
+2707701,"Rio Largo","AL",0
+2707800,"Roteiro","AL",0
+2707909,"Santa Luzia Do Norte","AL",0
+2708006,"Santana Do Ipanema","AL",0
+2708105,"Santana Do Mundaú","AL",0
+2708204,"São Brás","AL",0
+2708303,"São José Da Laje","AL",0
+2708402,"São José Da Tapera","AL",0
+2708501,"São Luís Do Quitunde","AL",0
+2708600,"São Miguel Dos Campos","AL",0
+2708709,"São Miguel Dos Milagres","AL",0
+2708808,"São Sebastião","AL",0
+2708907,"Satuba","AL",0
+2708956,"Senador Rui Palmeira","AL",0
+2709004,"Tanque D'arca","AL",0
+2709103,"Taquarana","AL",0
+2709152,"Teotônio Vilela","AL",0
+2709202,"Traipu","AL",0
+2709301,"União Dos Palmares","AL",0
+2709400,"Viçosa","AL",0
+2800100,"Amparo Do São Francisco","SE",0
+2800209,"Aquidabã","SE",0
+2800308,"Aracaju","SE",0
+2800407,"Arauá","SE",0.048
+2800506,"Areia Branca","SE",0
+2800605,"Barra Dos Coqueiros","SE",0
+2800670,"Boquim","SE",0
+2800704,"Brejo Grande","SE",0
+2801009,"Campo Do Brito","SE",0
+2801108,"Canhoba","SE",0
+2801207,"Canindé De São Francisco","SE",0
+2801306,"Capela","SE",0
+2801405,"Carira","SE",0
+2801504,"Carmópolis","SE",0.048
+2801603,"Cedro De São João","SE",0
+2801702,"Cristinápolis","SE",0.143
+2801900,"Cumbe","SE",0
+2802007,"Divina Pastora","SE",0
+2802106,"Estância","SE",0.048
+2802205,"Feira Nova","SE",0
+2802304,"Frei Paulo","SE",0
+2802403,"Gararu","SE",0
+2802502,"General Maynard","SE",0.048
+2802601,"Gracho Cardoso","SE",0
+2802700,"Ilha Das Flores","SE",0
+2802809,"Indiaroba","SE",0
+2802908,"Itabaiana","SE",0
+2803005,"Itabaianinha","SE",0
+2803104,"Itabi","SE",0
+2803203,"Itaporanga D'ajuda","SE",0
+2803302,"Japaratuba","SE",0
+2803401,"Japoatã","SE",0
+2803500,"Lagarto","SE",0
+2803609,"Laranjeiras","SE",0
+2803708,"Macambira","SE",0
+2803807,"Malhada Dos Bois","SE",0
+2803906,"Malhador","SE",0
+2804003,"Maruim","SE",0
+2804102,"Moita Bonita","SE",0
+2804201,"Monte Alegre De Sergipe","SE",0
+2804300,"Muribeca","SE",0
+2804409,"Neópolis","SE",0
+2804458,"Nossa Senhora Aparecida","SE",0
+2804508,"Nossa Senhora Da Glória","SE",0
+2804607,"Nossa Senhora Das Dores","SE",0
+2804706,"Nossa Senhora De Lourdes","SE",0
+2804805,"Nossa Senhora Do Socorro","SE",0
+2804904,"Pacatuba","SE",0
+2805000,"Pedra Mole","SE",0
+2805109,"Pedrinhas","SE",0
+2805208,"Pinhão","SE",0
+2805307,"Pirambu","SE",0
+2805406,"Poço Redondo","SE",0
+2805505,"Poço Verde","SE",0
+2805604,"Porto Da Folha","SE",0
+2805703,"Propriá","SE",0
+2805802,"Riachão Do Dantas","SE",0
+2805901,"Riachuelo","SE",0
+2806008,"Ribeirópolis","SE",0
+2806107,"Rosário Do Catete","SE",0.048
+2806206,"Salgado","SE",0
+2806305,"Santa Luzia Do Itanhy","SE",0.048
+2806404,"Santana Do São Francisco","SE",0
+2806503,"Santa Rosa De Lima","SE",0
+2806602,"Santo Amaro Das Brotas","SE",0.048
+2806701,"São Cristóvão","SE",0
+2806800,"São Domingos","SE",0
+2806909,"São Francisco","SE",0
+2807006,"São Miguel Do Aleixo","SE",0
+2807105,"Simão Dias","SE",0
+2807204,"Siriri","SE",0
+2807303,"Telha","SE",0
+2807402,"Tobias Barreto","SE",0
+2807501,"Tomar Do Geru","SE",0
+2807600,"Umbaúba","SE",0
+2900108,"Abaíra","BA",0
+2900207,"Abaré","BA",0
+2900306,"Acajutiba","BA",0.143
+2900355,"Adustina","BA",0
+2900405,"Água Fria","BA",0
+2900504,"Érico Cardoso","BA",0
+2900603,"Aiquara","BA",0
+2900702,"Alagoinhas","BA",0
+2900801,"Alcobaça","BA",0
+2900900,"Almadina","BA",0
+2901007,"Amargosa","BA",0
+2901106,"Amélia Rodrigues","BA",0.048
+2901155,"América Dourada","BA",0
+2901205,"Anagé","BA",0
+2901304,"Andaraí","BA",0
+2901353,"Andorinha","BA",0
+2901403,"Angical","BA",0.429
+2901502,"Anguera","BA",0
+2901601,"Antas","BA",0
+2901700,"Antônio Cardoso","BA",0
+2901809,"Antônio Gonçalves","BA",0
+2901908,"Aporá","BA",0.048
+2901957,"Apuarema","BA",0
+2902005,"Aracatu","BA",0
+2902054,"Araçás","BA",0
+2902104,"Araci","BA",0
+2902203,"Aramari","BA",0
+2902252,"Arataca","BA",0
+2902302,"Aratuípe","BA",0
+2902401,"Aurelino Leal","BA",0
+2902500,"Baianópolis","BA",0.524
+2902609,"Baixa Grande","BA",0
+2902658,"Banzaê","BA",0
+2902708,"Barra","BA",0
+2902807,"Barra Da Estiva","BA",0
+2902906,"Barra Do Choça","BA",0
+2903003,"Barra Do Mendes","BA",0
+2903102,"Barra Do Rocha","BA",0
+2903201,"Barreiras","BA",1.143
+2903235,"Barro Alto","BA",0
+2903276,"Barrocas","BA",0
+2903300,"Barro Preto","BA",0
+2903409,"Belmonte","BA",0
+2903508,"Belo Campo","BA",0
+2903607,"Biritinga","BA",0
+2903706,"Boa Nova","BA",0
+2903805,"Boa Vista Do Tupim","BA",0
+2903904,"Bom Jesus Da Lapa","BA",0
+2903953,"Bom Jesus Da Serra","BA",0
+2904001,"Boninal","BA",0
+2904050,"Bonito","BA",0
+2904100,"Boquira","BA",0
+2904209,"Botuporã","BA",0
+2904308,"Brejões","BA",0
+2904407,"Brejolândia","BA",0
+2904506,"Brotas De Macaúbas","BA",0
+2904605,"Brumado","BA",0
+2904704,"Buerarema","BA",0
+2904753,"Buritirama","BA",0
+2904803,"Caatiba","BA",0
+2904852,"Cabaceiras Do Paraguaçu","BA",0
+2904902,"Cachoeira","BA",0
+2905008,"Caculé","BA",0
+2905107,"Caém","BA",0
+2905156,"Caetanos","BA",0
+2905206,"Caetité","BA",0
+2905305,"Cafarnaum","BA",0
+2905404,"Cairu","BA",0
+2905503,"Caldeirão Grande","BA",0
+2905602,"Camacan","BA",0
+2905701,"Camaçari","BA",0
+2905800,"Camamu","BA",0
+2905909,"Campo Alegre De Lourdes","BA",0
+2906006,"Campo Formoso","BA",0
+2906105,"Canápolis","BA",0.048
+2906204,"Canarana","BA",0
+2906303,"Canavieiras","BA",0
+2906402,"Candeal","BA",0
+2906501,"Candeias","BA",0
+2906600,"Candiba","BA",0
+2906709,"Cândido Sales","BA",0
+2906808,"Cansanção","BA",0
+2906824,"Canudos","BA",0
+2906857,"Capela Do Alto Alegre","BA",0
+2906873,"Capim Grosso","BA",0
+2906899,"Caraíbas","BA",0
+2906907,"Caravelas","BA",0
+2907004,"Cardeal Da Silva","BA",0.048
+2907103,"Carinhanha","BA",0
+2907202,"Casa Nova","BA",0
+2907301,"Castro Alves","BA",0
+2907400,"Catolândia","BA",0.762
+2907509,"Catu","BA",0.048
+2907558,"Caturama","BA",0
+2907608,"Central","BA",0
+2907707,"Chorrochó","BA",0
+2907806,"Cícero Dantas","BA",0
+2907905,"Cipó","BA",0
+2908002,"Coaraci","BA",0
+2908101,"Cocos","BA",0.095
+2908200,"Conceição Da Feira","BA",0
+2908309,"Conceição Do Almeida","BA",0
+2908408,"Conceição Do Coité","BA",0
+2908507,"Conceição Do Jacuípe","BA",0.048
+2908606,"Conde","BA",0
+2908705,"Condeúba","BA",0
+2908804,"Contendas Do Sincorá","BA",0
+2908903,"Coração De Maria","BA",0.048
+2909000,"Cordeiros","BA",0
+2909109,"Coribe","BA",0.048
+2909208,"Coronel João Sá","BA",0
+2909307,"Correntina","BA",0.524
+2909406,"Cotegipe","BA",0.286
+2909505,"Cravolândia","BA",0
+2909604,"Crisópolis","BA",0
+2909703,"Cristópolis","BA",0.333
+2909802,"Cruz Das Almas","BA",0
+2909901,"Curaçá","BA",0
+2910008,"Dário Meira","BA",0
+2910057,"Dias D'ávila","BA",0.048
+2910107,"Dom Basílio","BA",0
+2910206,"Dom Macedo Costa","BA",0.048
+2910305,"Elísio Medrado","BA",0
+2910404,"Encruzilhada","BA",0
+2910503,"Entre Rios","BA",0
+2910602,"Esplanada","BA",0
+2910701,"Euclides Da Cunha","BA",0
+2910727,"Eunápolis","BA",0
+2910750,"Fátima","BA",0
+2910776,"Feira Da Mata","BA",0
+2910800,"Feira De Santana","BA",0
+2910859,"Filadélfia","BA",0
+2910909,"Firmino Alves","BA",0.048
+2911006,"Floresta Azul","BA",0
+2911105,"Formosa Do Rio Preto","BA",0.619
+2911204,"Gandu","BA",0
+2911253,"Gavião","BA",0
+2911303,"Gentio Do Ouro","BA",0
+2911402,"Glória","BA",0
+2911501,"Gongogi","BA",0
+2911600,"Governador Mangabeira","BA",0
+2911659,"Guajeru","BA",0
+2911709,"Guanambi","BA",0
+2911808,"Guaratinga","BA",0
+2911857,"Heliópolis","BA",0
+2911907,"Iaçu","BA",0
+2912004,"Ibiassucê","BA",0
+2912103,"Ibicaraí","BA",0
+2912202,"Ibicoara","BA",0
+2912301,"Ibicuí","BA",0
+2912400,"Ibipeba","BA",0
+2912509,"Ibipitanga","BA",0
+2912608,"Ibiquera","BA",0
+2912707,"Ibirapitanga","BA",0
+2912806,"Ibirapuã","BA",0
+2912905,"Ibirataia","BA",0
+2913002,"Ibitiara","BA",0
+2913101,"Ibititá","BA",0
+2913200,"Ibotirama","BA",0
+2913309,"Ichu","BA",0
+2913408,"Igaporã","BA",0
+2913457,"Igrapiúna","BA",0
+2913507,"Iguaí","BA",0
+2913606,"Ilhéus","BA",0
+2913705,"Inhambupe","BA",0
+2913804,"Ipecaetá","BA",0
+2913903,"Ipiaú","BA",0
+2914000,"Ipirá","BA",0
+2914109,"Ipupiara","BA",0
+2914208,"Irajuba","BA",0
+2914307,"Iramaia","BA",0
+2914406,"Iraquara","BA",0
+2914505,"Irará","BA",0
+2914604,"Irecê","BA",0
+2914653,"Itabela","BA",0.048
+2914703,"Itaberaba","BA",0
+2914802,"Itabuna","BA",0
+2914901,"Itacaré","BA",0
+2915007,"Itaeté","BA",0
+2915106,"Itagi","BA",0
+2915205,"Itagibá","BA",0
+2915304,"Itagimirim","BA",0
+2915353,"Itaguaçu Da Bahia","BA",0
+2915403,"Itaju Do Colônia","BA",0
+2915502,"Itajuípe","BA",0
+2915601,"Itamaraju","BA",0
+2915700,"Itamari","BA",0
+2915809,"Itambé","BA",0
+2915908,"Itanagra","BA",0
+2916005,"Itanhém","BA",0
+2916104,"Itaparica","BA",0
+2916203,"Itapé","BA",0
+2916302,"Itapebi","BA",0
+2916401,"Itapetinga","BA",0
+2916500,"Itapicuru","BA",0
+2916609,"Itapitanga","BA",0
+2916708,"Itaquara","BA",0
+2916807,"Itarantim","BA",0
+2916856,"Itatim","BA",0
+2916906,"Itiruçu","BA",0
+2917003,"Itiúba","BA",0
+2917102,"Itororó","BA",0.048
+2917201,"Ituaçu","BA",0
+2917300,"Ituberá","BA",0
+2917334,"Iuiu","BA",0
+2917359,"Jaborandi","BA",0.095
+2917409,"Jacaraci","BA",0
+2917508,"Jacobina","BA",0
+2917607,"Jaguaquara","BA",0
+2917706,"Jaguarari","BA",0
+2917805,"Jaguaripe","BA",0
+2917904,"Jandaíra","BA",0
+2918001,"Jequié","BA",0
+2918100,"Jeremoabo","BA",0
+2918209,"Jiquiriçá","BA",0
+2918308,"Jitaúna","BA",0
+2918357,"João Dourado","BA",0
+2918407,"Juazeiro","BA",0
+2918456,"Jucuruçu","BA",0
+2918506,"Jussara","BA",0
+2918555,"Jussari","BA",0
+2918605,"Jussiape","BA",0
+2918704,"Lafaiete Coutinho","BA",0
+2918753,"Lagoa Real","BA",0
+2918803,"Laje","BA",0
+2918902,"Lajedão","BA",0
+2919009,"Lajedinho","BA",0
+2919058,"Lajedo Do Tabocal","BA",0
+2919108,"Lamarão","BA",0
+2919157,"Lapão","BA",0
+2919207,"Lauro De Freitas","BA",0
+2919306,"Lençóis","BA",0
+2919405,"Licínio De Almeida","BA",0
+2919504,"Livramento De Nossa Senhora","BA",0
+2919553,"Luís Eduardo Magalhães","BA",0.762
+2919603,"Macajuba","BA",0
+2919702,"Macarani","BA",0
+2919801,"Macaúbas","BA",0.048
+2919900,"Macururé","BA",0
+2919926,"Madre De Deus","BA",0
+2919959,"Maetinga","BA",0
+2920007,"Maiquinique","BA",0
+2920106,"Mairi","BA",0
+2920205,"Malhada","BA",0
+2920304,"Malhada De Pedras","BA",0
+2920403,"Manoel Vitorino","BA",0
+2920452,"Mansidão","BA",0.238
+2920502,"Maracás","BA",0
+2920601,"Maragogipe","BA",0
+2920700,"Maraú","BA",0
+2920809,"Marcionílio Souza","BA",0
+2920908,"Mascote","BA",0
+2921005,"Mata De São João","BA",0
+2921054,"Matina","BA",0
+2921104,"Medeiros Neto","BA",0
+2921203,"Miguel Calmon","BA",0
+2921302,"Milagres","BA",0
+2921401,"Mirangaba","BA",0
+2921450,"Mirante","BA",0
+2921500,"Monte Santo","BA",0
+2921609,"Morpará","BA",0
+2921708,"Morro Do Chapéu","BA",0
+2921807,"Mortugaba","BA",0
+2921906,"Mucugê","BA",0
+2922003,"Mucuri","BA",0
+2922052,"Mulungu Do Morro","BA",0
+2922102,"Mundo Novo","BA",0
+2922201,"Muniz Ferreira","BA",0
+2922250,"Muquém Do São Francisco","BA",0
+2922300,"Muritiba","BA",0
+2922409,"Mutuípe","BA",0
+2922508,"Nazaré","BA",0
+2922607,"Nilo Peçanha","BA",0
+2922656,"Nordestina","BA",0
+2922706,"Nova Canaã","BA",0
+2922730,"Nova Fátima","BA",0
+2922755,"Nova Ibiá","BA",0
+2922805,"Nova Itarana","BA",0
+2922854,"Nova Redenção","BA",0
+2922904,"Nova Soure","BA",0
+2923001,"Nova Viçosa","BA",0
+2923035,"Novo Horizonte","BA",0
+2923050,"Novo Triunfo","BA",0
+2923100,"Olindina","BA",0
+2923209,"Oliveira Dos Brejinhos","BA",0
+2923308,"Ouriçangas","BA",0
+2923357,"Ourolândia","BA",0
+2923407,"Palmas De Monte Alto","BA",0
+2923506,"Palmeiras","BA",0
+2923605,"Paramirim","BA",0
+2923704,"Paratinga","BA",0
+2923803,"Paripiranga","BA",0
+2923902,"Pau Brasil","BA",0
+2924009,"Paulo Afonso","BA",0
+2924058,"Pé De Serra","BA",0
+2924108,"Pedrão","BA",0
+2924207,"Pedro Alexandre","BA",0
+2924306,"Piatã","BA",0
+2924405,"Pilão Arcado","BA",0
+2924504,"Pindaí","BA",0
+2924603,"Pindobaçu","BA",0
+2924652,"Pintadas","BA",0
+2924678,"Piraí Do Norte","BA",0
+2924702,"Piripá","BA",0
+2924801,"Piritiba","BA",0
+2924900,"Planaltino","BA",0
+2925006,"Planalto","BA",0
+2925105,"Poções","BA",0
+2925204,"Pojuca","BA",0.048
+2925253,"Ponto Novo","BA",0
+2925303,"Porto Seguro","BA",0
+2925402,"Potiraguá","BA",0
+2925501,"Prado","BA",0
+2925600,"Presidente Dutra","BA",0
+2925709,"Presidente Jânio Quadros","BA",0
+2925758,"Presidente Tancredo Neves","BA",0
+2925808,"Queimadas","BA",0
+2925907,"Quijingue","BA",0
+2925931,"Quixabeira","BA",0
+2925956,"Rafael Jambeiro","BA",0
+2926004,"Remanso","BA",0
+2926103,"Retirolândia","BA",0
+2926202,"Riachão Das Neves","BA",1
+2926301,"Riachão Do Jacuípe","BA",0
+2926400,"Riacho De Santana","BA",0
+2926509,"Ribeira Do Amparo","BA",0
+2926608,"Ribeira Do Pombal","BA",0
+2926657,"Ribeirão Do Largo","BA",0
+2926707,"Rio De Contas","BA",0
+2926806,"Rio Do Antônio","BA",0
+2926905,"Rio Do Pires","BA",0
+2927002,"Rio Real","BA",0
+2927101,"Rodelas","BA",0
+2927200,"Ruy Barbosa","BA",0
+2927309,"Salinas Da Margarida","BA",0
+2927408,"Salvador","BA",0
+2927507,"Santa Bárbara","BA",0
+2927606,"Santa Brígida","BA",0
+2927705,"Santa Cruz Cabrália","BA",0
+2927804,"Santa Cruz Da Vitória","BA",0
+2927903,"Santa Inês","BA",0
+2928000,"Santaluz","BA",0
+2928059,"Santa Luzia","BA",0
+2928109,"Santa Maria Da Vitória","BA",0.143
+2928208,"Santana","BA",0
+2928307,"Santanópolis","BA",0
+2928406,"Santa Rita De Cássia","BA",0.048
+2928505,"Santa Terezinha","BA",0
+2928604,"Santo Amaro","BA",0.048
+2928703,"Santo Antônio De Jesus","BA",0.095
+2928802,"Santo Estêvão","BA",0
+2928901,"São Desidério","BA",1.095
+2928950,"São Domingos","BA",0
+2929008,"São Félix","BA",0.048
+2929057,"São Félix Do Coribe","BA",0.048
+2929107,"São Felipe","BA",0
+2929206,"São Francisco Do Conde","BA",0
+2929255,"São Gabriel","BA",0
+2929305,"São Gonçalo Dos Campos","BA",0
+2929354,"São José Da Vitória","BA",0
+2929370,"São José Do Jacuípe","BA",0
+2929404,"São Miguel Das Matas","BA",0
+2929503,"São Sebastião Do Passé","BA",0.048
+2929602,"Sapeaçu","BA",0
+2929701,"Sátiro Dias","BA",0
+2929750,"Saubara","BA",0
+2929800,"Saúde","BA",0
+2929909,"Seabra","BA",0
+2930006,"Sebastião Laranjeiras","BA",0
+2930105,"Senhor Do Bonfim","BA",0
+2930154,"Serra Do Ramalho","BA",0
+2930204,"Sento Sé","BA",0
+2930303,"Serra Dourada","BA",0
+2930402,"Serra Preta","BA",0
+2930501,"Serrinha","BA",0
+2930600,"Serrolândia","BA",0
+2930709,"Simões Filho","BA",0
+2930758,"Sítio Do Mato","BA",0
+2930766,"Sítio Do Quinto","BA",0
+2930774,"Sobradinho","BA",0
+2930808,"Souto Soares","BA",0
+2930907,"Tabocas Do Brejo Velho","BA",0.048
+2931004,"Tanhaçu","BA",0
+2931053,"Tanque Novo","BA",0
+2931103,"Tanquinho","BA",0
+2931202,"Taperoá","BA",0
+2931301,"Tapiramutá","BA",0
+2931350,"Teixeira De Freitas","BA",0
+2931400,"Teodoro Sampaio","BA",0.048
+2931509,"Teofilândia","BA",0
+2931608,"Teolândia","BA",0
+2931707,"Terra Nova","BA",0.048
+2931806,"Tremedal","BA",0
+2931905,"Tucano","BA",0
+2932002,"Uauá","BA",0
+2932101,"Ubaíra","BA",0
+2932200,"Ubaitaba","BA",0
+2932309,"Ubatã","BA",0
+2932408,"Uibaí","BA",0
+2932457,"Umburanas","BA",0
+2932507,"Una","BA",0
+2932606,"Urandi","BA",0
+2932705,"Uruçuca","BA",0
+2932804,"Utinga","BA",0
+2932903,"Valença","BA",0
+2933000,"Valente","BA",0
+2933059,"Várzea Da Roça","BA",0
+2933109,"Várzea Do Poço","BA",0
+2933158,"Várzea Nova","BA",0
+2933174,"Varzedo","BA",0
+2933208,"Vera Cruz","BA",0
+2933257,"Vereda","BA",0
+2933307,"Vitória Da Conquista","BA",0
+2933406,"Wagner","BA",0
+2933455,"Wanderley","BA",0
+2933505,"Wenceslau Guimarães","BA",0
+2933604,"Xique-Xique","BA",0
+3100104,"Abadia Dos Dourados","MG",0.143
+3100203,"Abaeté","MG",0.143
+3100302,"Abre Campo","MG",0.143
+3100401,"Acaiaca","MG",0.476
+3100500,"Açucena","MG",0.19
+3100609,"Água Boa","MG",1.238
+3100708,"Água Comprida","MG",1.143
+3100807,"Aguanil","MG",0.333
+3100906,"Águas Formosas","MG",0
+3101003,"Águas Vermelhas","MG",0
+3101102,"Aimorés","MG",0
+3101201,"Aiuruoca","MG",0.095
+3101300,"Alagoa","MG",0.143
+3101409,"Albertina","MG",0.905
+3101508,"Além Paraíba","MG",0.238
+3101607,"Alfenas","MG",0.333
+3101631,"Alfredo Vasconcelos","MG",0.571
+3101706,"Almenara","MG",0
+3101805,"Alpercata","MG",0
+3101904,"Alpinópolis","MG",0.238
+3102001,"Alterosa","MG",0.333
+3102050,"Alto Caparaó","MG",0.095
+3102100,"Alto Rio Doce","MG",0.381
+3102209,"Alvarenga","MG",0
+3102308,"Alvinópolis","MG",0.095
+3102407,"Alvorada De Minas","MG",0
+3102506,"Amparo Do Serra","MG",0.143
+3102605,"Andradas","MG",0.619
+3102704,"Cachoeira De Pajeú","MG",0
+3102803,"Andrelândia","MG",0.095
+3102852,"Angelândia","MG",0.048
+3102902,"Antônio Carlos","MG",0.238
+3103009,"Antônio Dias","MG",0.095
+3103108,"Antônio Prado De Minas","MG",0
+3103207,"Araçaí","MG",0.048
+3103306,"Aracitaba","MG",0.286
+3103405,"Araçuaí","MG",1.095
+3103504,"Araguari","MG",0.381
+3103603,"Arantina","MG",0.286
+3103702,"Araponga","MG",0.095
+3103751,"Araporã","MG",0.667
+3103801,"Arapuá","MG",0.238
+3103900,"Araújos","MG",0.048
+3104007,"Araxá","MG",0.143
+3104106,"Arceburgo","MG",0.524
+3104205,"Arcos","MG",0.19
+3104304,"Areado","MG",0.286
+3104403,"Argirita","MG",0.095
+3104452,"Aricanduva","MG",0.143
+3104502,"Arinos","MG",0.048
+3104601,"Astolfo Dutra","MG",0
+3104700,"Ataléia","MG",0
+3104809,"Augusto De Lima","MG",0
+3104908,"Baependi","MG",0.381
+3105004,"Baldim","MG",0
+3105103,"Bambuí","MG",0.286
+3105202,"Bandeira","MG",0
+3105301,"Bandeira Do Sul","MG",1.19
+3105400,"Barão De Cocais","MG",0.048
+3105509,"Barão De Monte Alto","MG",0
+3105608,"Barbacena","MG",0.286
+3105707,"Barra Longa","MG",0.238
+3105905,"Barroso","MG",0.143
+3106002,"Bela Vista De Minas","MG",0.333
+3106101,"Belmiro Braga","MG",0.333
+3106200,"Belo Horizonte","MG",0.143
+3106309,"Belo Oriente","MG",0
+3106408,"Belo Vale","MG",0.095
+3106507,"Berilo","MG",0
+3106606,"Bertópolis","MG",0
+3106655,"Berizal","MG",0
+3106705,"Betim","MG",0.143
+3106804,"Bias Fortes","MG",0.286
+3106903,"Bicas","MG",0.19
+3107000,"Biquinhas","MG",0.095
+3107109,"Boa Esperança","MG",0.381
+3107208,"Bocaina De Minas","MG",0.19
+3107307,"Bocaiúva","MG",0.048
+3107406,"Bom Despacho","MG",0.143
+3107505,"Bom Jardim De Minas","MG",0.238
+3107604,"Bom Jesus Da Penha","MG",0.286
+3107703,"Bom Jesus Do Amparo","MG",0.143
+3107802,"Bom Jesus Do Galho","MG",0.095
+3107901,"Bom Repouso","MG",0.286
+3108008,"Bom Sucesso","MG",0.143
+3108107,"Bonfim","MG",0.19
+3108206,"Bonfinópolis De Minas","MG",0.048
+3108255,"Bonito De Minas","MG",0.333
+3108305,"Borda Da Mata","MG",0.429
+3108404,"Botelhos","MG",0.714
+3108503,"Botumirim","MG",0
+3108552,"Brasilândia De Minas","MG",0
+3108602,"Brasília De Minas","MG",0.143
+3108701,"Brás Pires","MG",0.333
+3108800,"Braúnas","MG",0.429
+3108909,"Brazópolis","MG",0.238
+3109006,"Brumadinho","MG",0.095
+3109105,"Bueno Brandão","MG",0.286
+3109204,"Buenópolis","MG",0
+3109253,"Bugre","MG",0
+3109303,"Buritis","MG",0.143
+3109402,"Buritizeiro","MG",0
+3109451,"Cabeceira Grande","MG",0.143
+3109501,"Cabo Verde","MG",0.381
+3109600,"Cachoeira Da Prata","MG",0.143
+3109709,"Cachoeira De Minas","MG",0.143
+3109808,"Cachoeira Dourada","MG",0.952
+3109907,"Caetanópolis","MG",0.19
+3110004,"Caeté","MG",0.048
+3110103,"Caiana","MG",0.048
+3110202,"Cajuri","MG",0.333
+3110301,"Caldas","MG",0.667
+3110400,"Camacho","MG",0.333
+3110509,"Camanducaia","MG",0.19
+3110608,"Cambuí","MG",0.095
+3110707,"Cambuquira","MG",0.286
+3110806,"Campanário","MG",0.048
+3110905,"Campanha","MG",0.714
+3111002,"Campestre","MG",1.238
+3111101,"Campina Verde","MG",0.381
+3111150,"Campo Azul","MG",0.143
+3111200,"Campo Belo","MG",0.143
+3111309,"Campo Do Meio","MG",0.286
+3111408,"Campo Florido","MG",0.429
+3111507,"Campos Altos","MG",0.381
+3111606,"Campos Gerais","MG",0.143
+3111705,"Canaã","MG",0.095
+3111804,"Canápolis","MG",0.476
+3111903,"Cana Verde","MG",0.095
+3112000,"Candeias","MG",0.095
+3112059,"Cantagalo","MG",0.19
+3112109,"Caparaó","MG",0.095
+3112208,"Capela Nova","MG",0.619
+3112307,"Capelinha","MG",0.048
+3112406,"Capetinga","MG",0.333
+3112505,"Capim Branco","MG",0.19
+3112604,"Capinópolis","MG",0.667
+3112653,"Capitão Andrade","MG",0
+3112703,"Capitão Enéas","MG",0
+3112802,"Capitólio","MG",0.143
+3112901,"Caputira","MG",0.333
+3113008,"Caraí","MG",0
+3113107,"Caranaíba","MG",0.667
+3113206,"Carandaí","MG",0.333
+3113305,"Carangola","MG",0.095
+3113404,"Caratinga","MG",0.095
+3113503,"Carbonita","MG",0.095
+3113602,"Careaçu","MG",0.429
+3113701,"Carlos Chagas","MG",0
+3113800,"Carmésia","MG",0.095
+3113909,"Carmo Da Cachoeira","MG",0.286
+3114006,"Carmo Da Mata","MG",0.476
+3114105,"Carmo De Minas","MG",0.619
+3114204,"Carmo Do Cajuru","MG",0.333
+3114303,"Carmo Do Paranaíba","MG",0.095
+3114402,"Carmo Do Rio Claro","MG",0.238
+3114501,"Carmópolis De Minas","MG",0.619
+3114550,"Carneirinho","MG",0.714
+3114600,"Carrancas","MG",0
+3114709,"Carvalhópolis","MG",0.19
+3114808,"Carvalhos","MG",0.286
+3114907,"Casa Grande","MG",0.571
+3115003,"Cascalho Rico","MG",0.381
+3115102,"Cássia","MG",0.381
+3115201,"Conceição Da Barra De Minas","MG",0.048
+3115300,"Cataguases","MG",0
+3115359,"Catas Altas","MG",0.048
+3115409,"Catas Altas Da Noruega","MG",0.095
+3115458,"Catuji","MG",0
+3115474,"Catuti","MG",0
+3115508,"Caxambu","MG",0.476
+3115607,"Cedro Do Abaeté","MG",0.143
+3115706,"Central De Minas","MG",0
+3115805,"Centralina","MG",0.524
+3115904,"Chácara","MG",0.095
+3116001,"Chalé","MG",0
+3116100,"Chapada Do Norte","MG",0
+3116159,"Chapada Gaúcha","MG",0.048
+3116209,"Chiador","MG",0.333
+3116308,"Cipotânea","MG",0.381
+3116407,"Claraval","MG",0.429
+3116506,"Claro Dos Poções","MG",0
+3116605,"Cláudio","MG",0.667
+3116704,"Coimbra","MG",0.286
+3116803,"Coluna","MG",0.143
+3116902,"Comendador Gomes","MG",0.381
+3117009,"Comercinho","MG",0
+3117108,"Conceição Da Aparecida","MG",0.333
+3117207,"Conceição Das Pedras","MG",0.238
+3117306,"Conceição Das Alagoas","MG",0.905
+3117405,"Conceição De Ipanema","MG",0
+3117504,"Conceição Do Mato Dentro","MG",0.048
+3117603,"Conceição Do Pará","MG",0.476
+3117702,"Conceição Do Rio Verde","MG",0.762
+3117801,"Conceição Dos Ouros","MG",0.238
+3117836,"Cônego Marinho","MG",0.524
+3117876,"Confins","MG",0.238
+3117900,"Congonhal","MG",0.19
+3118007,"Congonhas","MG",0.286
+3118106,"Congonhas Do Norte","MG",0
+3118205,"Conquista","MG",0.571
+3118304,"Conselheiro Lafaiete","MG",0.429
+3118403,"Conselheiro Pena","MG",0
+3118502,"Consolação","MG",0.048
+3118601,"Contagem","MG",0.143
+3118700,"Coqueiral","MG",0.143
+3118809,"Coração De Jesus","MG",0.095
+3118908,"Cordisburgo","MG",0.048
+3119005,"Cordislândia","MG",0.238
+3119104,"Corinto","MG",0.048
+3119203,"Coroaci","MG",0.048
+3119302,"Coromandel","MG",0.19
+3119401,"Coronel Fabriciano","MG",0.048
+3119500,"Coronel Murta","MG",0
+3119609,"Coronel Pacheco","MG",0
+3119708,"Coronel Xavier Chaves","MG",0.238
+3119807,"Córrego Danta","MG",0.381
+3119906,"Córrego Do Bom Jesus","MG",0.143
+3119955,"Córrego Fundo","MG",0.238
+3120003,"Córrego Novo","MG",0.143
+3120102,"Couto De Magalhães De Minas","MG",0.048
+3120151,"Crisólita","MG",0
+3120201,"Cristais","MG",0.286
+3120300,"Cristália","MG",0
+3120409,"Cristiano Otoni","MG",0.524
+3120508,"Cristina","MG",0.714
+3120607,"Crucilândia","MG",0.095
+3120706,"Cruzeiro Da Fortaleza","MG",0.095
+3120805,"Cruzília","MG",0.143
+3120839,"Cuparaque","MG",0
+3120870,"Curral De Dentro","MG",0
+3120904,"Curvelo","MG",0.048
+3121001,"Datas","MG",0
+3121100,"Delfim Moreira","MG",0.143
+3121209,"Delfinópolis","MG",0.381
+3121258,"Delta","MG",1.095
+3121308,"Descoberto","MG",0.143
+3121407,"Desterro De Entre Rios","MG",0.286
+3121506,"Desterro Do Melo","MG",0.381
+3121605,"Diamantina","MG",0.095
+3121704,"Diogo De Vasconcelos","MG",0.619
+3121803,"Dionísio","MG",0.143
+3121902,"Divinésia","MG",0.095
+3122009,"Divino","MG",0.095
+3122108,"Divino Das Laranjeiras","MG",0
+3122207,"Divinolândia De Minas","MG",0.381
+3122306,"Divinópolis","MG",0.143
+3122355,"Divisa Alegre","MG",0
+3122405,"Divisa Nova","MG",0.381
+3122454,"Divisópolis","MG",0
+3122470,"Dom Bosco","MG",0.095
+3122504,"Dom Cavati","MG",0.095
+3122603,"Dom Joaquim","MG",0
+3122702,"Dom Silvério","MG",0.286
+3122801,"Dom Viçoso","MG",0.524
+3122900,"Dona Euzébia","MG",0
+3123007,"Dores De Campos","MG",0.095
+3123106,"Dores De Guanhães","MG",0.238
+3123205,"Dores Do Indaiá","MG",0.095
+3123304,"Dores Do Turvo","MG",0.333
+3123403,"Doresópolis","MG",0.19
+3123502,"Douradoquara","MG",0.143
+3123528,"Durandé","MG",0.095
+3123601,"Elói Mendes","MG",0.381
+3123700,"Engenheiro Caldas","MG",0
+3123809,"Engenheiro Navarro","MG",0
+3123858,"Entre Folhas","MG",0.095
+3123908,"Entre Rios De Minas","MG",0.476
+3124005,"Ervália","MG",0.095
+3124104,"Esmeraldas","MG",0.143
+3124203,"Espera Feliz","MG",0.048
+3124302,"Espinosa","MG",0
+3124401,"Espírito Santo Do Dourado","MG",0.762
+3124500,"Estiva","MG",0.048
+3124609,"Estrela Dalva","MG",0.048
+3124708,"Estrela Do Indaiá","MG",0.143
+3124807,"Estrela Do Sul","MG",0.286
+3124906,"Eugenópolis","MG",0
+3125002,"Ewbank Da Câmara","MG",0.429
+3125101,"Extrema","MG",0.333
+3125200,"Fama","MG",0.286
+3125309,"Faria Lemos","MG",0.095
+3125408,"Felício Dos Santos","MG",0.095
+3125507,"São Gonçalo Do Rio Preto","MG",0.048
+3125606,"Felisburgo","MG",0
+3125705,"Felixlândia","MG",0.143
+3125804,"Fernandes Tourinho","MG",0
+3125903,"Ferros","MG",0.19
+3125952,"Fervedouro","MG",0.095
+3126000,"Florestal","MG",0.143
+3126109,"Formiga","MG",0.143
+3126208,"Formoso","MG",0.095
+3126307,"Fortaleza De Minas","MG",0.571
+3126406,"Fortuna De Minas","MG",0.095
+3126505,"Francisco Badaró","MG",2
+3126604,"Francisco Dumont","MG",0
+3126703,"Francisco Sá","MG",0
+3126752,"Franciscópolis","MG",0
+3126802,"Frei Gaspar","MG",0
+3126901,"Frei Inocêncio","MG",0
+3126950,"Frei Lagonegro","MG",0.095
+3127008,"Fronteira","MG",1.143
+3127057,"Fronteira Dos Vales","MG",0
+3127073,"Fruta De Leite","MG",0
+3127107,"Frutal","MG",0.571
+3127206,"Funilândia","MG",0.095
+3127305,"Galiléia","MG",0
+3127339,"Gameleiras","MG",0
+3127354,"Glaucilândia","MG",0
+3127370,"Goiabeira","MG",0
+3127388,"Goianá","MG",0
+3127404,"Gonçalves","MG",0.286
+3127503,"Gonzaga","MG",0.286
+3127602,"Gouveia","MG",0
+3127701,"Governador Valadares","MG",0
+3127800,"Grão Mogol","MG",0
+3127909,"Grupiara","MG",0.333
+3128006,"Guanhães","MG",0.19
+3128105,"Guapé","MG",0.571
+3128204,"Guaraciaba","MG",0.476
+3128253,"Guaraciama","MG",0
+3128303,"Guaranésia","MG",1.048
+3128402,"Guarani","MG",0.048
+3128501,"Guarará","MG",0.19
+3128600,"Guarda-Mor","MG",0.143
+3128709,"Guaxupé","MG",1
+3128808,"Guidoval","MG",0
+3128907,"Guimarânia","MG",0.095
+3129004,"Guiricema","MG",0.048
+3129103,"Gurinhatã","MG",0.429
+3129202,"Heliodora","MG",1.286
+3129301,"Iapu","MG",0
+3129400,"Ibertioga","MG",0.048
+3129509,"Ibiá","MG",0.143
+3129608,"Ibiaí","MG",0
+3129657,"Ibiracatu","MG",0.095
+3129707,"Ibiraci","MG",0.429
+3129806,"Ibirité","MG",0.143
+3129905,"Ibitiúra De Minas","MG",0.476
+3130002,"Ibituruna","MG",0.048
+3130051,"Icaraí De Minas","MG",0
+3130101,"Igarapé","MG",0.143
+3130200,"Igaratinga","MG",0.048
+3130309,"Iguatama","MG",0.095
+3130408,"Ijaci","MG",0.143
+3130507,"Ilicínea","MG",0.333
+3130556,"Imbé De Minas","MG",0.143
+3130606,"Inconfidentes","MG",0.619
+3130655,"Indaiabira","MG",0
+3130705,"Indianópolis","MG",0.714
+3130804,"Ingaí","MG",0
+3130903,"Inhapim","MG",0.095
+3131000,"Inhaúma","MG",0.19
+3131109,"Inimutaba","MG",0.048
+3131158,"Ipaba","MG",0
+3131208,"Ipanema","MG",0
+3131307,"Ipatinga","MG",0.048
+3131406,"Ipiaçu","MG",1.238
+3131505,"Ipuiúna","MG",0.571
+3131604,"Iraí De Minas","MG",0.095
+3131703,"Itabira","MG",0.095
+3131802,"Itabirinha","MG",0
+3131901,"Itabirito","MG",0.048
+3132008,"Itacambira","MG",0
+3132107,"Itacarambi","MG",0.524
+3132206,"Itaguara","MG",0.238
+3132305,"Itaipé","MG",0
+3132404,"Itajubá","MG",0.286
+3132503,"Itamarandiba","MG",0.048
+3132602,"Itamarati De Minas","MG",0
+3132701,"Itambacuri","MG",0
+3132800,"Itambé Do Mato Dentro","MG",0.143
+3132909,"Itamogi","MG",0.81
+3133006,"Itamonte","MG",0.19
+3133105,"Itanhandu","MG",0.095
+3133204,"Itanhomi","MG",0
+3133303,"Itaobim","MG",0
+3133402,"Itapagipe","MG",0.333
+3133501,"Itapecerica","MG",0.333
+3133600,"Itapeva","MG",0.333
+3133709,"Itatiaiuçu","MG",0.238
+3133758,"Itaú De Minas","MG",1.095
+3133808,"Itaúna","MG",0.095
+3133907,"Itaverava","MG",0.286
+3134004,"Itinga","MG",0
+3134103,"Itueta","MG",0
+3134202,"Ituiutaba","MG",0.381
+3134301,"Itumirim","MG",0.048
+3134400,"Iturama","MG",0.762
+3134509,"Itutinga","MG",0.048
+3134608,"Jaboticatubas","MG",0.048
+3134707,"Jacinto","MG",0
+3134806,"Jacuí","MG",0.381
+3134905,"Jacutinga","MG",0.81
+3135001,"Jaguaraçu","MG",0
+3135050,"Jaíba","MG",0
+3135076,"Jampruca","MG",0
+3135100,"Janaúba","MG",0
+3135209,"Januária","MG",0.048
+3135308,"Japaraíba","MG",0.095
+3135357,"Japonvar","MG",0.048
+3135407,"Jeceaba","MG",0.19
+3135456,"Jenipapo De Minas","MG",0.286
+3135506,"Jequeri","MG",0.143
+3135605,"Jequitaí","MG",0
+3135704,"Jequitibá","MG",0.095
+3135803,"Jequitinhonha","MG",0
+3135902,"Jesuânia","MG",1.095
+3136009,"Joaíma","MG",0
+3136108,"Joanésia","MG",0.143
+3136207,"João Monlevade","MG",0.143
+3136306,"João Pinheiro","MG",0
+3136405,"Joaquim Felício","MG",0
+3136504,"Jordânia","MG",0
+3136520,"José Gonçalves De Minas","MG",0
+3136553,"José Raydan","MG",0.381
+3136579,"Josenópolis","MG",0
+3136603,"Nova União","MG",0.143
+3136652,"Juatuba","MG",0.143
+3136702,"Juiz De Fora","MG",0.238
+3136801,"Juramento","MG",0
+3136900,"Juruaia","MG",0.19
+3136959,"Juvenília","MG",0.048
+3137007,"Ladainha","MG",0
+3137106,"Lagamar","MG",0.095
+3137205,"Lagoa Da Prata","MG",0.19
+3137304,"Lagoa Dos Patos","MG",0
+3137403,"Lagoa Dourada","MG",0.143
+3137502,"Lagoa Formosa","MG",0.095
+3137536,"Lagoa Grande","MG",0.095
+3137601,"Lagoa Santa","MG",0.095
+3137700,"Lajinha","MG",0.095
+3137809,"Lambari","MG",1.238
+3137908,"Lamim","MG",0.095
+3138005,"Laranjal","MG",0
+3138104,"Lassance","MG",0.048
+3138203,"Lavras","MG",0.143
+3138302,"Leandro Ferreira","MG",0.095
+3138351,"Leme Do Prado","MG",0
+3138401,"Leopoldina","MG",0
+3138500,"Liberdade","MG",0.333
+3138609,"Lima Duarte","MG",0.19
+3138625,"Limeira Do Oeste","MG",0.619
+3138658,"Lontra","MG",0.095
+3138674,"Luisburgo","MG",0.095
+3138682,"Luislândia","MG",0.048
+3138708,"Luminárias","MG",0.048
+3138807,"Luz","MG",0.143
+3138906,"Machacalis","MG",0
+3139003,"Machado","MG",0.333
+3139102,"Madre De Deus De Minas","MG",0
+3139201,"Malacacheta","MG",0.143
+3139250,"Mamonas","MG",0
+3139300,"Manga","MG",0
+3139409,"Manhuaçu","MG",0.333
+3139508,"Manhumirim","MG",0.143
+3139607,"Mantena","MG",0
+3139706,"Maravilhas","MG",0.095
+3139805,"Mar De Espanha","MG",0.238
+3139904,"Maria Da Fé","MG",0.571
+3140001,"Mariana","MG",0.143
+3140100,"Marilac","MG",0
+3140159,"Mário Campos","MG",0.143
+3140209,"Maripá De Minas","MG",0.19
+3140308,"Marliéria","MG",0.143
+3140407,"Marmelópolis","MG",0.143
+3140506,"Martinho Campos","MG",0.095
+3140530,"Martins Soares","MG",0.238
+3140555,"Mata Verde","MG",0
+3140605,"Materlândia","MG",0
+3140704,"Mateus Leme","MG",0.286
+3140803,"Matias Barbosa","MG",0.19
+3140852,"Matias Cardoso","MG",0
+3140902,"Matipó","MG",0.095
+3141009,"Mato Verde","MG",0
+3141108,"Matozinhos","MG",0.095
+3141207,"Matutina","MG",0.286
+3141306,"Medeiros","MG",0.238
+3141405,"Medina","MG",0
+3141504,"Mendes Pimentel","MG",0
+3141603,"Mercês","MG",0.19
+3141702,"Mesquita","MG",0
+3141801,"Minas Novas","MG",0
+3141900,"Minduri","MG",0.048
+3142007,"Mirabela","MG",0.143
+3142106,"Miradouro","MG",0.095
+3142205,"Miraí","MG",0
+3142254,"Miravânia","MG",0.429
+3142304,"Moeda","MG",0.095
+3142403,"Moema","MG",0.143
+3142502,"Monjolos","MG",0.048
+3142601,"Monsenhor Paulo","MG",0.905
+3142700,"Montalvânia","MG",0.286
+3142809,"Monte Alegre De Minas","MG",0.333
+3142908,"Monte Azul","MG",0
+3143005,"Monte Belo","MG",0.143
+3143104,"Monte Carmelo","MG",0.19
+3143153,"Monte Formoso","MG",0
+3143203,"Monte Santo De Minas","MG",1
+3143302,"Montes Claros","MG",0
+3143401,"Monte Sião","MG",0.333
+3143450,"Montezuma","MG",0
+3143500,"Morada Nova De Minas","MG",0.238
+3143609,"Morro Da Garça","MG",0.048
+3143708,"Morro Do Pilar","MG",0.095
+3143807,"Munhoz","MG",0.238
+3143906,"Muriaé","MG",0
+3144003,"Mutum","MG",0
+3144102,"Muzambinho","MG",0.238
+3144201,"Nacip Raydan","MG",0.19
+3144300,"Nanuque","MG",0
+3144359,"Naque","MG",0.048
+3144375,"Natalândia","MG",0.143
+3144409,"Natércia","MG",0.714
+3144508,"Nazareno","MG",0.048
+3144607,"Nepomuceno","MG",0.238
+3144656,"Ninheira","MG",0
+3144672,"Nova Belém","MG",0
+3144706,"Nova Era","MG",0.333
+3144805,"Nova Lima","MG",0.048
+3144904,"Nova Módica","MG",0
+3145000,"Nova Ponte","MG",0.857
+3145059,"Nova Porteirinha","MG",0
+3145109,"Nova Resende","MG",0.143
+3145208,"Nova Serrana","MG",0.095
+3145307,"Novo Cruzeiro","MG",0
+3145356,"Novo Oriente De Minas","MG",0
+3145372,"Novorizonte","MG",0
+3145406,"Olaria","MG",0.143
+3145455,"Olhos-D'água","MG",0.048
+3145505,"Olímpio Noronha","MG",1.143
+3145604,"Oliveira","MG",0.143
+3145703,"Oliveira Fortes","MG",0.333
+3145802,"Onça De Pitangui","MG",0.762
+3145851,"Oratórios","MG",0.143
+3145877,"Orizânia","MG",0.095
+3145901,"Ouro Branco","MG",0.238
+3146008,"Ouro Fino","MG",0.381
+3146107,"Ouro Preto","MG",0.095
+3146206,"Ouro Verde De Minas","MG",0
+3146255,"Padre Carvalho","MG",0
+3146305,"Padre Paraíso","MG",0
+3146404,"Paineiras","MG",0.143
+3146503,"Pains","MG",0.095
+3146552,"Pai Pedro","MG",0
+3146602,"Paiva","MG",0.333
+3146701,"Palma","MG",0
+3146750,"Palmópolis","MG",0
+3146909,"Papagaios","MG",0.095
+3147006,"Paracatu","MG",0.095
+3147105,"Pará De Minas","MG",0.143
+3147204,"Paraguaçu","MG",0.143
+3147303,"Paraisópolis","MG",0.143
+3147402,"Paraopeba","MG",0.143
+3147501,"Passabém","MG",0.238
+3147600,"Passa Quatro","MG",0.143
+3147709,"Passa Tempo","MG",0.048
+3147808,"Passa Vinte","MG",0.286
+3147907,"Passos","MG",0.381
+3147956,"Patis","MG",0.048
+3148004,"Patos De Minas","MG",0.095
+3148103,"Patrocínio","MG",0.238
+3148202,"Patrocínio Do Muriaé","MG",0
+3148301,"Paula Cândido","MG",0.238
+3148400,"Paulistas","MG",0.095
+3148509,"Pavão","MG",0
+3148608,"Peçanha","MG",0.286
+3148707,"Pedra Azul","MG",0
+3148756,"Pedra Bonita","MG",0.19
+3148806,"Pedra Do Anta","MG",0.19
+3148905,"Pedra Do Indaiá","MG",0.238
+3149002,"Pedra Dourada","MG",0.143
+3149101,"Pedralva","MG",0.19
+3149150,"Pedras De Maria Da Cruz","MG",0.048
+3149200,"Pedrinópolis","MG",0.19
+3149309,"Pedro Leopoldo","MG",0.238
+3149408,"Pedro Teixeira","MG",0.286
+3149507,"Pequeri","MG",0.19
+3149606,"Pequi","MG",0.095
+3149705,"Perdigão","MG",0.143
+3149804,"Perdizes","MG",0.238
+3149903,"Perdões","MG",0.095
+3149952,"Periquito","MG",0.048
+3150000,"Pescador","MG",0
+3150109,"Piau","MG",0.095
+3150158,"Piedade De Caratinga","MG",0.19
+3150208,"Piedade De Ponte Nova","MG",0.095
+3150307,"Piedade Do Rio Grande","MG",0.048
+3150406,"Piedade Dos Gerais","MG",0.095
+3150505,"Pimenta","MG",0.143
+3150539,"Pingo-D'água","MG",0.238
+3150570,"Pintópolis","MG",0.048
+3150604,"Piracema","MG",0.095
+3150703,"Pirajuba","MG",0.857
+3150802,"Piranga","MG",0.19
+3150901,"Piranguçu","MG",0.286
+3151008,"Piranguinho","MG",0.238
+3151107,"Pirapetinga","MG",0
+3151206,"Pirapora","MG",0
+3151305,"Piraúba","MG",0
+3151404,"Pitangui","MG",0.095
+3151503,"Piumhi","MG",0.095
+3151602,"Planura","MG",0.952
+3151701,"Poço Fundo","MG",0.667
+3151800,"Poços De Caldas","MG",1.095
+3151909,"Pocrane","MG",0
+3152006,"Pompéu","MG",0.143
+3152105,"Ponte Nova","MG",0.286
+3152131,"Ponto Chique","MG",0
+3152170,"Ponto Dos Volantes","MG",0
+3152204,"Porteirinha","MG",0
+3152303,"Porto Firme","MG",0.429
+3152402,"Poté","MG",0
+3152501,"Pouso Alegre","MG",0.143
+3152600,"Pouso Alto","MG",0.095
+3152709,"Prados","MG",0.095
+3152808,"Prata","MG",0.286
+3152907,"Pratápolis","MG",0.571
+3153004,"Pratinha","MG",0.286
+3153103,"Presidente Bernardes","MG",0.286
+3153202,"Presidente Juscelino","MG",0
+3153301,"Presidente Kubitschek","MG",0
+3153400,"Presidente Olegário","MG",0.048
+3153509,"Alto Jequitibá","MG",0.095
+3153608,"Prudente De Morais","MG",0.095
+3153707,"Quartel Geral","MG",0.143
+3153806,"Queluzito","MG",0.619
+3153905,"Raposos","MG",0.048
+3154002,"Raul Soares","MG",0.095
+3154101,"Recreio","MG",0
+3154150,"Reduto","MG",0.333
+3154200,"Resende Costa","MG",0.238
+3154309,"Resplendor","MG",0
+3154408,"Ressaquinha","MG",0.619
+3154457,"Riachinho","MG",0.048
+3154507,"Riacho Dos Machados","MG",0
+3154606,"Ribeirão Das Neves","MG",0.286
+3154705,"Ribeirão Vermelho","MG",0.143
+3154804,"Rio Acima","MG",0
+3154903,"Rio Casca","MG",0.095
+3155009,"Rio Doce","MG",0.238
+3155108,"Rio Do Prado","MG",0
+3155207,"Rio Espera","MG",0.286
+3155306,"Rio Manso","MG",0.19
+3155405,"Rio Novo","MG",0.095
+3155504,"Rio Paranaíba","MG",0.19
+3155603,"Rio Pardo De Minas","MG",0
+3155702,"Rio Piracicaba","MG",0.143
+3155801,"Rio Pomba","MG",0.048
+3155900,"Rio Preto","MG",0.19
+3156007,"Rio Vermelho","MG",0.048
+3156106,"Ritápolis","MG",0.143
+3156205,"Rochedo De Minas","MG",0.19
+3156304,"Rodeiro","MG",0
+3156403,"Romaria","MG",0.143
+3156452,"Rosário Da Limeira","MG",0.143
+3156502,"Rubelita","MG",0
+3156601,"Rubim","MG",0
+3156700,"Sabará","MG",0.143
+3156809,"Sabinópolis","MG",0
+3156908,"Sacramento","MG",0.429
+3157005,"Salinas","MG",0
+3157104,"Salto Da Divisa","MG",0
+3157203,"Santa Bárbara","MG",0.048
+3157252,"Santa Bárbara Do Leste","MG",0.333
+3157278,"Santa Bárbara Do Monte Verde","MG",0.524
+3157302,"Santa Bárbara Do Tugúrio","MG",0.333
+3157336,"Santa Cruz De Minas","MG",0.238
+3157377,"Santa Cruz De Salinas","MG",0
+3157401,"Santa Cruz Do Escalvado","MG",0.095
+3157500,"Santa Efigênia De Minas","MG",0.19
+3157609,"Santa Fé De Minas","MG",0
+3157658,"Santa Helena De Minas","MG",0
+3157708,"Santa Juliana","MG",0.476
+3157807,"Santa Luzia","MG",0.19
+3157906,"Santa Margarida","MG",0.19
+3158003,"Santa Maria De Itabira","MG",0.143
+3158102,"Santa Maria Do Salto","MG",0
+3158201,"Santa Maria Do Suaçuí","MG",0.333
+3158300,"Santana Da Vargem","MG",0.143
+3158409,"Santana De Cataguases","MG",0
+3158508,"Santana De Pirapama","MG",0
+3158607,"Santana Do Deserto","MG",0.238
+3158706,"Santana Do Garambéu","MG",0.048
+3158805,"Santana Do Jacaré","MG",0.286
+3158904,"Santana Do Manhuaçu","MG",0.095
+3158953,"Santana Do Paraíso","MG",0.048
+3159001,"Santana Do Riacho","MG",0
+3159100,"Santana Dos Montes","MG",0.381
+3159209,"Santa Rita De Caldas","MG",0.524
+3159308,"Santa Rita De Jacutinga","MG",0.143
+3159357,"Santa Rita De Minas","MG",0.238
+3159407,"Santa Rita De Ibitipoca","MG",0.048
+3159506,"Santa Rita Do Itueto","MG",0
+3159605,"Santa Rita Do Sapucaí","MG",0.19
+3159704,"Santa Rosa Da Serra","MG",0.476
+3159803,"Santa Vitória","MG",0.524
+3159902,"Santo Antônio Do Amparo","MG",0.238
+3160009,"Santo Antônio Do Aventureiro","MG",0.333
+3160108,"Santo Antônio Do Grama","MG",0.095
+3160207,"Santo Antônio Do Itambé","MG",0.143
+3160306,"Santo Antônio Do Jacinto","MG",0
+3160405,"Santo Antônio Do Monte","MG",0.143
+3160454,"Santo Antônio Do Retiro","MG",0
+3160504,"Santo Antônio Do Rio Abaixo","MG",0.333
+3160603,"Santo Hipólito","MG",0.095
+3160702,"Santos Dumont","MG",0.333
+3160801,"São Bento Abade","MG",0.048
+3160900,"São Brás Do Suaçuí","MG",0.429
+3160959,"São Domingos Das Dores","MG",0.143
+3161007,"São Domingos Do Prata","MG",0.095
+3161056,"São Félix De Minas","MG",0
+3161106,"São Francisco","MG",0
+3161205,"São Francisco De Paula","MG",0.571
+3161304,"São Francisco De Sales","MG",0.429
+3161403,"São Francisco Do Glória","MG",0.238
+3161502,"São Geraldo","MG",0.048
+3161601,"São Geraldo Da Piedade","MG",0.048
+3161650,"São Geraldo Do Baixio","MG",0
+3161700,"São Gonçalo Do Abaeté","MG",0
+3161809,"São Gonçalo Do Pará","MG",0.048
+3161908,"São Gonçalo Do Rio Abaixo","MG",0.095
+3162005,"São Gonçalo Do Sapucaí","MG",0.667
+3162104,"São Gotardo","MG",0.286
+3162203,"São João Batista Do Glória","MG",0.095
+3162252,"São João Da Lagoa","MG",0
+3162302,"São João Da Mata","MG",0.667
+3162401,"São João Da Ponte","MG",0
+3162450,"São João Das Missões","MG",1.381
+3162500,"São João Del Rei","MG",0.048
+3162559,"São João Do Manhuaçu","MG",0.143
+3162575,"São João Do Manteninha","MG",0
+3162609,"São João Do Oriente","MG",0.048
+3162658,"São João Do Pacuí","MG",0.19
+3162708,"São João Do Paraíso","MG",0
+3162807,"São João Evangelista","MG",0.095
+3162906,"São João Nepomuceno","MG",0.143
+3162922,"São Joaquim De Bicas","MG",0.143
+3162948,"São José Da Barra","MG",0.238
+3162955,"São José Da Lapa","MG",0.286
+3163003,"São José Da Safira","MG",0.048
+3163102,"São José Da Varginha","MG",0.095
+3163201,"São José Do Alegre","MG",0.19
+3163300,"São José Do Divino","MG",0
+3163409,"São José Do Goiabal","MG",0.095
+3163508,"São José Do Jacuri","MG",0.19
+3163607,"São José Do Mantimento","MG",0.048
+3163706,"São Lourenço","MG",0.429
+3163805,"São Miguel Do Anta","MG",0.333
+3163904,"São Pedro Da União","MG",0.476
+3164001,"São Pedro Dos Ferros","MG",0.048
+3164100,"São Pedro Do Suaçuí","MG",0.333
+3164209,"São Romão","MG",0
+3164308,"São Roque De Minas","MG",0.286
+3164407,"São Sebastião Da Bela Vista","MG",0.238
+3164431,"São Sebastião Da Vargem Alegre","MG",0.048
+3164472,"São Sebastião Do Anta","MG",0.143
+3164506,"São Sebastião Do Maranhão","MG",0.429
+3164605,"São Sebastião Do Oeste","MG",0.381
+3164704,"São Sebastião Do Paraíso","MG",0.714
+3164803,"São Sebastião Do Rio Preto","MG",0.333
+3164902,"São Sebastião Do Rio Verde","MG",0.143
+3165008,"São Tiago","MG",0.048
+3165107,"São Tomás De Aquino","MG",1.714
+3165206,"São Tomé Das Letras","MG",1.143
+3165305,"São Vicente De Minas","MG",0.143
+3165404,"Sapucaí-Mirim","MG",0.238
+3165503,"Sardoá","MG",0.238
+3165537,"Sarzedo","MG",0.143
+3165552,"Setubinha","MG",0
+3165560,"Sem-Peixe","MG",0.095
+3165578,"Senador Amaral","MG",0.286
+3165602,"Senador Cortes","MG",0.19
+3165701,"Senador Firmino","MG",0.143
+3165800,"Senador José Bento","MG",0.429
+3165909,"Senador Modestino Gonçalves","MG",0.143
+3166006,"Senhora De Oliveira","MG",0.143
+3166105,"Senhora Do Porto","MG",0.19
+3166204,"Senhora Dos Remédios","MG",0.619
+3166303,"Sericita","MG",0.238
+3166402,"Seritinga","MG",0.286
+3166501,"Serra Azul De Minas","MG",0.19
+3166600,"Serra Da Saudade","MG",0.19
+3166709,"Serra Dos Aimorés","MG",0
+3166808,"Serra Do Salitre","MG",0.095
+3166907,"Serrania","MG",0.286
+3166956,"Serranópolis De Minas","MG",0
+3167004,"Serranos","MG",0.286
+3167103,"Serro","MG",0
+3167202,"Sete Lagoas","MG",0.143
+3167301,"Silveirânia","MG",0.238
+3167400,"Silvianópolis","MG",0.429
+3167509,"Simão Pereira","MG",0.238
+3167608,"Simonésia","MG",0.143
+3167707,"Sobrália","MG",0.048
+3167806,"Soledade De Minas","MG",0.476
+3167905,"Tabuleiro","MG",0.095
+3168002,"Taiobeiras","MG",0
+3168051,"Taparuba","MG",0
+3168101,"Tapira","MG",0.19
+3168200,"Tapiraí","MG",0.333
+3168309,"Taquaraçu De Minas","MG",0.095
+3168408,"Tarumirim","MG",0
+3168507,"Teixeiras","MG",0.381
+3168606,"Teófilo Otoni","MG",0
+3168705,"Timóteo","MG",0.048
+3168804,"Tiradentes","MG",0.238
+3168903,"Tiros","MG",0.095
+3169000,"Tocantins","MG",0
+3169059,"Tocos Do Moji","MG",0.381
+3169109,"Toledo","MG",0.333
+3169208,"Tombos","MG",0
+3169307,"Três Corações","MG",0.381
+3169356,"Três Marias","MG",0.095
+3169406,"Três Pontas","MG",0.238
+3169505,"Tumiritinga","MG",0
+3169604,"Tupaciguara","MG",0.476
+3169703,"Turmalina","MG",0.048
+3169802,"Turvolândia","MG",0.333
+3169901,"Ubá","MG",0
+3170008,"Ubaí","MG",0
+3170057,"Ubaporanga","MG",0.19
+3170107,"Uberaba","MG",0.524
+3170206,"Uberlândia","MG",0.381
+3170305,"Umburatiba","MG",0
+3170404,"Unaí","MG",0.095
+3170438,"União De Minas","MG",0.619
+3170479,"Uruana De Minas","MG",0.048
+3170503,"Urucânia","MG",0.095
+3170529,"Urucuia","MG",0.048
+3170578,"Vargem Alegre","MG",0.048
+3170602,"Vargem Bonita","MG",0.238
+3170651,"Vargem Grande Do Rio Pardo","MG",0
+3170701,"Varginha","MG",0.286
+3170750,"Varjão De Minas","MG",0.048
+3170800,"Várzea Da Palma","MG",0
+3170909,"Varzelândia","MG",0
+3171006,"Vazante","MG",0.143
+3171030,"Verdelândia","MG",0
+3171071,"Veredinha","MG",0.048
+3171105,"Veríssimo","MG",0.667
+3171154,"Vermelho Novo","MG",0.476
+3171204,"Vespasiano","MG",0.286
+3171303,"Viçosa","MG",0.333
+3171402,"Vieiras","MG",0.095
+3171501,"Mathias Lobato","MG",0
+3171600,"Virgem Da Lapa","MG",0
+3171709,"Virgínia","MG",0.143
+3171808,"Virginópolis","MG",0.143
+3171907,"Virgolândia","MG",0.143
+3172004,"Visconde Do Rio Branco","MG",0.048
+3172103,"Volta Grande","MG",0.048
+3172202,"Wenceslau Braz","MG",0.286
+3200102,"Afonso Cláudio","ES",0.095
+3200136,"Águia Branca","ES",0
+3200169,"Água Doce Do Norte","ES",0
+3200201,"Alegre","ES",0
+3200300,"Alfredo Chaves","ES",0
+3200359,"Alto Rio Novo","ES",0.048
+3200409,"Anchieta","ES",0
+3200508,"Apiacá","ES",0
+3200607,"Aracruz","ES",0
+3200706,"Atílio Vivácqua","ES",0
+3200805,"Baixo Guandu","ES",0
+3200904,"Barra De São Francisco","ES",0
+3201001,"Boa Esperança","ES",0
+3201100,"Bom Jesus Do Norte","ES",0
+3201159,"Brejetuba","ES",0.143
+3201209,"Cachoeiro De Itapemirim","ES",0
+3201308,"Cariacica","ES",0
+3201407,"Castelo","ES",0
+3201506,"Colatina","ES",0
+3201605,"Conceição Da Barra","ES",0
+3201704,"Conceição Do Castelo","ES",0
+3201803,"Divino De São Lourenço","ES",0.048
+3201902,"Domingos Martins","ES",0
+3202009,"Dores Do Rio Preto","ES",0
+3202108,"Ecoporanga","ES",0
+3202207,"Fundão","ES",0
+3202256,"Governador Lindenberg","ES",0.048
+3202306,"Guaçuí","ES",0
+3202405,"Guarapari","ES",0
+3202454,"Ibatiba","ES",0.381
+3202504,"Ibiraçu","ES",0
+3202553,"Ibitirama","ES",0.095
+3202603,"Iconha","ES",0
+3202652,"Irupi","ES",0.238
+3202702,"Itaguaçu","ES",0
+3202801,"Itapemirim","ES",0
+3202900,"Itarana","ES",0.095
+3203007,"Iúna","ES",0.095
+3203056,"Jaguaré","ES",0
+3203106,"Jerônimo Monteiro","ES",0
+3203130,"João Neiva","ES",0
+3203163,"Laranja Da Terra","ES",0
+3203205,"Linhares","ES",0
+3203304,"Mantenópolis","ES",0
+3203320,"Marataízes","ES",0
+3203346,"Marechal Floriano","ES",0
+3203353,"Marilândia","ES",0
+3203403,"Mimoso Do Sul","ES",0
+3203502,"Montanha","ES",0
+3203601,"Mucurici","ES",0
+3203700,"Muniz Freire","ES",0
+3203809,"Muqui","ES",0
+3203908,"Nova Venécia","ES",0
+3204005,"Pancas","ES",0
+3204054,"Pedro Canário","ES",0
+3204104,"Pinheiros","ES",0
+3204203,"Piúma","ES",0
+3204252,"Ponto Belo","ES",0
+3204302,"Presidente Kennedy","ES",0
+3204351,"Rio Bananal","ES",0
+3204401,"Rio Novo Do Sul","ES",0
+3204500,"Santa Leopoldina","ES",0
+3204559,"Santa Maria De Jetibá","ES",0
+3204609,"Santa Teresa","ES",0
+3204658,"São Domingos Do Norte","ES",0.048
+3204708,"São Gabriel Da Palha","ES",0.048
+3204807,"São José Do Calçado","ES",0
+3204906,"São Mateus","ES",0
+3204955,"São Roque Do Canaã","ES",0
+3205002,"Serra","ES",0
+3205010,"Sooretama","ES",0
+3205036,"Vargem Alta","ES",0
+3205069,"Venda Nova Do Imigrante","ES",0
+3205101,"Viana","ES",0
+3205150,"Vila Pavão","ES",0
+3205176,"Vila Valério","ES",0
+3205200,"Vila Velha","ES",0
+3205309,"Vitória","ES",0
+3300100,"Angra Dos Reis","RJ",0
+3300159,"Aperibé","RJ",0
+3300209,"Araruama","RJ",0
+3300225,"Areal","RJ",0
+3300233,"Armação Dos Búzios","RJ",0
+3300258,"Arraial Do Cabo","RJ",0
+3300308,"Barra Do Piraí","RJ",0.048
+3300407,"Barra Mansa","RJ",0.143
+3300456,"Belford Roxo","RJ",0
+3300506,"Bom Jardim","RJ",0
+3300605,"Bom Jesus Do Itabapoana","RJ",0
+3300704,"Cabo Frio","RJ",0
+3300803,"Cachoeiras De Macacu","RJ",0.048
+3300902,"Cambuci","RJ",0
+3300936,"Carapebus","RJ",0
+3300951,"Comendador Levy Gasparian","RJ",0.238
+3301009,"Campos Dos Goytacazes","RJ",0
+3301108,"Cantagalo","RJ",0
+3301157,"Cardoso Moreira","RJ",0
+3301207,"Carmo","RJ",0
+3301306,"Casimiro De Abreu","RJ",0.048
+3301405,"Conceição De Macabu","RJ",0
+3301504,"Cordeiro","RJ",0
+3301603,"Duas Barras","RJ",0
+3301702,"Duque De Caxias","RJ",0
+3301801,"Engenheiro Paulo De Frontin","RJ",0
+3301850,"Guapimirim","RJ",0
+3301876,"Iguaba Grande","RJ",0.048
+3301900,"Itaboraí","RJ",0
+3302007,"Itaguaí","RJ",0.048
+3302056,"Italva","RJ",0
+3302106,"Itaocara","RJ",0
+3302205,"Itaperuna","RJ",0
+3302254,"Itatiaia","RJ",0.143
+3302270,"Japeri","RJ",0
+3302304,"Laje Do Muriaé","RJ",0
+3302403,"Macaé","RJ",0
+3302452,"Macuco","RJ",0
+3302502,"Magé","RJ",0
+3302601,"Mangaratiba","RJ",0.048
+3302700,"Maricá","RJ",0
+3302809,"Mendes","RJ",0
+3302858,"Mesquita","RJ",0.095
+3302908,"Miguel Pereira","RJ",0.048
+3303005,"Miracema","RJ",0
+3303104,"Natividade","RJ",0
+3303203,"Nilópolis","RJ",0.095
+3303302,"Niterói","RJ",0
+3303401,"Nova Friburgo","RJ",0
+3303500,"Nova Iguaçu","RJ",0
+3303609,"Paracambi","RJ",0
+3303708,"Paraíba Do Sul","RJ",0.048
+3303807,"Paraty","RJ",0
+3303856,"Paty Do Alferes","RJ",0
+3303906,"Petrópolis","RJ",0
+3303955,"Pinheiral","RJ",0.238
+3304003,"Piraí","RJ",0
+3304102,"Porciúncula","RJ",0
+3304110,"Porto Real","RJ",0.286
+3304128,"Quatis","RJ",0.286
+3304144,"Queimados","RJ",0
+3304151,"Quissamã","RJ",0
+3304201,"Resende","RJ",0.143
+3304300,"Rio Bonito","RJ",0
+3304409,"Rio Claro","RJ",0
+3304508,"Rio Das Flores","RJ",0.095
+3304524,"Rio Das Ostras","RJ",0.048
+3304557,"Rio De Janeiro","RJ",0.095
+3304607,"Santa Maria Madalena","RJ",0
+3304706,"Santo Antônio De Pádua","RJ",0
+3304755,"São Francisco De Itabapoana","RJ",0
+3304805,"São Fidélis","RJ",0
+3304904,"São Gonçalo","RJ",0.19
+3305000,"São João Da Barra","RJ",0
+3305109,"São João De Meriti","RJ",0
+3305133,"São José De Ubá","RJ",0
+3305158,"São José Do Vale Do Rio Preto","RJ",0.095
+3305208,"São Pedro Da Aldeia","RJ",0
+3305307,"São Sebastião Do Alto","RJ",0
+3305406,"Sapucaia","RJ",0.238
+3305505,"Saquarema","RJ",0
+3305554,"Seropédica","RJ",0
+3305604,"Silva Jardim","RJ",0
+3305703,"Sumidouro","RJ",0.048
+3305752,"Tanguá","RJ",0
+3305802,"Teresópolis","RJ",0.048
+3305901,"Trajano De Moraes","RJ",0
+3306008,"Três Rios","RJ",0.19
+3306107,"Valença","RJ",0.143
+3306156,"Varre-Sai","RJ",0
+3306206,"Vassouras","RJ",0
+3306305,"Volta Redonda","RJ",0.095
+3500105,"Adamantina","SP",0.81
+3500204,"Adolfo","SP",0.857
+3500303,"Aguaí","SP",1.19
+3500402,"Águas Da Prata","SP",1.238
+3500501,"Águas De Lindóia","SP",0.286
+3500550,"Águas De Santa Bárbara","SP",0.286
+3500600,"Águas De São Pedro","SP",0.286
+3500709,"Agudos","SP",0.524
+3500758,"Alambari","SP",0
+3500808,"Alfredo Marcondes","SP",0.429
+3500907,"Altair","SP",1.095
+3501004,"Altinópolis","SP",1.333
+3501103,"Alto Alegre","SP",0.619
+3501152,"Alumínio","SP",0.333
+3501202,"Álvares Florence","SP",0.476
+3501301,"Álvares Machado","SP",0.524
+3501400,"Álvaro De Carvalho","SP",0.571
+3501509,"Alvinlândia","SP",0.381
+3501608,"Americana","SP",0.286
+3501707,"Américo Brasiliense","SP",1.571
+3501806,"Américo De Campos","SP",0.619
+3501905,"Amparo","SP",0.524
+3502002,"Analândia","SP",1.048
+3502101,"Andradina","SP",0.667
+3502200,"Angatuba","SP",0.238
+3502309,"Anhembi","SP",0.286
+3502408,"Anhumas","SP",0.762
+3502507,"Aparecida","SP",0.095
+3502606,"Aparecida D'oeste","SP",0.714
+3502705,"Apiaí","SP",0.095
+3502754,"Araçariguama","SP",0.333
+3502804,"Araçatuba","SP",0.476
+3502903,"Araçoiaba Da Serra","SP",0.048
+3503000,"Aramina","SP",0.714
+3503109,"Arandu","SP",0.333
+3503158,"Arapeí","SP",0.048
+3503208,"Araraquara","SP",1.333
+3503307,"Araras","SP",0.381
+3503356,"Arco-Íris","SP",0.524
+3503406,"Arealva","SP",0.429
+3503505,"Areias","SP",0
+3503604,"Areiópolis","SP",0.19
+3503703,"Ariranha","SP",0.381
+3503802,"Artur Nogueira","SP",0.238
+3503901,"Arujá","SP",0.333
+3503950,"Aspásia","SP",0.619
+3504008,"Assis","SP",0.619
+3504107,"Atibaia","SP",0.095
+3504206,"Auriflama","SP",0.571
+3504305,"Avaí","SP",0.476
+3504404,"Avanhandava","SP",0.762
+3504503,"Avaré","SP",0.19
+3504602,"Bady Bassitt","SP",0.762
+3504701,"Balbinos","SP",0.476
+3504800,"Bálsamo","SP",0.381
+3504909,"Bananal","SP",0
+3505005,"Barão De Antonina","SP",0.143
+3505104,"Barbosa","SP",0.667
+3505203,"Bariri","SP",0.571
+3505302,"Barra Bonita","SP",0.095
+3505351,"Barra Do Chapéu","SP",0
+3505401,"Barra Do Turvo","SP",0.143
+3505500,"Barretos","SP",0.619
+3505609,"Barrinha","SP",0.857
+3505708,"Barueri","SP",0.095
+3505807,"Bastos","SP",0.476
+3505906,"Batatais","SP",1
+3506003,"Bauru","SP",0.476
+3506102,"Bebedouro","SP",0.81
+3506201,"Bento De Abreu","SP",0.762
+3506300,"Bernardino De Campos","SP",0.333
+3506359,"Bertioga","SP",0.095
+3506409,"Bilac","SP",0.429
+3506508,"Birigui","SP",0.619
+3506607,"Biritiba Mirim","SP",0.238
+3506706,"Boa Esperança Do Sul","SP",1.143
+3506805,"Bocaina","SP",0.952
+3506904,"Bofete","SP",0.333
+3507001,"Boituva","SP",0.095
+3507100,"Bom Jesus Dos Perdões","SP",0.048
+3507159,"Bom Sucesso De Itararé","SP",0
+3507209,"Borá","SP",0.381
+3507308,"Boracéia","SP",1.286
+3507407,"Borborema","SP",0.857
+3507456,"Borebi","SP",0.381
+3507506,"Botucatu","SP",0.19
+3507605,"Bragança Paulista","SP",0.143
+3507704,"Braúna","SP",0.524
+3507753,"Brejo Alegre","SP",0.667
+3507803,"Brodowski","SP",1.381
+3507902,"Brotas","SP",0.952
+3508009,"Buri","SP",0.19
+3508108,"Buritama","SP",0.429
+3508207,"Buritizal","SP",0.762
+3508306,"Cabrália Paulista","SP",0.524
+3508405,"Cabreúva","SP",0.143
+3508504,"Caçapava","SP",0.095
+3508603,"Cachoeira Paulista","SP",0.19
+3508702,"Caconde","SP",0.619
+3508801,"Cafelândia","SP",0.524
+3508900,"Caiabu","SP",0.952
+3509007,"Caieiras","SP",0.238
+3509106,"Caiuá","SP",0.667
+3509205,"Cajamar","SP",0.19
+3509254,"Cajati","SP",0
+3509304,"Cajobi","SP",0.619
+3509403,"Cajuru","SP",0.429
+3509452,"Campina Do Monte Alegre","SP",0.095
+3509502,"Campinas","SP",0.143
+3509601,"Campo Limpo Paulista","SP",0.286
+3509700,"Campos Do Jordão","SP",0.143
+3509809,"Campos Novos Paulista","SP",0.476
+3509908,"Cananéia","SP",0.048
+3509957,"Canas","SP",0.19
+3510005,"Cândido Mota","SP",0.667
+3510104,"Cândido Rodrigues","SP",0.714
+3510153,"Canitar","SP",0.476
+3510203,"Capão Bonito","SP",0.048
+3510302,"Capela Do Alto","SP",0
+3510401,"Capivari","SP",0.048
+3510500,"Caraguatatuba","SP",0.048
+3510609,"Carapicuíba","SP",0.048
+3510708,"Cardoso","SP",0.381
+3510807,"Casa Branca","SP",1.048
+3510906,"Cássia Dos Coqueiros","SP",0.429
+3511003,"Castilho","SP",0.619
+3511102,"Catanduva","SP",0.952
+3511201,"Catiguá","SP",0.952
+3511300,"Cedral","SP",0.571
+3511409,"Cerqueira César","SP",0.286
+3511508,"Cerquilho","SP",0.143
+3511607,"Cesário Lange","SP",0
+3511706,"Charqueada","SP",0.238
+3511904,"Clementina","SP",0.476
+3512001,"Colina","SP",0.81
+3512100,"Colômbia","SP",2.333
+3512209,"Conchal","SP",0.381
+3512308,"Conchas","SP",0.143
+3512407,"Cordeirópolis","SP",1.048
+3512506,"Coroados","SP",0.619
+3512605,"Coronel Macedo","SP",0.143
+3512704,"Corumbataí","SP",0.619
+3512803,"Cosmópolis","SP",0.333
+3512902,"Cosmorama","SP",0.619
+3513009,"Cotia","SP",0.095
+3513108,"Cravinhos","SP",1.381
+3513207,"Cristais Paulista","SP",0.476
+3513306,"Cruzália","SP",0.476
+3513405,"Cruzeiro","SP",0.095
+3513504,"Cubatão","SP",0.095
+3513603,"Cunha","SP",0
+3513702,"Descalvado","SP",0.905
+3513801,"Diadema","SP",0.143
+3513850,"Dirce Reis","SP",0.476
+3513900,"Divinolândia","SP",1.619
+3514007,"Dobrada","SP",0.286
+3514106,"Dois Córregos","SP",0.429
+3514205,"Dolcinópolis","SP",0.667
+3514304,"Dourado","SP",0.905
+3514403,"Dracena","SP",0.81
+3514502,"Duartina","SP",0.381
+3514601,"Dumont","SP",1.19
+3514700,"Echaporã","SP",0.476
+3514809,"Eldorado","SP",0.143
+3514908,"Elias Fausto","SP",0
+3514924,"Elisiário","SP",1.238
+3514957,"Embaúba","SP",0.714
+3515004,"Embu Das Artes","SP",0.19
+3515103,"Embu-Guaçu","SP",0.19
+3515129,"Emilianópolis","SP",0.667
+3515152,"Engenheiro Coelho","SP",0.429
+3515186,"Espírito Santo Do Pinhal","SP",1.857
+3515194,"Espírito Santo Do Turvo","SP",0.857
+3515202,"Estrela D'oeste","SP",0.571
+3515301,"Estrela Do Norte","SP",0.476
+3515350,"Euclides Da Cunha Paulista","SP",0.619
+3515400,"Fartura","SP",0.19
+3515509,"Fernandópolis","SP",0.905
+3515608,"Fernando Prestes","SP",0.381
+3515657,"Fernão","SP",0.381
+3515707,"Ferraz De Vasconcelos","SP",0.238
+3515806,"Flora Rica","SP",0.667
+3515905,"Floreal","SP",0.905
+3516002,"Flórida Paulista","SP",0.81
+3516101,"Florínea","SP",0.429
+3516200,"Franca","SP",0.524
+3516309,"Francisco Morato","SP",0.286
+3516408,"Franco Da Rocha","SP",0.286
+3516507,"Gabriel Monteiro","SP",0.476
+3516606,"Gália","SP",0.333
+3516705,"Garça","SP",0.571
+3516804,"Gastão Vidigal","SP",0.905
+3516853,"Gavião Peixoto","SP",0.81
+3516903,"General Salgado","SP",0.667
+3517000,"Getulina","SP",0.571
+3517109,"Glicério","SP",0.619
+3517208,"Guaiçara","SP",0.571
+3517307,"Guaimbê","SP",0.381
+3517406,"Guaíra","SP",0.762
+3517505,"Guapiaçu","SP",1.095
+3517604,"Guapiara","SP",0.095
+3517703,"Guará","SP",0.667
+3517802,"Guaraçaí","SP",0.762
+3517901,"Guaraci","SP",0.905
+3518008,"Guarani D'oeste","SP",0.619
+3518107,"Guarantã","SP",0.381
+3518206,"Guararapes","SP",0.619
+3518305,"Guararema","SP",0.429
+3518404,"Guaratinguetá","SP",0.048
+3518503,"Guareí","SP",0.19
+3518602,"Guariba","SP",0.286
+3518701,"Guarujá","SP",0.048
+3518800,"Guarulhos","SP",0.095
+3518859,"Guatapará","SP",3.095
+3518909,"Guzolândia","SP",0.619
+3519006,"Herculândia","SP",0.524
+3519055,"Holambra","SP",0.143
+3519071,"Hortolândia","SP",0
+3519105,"Iacanga","SP",0.714
+3519204,"Iacri","SP",0.429
+3519253,"Iaras","SP",0.333
+3519303,"Ibaté","SP",0.762
+3519402,"Ibirá","SP",0.571
+3519501,"Ibirarema","SP",0.524
+3519600,"Ibitinga","SP",0.714
+3519709,"Ibiúna","SP",0.238
+3519808,"Icém","SP",1
+3519907,"Iepê","SP",0.714
+3520004,"Igaraçu Do Tietê","SP",0.095
+3520103,"Igarapava","SP",0.857
+3520202,"Igaratá","SP",0.238
+3520301,"Iguape","SP",0.095
+3520400,"Ilhabela","SP",0.095
+3520426,"Ilha Comprida","SP",0.048
+3520442,"Ilha Solteira","SP",0.857
+3520509,"Indaiatuba","SP",0
+3520608,"Indiana","SP",0.476
+3520707,"Indiaporã","SP",0.524
+3520806,"Inúbia Paulista","SP",0.762
+3520905,"Ipaussu","SP",0.333
+3521002,"Iperó","SP",0.048
+3521101,"Ipeúna","SP",0.238
+3521150,"Ipiguá","SP",0.381
+3521200,"Iporanga","SP",0.143
+3521309,"Ipuã","SP",0.857
+3521408,"Iracemápolis","SP",0.81
+3521507,"Irapuã","SP",0.762
+3521606,"Irapuru","SP",1
+3521705,"Itaberá","SP",0.238
+3521804,"Itaí","SP",0.143
+3521903,"Itajobi","SP",0.762
+3522000,"Itaju","SP",0.381
+3522109,"Itanhaém","SP",0.143
+3522158,"Itaoca","SP",0.238
+3522208,"Itapecerica Da Serra","SP",0.238
+3522307,"Itapetininga","SP",0.048
+3522406,"Itapeva","SP",0.143
+3522505,"Itapevi","SP",0.429
+3522604,"Itapira","SP",0.429
+3522653,"Itapirapuã Paulista","SP",0.286
+3522703,"Itápolis","SP",0.429
+3522802,"Itaporanga","SP",0.095
+3522901,"Itapuí","SP",1.429
+3523008,"Itapura","SP",1.333
+3523107,"Itaquaquecetuba","SP",0.476
+3523206,"Itararé","SP",0.286
+3523305,"Itariri","SP",0.19
+3523404,"Itatiba","SP",0.19
+3523503,"Itatinga","SP",0.238
+3523602,"Itirapina","SP",0.857
+3523701,"Itirapuã","SP",2.381
+3523800,"Itobi","SP",1.095
+3523909,"Itu","SP",0.095
+3524006,"Itupeva","SP",0.286
+3524105,"Ituverava","SP",0.619
+3524204,"Jaborandi","SP",0.857
+3524303,"Jaboticabal","SP",0.571
+3524402,"Jacareí","SP",0.238
+3524501,"Jaci","SP",0.762
+3524600,"Jacupiranga","SP",0.048
+3524709,"Jaguariúna","SP",0.143
+3524808,"Jales","SP",0.571
+3524907,"Jambeiro","SP",0.143
+3525003,"Jandira","SP",0.333
+3525102,"Jardinópolis","SP",0.952
+3525201,"Jarinu","SP",0.238
+3525300,"Jaú","SP",0.238
+3525409,"Jeriquara","SP",0.524
+3525508,"Joanópolis","SP",0.238
+3525607,"João Ramalho","SP",0.333
+3525706,"José Bonifácio","SP",0.476
+3525805,"Júlio Mesquita","SP",0.619
+3525854,"Jumirim","SP",0.095
+3525904,"Jundiaí","SP",0.238
+3526001,"Junqueirópolis","SP",0.81
+3526100,"Juquiá","SP",0.143
+3526209,"Juquitiba","SP",0.19
+3526308,"Lagoinha","SP",0.048
+3526407,"Laranjal Paulista","SP",0.095
+3526506,"Lavínia","SP",0.714
+3526605,"Lavrinhas","SP",0.19
+3526704,"Leme","SP",0.429
+3526803,"Lençóis Paulista","SP",0.143
+3526902,"Limeira","SP",0.286
+3527009,"Lindóia","SP",0.286
+3527108,"Lins","SP",0.476
+3527207,"Lorena","SP",0
+3527256,"Lourdes","SP",0.524
+3527306,"Louveira","SP",0.286
+3527405,"Lucélia","SP",0.81
+3527504,"Lucianópolis","SP",0.571
+3527603,"Luís Antônio","SP",2.286
+3527702,"Luiziânia","SP",0.476
+3527801,"Lupércio","SP",0.238
+3527900,"Lutécia","SP",0.333
+3528007,"Macatuba","SP",0.476
+3528106,"Macaubal","SP",0.81
+3528205,"Macedônia","SP",0.524
+3528304,"Magda","SP",1.143
+3528403,"Mairinque","SP",0.333
+3528502,"Mairiporã","SP",0.095
+3528601,"Manduri","SP",0.524
+3528700,"Marabá Paulista","SP",0.429
+3528809,"Maracaí","SP",0.333
+3528858,"Marapoama","SP",0.905
+3528908,"Mariápolis","SP",0.667
+3529005,"Marília","SP",0.429
+3529104,"Marinópolis","SP",0.619
+3529203,"Martinópolis","SP",0.381
+3529302,"Matão","SP",0.524
+3529401,"Mauá","SP",0.095
+3529500,"Mendonça","SP",0.81
+3529609,"Meridiano","SP",1.095
+3529658,"Mesópolis","SP",0.81
+3529708,"Miguelópolis","SP",0.762
+3529807,"Mineiros Do Tietê","SP",0.095
+3529906,"Miracatu","SP",0.095
+3530003,"Mira Estrela","SP",0.476
+3530102,"Mirandópolis","SP",0.619
+3530201,"Mirante Do Paranapanema","SP",0.619
+3530300,"Mirassol","SP",0.429
+3530409,"Mirassolândia","SP",0.476
+3530508,"Mococa","SP",0.429
+3530607,"Mogi Das Cruzes","SP",0.238
+3530706,"Mogi Guaçu","SP",1.333
+3530805,"Mogi Mirim","SP",0.286
+3530904,"Mombuca","SP",0.095
+3531001,"Monções","SP",0.714
+3531100,"Mongaguá","SP",0.143
+3531209,"Monte Alegre Do Sul","SP",0.762
+3531308,"Monte Alto","SP",0.905
+3531407,"Monte Aprazível","SP",0.952
+3531506,"Monte Azul Paulista","SP",0.714
+3531605,"Monte Castelo","SP",0.714
+3531704,"Monteiro Lobato","SP",0.048
+3531803,"Monte Mor","SP",0
+3531902,"Morro Agudo","SP",0.857
+3532009,"Morungaba","SP",0.19
+3532058,"Motuca","SP",0.714
+3532108,"Murutinga Do Sul","SP",0.81
+3532157,"Nantes","SP",0.619
+3532207,"Narandiba","SP",1
+3532306,"Natividade Da Serra","SP",0.095
+3532405,"Nazaré Paulista","SP",0.143
+3532504,"Neves Paulista","SP",0.476
+3532603,"Nhandeara","SP",0.857
+3532702,"Nipoã","SP",0.476
+3532801,"Nova Aliança","SP",0.762
+3532827,"Nova Campina","SP",0.048
+3532843,"Nova Canaã Paulista","SP",1.143
+3532868,"Nova Castilho","SP",0.714
+3532900,"Nova Europa","SP",0.762
+3533007,"Nova Granada","SP",1.19
+3533106,"Nova Guataporanga","SP",0.667
+3533205,"Nova Independência","SP",0.571
+3533254,"Novais","SP",0.952
+3533304,"Nova Luzitânia","SP",0.714
+3533403,"Nova Odessa","SP",0.286
+3533502,"Novo Horizonte","SP",0.762
+3533601,"Nuporanga","SP",0.762
+3533700,"Ocauçu","SP",0.286
+3533809,"Óleo","SP",0.381
+3533908,"Olímpia","SP",0.905
+3534005,"Onda Verde","SP",0.905
+3534104,"Oriente","SP",0.381
+3534203,"Orindiúva","SP",0.81
+3534302,"Orlândia","SP",0.571
+3534401,"Osasco","SP",0.048
+3534500,"Oscar Bressane","SP",0.333
+3534609,"Osvaldo Cruz","SP",0.619
+3534708,"Ourinhos","SP",0.667
+3534757,"Ouroeste","SP",0.81
+3534807,"Ouro Verde","SP",0.81
+3534906,"Pacaembu","SP",1.048
+3535002,"Palestina","SP",0.381
+3535101,"Palmares Paulista","SP",0.571
+3535200,"Palmeira D'oeste","SP",0.571
+3535309,"Palmital","SP",0.619
+3535408,"Panorama","SP",0.762
+3535507,"Paraguaçu Paulista","SP",0.524
+3535606,"Paraibuna","SP",0.095
+3535705,"Paraíso","SP",0.571
+3535804,"Paranapanema","SP",0.19
+3535903,"Paranapuã","SP",0.762
+3536000,"Parapuã","SP",0.476
+3536109,"Pardinho","SP",0.238
+3536208,"Pariquera-Açu","SP",0.095
+3536257,"Parisi","SP",0.476
+3536307,"Patrocínio Paulista","SP",2.333
+3536406,"Paulicéia","SP",0.762
+3536505,"Paulínia","SP",0.238
+3536570,"Paulistânia","SP",0.571
+3536604,"Paulo De Faria","SP",0.429
+3536703,"Pederneiras","SP",0.81
+3536802,"Pedra Bela","SP",0.333
+3536901,"Pedranópolis","SP",0.524
+3537008,"Pedregulho","SP",0.476
+3537107,"Pedreira","SP",0.143
+3537156,"Pedrinhas Paulista","SP",0.524
+3537206,"Pedro De Toledo","SP",0.143
+3537305,"Penápolis","SP",0.571
+3537404,"Pereira Barreto","SP",0.81
+3537503,"Pereiras","SP",0.048
+3537602,"Peruíbe","SP",0.238
+3537701,"Piacatu","SP",0.667
+3537800,"Piedade","SP",0.143
+3537909,"Pilar Do Sul","SP",0.19
+3538006,"Pindamonhangaba","SP",0.048
+3538105,"Pindorama","SP",1.048
+3538204,"Pinhalzinho","SP",0.333
+3538303,"Piquerobi","SP",0.571
+3538501,"Piquete","SP",0.048
+3538600,"Piracaia","SP",0.238
+3538709,"Piracicaba","SP",0.048
+3538808,"Piraju","SP",0.143
+3538907,"Pirajuí","SP",0.429
+3539004,"Pirangi","SP",0.619
+3539103,"Pirapora Do Bom Jesus","SP",0.238
+3539202,"Pirapozinho","SP",0.429
+3539301,"Pirassununga","SP",1.095
+3539400,"Piratininga","SP",0.476
+3539509,"Pitangueiras","SP",1.429
+3539608,"Planalto","SP",0.286
+3539707,"Platina","SP",0.333
+3539806,"Poá","SP",0.524
+3539905,"Poloni","SP",0.905
+3540002,"Pompéia","SP",0.476
+3540101,"Pongaí","SP",0.286
+3540200,"Pontal","SP",0.905
+3540259,"Pontalinda","SP",0.619
+3540309,"Pontes Gestal","SP",0.571
+3540408,"Populina","SP",0.952
+3540507,"Porangaba","SP",0.048
+3540606,"Porto Feliz","SP",0
+3540705,"Porto Ferreira","SP",0.857
+3540754,"Potim","SP",0.143
+3540804,"Potirendaba","SP",0.714
+3540853,"Pracinha","SP",0.667
+3540903,"Pradópolis","SP",1.524
+3541000,"Praia Grande","SP",0.143
+3541059,"Pratânia","SP",0.048
+3541109,"Presidente Alves","SP",0.571
+3541208,"Presidente Bernardes","SP",0.476
+3541307,"Presidente Epitácio","SP",0.714
+3541406,"Presidente Prudente","SP",0.571
+3541505,"Presidente Venceslau","SP",0.714
+3541604,"Promissão","SP",0.714
+3541653,"Quadra","SP",0
+3541703,"Quatá","SP",0.286
+3541802,"Queiroz","SP",0.476
+3541901,"Queluz","SP",0.238
+3542008,"Quintana","SP",0.429
+3542107,"Rafard","SP",0.095
+3542206,"Rancharia","SP",0.19
+3542305,"Redenção Da Serra","SP",0.19
+3542404,"Regente Feijó","SP",0.286
+3542503,"Reginópolis","SP",0.476
+3542602,"Registro","SP",0.19
+3542701,"Restinga","SP",0.619
+3542800,"Ribeira","SP",0
+3542909,"Ribeirão Bonito","SP",0.762
+3543006,"Ribeirão Branco","SP",0
+3543105,"Ribeirão Corrente","SP",0.619
+3543204,"Ribeirão Do Sul","SP",0.476
+3543238,"Ribeirão Dos Índios","SP",0.667
+3543253,"Ribeirão Grande","SP",0.095
+3543303,"Ribeirão Pires","SP",0.095
+3543402,"Ribeirão Preto","SP",0.714
+3543501,"Riversul","SP",0.143
+3543600,"Rifaina","SP",0.524
+3543709,"Rincão","SP",2.571
+3543808,"Rinópolis","SP",0.524
+3543907,"Rio Claro","SP",0.571
+3544004,"Rio Das Pedras","SP",0.048
+3544103,"Rio Grande Da Serra","SP",0.143
+3544202,"Riolândia","SP",0.333
+3544251,"Rosana","SP",1.905
+3544301,"Roseira","SP",0.095
+3544400,"Rubiácea","SP",0.81
+3544509,"Rubinéia","SP",1.952
+3544608,"Sabino","SP",0.762
+3544707,"Sagres","SP",0.429
+3544806,"Sales","SP",0.762
+3544905,"Sales Oliveira","SP",0.524
+3545001,"Salesópolis","SP",0.238
+3545100,"Salmourão","SP",0.762
+3545159,"Saltinho","SP",0
+3545209,"Salto","SP",0.143
+3545308,"Salto De Pirapora","SP",0.143
+3545407,"Salto Grande","SP",0.905
+3545506,"Sandovalina","SP",0.619
+3545605,"Santa Adélia","SP",0.381
+3545704,"Santa Albertina","SP",0.81
+3545803,"Santa Bárbara D'oeste","SP",0.143
+3546009,"Santa Branca","SP",0.238
+3546108,"Santa Clara D'oeste","SP",1.762
+3546207,"Santa Cruz Da Conceição","SP",0.905
+3546256,"Santa Cruz Da Esperança","SP",2.19
+3546306,"Santa Cruz Das Palmeiras","SP",0.667
+3546405,"Santa Cruz Do Rio Pardo","SP",0.524
+3546504,"Santa Ernestina","SP",0.286
+3546603,"Santa Fé Do Sul","SP",2.143
+3546702,"Santa Gertrudes","SP",1.19
+3546801,"Santa Isabel","SP",0.333
+3546900,"Santa Lúcia","SP",1.524
+3547007,"Santa Maria Da Serra","SP",0.714
+3547106,"Santa Mercedes","SP",0.667
+3547205,"Santana Da Ponte Pensa","SP",0.619
+3547304,"Santana De Parnaíba","SP",0.286
+3547403,"Santa Rita D'oeste","SP",0.714
+3547502,"Santa Rita Do Passa Quatro","SP",0.714
+3547601,"Santa Rosa De Viterbo","SP",1.286
+3547650,"Santa Salete","SP",0.619
+3547700,"Santo Anastácio","SP",0.381
+3547809,"Santo André","SP",0.143
+3547908,"Santo Antônio Da Alegria","SP",0.524
+3548005,"Santo Antônio De Posse","SP",0.19
+3548054,"Santo Antônio Do Aracanguá","SP",0.524
+3548104,"Santo Antônio Do Jardim","SP",1.286
+3548203,"Santo Antônio Do Pinhal","SP",0.238
+3548302,"Santo Expedito","SP",0.667
+3548401,"Santópolis Do Aguapeí","SP",0.476
+3548500,"Santos","SP",0.095
+3548609,"São Bento Do Sapucaí","SP",0.238
+3548708,"São Bernardo Do Campo","SP",0.095
+3548807,"São Caetano Do Sul","SP",0.095
+3548906,"São Carlos","SP",0.905
+3549003,"São Francisco","SP",0.524
+3549102,"São João Da Boa Vista","SP",1.238
+3549201,"São João Das Duas Pontes","SP",0.762
+3549250,"São João De Iracema","SP",1.095
+3549300,"São João Do Pau D'alho","SP",0.667
+3549409,"São Joaquim Da Barra","SP",0.81
+3549508,"São José Da Bela Vista","SP",0.667
+3549607,"São José Do Barreiro","SP",0.048
+3549706,"São José Do Rio Pardo","SP",0.667
+3549805,"São José Do Rio Preto","SP",0.619
+3549904,"São José Dos Campos","SP",0.143
+3549953,"São Lourenço Da Serra","SP",0.143
+3550001,"São Luiz Do Paraitinga","SP",0.048
+3550100,"São Manuel","SP",0.238
+3550209,"São Miguel Arcanjo","SP",0.095
+3550308,"São Paulo","SP",0.095
+3550407,"São Pedro","SP",0.286
+3550506,"São Pedro Do Turvo","SP",0.429
+3550605,"São Roque","SP",0.333
+3550704,"São Sebastião","SP",0.095
+3550803,"São Sebastião Da Grama","SP",1.571
+3550902,"São Simão","SP",2.429
+3551009,"São Vicente","SP",0.143
+3551108,"Sarapuí","SP",0.238
+3551207,"Sarutaiá","SP",0.19
+3551306,"Sebastianópolis Do Sul","SP",0.857
+3551405,"Serra Azul","SP",2.048
+3551504,"Serrana","SP",1.476
+3551603,"Serra Negra","SP",0.286
+3551702,"Sertãozinho","SP",0.952
+3551801,"Sete Barras","SP",0.095
+3551900,"Severínia","SP",0.857
+3552007,"Silveiras","SP",0
+3552106,"Socorro","SP",0.286
+3552205,"Sorocaba","SP",0.19
+3552304,"Sud Mennucci","SP",0.81
+3552403,"Sumaré","SP",0.286
+3552502,"Suzano","SP",0.238
+3552551,"Suzanápolis","SP",0.762
+3552601,"Tabapuã","SP",1
+3552700,"Tabatinga","SP",0.381
+3552809,"Taboão Da Serra","SP",0.048
+3552908,"Taciba","SP",0.714
+3553005,"Taguaí","SP",0.238
+3553104,"Taiaçu","SP",0.81
+3553203,"Taiúva","SP",0.81
+3553302,"Tambaú","SP",0.81
+3553401,"Tanabi","SP",0.571
+3553500,"Tapiraí","SP",0.19
+3553609,"Tapiratiba","SP",1.19
+3553658,"Taquaral","SP",0.714
+3553708,"Taquaritinga","SP",0.381
+3553807,"Taquarituba","SP",0.143
+3553856,"Taquarivaí","SP",0.143
+3553906,"Tarabai","SP",0.476
+3553955,"Tarumã","SP",0.476
+3554003,"Tatuí","SP",0
+3554102,"Taubaté","SP",0.143
+3554201,"Tejupá","SP",0.19
+3554300,"Teodoro Sampaio","SP",0.714
+3554409,"Terra Roxa","SP",1.286
+3554508,"Tietê","SP",0.095
+3554607,"Timburi","SP",0.19
+3554656,"Torre De Pedra","SP",0.429
+3554706,"Torrinha","SP",0.762
+3554755,"Trabiju","SP",0.857
+3554805,"Tremembé","SP",0.048
+3554904,"Três Fronteiras","SP",0.905
+3554953,"Tuiuti","SP",0.762
+3555000,"Tupã","SP",0.429
+3555109,"Tupi Paulista","SP",0.81
+3555208,"Turiúba","SP",0.333
+3555307,"Turmalina","SP",0.619
+3555356,"Ubarana","SP",1.143
+3555406,"Ubatuba","SP",0
+3555505,"Ubirajara","SP",0.19
+3555604,"Uchoa","SP",0.571
+3555703,"União Paulista","SP",0.429
+3555802,"Urânia","SP",0.619
+3555901,"Uru","SP",0.333
+3556008,"Urupês","SP",0.952
+3556107,"Valentim Gentil","SP",0.762
+3556206,"Valinhos","SP",0.286
+3556305,"Valparaíso","SP",0.857
+3556354,"Vargem","SP",0.095
+3556404,"Vargem Grande Do Sul","SP",1.381
+3556453,"Vargem Grande Paulista","SP",0.238
+3556503,"Várzea Paulista","SP",0.286
+3556602,"Vera Cruz","SP",0.667
+3556701,"Vinhedo","SP",0.286
+3556800,"Viradouro","SP",1.524
+3556909,"Vista Alegre Do Alto","SP",0.667
+3556958,"Vitória Brasil","SP",0.524
+3557006,"Votorantim","SP",0.19
+3557105,"Votuporanga","SP",0.667
+3557154,"Zacarias","SP",0.476
+3557204,"Chavantes","SP",0.524
+3557303,"Estiva Gerbi","SP",1.952
+4100103,"Abatiá","PR",0.476
+4100202,"Adrianópolis","PR",0.238
+4100301,"Agudos Do Sul","PR",0.095
+4100400,"Almirante Tamandaré","PR",0.619
+4100459,"Altamira Do Paraná","PR",2.333
+4100509,"Altônia","PR",4.714
+4100608,"Alto Paraná","PR",0.333
+4100707,"Alto Piquiri","PR",2.286
+4100806,"Alvorada Do Sul","PR",0.952
+4100905,"Amaporã","PR",0.429
+4101002,"Ampére","PR",3.429
+4101051,"Anahy","PR",2.619
+4101101,"Andirá","PR",0.571
+4101150,"Ângulo","PR",0.762
+4101200,"Antonina","PR",0.095
+4101309,"Antônio Olinto","PR",0.762
+4101408,"Apucarana","PR",1.524
+4101507,"Arapongas","PR",1.524
+4101606,"Arapoti","PR",1
+4101655,"Arapuã","PR",1.381
+4101705,"Araruna","PR",1.762
+4101804,"Araucária","PR",0.476
+4101853,"Ariranha Do Ivaí","PR",2.429
+4101903,"Assaí","PR",1.667
+4102000,"Assis Chateaubriand","PR",3.238
+4102109,"Astorga","PR",0.762
+4102208,"Atalaia","PR",0.429
+4102307,"Balsa Nova","PR",0.857
+4102406,"Bandeirantes","PR",0.476
+4102505,"Barbosa Ferraz","PR",1.571
+4102604,"Barracão","PR",7.333
+4102703,"Barra Do Jacaré","PR",0.667
+4102752,"Bela Vista Da Caroba","PR",3.524
+4102802,"Bela Vista Do Paraíso","PR",1
+4102901,"Bituruna","PR",0.476
+4103008,"Boa Esperança","PR",0.524
+4103024,"Boa Esperança Do Iguaçu","PR",4.857
+4103040,"Boa Ventura De São Roque","PR",2.095
+4103057,"Boa Vista Da Aparecida","PR",4.19
+4103107,"Bocaiúva Do Sul","PR",0.238
+4103156,"Bom Jesus Do Sul","PR",6.381
+4103206,"Bom Sucesso","PR",3.714
+4103222,"Bom Sucesso Do Sul","PR",5.381
+4103305,"Borrazópolis","PR",2.476
+4103354,"Braganey","PR",5.286
+4103370,"Brasilândia Do Sul","PR",2.048
+4103404,"Cafeara","PR",0.333
+4103453,"Cafelândia","PR",2.238
+4103479,"Cafezal Do Sul","PR",2.524
+4103503,"Califórnia","PR",0.81
+4103602,"Cambará","PR",1.238
+4103701,"Cambé","PR",0.952
+4103800,"Cambira","PR",1.952
+4103909,"Campina Da Lagoa","PR",1.619
+4103958,"Campina Do Simão","PR",2.714
+4104006,"Campina Grande Do Sul","PR",0.143
+4104055,"Campo Bonito","PR",7.048
+4104105,"Campo Do Tenente","PR",0.238
+4104204,"Campo Largo","PR",0.095
+4104253,"Campo Magro","PR",0.19
+4104303,"Campo Mourão","PR",1.857
+4104402,"Cândido De Abreu","PR",2.19
+4104428,"Candói","PR",2.095
+4104451,"Cantagalo","PR",3.667
+4104501,"Capanema","PR",2.429
+4104600,"Capitão Leônidas Marques","PR",3.905
+4104659,"Carambeí","PR",1.667
+4104709,"Carlópolis","PR",0.143
+4104808,"Cascavel","PR",5.333
+4104907,"Castro","PR",0.524
+4105003,"Catanduvas","PR",6.429
+4105102,"Centenário Do Sul","PR",1.524
+4105201,"Cerro Azul","PR",0.238
+4105300,"Céu Azul","PR",3.048
+4105409,"Chopinzinho","PR",2.667
+4105508,"Cianorte","PR",1.286
+4105607,"Cidade Gaúcha","PR",0.524
+4105706,"Clevelândia","PR",2.571
+4105805,"Colombo","PR",0.524
+4105904,"Colorado","PR",0.143
+4106001,"Congonhinhas","PR",1.286
+4106100,"Conselheiro Mairinck","PR",0.238
+4106209,"Contenda","PR",0.429
+4106308,"Corbélia","PR",2.333
+4106407,"Cornélio Procópio","PR",0.905
+4106456,"Coronel Domingos Soares","PR",0.714
+4106506,"Coronel Vivida","PR",2.667
+4106555,"Corumbataí Do Sul","PR",1.81
+4106571,"Cruzeiro Do Iguaçu","PR",3.714
+4106605,"Cruzeiro Do Oeste","PR",0.762
+4106704,"Cruzeiro Do Sul","PR",0.286
+4106803,"Cruz Machado","PR",0.429
+4106852,"Cruzmaltina","PR",2
+4106902,"Curitiba","PR",0.81
+4107009,"Curiúva","PR",2.048
+4107108,"Diamante Do Norte","PR",1.095
+4107124,"Diamante Do Sul","PR",3
+4107157,"Diamante D'oeste","PR",6.286
+4107207,"Dois Vizinhos","PR",3.905
+4107256,"Douradina","PR",2.524
+4107306,"Doutor Camargo","PR",0.524
+4107405,"Enéas Marques","PR",4
+4107504,"Engenheiro Beltrão","PR",0.667
+4107520,"Esperança Nova","PR",1.571
+4107538,"Entre Rios Do Oeste","PR",8.476
+4107546,"Espigão Alto Do Iguaçu","PR",2
+4107553,"Farol","PR",0.905
+4107603,"Faxinal","PR",2.238
+4107652,"Fazenda Rio Grande","PR",0.571
+4107702,"Fênix","PR",1.286
+4107736,"Fernandes Pinheiro","PR",0.571
+4107751,"Figueira","PR",1.429
+4107801,"Floraí","PR",0.571
+4107850,"Flor Da Serra Do Sul","PR",4.571
+4107900,"Floresta","PR",0.952
+4108007,"Florestópolis","PR",0.905
+4108106,"Flórida","PR",0.286
+4108205,"Formosa Do Oeste","PR",3.81
+4108304,"Foz Do Iguaçu","PR",3.048
+4108320,"Francisco Alves","PR",3
+4108403,"Francisco Beltrão","PR",4.286
+4108452,"Foz Do Jordão","PR",2.286
+4108502,"General Carneiro","PR",0.286
+4108551,"Godoy Moreira","PR",2.095
+4108601,"Goioerê","PR",1.619
+4108650,"Goioxim","PR",1.762
+4108700,"Grandes Rios","PR",2.19
+4108809,"Guaíra","PR",4.476
+4108908,"Guairaçá","PR",0.476
+4108957,"Guamiranga","PR",1.667
+4109005,"Guapirama","PR",0.095
+4109104,"Guaporema","PR",0.619
+4109203,"Guaraci","PR",0.381
+4109302,"Guaraniaçu","PR",3.524
+4109401,"Guarapuava","PR",0.952
+4109500,"Guaraqueçaba","PR",0.143
+4109609,"Guaratuba","PR",0.19
+4109658,"Honório Serpa","PR",2.381
+4109708,"Ibaiti","PR",0.476
+4109757,"Ibema","PR",3.143
+4109807,"Ibiporã","PR",1.19
+4109906,"Icaraíma","PR",2.714
+4110003,"Iguaraçu","PR",0.714
+4110052,"Iguatu","PR",5.238
+4110078,"Imbaú","PR",0.667
+4110102,"Imbituva","PR",2
+4110201,"Inácio Martins","PR",0.19
+4110300,"Inajá","PR",0.524
+4110409,"Indianópolis","PR",1.048
+4110508,"Ipiranga","PR",1.095
+4110607,"Iporã","PR",2.619
+4110656,"Iracema Do Oeste","PR",3.286
+4110706,"Irati","PR",1.143
+4110805,"Iretama","PR",2.238
+4110904,"Itaguajé","PR",0.333
+4110953,"Itaipulândia","PR",4.381
+4111001,"Itambaracá","PR",1.095
+4111100,"Itambé","PR",1.429
+4111209,"Itapejara D'oeste","PR",5.048
+4111258,"Itaperuçu","PR",0.333
+4111308,"Itaúna Do Sul","PR",0.762
+4111407,"Ivaí","PR",1.667
+4111506,"Ivaiporã","PR",1.476
+4111555,"Ivaté","PR",2.857
+4111605,"Ivatuba","PR",0.571
+4111704,"Jaboti","PR",0.714
+4111803,"Jacarezinho","PR",0.714
+4111902,"Jaguapitã","PR",0.619
+4112009,"Jaguariaíva","PR",0.714
+4112108,"Jandaia Do Sul","PR",2.905
+4112207,"Janiópolis","PR",0.714
+4112306,"Japira","PR",0.333
+4112405,"Japurá","PR",3.381
+4112504,"Jardim Alegre","PR",1.095
+4112603,"Jardim Olinda","PR",0.714
+4112702,"Jataizinho","PR",1.333
+4112751,"Jesuítas","PR",3.714
+4112801,"Joaquim Távora","PR",0.095
+4112900,"Jundiaí Do Sul","PR",0.286
+4112959,"Juranda","PR",0.762
+4113007,"Jussara","PR",1.905
+4113106,"Kaloré","PR",3.952
+4113205,"Lapa","PR",0.429
+4113254,"Laranjal","PR",2.048
+4113304,"Laranjeiras Do Sul","PR",4.238
+4113403,"Leópolis","PR",0.524
+4113429,"Lidianópolis","PR",2.714
+4113452,"Lindoeste","PR",4.095
+4113502,"Loanda","PR",0.571
+4113601,"Lobato","PR",0.286
+4113700,"Londrina","PR",1.857
+4113734,"Luiziana","PR",2.476
+4113759,"Lunardelli","PR",3.429
+4113809,"Lupionópolis","PR",0.333
+4113908,"Mallet","PR",0.905
+4114005,"Mamborê","PR",1.19
+4114104,"Mandaguaçu","PR",0.667
+4114203,"Mandaguari","PR",1.905
+4114302,"Mandirituba","PR",0.333
+4114351,"Manfrinópolis","PR",3.143
+4114401,"Mangueirinha","PR",2.238
+4114500,"Manoel Ribas","PR",2.857
+4114609,"Marechal Cândido Rondon","PR",4.524
+4114708,"Maria Helena","PR",1.476
+4114807,"Marialva","PR",1.381
+4114906,"Marilândia Do Sul","PR",0.619
+4115002,"Marilena","PR",1.143
+4115101,"Mariluz","PR",2.524
+4115200,"Maringá","PR",0.905
+4115309,"Mariópolis","PR",4.476
+4115358,"Maripá","PR",2.571
+4115408,"Marmeleiro","PR",4.095
+4115457,"Marquinho","PR",3.429
+4115507,"Marumbi","PR",3.667
+4115606,"Matelândia","PR",4.619
+4115705,"Matinhos","PR",0.286
+4115739,"Mato Rico","PR",2
+4115754,"Mauá Da Serra","PR",2
+4115804,"Medianeira","PR",5.571
+4115853,"Mercedes","PR",4.19
+4115903,"Mirador","PR",0.667
+4116000,"Miraselva","PR",0.952
+4116059,"Missal","PR",4.143
+4116109,"Moreira Sales","PR",1.238
+4116208,"Morretes","PR",0.19
+4116307,"Munhoz De Melo","PR",0.429
+4116406,"Nossa Senhora Das Graças","PR",0.429
+4116505,"Nova Aliança Do Ivaí","PR",0.429
+4116604,"Nova América Da Colina","PR",1.667
+4116703,"Nova Aurora","PR",3.143
+4116802,"Nova Cantu","PR",1.905
+4116901,"Nova Esperança","PR",0.476
+4116950,"Nova Esperança Do Sudoeste","PR",3.714
+4117008,"Nova Fátima","PR",1.619
+4117057,"Nova Laranjeiras","PR",3.143
+4117107,"Nova Londrina","PR",1
+4117206,"Nova Olímpia","PR",0.619
+4117214,"Nova Santa Bárbara","PR",1.476
+4117222,"Nova Santa Rosa","PR",2.952
+4117255,"Nova Prata Do Iguaçu","PR",3.667
+4117271,"Nova Tebas","PR",3
+4117297,"Novo Itacolomi","PR",2.571
+4117305,"Ortigueira","PR",1.762
+4117404,"Ourizona","PR",0.476
+4117453,"Ouro Verde Do Oeste","PR",6.81
+4117503,"Paiçandu","PR",0.762
+4117602,"Palmas","PR",0.667
+4117701,"Palmeira","PR",1.19
+4117800,"Palmital","PR",2.19
+4117909,"Palotina","PR",2.667
+4118006,"Paraíso Do Norte","PR",0.619
+4118105,"Paranacity","PR",0.143
+4118204,"Paranaguá","PR",0.19
+4118303,"Paranapoema","PR",0.238
+4118402,"Paranavaí","PR",0.333
+4118451,"Pato Bragado","PR",6.667
+4118501,"Pato Branco","PR",4.429
+4118600,"Paula Freitas","PR",1.048
+4118709,"Paulo Frontin","PR",1.667
+4118808,"Peabiru","PR",1.857
+4118857,"Perobal","PR",2.048
+4118907,"Pérola","PR",1.714
+4119004,"Pérola D'oeste","PR",3.429
+4119103,"Piên","PR",0.095
+4119152,"Pinhais","PR",0.762
+4119202,"Pinhalão","PR",1
+4119251,"Pinhal De São Bento","PR",4.381
+4119301,"Pinhão","PR",0.333
+4119400,"Piraí Do Sul","PR",1
+4119509,"Piraquara","PR",0.714
+4119608,"Pitanga","PR",2.952
+4119657,"Pitangueiras","PR",0.714
+4119707,"Planaltina Do Paraná","PR",0.381
+4119806,"Planalto","PR",2.143
+4119905,"Ponta Grossa","PR",1.19
+4119954,"Pontal Do Paraná","PR",0.19
+4120002,"Porecatu","PR",1.524
+4120101,"Porto Amazonas","PR",0.667
+4120150,"Porto Barreiro","PR",2.81
+4120200,"Porto Rico","PR",1.667
+4120309,"Porto Vitória","PR",0.238
+4120333,"Prado Ferreira","PR",0.714
+4120358,"Pranchita","PR",7.905
+4120408,"Presidente Castelo Branco","PR",0.619
+4120507,"Primeiro De Maio","PR",0.762
+4120606,"Prudentópolis","PR",1.095
+4120655,"Quarto Centenário","PR",2.905
+4120705,"Quatiguá","PR",0.048
+4120804,"Quatro Barras","PR",0.143
+4120853,"Quatro Pontes","PR",3.429
+4120903,"Quedas Do Iguaçu","PR",4.048
+4121000,"Querência Do Norte","PR",2.048
+4121109,"Quinta Do Sol","PR",1.19
+4121208,"Quitandinha","PR",0.333
+4121257,"Ramilândia","PR",6.667
+4121307,"Rancho Alegre","PR",0.667
+4121356,"Rancho Alegre D'oeste","PR",1
+4121406,"Realeza","PR",2.381
+4121505,"Rebouças","PR",1.095
+4121604,"Renascença","PR",4.476
+4121703,"Reserva","PR",1.095
+4121752,"Reserva Do Iguaçu","PR",1.524
+4121802,"Ribeirão Claro","PR",0.714
+4121901,"Ribeirão Do Pinhal","PR",0.714
+4122008,"Rio Azul","PR",0.857
+4122107,"Rio Bom","PR",2.429
+4122156,"Rio Bonito Do Iguaçu","PR",2.524
+4122172,"Rio Branco Do Ivaí","PR",0.952
+4122206,"Rio Branco Do Sul","PR",0.333
+4122305,"Rio Negro","PR",0.286
+4122404,"Rolândia","PR",0.667
+4122503,"Roncador","PR",2.524
+4122602,"Rondon","PR",1
+4122651,"Rosário Do Ivaí","PR",0.619
+4122701,"Sabáudia","PR",0.667
+4122800,"Salgado Filho","PR",4.429
+4122909,"Salto Do Itararé","PR",0.048
+4123006,"Salto Do Lontra","PR",6.476
+4123105,"Santa Amélia","PR",0.524
+4123204,"Santa Cecília Do Pavão","PR",1.476
+4123303,"Santa Cruz De Monte Castelo","PR",1.905
+4123402,"Santa Fé","PR",0.286
+4123501,"Santa Helena","PR",6.19
+4123600,"Santa Inês","PR",0.095
+4123709,"Santa Isabel Do Ivaí","PR",1.952
+4123808,"Santa Izabel Do Oeste","PR",2.429
+4123824,"Santa Lúcia","PR",4.619
+4123857,"Santa Maria Do Oeste","PR",2.619
+4123907,"Santa Mariana","PR",1.143
+4123956,"Santa Mônica","PR",0.762
+4124004,"Santana Do Itararé","PR",0.048
+4124020,"Santa Tereza Do Oeste","PR",4.19
+4124053,"Santa Terezinha De Itaipu","PR",2.952
+4124103,"Santo Antônio Da Platina","PR",0.381
+4124202,"Santo Antônio Do Caiuá","PR",0.619
+4124301,"Santo Antônio Do Paraíso","PR",1.238
+4124400,"Santo Antônio Do Sudoeste","PR",5.476
+4124509,"Santo Inácio","PR",0.333
+4124608,"São Carlos Do Ivaí","PR",1.095
+4124707,"São Jerônimo Da Serra","PR",1
+4124806,"São João","PR",2.476
+4124905,"São João Do Caiuá","PR",0.286
+4125001,"São João Do Ivaí","PR",2.571
+4125100,"São João Do Triunfo","PR",0.857
+4125209,"São Jorge D'oeste","PR",3.381
+4125308,"São Jorge Do Ivaí","PR",0.81
+4125357,"São Jorge Do Patrocínio","PR",6.619
+4125407,"São José Da Boa Vista","PR",0.762
+4125456,"São José Das Palmeiras","PR",8.143
+4125506,"São José Dos Pinhais","PR",0.381
+4125555,"São Manoel Do Paraná","PR",0.857
+4125605,"São Mateus Do Sul","PR",0.714
+4125704,"São Miguel Do Iguaçu","PR",3.619
+4125753,"São Pedro Do Iguaçu","PR",6.048
+4125803,"São Pedro Do Ivaí","PR",2.333
+4125902,"São Pedro Do Paraná","PR",1.762
+4126009,"São Sebastião Da Amoreira","PR",1.429
+4126108,"São Tomé","PR",3.095
+4126207,"Sapopema","PR",1.238
+4126256,"Sarandi","PR",1.381
+4126272,"Saudade Do Iguaçu","PR",2.714
+4126306,"Sengés","PR",0.238
+4126355,"Serranópolis Do Iguaçu","PR",4.286
+4126405,"Sertaneja","PR",0.524
+4126504,"Sertanópolis","PR",0.714
+4126603,"Siqueira Campos","PR",0.048
+4126652,"Sulina","PR",2.524
+4126678,"Tamarana","PR",2.381
+4126702,"Tamboara","PR",0.762
+4126801,"Tapejara","PR",0.81
+4126900,"Tapira","PR",1.524
+4127007,"Teixeira Soares","PR",1.667
+4127106,"Telêmaco Borba","PR",1.048
+4127205,"Terra Boa","PR",1.048
+4127304,"Terra Rica","PR",0.714
+4127403,"Terra Roxa","PR",3.143
+4127502,"Tibagi","PR",1.238
+4127601,"Tijucas Do Sul","PR",0.095
+4127700,"Toledo","PR",3.905
+4127809,"Tomazina","PR",0.524
+4127858,"Três Barras Do Paraná","PR",4.095
+4127882,"Tunas Do Paraná","PR",0.238
+4127908,"Tuneiras Do Oeste","PR",0.857
+4127957,"Tupãssi","PR",3.905
+4127965,"Turvo","PR",1.143
+4128005,"Ubiratã","PR",2.333
+4128104,"Umuarama","PR",1.381
+4128203,"União Da Vitória","PR",0.476
+4128302,"Uniflor","PR",0.286
+4128401,"Uraí","PR",1.429
+4128500,"Wenceslau Braz","PR",0.381
+4128534,"Ventania","PR",1.19
+4128559,"Vera Cruz Do Oeste","PR",6.667
+4128609,"Verê","PR",5.571
+4128625,"Alto Paraíso","PR",2.19
+4128633,"Doutor Ulysses","PR",0.286
+4128658,"Virmond","PR",3.333
+4128708,"Vitorino","PR",4.714
+4128807,"Xambrê","PR",1.524
+4200051,"Abdon Batista","SC",1.095
+4200101,"Abelardo Luz","SC",2.476
+4200200,"Agrolândia","SC",1
+4200309,"Agronômica","SC",1.238
+4200408,"Água Doce","SC",0.905
+4200507,"Águas De Chapecó","SC",3.143
+4200556,"Águas Frias","SC",3.667
+4200606,"Águas Mornas","SC",0.143
+4200705,"Alfredo Wagner","SC",0.524
+4200754,"Alto Bela Vista","SC",1.81
+4200804,"Anchieta","SC",4.333
+4200903,"Angelina","SC",0.524
+4201000,"Anita Garibaldi","SC",0.81
+4201109,"Anitápolis","SC",0.333
+4201208,"Antônio Carlos","SC",0.286
+4201257,"Apiúna","SC",0.524
+4201273,"Arabutã","SC",2.524
+4201307,"Araquari","SC",0.19
+4201406,"Araranguá","SC",0.857
+4201505,"Armazém","SC",0.667
+4201604,"Arroio Trinta","SC",1.238
+4201653,"Arvoredo","SC",1.19
+4201703,"Ascurra","SC",0.429
+4201802,"Atalanta","SC",0.952
+4201901,"Aurora","SC",0.81
+4201950,"Balneário Arroio Do Silva","SC",0.952
+4202008,"Balneário Camboriú","SC",0.095
+4202057,"Balneário Barra Do Sul","SC",0.19
+4202073,"Balneário Gaivota","SC",0.667
+4202081,"Bandeirante","SC",3.762
+4202099,"Barra Bonita","SC",6.619
+4202107,"Barra Velha","SC",0.19
+4202131,"Bela Vista Do Toldo","SC",0.571
+4202156,"Belmonte","SC",5.238
+4202206,"Benedito Novo","SC",0.429
+4202305,"Biguaçu","SC",0.286
+4202404,"Blumenau","SC",0.333
+4202438,"Bocaina Do Sul","SC",0.619
+4202453,"Bombinhas","SC",0.19
+4202503,"Bom Jardim Da Serra","SC",0.667
+4202537,"Bom Jesus","SC",2.81
+4202578,"Bom Jesus Do Oeste","SC",5.81
+4202602,"Bom Retiro","SC",0.714
+4202701,"Botuverá","SC",0.333
+4202800,"Braço Do Norte","SC",0.762
+4202859,"Braço Do Trombudo","SC",0.952
+4202875,"Brunópolis","SC",1.143
+4202909,"Brusque","SC",0.286
+4203006,"Caçador","SC",0.905
+4203105,"Caibi","SC",3
+4203154,"Calmon","SC",0.905
+4203204,"Camboriú","SC",0.238
+4203253,"Capão Alto","SC",1.143
+4203303,"Campo Alegre","SC",0.095
+4203402,"Campo Belo Do Sul","SC",1.238
+4203501,"Campo Erê","SC",3.143
+4203600,"Campos Novos","SC",2.667
+4203709,"Canelinha","SC",0.476
+4203808,"Canoinhas","SC",0.81
+4203907,"Capinzal","SC",2.524
+4203956,"Capivari De Baixo","SC",0.571
+4204004,"Catanduvas","SC",1.286
+4204103,"Caxambu Do Sul","SC",4.429
+4204152,"Celso Ramos","SC",0.905
+4204178,"Cerro Negro","SC",1.048
+4204194,"Chapadão Do Lageado","SC",0.571
+4204202,"Chapecó","SC",3.286
+4204251,"Cocal Do Sul","SC",1.095
+4204301,"Concórdia","SC",2.905
+4204350,"Cordilheira Alta","SC",2.429
+4204400,"Coronel Freitas","SC",3.238
+4204459,"Coronel Martins","SC",3.619
+4204509,"Corupá","SC",0.238
+4204558,"Correia Pinto","SC",0.857
+4204608,"Criciúma","SC",0.524
+4204707,"Cunha Porã","SC",3.714
+4204756,"Cunhataí","SC",2.952
+4204806,"Curitibanos","SC",0.81
+4204905,"Descanso","SC",6.238
+4205001,"Dionísio Cerqueira","SC",5.524
+4205100,"Dona Emma","SC",0.905
+4205159,"Doutor Pedrinho","SC",0.429
+4205175,"Entre Rios","SC",2.952
+4205191,"Ermo","SC",2.143
+4205209,"Erval Velho","SC",1.714
+4205308,"Faxinal Dos Guedes","SC",3.524
+4205357,"Flor Do Sertão","SC",6.095
+4205407,"Florianópolis","SC",0.143
+4205431,"Formosa Do Sul","SC",3.143
+4205456,"Forquilhinha","SC",0.524
+4205506,"Fraiburgo","SC",1.238
+4205555,"Frei Rogério","SC",1
+4205605,"Galvão","SC",3.571
+4205704,"Garopaba","SC",0.429
+4205803,"Garuva","SC",0.143
+4205902,"Gaspar","SC",0.19
+4206009,"Governador Celso Ramos","SC",0.048
+4206108,"Grão-Pará","SC",0.714
+4206207,"Gravatal","SC",0.571
+4206306,"Guabiruba","SC",0.19
+4206405,"Guaraciaba","SC",6.619
+4206504,"Guaramirim","SC",1.238
+4206603,"Guarujá Do Sul","SC",8.905
+4206652,"Guatambú","SC",4.381
+4206702,"Herval D'oeste","SC",1.714
+4206751,"Ibiam","SC",3.619
+4206801,"Ibicaré","SC",1.476
+4206900,"Ibirama","SC",0.381
+4207007,"Içara","SC",1.19
+4207106,"Ilhota","SC",0.286
+4207205,"Imaruí","SC",0.571
+4207304,"Imbituba","SC",0.667
+4207403,"Imbuia","SC",0.571
+4207502,"Indaial","SC",0.667
+4207577,"Iomerê","SC",1.286
+4207601,"Ipira","SC",1.952
+4207650,"Iporã Do Oeste","SC",6.714
+4207684,"Ipuaçu","SC",2.81
+4207700,"Ipumirim","SC",3.048
+4207759,"Iraceminha","SC",5.524
+4207809,"Irani","SC",0.952
+4207858,"Irati","SC",3.81
+4207908,"Irineópolis","SC",0.81
+4208005,"Itá","SC",2.19
+4208104,"Itaiópolis","SC",0.524
+4208203,"Itajaí","SC",0.238
+4208302,"Itapema","SC",0.143
+4208401,"Itapiranga","SC",6.762
+4208450,"Itapoá","SC",0.095
+4208500,"Ituporanga","SC",0.571
+4208609,"Jaborá","SC",1.476
+4208708,"Jacinto Machado","SC",1.667
+4208807,"Jaguaruna","SC",0.476
+4208906,"Jaraguá Do Sul","SC",0.524
+4208955,"Jardinópolis","SC",4
+4209003,"Joaçaba","SC",1.286
+4209102,"Joinville","SC",0.238
+4209151,"José Boiteux","SC",0.714
+4209177,"Jupiá","SC",3.905
+4209201,"Lacerdópolis","SC",1.381
+4209300,"Lages","SC",1.333
+4209409,"Laguna","SC",0.429
+4209458,"Lajeado Grande","SC",2.476
+4209508,"Laurentino","SC",1.286
+4209607,"Lauro Müller","SC",0.619
+4209706,"Lebon Régis","SC",0.905
+4209805,"Leoberto Leal","SC",0.667
+4209854,"Lindóia Do Sul","SC",0.857
+4209904,"Lontras","SC",0.571
+4210001,"Luiz Alves","SC",0.286
+4210035,"Luzerna","SC",1.143
+4210050,"Macieira","SC",0.571
+4210100,"Mafra","SC",0.619
+4210209,"Major Gercino","SC",0.524
+4210308,"Major Vieira","SC",0.429
+4210407,"Maracajá","SC",0.619
+4210506,"Maravilha","SC",6.238
+4210555,"Marema","SC",2.762
+4210605,"Massaranduba","SC",0.571
+4210704,"Matos Costa","SC",0.381
+4210803,"Meleiro","SC",0.619
+4210852,"Mirim Doce","SC",0.857
+4210902,"Modelo","SC",5.81
+4211009,"Mondaí","SC",5.952
+4211058,"Monte Carlo","SC",2.333
+4211108,"Monte Castelo","SC",0.762
+4211207,"Morro Da Fumaça","SC",0.857
+4211256,"Morro Grande","SC",0.714
+4211306,"Navegantes","SC",0.19
+4211405,"Nova Erechim","SC",3.286
+4211454,"Nova Itaberaba","SC",3.714
+4211504,"Nova Trento","SC",0.333
+4211603,"Nova Veneza","SC",0.571
+4211652,"Novo Horizonte","SC",3.667
+4211702,"Orleans","SC",0.619
+4211751,"Otacílio Costa","SC",0.857
+4211801,"Ouro","SC",1.571
+4211850,"Ouro Verde","SC",3.238
+4211876,"Paial","SC",3.19
+4211892,"Painel","SC",1.238
+4211900,"Palhoça","SC",0.429
+4212007,"Palma Sola","SC",3.81
+4212056,"Palmeira","SC",0.619
+4212106,"Palmitos","SC",2.762
+4212205,"Papanduva","SC",0.667
+4212239,"Paraíso","SC",2.905
+4212254,"Passo De Torres","SC",0.857
+4212270,"Passos Maia","SC",0.667
+4212304,"Paulo Lopes","SC",0.429
+4212403,"Pedras Grandes","SC",1.19
+4212502,"Penha","SC",0.143
+4212601,"Peritiba","SC",2.19
+4212650,"Pescaria Brava","SC",NA
+4212700,"Petrolândia","SC",0.857
+4212809,"Balneário Piçarras","SC",0.19
+4212908,"Pinhalzinho","SC",5.714
+4213005,"Pinheiro Preto","SC",1.286
+4213104,"Piratuba","SC",2.429
+4213153,"Planalto Alegre","SC",3.571
+4213203,"Pomerode","SC",0.381
+4213302,"Ponte Alta","SC",0.714
+4213351,"Ponte Alta Do Norte","SC",0.762
+4213401,"Ponte Serrada","SC",0.714
+4213500,"Porto Belo","SC",0.143
+4213609,"Porto União","SC",0.429
+4213708,"Pouso Redondo","SC",1.048
+4213807,"Praia Grande","SC",0.857
+4213906,"Presidente Castello Branco","SC",1.714
+4214003,"Presidente Getúlio","SC",0.905
+4214102,"Presidente Nereu","SC",0.571
+4214151,"Princesa","SC",6.524
+4214201,"Quilombo","SC",3.19
+4214300,"Rancho Queimado","SC",0.333
+4214409,"Rio Das Antas","SC",1.524
+4214508,"Rio Do Campo","SC",0.667
+4214607,"Rio Do Oeste","SC",1.143
+4214706,"Rio Dos Cedros","SC",0.19
+4214805,"Rio Do Sul","SC",0.857
+4214904,"Rio Fortuna","SC",0.524
+4215000,"Rio Negrinho","SC",0.238
+4215059,"Rio Rufino","SC",0.571
+4215075,"Riqueza","SC",3.714
+4215109,"Rodeio","SC",0.476
+4215208,"Romelândia","SC",4.524
+4215307,"Salete","SC",1
+4215356,"Saltinho","SC",3.571
+4215406,"Salto Veloso","SC",1.048
+4215455,"Sangão","SC",0.476
+4215505,"Santa Cecília","SC",0.619
+4215554,"Santa Helena","SC",7.19
+4215604,"Santa Rosa De Lima","SC",0.429
+4215653,"Santa Rosa Do Sul","SC",1.19
+4215679,"Santa Terezinha","SC",0.667
+4215687,"Santa Terezinha Do Progresso","SC",3.143
+4215695,"Santiago Do Sul","SC",3.143
+4215703,"Santo Amaro Da Imperatriz","SC",0.429
+4215752,"São Bernardino","SC",3.476
+4215802,"São Bento Do Sul","SC",0.143
+4215901,"São Bonifácio","SC",0.381
+4216008,"São Carlos","SC",3.095
+4216057,"São Cristóvão Do Sul","SC",0.905
+4216107,"São Domingos","SC",3.381
+4216206,"São Francisco Do Sul","SC",0.143
+4216255,"São João Do Oeste","SC",6.333
+4216305,"São João Batista","SC",0.429
+4216354,"São João Do Itaperiú","SC",0.19
+4216404,"São João Do Sul","SC",0.81
+4216503,"São Joaquim","SC",1.143
+4216602,"São José","SC",0.238
+4216701,"São José Do Cedro","SC",7.19
+4216800,"São José Do Cerrito","SC",1
+4216909,"São Lourenço Do Oeste","SC",3.524
+4217006,"São Ludgero","SC",0.952
+4217105,"São Martinho","SC",0.524
+4217154,"São Miguel Da Boa Vista","SC",6.333
+4217204,"São Miguel Do Oeste","SC",6.524
+4217253,"São Pedro De Alcântara","SC",0.286
+4217303,"Saudades","SC",3.667
+4217402,"Schroeder","SC",0.571
+4217501,"Seara","SC",2.476
+4217550,"Serra Alta","SC",5.81
+4217600,"Siderópolis","SC",0.762
+4217709,"Sombrio","SC",2.095
+4217758,"Sul Brasil","SC",5.762
+4217808,"Taió","SC",0.81
+4217907,"Tangará","SC",2.571
+4217956,"Tigrinhos","SC",6.238
+4218004,"Tijucas","SC",0.381
+4218103,"Timbé Do Sul","SC",0.762
+4218202,"Timbó","SC",0.381
+4218251,"Timbó Grande","SC",0.476
+4218301,"Três Barras","SC",0.429
+4218350,"Treviso","SC",0.762
+4218400,"Treze De Maio","SC",0.905
+4218509,"Treze Tílias","SC",1.095
+4218608,"Trombudo Central","SC",1.286
+4218707,"Tubarão","SC",0.571
+4218756,"Tunápolis","SC",7.524
+4218806,"Turvo","SC",1.619
+4218855,"União Do Oeste","SC",3.762
+4218905,"Urubici","SC",0.429
+4218954,"Urupema","SC",1
+4219002,"Urussanga","SC",1.19
+4219101,"Vargeão","SC",1.619
+4219150,"Vargem","SC",1.095
+4219176,"Vargem Bonita","SC",1.238
+4219200,"Vidal Ramos","SC",0.619
+4219309,"Videira","SC",1.381
+4219358,"Vitor Meireles","SC",0.952
+4219408,"Witmarsum","SC",0.905
+4219507,"Xanxerê","SC",2.19
+4219606,"Xavantina","SC",3.667
+4219705,"Xaxim","SC",1.19
+4219853,"Zortéa","SC",4.381
+4220000,"Balneário Rincão","SC",NA
+4300034,"Aceguá","RS",0.19
+4300059,"Água Santa","RS",1.524
+4300109,"Agudo","RS",0.524
+4300208,"Ajuricaba","RS",0.524
+4300307,"Alecrim","RS",2.381
+4300406,"Alegrete","RS",0.619
+4300455,"Alegria","RS",1.905
+4300471,"Almirante Tamandaré Do Sul","RS",1.476
+4300505,"Alpestre","RS",4.476
+4300554,"Alto Alegre","RS",0.571
+4300570,"Alto Feliz","RS",0.476
+4300604,"Alvorada","RS",0.905
+4300638,"Amaral Ferrador","RS",0.476
+4300646,"Ametista Do Sul","RS",3.429
+4300661,"André Da Rocha","RS",1.238
+4300703,"Anta Gorda","RS",1.381
+4300802,"Antônio Prado","RS",0.714
+4300851,"Arambaré","RS",0.238
+4300877,"Araricá","RS",0.667
+4300901,"Aratiba","RS",3.714
+4301008,"Arroio Do Meio","RS",1
+4301057,"Arroio Do Sal","RS",0.524
+4301073,"Arroio Do Padre","RS",0.429
+4301107,"Arroio Dos Ratos","RS",0.762
+4301206,"Arroio Do Tigre","RS",2.81
+4301305,"Arroio Grande","RS",0.048
+4301404,"Arvorezinha","RS",0.81
+4301503,"Augusto Pestana","RS",1.619
+4301552,"Áurea","RS",3.476
+4301602,"Bagé","RS",0.238
+4301636,"Balneário Pinhal","RS",0.619
+4301651,"Barão","RS",0.571
+4301701,"Barão De Cotegipe","RS",3.19
+4301750,"Barão Do Triunfo","RS",0.667
+4301800,"Barracão","RS",1.381
+4301859,"Barra Do Guarita","RS",4.381
+4301875,"Barra Do Quaraí","RS",1.333
+4301909,"Barra Do Ribeiro","RS",0.524
+4301925,"Barra Do Rio Azul","RS",3.667
+4301958,"Barra Funda","RS",1.952
+4302006,"Barros Cassal","RS",0.333
+4302055,"Benjamin Constant Do Sul","RS",3.095
+4302105,"Bento Gonçalves","RS",0.667
+4302154,"Boa Vista Das Missões","RS",2.429
+4302204,"Boa Vista Do Buricá","RS",2
+4302220,"Boa Vista Do Cadeado","RS",0.476
+4302238,"Boa Vista Do Incra","RS",0.571
+4302253,"Boa Vista Do Sul","RS",0.381
+4302303,"Bom Jesus","RS",0.905
+4302352,"Bom Princípio","RS",0.571
+4302378,"Bom Progresso","RS",3.095
+4302402,"Bom Retiro Do Sul","RS",1.048
+4302451,"Boqueirão Do Leão","RS",0.381
+4302501,"Bossoroca","RS",1.238
+4302584,"Bozano","RS",0.524
+4302600,"Braga","RS",3.476
+4302659,"Brochier","RS",0.429
+4302709,"Butiá","RS",0.476
+4302808,"Caçapava Do Sul","RS",0.571
+4302907,"Cacequi","RS",0.429
+4303004,"Cachoeira Do Sul","RS",0.571
+4303103,"Cachoeirinha","RS",0.952
+4303202,"Cacique Doble","RS",2.19
+4303301,"Caibaté","RS",1.095
+4303400,"Caiçara","RS",7.381
+4303509,"Camaquã","RS",0.286
+4303558,"Camargo","RS",0.619
+4303608,"Cambará Do Sul","RS",0.857
+4303673,"Campestre Da Serra","RS",0.714
+4303707,"Campina Das Missões","RS",3.714
+4303806,"Campinas Do Sul","RS",2.048
+4303905,"Campo Bom","RS",0.714
+4304002,"Campo Novo","RS",1.619
+4304101,"Campos Borges","RS",1.905
+4304200,"Candelária","RS",0.476
+4304309,"Cândido Godói","RS",3.286
+4304358,"Candiota","RS",0.238
+4304408,"Canela","RS",0.619
+4304507,"Canguçu","RS",0.333
+4304606,"Canoas","RS",0.619
+4304614,"Canudos Do Vale","RS",0.19
+4304622,"Capão Bonito Do Sul","RS",1.429
+4304630,"Capão Da Canoa","RS",0.714
+4304655,"Capão Do Cipó","RS",0.333
+4304663,"Capão Do Leão","RS",0.476
+4304671,"Capivari Do Sul","RS",0.429
+4304689,"Capela De Santana","RS",0.429
+4304697,"Capitão","RS",0.762
+4304705,"Carazinho","RS",1.095
+4304713,"Caraá","RS",0.762
+4304804,"Carlos Barbosa","RS",0.905
+4304853,"Carlos Gomes","RS",4.143
+4304903,"Casca","RS",3.238
+4304952,"Caseiros","RS",2
+4305009,"Catuípe","RS",1.381
+4305108,"Caxias Do Sul","RS",0.619
+4305116,"Centenário","RS",4.143
+4305124,"Cerrito","RS",0.381
+4305132,"Cerro Branco","RS",0.381
+4305157,"Cerro Grande","RS",2.333
+4305173,"Cerro Grande Do Sul","RS",0.667
+4305207,"Cerro Largo","RS",1.905
+4305306,"Chapada","RS",1.238
+4305355,"Charqueadas","RS",0.81
+4305371,"Charrua","RS",0.905
+4305405,"Chiapetta","RS",1.19
+4305439,"Chuí","RS",0.286
+4305447,"Chuvisca","RS",0.619
+4305454,"Cidreira","RS",0.619
+4305504,"Ciríaco","RS",2
+4305587,"Colinas","RS",0.714
+4305603,"Colorado","RS",0.238
+4305702,"Condor","RS",1.286
+4305801,"Constantina","RS",1.333
+4305835,"Coqueiro Baixo","RS",0.476
+4305850,"Coqueiros Do Sul","RS",1.429
+4305871,"Coronel Barros","RS",1.333
+4305900,"Coronel Bicaco","RS",1.524
+4305934,"Coronel Pilar","RS",0.429
+4305959,"Cotiporã","RS",0.476
+4305975,"Coxilha","RS",2.333
+4306007,"Crissiumal","RS",2.429
+4306056,"Cristal","RS",0.571
+4306072,"Cristal Do Sul","RS",2.952
+4306106,"Cruz Alta","RS",0.524
+4306130,"Cruzaltense","RS",2
+4306205,"Cruzeiro Do Sul","RS",1.714
+4306304,"David Canabarro","RS",1.714
+4306320,"Derrubadas","RS",4.762
+4306353,"Dezesseis De Novembro","RS",3.952
+4306379,"Dilermando De Aguiar","RS",0.667
+4306403,"Dois Irmãos","RS",0.619
+4306429,"Dois Irmãos Das Missões","RS",3.048
+4306452,"Dois Lajeados","RS",0.619
+4306502,"Dom Feliciano","RS",0.524
+4306551,"Dom Pedro De Alcântara","RS",0.571
+4306601,"Dom Pedrito","RS",0.238
+4306700,"Dona Francisca","RS",0.762
+4306734,"Doutor Maurício Cardoso","RS",2.619
+4306759,"Doutor Ricardo","RS",1.286
+4306767,"Eldorado Do Sul","RS",0.667
+4306809,"Encantado","RS",0.762
+4306908,"Encruzilhada Do Sul","RS",0.333
+4306924,"Engenho Velho","RS",1.333
+4306932,"Entre-Ijuís","RS",1.476
+4306957,"Entre Rios Do Sul","RS",4.905
+4306973,"Erebango","RS",1.238
+4307005,"Erechim","RS",2.857
+4307054,"Ernestina","RS",1.762
+4307104,"Herval","RS",0.333
+4307203,"Erval Grande","RS",3.762
+4307302,"Erval Seco","RS",2.476
+4307401,"Esmeralda","RS",1.238
+4307450,"Esperança Do Sul","RS",5.667
+4307500,"Espumoso","RS",0.429
+4307559,"Estação","RS",2.81
+4307609,"Estância Velha","RS",0.476
+4307708,"Esteio","RS",0.476
+4307807,"Estrela","RS",1.286
+4307815,"Estrela Velha","RS",2.095
+4307831,"Eugênio De Castro","RS",1.667
+4307864,"Fagundes Varela","RS",0.81
+4307906,"Farroupilha","RS",0.571
+4308003,"Faxinal Do Soturno","RS",0.762
+4308052,"Faxinalzinho","RS",4.19
+4308078,"Fazenda Vilanova","RS",0.429
+4308102,"Feliz","RS",0.619
+4308201,"Flores Da Cunha","RS",0.81
+4308250,"Floriano Peixoto","RS",2.762
+4308300,"Fontoura Xavier","RS",0.381
+4308409,"Formigueiro","RS",0.619
+4308433,"Forquetinha","RS",1.143
+4308458,"Fortaleza Dos Valos","RS",0.476
+4308508,"Frederico Westphalen","RS",4.476
+4308607,"Garibaldi","RS",0.905
+4308656,"Garruchos","RS",2.952
+4308706,"Gaurama","RS",2.857
+4308805,"General Câmara","RS",0.81
+4308854,"Gentil","RS",2.857
+4308904,"Getúlio Vargas","RS",1.571
+4309001,"Giruá","RS",0.81
+4309050,"Glorinha","RS",0.905
+4309100,"Gramado","RS",0.571
+4309126,"Gramado Dos Loureiros","RS",3.238
+4309159,"Gramado Xavier","RS",0.429
+4309209,"Gravataí","RS",0.857
+4309258,"Guabiju","RS",1.524
+4309308,"Guaíba","RS",0.524
+4309407,"Guaporé","RS",1.333
+4309506,"Guarani Das Missões","RS",1.905
+4309555,"Harmonia","RS",0.333
+4309571,"Herveiras","RS",0.333
+4309605,"Horizontina","RS",2.619
+4309654,"Hulha Negra","RS",0.238
+4309704,"Humaitá","RS",1.952
+4309753,"Ibarama","RS",0.714
+4309803,"Ibiaçá","RS",1.524
+4309902,"Ibiraiaras","RS",1.571
+4309951,"Ibirapuitã","RS",0.905
+4310009,"Ibirubá","RS",0.286
+4310108,"Igrejinha","RS",0.619
+4310207,"Ijuí","RS",0.667
+4310306,"Ilópolis","RS",0.762
+4310330,"Imbé","RS",0.476
+4310363,"Imigrante","RS",0.429
+4310405,"Independência","RS",1.238
+4310413,"Inhacorá","RS",1.143
+4310439,"Ipê","RS",0.857
+4310462,"Ipiranga Do Sul","RS",0.905
+4310504,"Iraí","RS",5.143
+4310538,"Itaara","RS",0.857
+4310553,"Itacurubi","RS",1.476
+4310579,"Itapuca","RS",0.905
+4310603,"Itaqui","RS",1.19
+4310652,"Itati","RS",0.619
+4310702,"Itatiba Do Sul","RS",3.19
+4310751,"Ivorá","RS",0.762
+4310801,"Ivoti","RS",0.619
+4310850,"Jaboticaba","RS",2.667
+4310876,"Jacuizinho","RS",2.762
+4310900,"Jacutinga","RS",1.714
+4311007,"Jaguarão","RS",0.048
+4311106,"Jaguari","RS",1.286
+4311122,"Jaquirana","RS",1.048
+4311130,"Jari","RS",0.476
+4311155,"Jóia","RS",0.857
+4311205,"Júlio De Castilhos","RS",0.429
+4311239,"Lagoa Bonita Do Sul","RS",0.333
+4311254,"Lagoão","RS",0.429
+4311270,"Lagoa Dos Três Cantos","RS",0.333
+4311304,"Lagoa Vermelha","RS",1.619
+4311403,"Lajeado","RS",1.714
+4311429,"Lajeado Do Bugre","RS",2.81
+4311502,"Lavras Do Sul","RS",0.381
+4311601,"Liberato Salzano","RS",3.476
+4311627,"Lindolfo Collor","RS",0.619
+4311643,"Linha Nova","RS",0.619
+4311700,"Machadinho","RS",2.238
+4311718,"Maçambará","RS",1.048
+4311734,"Mampituba","RS",0.905
+4311759,"Manoel Viana","RS",0.524
+4311775,"Maquiné","RS",0.571
+4311791,"Maratá","RS",0.333
+4311809,"Marau","RS",1.381
+4311908,"Marcelino Ramos","RS",1.714
+4311981,"Mariana Pimentel","RS",0.524
+4312005,"Mariano Moro","RS",2.476
+4312054,"Marques De Souza","RS",0.524
+4312104,"Mata","RS",1.381
+4312138,"Mato Castelhano","RS",2.762
+4312153,"Mato Leitão","RS",1.81
+4312179,"Mato Queimado","RS",1.143
+4312203,"Maximiliano De Almeida","RS",1.905
+4312252,"Minas Do Leão","RS",0.524
+4312302,"Miraguaí","RS",3.714
+4312351,"Montauri","RS",1.762
+4312377,"Monte Alegre Dos Campos","RS",0.667
+4312385,"Monte Belo Do Sul","RS",0.476
+4312401,"Montenegro","RS",0.286
+4312427,"Mormaço","RS",0.619
+4312443,"Morrinhos Do Sul","RS",0.762
+4312450,"Morro Redondo","RS",0.381
+4312476,"Morro Reuter","RS",0.571
+4312500,"Mostardas","RS",0.286
+4312609,"Muçum","RS",0.429
+4312617,"Muitos Capões","RS",1.048
+4312625,"Muliterno","RS",2.048
+4312658,"Não-Me-Toque","RS",0.286
+4312674,"Nicolau Vergueiro","RS",1.619
+4312708,"Nonoai","RS",4.143
+4312757,"Nova Alvorada","RS",0.905
+4312807,"Nova Araçá","RS",1.714
+4312906,"Nova Bassano","RS",1.667
+4312955,"Nova Boa Vista","RS",1.952
+4313003,"Nova Bréscia","RS",0.762
+4313011,"Nova Candelária","RS",2.333
+4313037,"Nova Esperança Do Sul","RS",1.238
+4313060,"Nova Hartz","RS",0.524
+4313086,"Nova Pádua","RS",0.81
+4313102,"Nova Palma","RS",0.714
+4313201,"Nova Petrópolis","RS",0.571
+4313300,"Nova Prata","RS",1.143
+4313334,"Nova Ramada","RS",1.143
+4313359,"Nova Roma Do Sul","RS",0.619
+4313375,"Nova Santa Rita","RS",0.524
+4313391,"Novo Cabrais","RS",1.095
+4313409,"Novo Hamburgo","RS",0.667
+4313425,"Novo Machado","RS",2.524
+4313441,"Novo Tiradentes","RS",2.952
+4313466,"Novo Xingu","RS",1.333
+4313490,"Novo Barreiro","RS",1.381
+4313508,"Osório","RS",0.714
+4313607,"Paim Filho","RS",2.429
+4313656,"Palmares Do Sul","RS",0.333
+4313706,"Palmeira Das Missões","RS",1.095
+4313805,"Palmitinho","RS",6.19
+4313904,"Panambi","RS",1.286
+4313953,"Pantano Grande","RS",0.476
+4314001,"Paraí","RS",1.667
+4314027,"Paraíso Do Sul","RS",0.429
+4314035,"Pareci Novo","RS",0.333
+4314050,"Parobé","RS",1
+4314068,"Passa Sete","RS",0.333
+4314076,"Passo Do Sobrado","RS",1.333
+4314100,"Passo Fundo","RS",3.143
+4314134,"Paulo Bento","RS",1.524
+4314159,"Paverama","RS",0.524
+4314175,"Pedras Altas","RS",0.19
+4314209,"Pedro Osório","RS",0.095
+4314308,"Pejuçara","RS",0.429
+4314407,"Pelotas","RS",0.381
+4314423,"Picada Café","RS",0.619
+4314456,"Pinhal","RS",2.905
+4314464,"Pinhal Da Serra","RS",0.905
+4314472,"Pinhal Grande","RS",1.238
+4314498,"Pinheirinho Do Vale","RS",5.571
+4314506,"Pinheiro Machado","RS",0.286
+4314548,"Pinto Bandeira","RS",NA
+4314555,"Pirapó","RS",3.81
+4314605,"Piratini","RS",0.381
+4314704,"Planalto","RS",4.333
+4314753,"Poço Das Antas","RS",0.429
+4314779,"Pontão","RS",1.476
+4314787,"Ponte Preta","RS",1.905
+4314803,"Portão","RS",0.476
+4314902,"Porto Alegre","RS",0.714
+4315008,"Porto Lucena","RS",3.476
+4315057,"Porto Mauá","RS",2.714
+4315073,"Porto Vera Cruz","RS",2.714
+4315107,"Porto Xavier","RS",3.952
+4315131,"Pouso Novo","RS",0.238
+4315149,"Presidente Lucena","RS",0.619
+4315156,"Progresso","RS",0.238
+4315172,"Protásio Alves","RS",0.714
+4315206,"Putinga","RS",0.571
+4315305,"Quaraí","RS",0.476
+4315313,"Quatro Irmãos","RS",1.333
+4315321,"Quevedos","RS",0.429
+4315354,"Quinze De Novembro","RS",0.667
+4315404,"Redentora","RS",2.524
+4315453,"Relvado","RS",1.095
+4315503,"Restinga Sêca","RS",0.476
+4315552,"Rio Dos Índios","RS",5.429
+4315602,"Rio Grande","RS",0.095
+4315701,"Rio Pardo","RS",0.571
+4315750,"Riozinho","RS",0.667
+4315800,"Roca Sales","RS",0.429
+4315909,"Rodeio Bonito","RS",2.952
+4315958,"Rolador","RS",1.429
+4316006,"Rolante","RS",0.714
+4316105,"Ronda Alta","RS",1.952
+4316204,"Rondinha","RS",1.524
+4316303,"Roque Gonzales","RS",4.048
+4316402,"Rosário Do Sul","RS",0.381
+4316428,"Sagrada Família","RS",1.857
+4316436,"Saldanha Marinho","RS",0.333
+4316451,"Salto Do Jacuí","RS",0.762
+4316477,"Salvador Das Missões","RS",2.524
+4316501,"Salvador Do Sul","RS",0.381
+4316600,"Sananduva","RS",1.952
+4316709,"Santa Bárbara Do Sul","RS",0.476
+4316733,"Santa Cecília Do Sul","RS",1.333
+4316758,"Santa Clara Do Sul","RS",1.619
+4316808,"Santa Cruz Do Sul","RS",0.762
+4316907,"Santa Maria","RS",0.524
+4316956,"Santa Maria Do Herval","RS",0.571
+4316972,"Santa Margarida Do Sul","RS",0.286
+4317004,"Santana Da Boa Vista","RS",0.476
+4317103,"Sant'ana Do Livramento","RS",0.19
+4317202,"Santa Rosa","RS",1.476
+4317251,"Santa Tereza","RS",0.381
+4317301,"Santa Vitória Do Palmar","RS",0.095
+4317400,"Santiago","RS",0.571
+4317509,"Santo Ângelo","RS",1.857
+4317558,"Santo Antônio Do Palma","RS",4.286
+4317608,"Santo Antônio Da Patrulha","RS",0.714
+4317707,"Santo Antônio Das Missões","RS",2.143
+4317756,"Santo Antônio Do Planalto","RS",0.714
+4317806,"Santo Augusto","RS",1.19
+4317905,"Santo Cristo","RS",2.571
+4317954,"Santo Expedito Do Sul","RS",2.238
+4318002,"São Borja","RS",1.238
+4318051,"São Domingos Do Sul","RS",2.381
+4318101,"São Francisco De Assis","RS",0.429
+4318200,"São Francisco De Paula","RS",0.857
+4318309,"São Gabriel","RS",0.429
+4318408,"São Jerônimo","RS",0.571
+4318424,"São João Da Urtiga","RS",2.667
+4318432,"São João Do Polêsine","RS",0.429
+4318440,"São Jorge","RS",1.667
+4318457,"São José Das Missões","RS",1.857
+4318465,"São José Do Herval","RS",0.476
+4318481,"São José Do Hortêncio","RS",0.619
+4318499,"São José Do Inhacorá","RS",2.143
+4318507,"São José Do Norte","RS",0.143
+4318606,"São José Do Ouro","RS",1.429
+4318614,"São José Do Sul","RS",0.333
+4318622,"São José Dos Ausentes","RS",0.952
+4318705,"São Leopoldo","RS",0.524
+4318804,"São Lourenço Do Sul","RS",0.524
+4318903,"São Luiz Gonzaga","RS",1.714
+4319000,"São Marcos","RS",0.81
+4319109,"São Martinho","RS",1.81
+4319125,"São Martinho Da Serra","RS",0.857
+4319158,"São Miguel Das Missões","RS",0.667
+4319208,"São Nicolau","RS",3.238
+4319307,"São Paulo Das Missões","RS",4.524
+4319356,"São Pedro Da Serra","RS",0.333
+4319364,"São Pedro Das Missões","RS",2.81
+4319372,"São Pedro Do Butiá","RS",3.905
+4319406,"São Pedro Do Sul","RS",0.952
+4319505,"São Sebastião Do Caí","RS",0.619
+4319604,"São Sepé","RS",0.81
+4319703,"São Valentim","RS",3
+4319711,"São Valentim Do Sul","RS",0.476
+4319737,"São Valério Do Sul","RS",1.714
+4319752,"São Vendelino","RS",0.571
+4319802,"São Vicente Do Sul","RS",0.571
+4319901,"Sapiranga","RS",0.619
+4320008,"Sapucaia Do Sul","RS",0.571
+4320107,"Sarandi","RS",2
+4320206,"Seberi","RS",2.381
+4320230,"Sede Nova","RS",1.857
+4320263,"Segredo","RS",1.857
+4320305,"Selbach","RS",0.476
+4320321,"Senador Salgado Filho","RS",1
+4320354,"Sentinela Do Sul","RS",0.476
+4320404,"Serafina Corrêa","RS",1.714
+4320453,"Sério","RS",1.095
+4320503,"Sertão","RS",1.81
+4320552,"Sertão Santana","RS",0.619
+4320578,"Sete De Setembro","RS",1.381
+4320602,"Severiano De Almeida","RS",3.429
+4320651,"Silveira Martins","RS",0.571
+4320677,"Sinimbu","RS",0.333
+4320701,"Sobradinho","RS",0.429
+4320800,"Soledade","RS",0.619
+4320859,"Tabaí","RS",0.476
+4320909,"Tapejara","RS",0.905
+4321006,"Tapera","RS",0.476
+4321105,"Tapes","RS",0.381
+4321204,"Taquara","RS",0.905
+4321303,"Taquari","RS",0.619
+4321329,"Taquaruçu Do Sul","RS",2.476
+4321352,"Tavares","RS",0.524
+4321402,"Tenente Portela","RS",3.667
+4321436,"Terra De Areia","RS",0.571
+4321451,"Teutônia","RS",0.524
+4321469,"Tio Hugo","RS",0.857
+4321477,"Tiradentes Do Sul","RS",2.048
+4321493,"Toropi","RS",1.333
+4321501,"Torres","RS",0.714
+4321600,"Tramandaí","RS",0.905
+4321626,"Travesseiro","RS",0.619
+4321634,"Três Arroios","RS",5.667
+4321667,"Três Cachoeiras","RS",0.619
+4321709,"Três Coroas","RS",0.571
+4321808,"Três De Maio","RS",2.667
+4321832,"Três Forquilhas","RS",0.571
+4321857,"Três Palmeiras","RS",2.381
+4321907,"Três Passos","RS",2.095
+4321956,"Trindade Do Sul","RS",2.952
+4322004,"Triunfo","RS",0.571
+4322103,"Tucunduva","RS",2.476
+4322152,"Tunas","RS",1.571
+4322186,"Tupanci Do Sul","RS",4.143
+4322202,"Tupanciretã","RS",0.429
+4322251,"Tupandi","RS",0.333
+4322301,"Tuparendi","RS",2.667
+4322327,"Turuçu","RS",0.143
+4322343,"Ubiretama","RS",2.048
+4322350,"União Da Serra","RS",1.619
+4322376,"Unistalda","RS",0.333
+4322400,"Uruguaiana","RS",1.19
+4322509,"Vacaria","RS",0.714
+4322525,"Vale Verde","RS",0.762
+4322533,"Vale Do Sol","RS",0.333
+4322541,"Vale Real","RS",0.476
+4322558,"Vanini","RS",1.714
+4322608,"Venâncio Aires","RS",1.095
+4322707,"Vera Cruz","RS",1.048
+4322806,"Veranópolis","RS",0.571
+4322855,"Vespasiano Corrêa","RS",0.667
+4322905,"Viadutos","RS",2.048
+4323002,"Viamão","RS",0.81
+4323101,"Vicente Dutra","RS",5.905
+4323200,"Victor Graeff","RS",0.571
+4323309,"Vila Flores","RS",0.714
+4323358,"Vila Lângaro","RS",2.19
+4323408,"Vila Maria","RS",1.476
+4323457,"Vila Nova Do Sul","RS",0.524
+4323507,"Vista Alegre","RS",6.857
+4323606,"Vista Alegre Do Prata","RS",1.619
+4323705,"Vista Gaúcha","RS",4.381
+4323754,"Vitória Das Missões","RS",1.238
+4323770,"Westfália","RS",0.524
+4323804,"Xangri-Lá","RS",0.762
+5000203,"Água Clara","MS",1.143
+5000252,"Alcinópolis","MS",3.095
+5000609,"Amambai","MS",2.667
+5000708,"Anastácio","MS",6
+5000807,"Anaurilândia","MS",1.19
+5000856,"Angélica","MS",1.381
+5000906,"Antônio João","MS",6.762
+5001003,"Aparecida Do Taboado","MS",0.857
+5001102,"Aquidauana","MS",12.381
+5001243,"Aral Moreira","MS",4.905
+5001508,"Bandeirantes","MS",1.762
+5001904,"Bataguassu","MS",0.857
+5002001,"Batayporã","MS",1.762
+5002100,"Bela Vista","MS",8.81
+5002159,"Bodoquena","MS",8.19
+5002209,"Bonito","MS",7.333
+5002308,"Brasilândia","MS",0.857
+5002407,"Caarapó","MS",2.905
+5002605,"Camapuã","MS",2
+5002704,"Campo Grande","MS",1.429
+5002803,"Caracol","MS",7.667
+5002902,"Cassilândia","MS",0.952
+5002951,"Chapadão Do Sul","MS",1.095
+5003108,"Corguinho","MS",2.905
+5003157,"Coronel Sapucaia","MS",4.19
+5003207,"Corumbá","MS",19.857
+5003256,"Costa Rica","MS",2.238
+5003306,"Coxim","MS",4.048
+5003454,"Deodápolis","MS",2.19
+5003488,"Dois Irmãos Do Buriti","MS",3.905
+5003504,"Douradina","MS",3.714
+5003702,"Dourados","MS",3.81
+5003751,"Eldorado","MS",4.857
+5003801,"Fátima Do Sul","MS",2.905
+5003900,"Figueirão","MS",2.476
+5004007,"Glória De Dourados","MS",1.571
+5004106,"Guia Lopes Da Laguna","MS",8.286
+5004304,"Iguatemi","MS",3.143
+5004403,"Inocência","MS",0.762
+5004502,"Itaporã","MS",3.619
+5004601,"Itaquiraí","MS",3.952
+5004700,"Ivinhema","MS",1.476
+5004809,"Japorã","MS",6.381
+5004908,"Jaraguari","MS",1.286
+5005004,"Jardim","MS",6.333
+5005103,"Jateí","MS",2
+5005152,"Juti","MS",3.048
+5005202,"Ladário","MS",19.952
+5005251,"Laguna Carapã","MS",3.905
+5005400,"Maracaju","MS",5.19
+5005608,"Miranda","MS",11.714
+5005681,"Mundo Novo","MS",6.19
+5005707,"Naviraí","MS",2.857
+5005806,"Nioaque","MS",6.286
+5006002,"Nova Alvorada Do Sul","MS",1.952
+5006200,"Nova Andradina","MS",1.095
+5006259,"Novo Horizonte Do Sul","MS",2.238
+5006275,"Paraíso Das Águas","MS",NA
+5006309,"Paranaíba","MS",0.714
+5006358,"Paranhos","MS",4.81
+5006408,"Pedro Gomes","MS",4.143
+5006606,"Ponta Porã","MS",5.143
+5006903,"Porto Murtinho","MS",9.619
+5007109,"Ribas Do Rio Pardo","MS",0.952
+5007208,"Rio Brilhante","MS",3.333
+5007307,"Rio Negro","MS",3.381
+5007406,"Rio Verde De Mato Grosso","MS",4.952
+5007505,"Rochedo","MS",3
+5007554,"Santa Rita Do Pardo","MS",0.857
+5007695,"São Gabriel Do Oeste","MS",2.905
+5007703,"Sete Quedas","MS",5.19
+5007802,"Selvíria","MS",0.905
+5007901,"Sidrolândia","MS",2.905
+5007935,"Sonora","MS",3.762
+5007950,"Tacuru","MS",4.81
+5007976,"Taquarussu","MS",3.429
+5008008,"Terenos","MS",2.81
+5008305,"Três Lagoas","MS",1.048
+5008404,"Vicentina","MS",2
+5100102,"Acorizal","MT",15.429
+5100201,"Água Boa","MT",11.762
+5100250,"Alta Floresta","MT",40
+5100300,"Alto Araguaia","MT",3.571
+5100359,"Alto Boa Vista","MT",31.476
+5100409,"Alto Garças","MT",2.476
+5100508,"Alto Paraguai","MT",19.714
+5100607,"Alto Taquari","MT",2.667
+5100805,"Apiacás","MT",32.238
+5101001,"Araguaiana","MT",6.429
+5101209,"Araguainha","MT",2.476
+5101258,"Araputanga","MT",26.81
+5101308,"Arenápolis","MT",20.952
+5101407,"Aripuanã","MT",44.286
+5101605,"Barão De Melgaço","MT",17.762
+5101704,"Barra Do Bugres","MT",22.048
+5101803,"Barra Do Garças","MT",8.619
+5101852,"Bom Jesus Do Araguaia","MT",28.81
+5101902,"Brasnorte","MT",35.905
+5102504,"Cáceres","MT",20.81
+5102603,"Campinápolis","MT",10.238
+5102637,"Campo Novo Do Parecis","MT",21.048
+5102678,"Campo Verde","MT",11.905
+5102686,"Campos De Júlio","MT",25.095
+5102694,"Canabrava Do Norte","MT",29.81
+5102702,"Canarana","MT",21
+5102793,"Carlinda","MT",35.095
+5102850,"Castanheira","MT",47.238
+5103007,"Chapada Dos Guimarães","MT",15.714
+5103056,"Cláudia","MT",43.81
+5103106,"Cocalinho","MT",14.19
+5103205,"Colíder","MT",30.333
+5103254,"Colniza","MT",41.667
+5103304,"Comodoro","MT",29.381
+5103353,"Confresa","MT",26.19
+5103361,"Conquista D'oeste","MT",20.857
+5103379,"Cotriguaçu","MT",41.048
+5103403,"Cuiabá","MT",18.429
+5103437,"Curvelândia","MT",22.857
+5103452,"Denise","MT",16.857
+5103502,"Diamantino","MT",18.524
+5103601,"Dom Aquino","MT",13.333
+5103700,"Feliz Natal","MT",44.905
+5103809,"Figueirópolis D'oeste","MT",18.19
+5103858,"Gaúcha Do Norte","MT",33.667
+5103908,"General Carneiro","MT",6.81
+5103957,"Glória D'oeste","MT",22.952
+5104104,"Guarantã Do Norte","MT",26.81
+5104203,"Guiratinga","MT",3.714
+5104500,"Indiavaí","MT",22.476
+5104526,"Ipiranga Do Norte","MT",45.238
+5104542,"Itanhangá","MT",42.143
+5104559,"Itaúba","MT",43
+5104609,"Itiquira","MT",5.048
+5104807,"Jaciara","MT",11.619
+5104906,"Jangada","MT",22.667
+5105002,"Jauru","MT",20.857
+5105101,"Juara","MT",44.381
+5105150,"Juína","MT",39.524
+5105176,"Juruena","MT",44.905
+5105200,"Juscimeira","MT",7.571
+5105234,"Lambari D'oeste","MT",22.333
+5105259,"Lucas Do Rio Verde","MT",31.143
+5105309,"Luciara","MT",31.238
+5105507,"Vila Bela Da Santíssima Trindade","MT",25.476
+5105580,"Marcelândia","MT",38.143
+5105606,"Matupá","MT",30.286
+5105622,"Mirassol D'oeste","MT",22.238
+5105903,"Nobres","MT",16.571
+5106000,"Nortelândia","MT",25.333
+5106109,"Nossa Senhora Do Livramento","MT",15.667
+5106158,"Nova Bandeirantes","MT",42.333
+5106174,"Nova Nazaré","MT",13.952
+5106182,"Nova Lacerda","MT",22.762
+5106190,"Nova Santa Helena","MT",40
+5106208,"Nova Brasilândia","MT",14.095
+5106216,"Nova Canaã Do Norte","MT",36.095
+5106224,"Nova Mutum","MT",27.714
+5106232,"Nova Olímpia","MT",22.619
+5106240,"Nova Ubiratã","MT",36.571
+5106257,"Nova Xavantina","MT",12.143
+5106265,"Novo Mundo","MT",32.333
+5106273,"Novo Horizonte Do Norte","MT",45.238
+5106281,"Novo São Joaquim","MT",10.333
+5106299,"Paranaíta","MT",38.238
+5106307,"Paranatinga","MT",22.667
+5106315,"Novo Santo Antônio","MT",28.095
+5106372,"Pedra Preta","MT",5.048
+5106422,"Peixoto De Azevedo","MT",29.524
+5106455,"Planalto Da Serra","MT",12.238
+5106505,"Poconé","MT",19.905
+5106653,"Pontal Do Araguaia","MT",5.095
+5106703,"Ponte Branca","MT",1.905
+5106752,"Pontes E Lacerda","MT",27.048
+5106778,"Porto Alegre Do Norte","MT",28.238
+5106802,"Porto Dos Gaúchos","MT",43.81
+5106828,"Porto Esperidião","MT",20.905
+5106851,"Porto Estrela","MT",17.381
+5107008,"Poxoréu","MT",8.238
+5107040,"Primavera Do Leste","MT",8.762
+5107065,"Querência","MT",37.714
+5107107,"São José Dos Quatro Marcos","MT",20.81
+5107156,"Reserva Do Cabaçal","MT",20.81
+5107180,"Ribeirão Cascalheira","MT",24.238
+5107198,"Ribeirãozinho","MT",2.286
+5107206,"Rio Branco","MT",26.762
+5107248,"Santa Carmem","MT",51.19
+5107263,"Santo Afonso","MT",17.048
+5107297,"São José Do Povo","MT",4.524
+5107305,"São José Do Rio Claro","MT",27.286
+5107354,"São José Do Xingu","MT",28.476
+5107404,"São Pedro Da Cipa","MT",9.619
+5107578,"Rondolândia","MT",43.19
+5107602,"Rondonópolis","MT",6.952
+5107701,"Rosário Oeste","MT",15.333
+5107743,"Santa Cruz Do Xingu","MT",27.381
+5107750,"Salto Do Céu","MT",17.19
+5107768,"Santa Rita Do Trivelato","MT",26.667
+5107776,"Santa Terezinha","MT",29.048
+5107792,"Santo Antônio Do Leste","MT",10.857
+5107800,"Santo Antônio Do Leverger","MT",12.81
+5107859,"São Félix Do Araguaia","MT",31.333
+5107875,"Sapezal","MT",27.333
+5107883,"Serra Nova Dourada","MT",28.952
+5107909,"Sinop","MT",42.81
+5107925,"Sorriso","MT",40.714
+5107941,"Tabaporã","MT",41.143
+5107958,"Tangará Da Serra","MT",16.571
+5108006,"Tapurah","MT",37.429
+5108055,"Terra Nova Do Norte","MT",31.476
+5108105,"Tesouro","MT",4.714
+5108204,"Torixoréu","MT",2.381
+5108303,"União Do Sul","MT",47.048
+5108352,"Vale De São Domingos","MT",19.667
+5108402,"Várzea Grande","MT",11.857
+5108501,"Vera","MT",43.381
+5108600,"Vila Rica","MT",24.857
+5108808,"Nova Guarita","MT",30.333
+5108857,"Nova Marilândia","MT",18.762
+5108907,"Nova Maringá","MT",37.238
+5108956,"Nova Monte Verde","MT",42.19
+5200050,"Abadia De Goiás","GO",0.286
+5200100,"Abadiânia","GO",0.571
+5200134,"Acreúna","GO",1.048
+5200159,"Adelândia","GO",0.476
+5200175,"Água Fria De Goiás","GO",1.333
+5200209,"Água Limpa","GO",1.048
+5200258,"Águas Lindas De Goiás","GO",2
+5200308,"Alexânia","GO",0.333
+5200506,"Aloândia","GO",0.381
+5200555,"Alto Horizonte","GO",2.667
+5200605,"Alto Paraíso De Goiás","GO",1.762
+5200803,"Alvorada Do Norte","GO",0.333
+5200829,"Amaralina","GO",5.286
+5200852,"Americano Do Brasil","GO",1.143
+5200902,"Amorinópolis","GO",0.952
+5201108,"Anápolis","GO",0.857
+5201207,"Anhanguera","GO",0.095
+5201306,"Anicuns","GO",0.429
+5201405,"Aparecida De Goiânia","GO",1.048
+5201454,"Aparecida Do Rio Doce","GO",0.619
+5201504,"Aporé","GO",1.095
+5201603,"Araçu","GO",0.286
+5201702,"Aragarças","GO",5.19
+5201801,"Aragoiânia","GO",4.762
+5202155,"Araguapaz","GO",1.81
+5202353,"Arenópolis","GO",1
+5202502,"Aruanã","GO",4.429
+5202601,"Aurilândia","GO",0.667
+5202809,"Avelinópolis","GO",0.667
+5203104,"Baliza","GO",3.048
+5203203,"Barro Alto","GO",1
+5203302,"Bela Vista De Goiás","GO",0.143
+5203401,"Bom Jardim De Goiás","GO",2.571
+5203500,"Bom Jesus De Goiás","GO",1
+5203559,"Bonfinópolis","GO",0.286
+5203575,"Bonópolis","GO",9
+5203609,"Brazabrantes","GO",0.238
+5203807,"Britânia","GO",4.238
+5203906,"Buriti Alegre","GO",0.619
+5203939,"Buriti De Goiás","GO",0.619
+5203962,"Buritinópolis","GO",0.238
+5204003,"Cabeceiras","GO",0.095
+5204102,"Cachoeira Alta","GO",1.333
+5204201,"Cachoeira De Goiás","GO",0.619
+5204250,"Cachoeira Dourada","GO",1.524
+5204300,"Caçu","GO",0.619
+5204409,"Caiapônia","GO",0.952
+5204508,"Caldas Novas","GO",0.286
+5204557,"Caldazinha","GO",0.476
+5204607,"Campestre De Goiás","GO",0.381
+5204656,"Campinaçu","GO",7.381
+5204706,"Campinorte","GO",5.714
+5204805,"Campo Alegre De Goiás","GO",0.095
+5204854,"Campo Limpo De Goiás","GO",0.857
+5204904,"Campos Belos","GO",0.857
+5204953,"Campos Verdes","GO",3.905
+5205000,"Carmo Do Rio Verde","GO",1.095
+5205059,"Castelândia","GO",0.667
+5205109,"Catalão","GO",0.095
+5205208,"Caturaí","GO",0.286
+5205307,"Cavalcante","GO",3.714
+5205406,"Ceres","GO",1.048
+5205455,"Cezarina","GO",0.476
+5205471,"Chapadão Do Céu","GO",1.619
+5205497,"Cidade Ocidental","GO",0.143
+5205513,"Cocalzinho De Goiás","GO",0.333
+5205521,"Colinas Do Sul","GO",4.19
+5205703,"Córrego Do Ouro","GO",0.667
+5205802,"Corumbá De Goiás","GO",0.238
+5205901,"Corumbaíba","GO",0.19
+5206206,"Cristalina","GO",0.095
+5206305,"Cristianópolis","GO",0.381
+5206404,"Crixás","GO",3.143
+5206503,"Cromínia","GO",0.381
+5206602,"Cumari","GO",0.143
+5206701,"Damianópolis","GO",0.238
+5206800,"Damolândia","GO",0.19
+5206909,"Davinópolis","GO",0.143
+5207105,"Diorama","GO",1
+5207253,"Doverlândia","GO",1.333
+5207352,"Edealina","GO",0.524
+5207402,"Edéia","GO",0.952
+5207501,"Estrela Do Norte","GO",3.762
+5207535,"Faina","GO",2.762
+5207600,"Fazenda Nova","GO",1.286
+5207808,"Firminópolis","GO",0.476
+5207907,"Flores De Goiás","GO",0.333
+5208004,"Formosa","GO",0.19
+5208103,"Formoso","GO",6.571
+5208152,"Gameleira De Goiás","GO",0.286
+5208301,"Divinópolis De Goiás","GO",0.762
+5208400,"Goianápolis","GO",0.238
+5208509,"Goiandira","GO",0.095
+5208608,"Goianésia","GO",1.048
+5208707,"Goiânia","GO",0.333
+5208806,"Goianira","GO",0.333
+5208905,"Goiás","GO",0.857
+5209101,"Goiatuba","GO",0.762
+5209150,"Gouvelândia","GO",0.476
+5209200,"Guapó","GO",2.571
+5209291,"Guaraíta","GO",1
+5209408,"Guarani De Goiás","GO",0.429
+5209457,"Guarinos","GO",3.524
+5209606,"Heitoraí","GO",2.095
+5209705,"Hidrolândia","GO",0.143
+5209804,"Hidrolina","GO",4.238
+5209903,"Iaciara","GO",0.619
+5209937,"Inaciolândia","GO",0.571
+5209952,"Indiara","GO",0.619
+5210000,"Inhumas","GO",0.476
+5210109,"Ipameri","GO",0.095
+5210158,"Ipiranga De Goiás","GO",1.286
+5210208,"Iporá","GO",0.952
+5210307,"Israelândia","GO",0.905
+5210406,"Itaberaí","GO",0.381
+5210562,"Itaguari","GO",0.571
+5210604,"Itaguaru","GO",0.905
+5210802,"Itajá","GO",0.905
+5210901,"Itapaci","GO",4.19
+5211008,"Itapirapuã","GO",1.095
+5211206,"Itapuranga","GO",1.238
+5211305,"Itarumã","GO",0.667
+5211404,"Itauçu","GO",0.524
+5211503,"Itumbiara","GO",0.667
+5211602,"Ivolândia","GO",0.81
+5211701,"Jandaia","GO",0.667
+5211800,"Jaraguá","GO",0.667
+5211909,"Jataí","GO",1.238
+5212006,"Jaupaci","GO",1.095
+5212055,"Jesúpolis","GO",1.238
+5212105,"Joviânia","GO",0.524
+5212204,"Jussara","GO",2.476
+5212253,"Lagoa Santa","GO",0.714
+5212303,"Leopoldo De Bulhões","GO",0.333
+5212501,"Luziânia","GO",0.286
+5212600,"Mairipotaba","GO",0.429
+5212709,"Mambaí","GO",0.286
+5212808,"Mara Rosa","GO",4.143
+5212907,"Marzagão","GO",1.619
+5212956,"Matrinchã","GO",2.476
+5213004,"Maurilândia","GO",1
+5213053,"Mimoso De Goiás","GO",1.048
+5213087,"Minaçu","GO",7.19
+5213103,"Mineiros","GO",1.381
+5213400,"Moiporá","GO",0.857
+5213509,"Monte Alegre De Goiás","GO",0.81
+5213707,"Montes Claros De Goiás","GO",1.524
+5213756,"Montividiu","GO",1.905
+5213772,"Montividiu Do Norte","GO",7.714
+5213806,"Morrinhos","GO",0.381
+5213855,"Morro Agudo De Goiás","GO",1.429
+5213905,"Mossâmedes","GO",0.571
+5214002,"Mozarlândia","GO",2.333
+5214051,"Mundo Novo","GO",5.952
+5214101,"Mutunópolis","GO",4.667
+5214408,"Nazário","GO",0.381
+5214507,"Nerópolis","GO",0.238
+5214606,"Niquelândia","GO",1.81
+5214705,"Nova América","GO",2.762
+5214804,"Nova Aurora","GO",0.143
+5214838,"Nova Crixás","GO",6.381
+5214861,"Nova Glória","GO",1.952
+5214879,"Nova Iguaçu De Goiás","GO",2.476
+5214903,"Nova Roma","GO",0.857
+5215009,"Nova Veneza","GO",0.19
+5215207,"Novo Brasil","GO",0.857
+5215231,"Novo Gama","GO",0.524
+5215256,"Novo Planalto","GO",8.667
+5215306,"Orizona","GO",0.143
+5215405,"Ouro Verde De Goiás","GO",0.19
+5215504,"Ouvidor","GO",0.19
+5215603,"Padre Bernardo","GO",0.476
+5215652,"Palestina De Goiás","GO",0.857
+5215702,"Palmeiras De Goiás","GO",0.571
+5215801,"Palmelo","GO",1.238
+5215900,"Palminópolis","GO",0.619
+5216007,"Panamá","GO",0.429
+5216304,"Paranaiguara","GO",1.667
+5216403,"Paraúna","GO",1.048
+5216452,"Perolândia","GO",3.952
+5216809,"Petrolina De Goiás","GO",1.048
+5216908,"Pilar De Goiás","GO",3.667
+5217104,"Piracanjuba","GO",0.238
+5217203,"Piranhas","GO",1.381
+5217302,"Pirenópolis","GO",1.286
+5217401,"Pires Do Rio","GO",0.238
+5217609,"Planaltina","GO",0.714
+5217708,"Pontalina","GO",0.571
+5218003,"Porangatu","GO",7.333
+5218052,"Porteirão","GO",0.857
+5218102,"Portelândia","GO",1.429
+5218300,"Posse","GO",0.238
+5218391,"Professor Jamil","GO",0.286
+5218508,"Quirinópolis","GO",0.667
+5218607,"Rialma","GO",1
+5218706,"Rianápolis","GO",0.857
+5218789,"Rio Quente","GO",1.19
+5218805,"Rio Verde","GO",1.333
+5218904,"Rubiataba","GO",1.429
+5219001,"Sanclerlândia","GO",0.571
+5219100,"Santa Bárbara De Goiás","GO",0.381
+5219209,"Santa Cruz De Goiás","GO",0.381
+5219258,"Santa Fé De Goiás","GO",1.571
+5219308,"Santa Helena De Goiás","GO",1.333
+5219357,"Santa Isabel","GO",1.048
+5219407,"Santa Rita Do Araguaia","GO",1.238
+5219456,"Santa Rita Do Novo Destino","GO",1.19
+5219506,"Santa Rosa De Goiás","GO",0.905
+5219605,"Santa Tereza De Goiás","GO",3.952
+5219704,"Santa Terezinha De Goiás","GO",3.619
+5219712,"Santo Antônio Da Barra","GO",0.952
+5219738,"Santo Antônio De Goiás","GO",0.238
+5219753,"Santo Antônio Do Descoberto","GO",0.476
+5219803,"São Domingos","GO",0.714
+5219902,"São Francisco De Goiás","GO",2.333
+5220009,"São João D'aliança","GO",0.857
+5220058,"São João Da Paraúna","GO",0.571
+5220108,"São Luís De Montes Belos","GO",0.524
+5220157,"São Luiz Do Norte","GO",1.857
+5220207,"São Miguel Do Araguaia","GO",14.143
+5220264,"São Miguel Do Passa Quatro","GO",0.19
+5220280,"São Patrício","GO",1.048
+5220405,"São Simão","GO",0.952
+5220454,"Senador Canedo","GO",0.429
+5220504,"Serranópolis","GO",1.238
+5220603,"Silvânia","GO",0.381
+5220686,"Simolândia","GO",0.238
+5220702,"Sítio D'abadia","GO",0.095
+5221007,"Taquaral De Goiás","GO",0.81
+5221080,"Teresina De Goiás","GO",1.619
+5221197,"Terezópolis De Goiás","GO",0.333
+5221304,"Três Ranchos","GO",0.143
+5221403,"Trindade","GO",0.143
+5221452,"Trombas","GO",6.333
+5221502,"Turvânia","GO",0.476
+5221551,"Turvelândia","GO",0.81
+5221577,"Uirapuru","GO",4.238
+5221601,"Uruaçu","GO",2.952
+5221700,"Uruana","GO",1.143
+5221809,"Urutaí","GO",0.19
+5221858,"Valparaíso De Goiás","GO",0.619
+5221908,"Varjão","GO",0.571
+5222005,"Vianópolis","GO",0.143
+5222054,"Vicentinópolis","GO",1
+5222203,"Vila Boa","GO",0.429
+5222302,"Vila Propício","GO",0.905
+5300108,"Brasília","DF",0.286

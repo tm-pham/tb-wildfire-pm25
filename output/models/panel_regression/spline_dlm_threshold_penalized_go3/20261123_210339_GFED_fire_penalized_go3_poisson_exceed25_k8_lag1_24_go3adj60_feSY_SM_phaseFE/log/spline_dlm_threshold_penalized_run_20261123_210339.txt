@@ -1,0 +1,106 @@
+[21:03:39] Loading analysis data...
+[21:04:01] Applying clean_panel_data() — full sample restrictions.
+[21:04:28] Data: 1397088 rows x 1051 cols
+[21:04:28] Municipalities: 5544
+[21:04:28] TB cases covered (sum of total_cases): 1,670,743
+[21:04:29] Fixed effects: municipality + state×year + state×month (additive)
+[21:04:29] Pandemic phase levels: pre_pandemic, wave1_ancestral, wave2_gamma, wave3_omicron, post_acute (n per level: 1142064, 44352, 66528, 33264, 110880)
+[21:04:29] FE levels — municipality: 5544 | state-year: 567 | state-month: 324
+[21:04:29] Config: threshold=25, max_lag=24, min_lag=1, k=8, scale_per=14, nthreads=1
+[21:04:29] Exceedance lags: pm25_exceed25_dist_lag1mo ... pm25_exceed25_dist_lag24mo (using lags 1-24)
+[21:04:29] Temp lags:   avg_temp_mean_lag1mo ... avg_temp_mean_lag24mo
+[21:04:29] Precip lags: avg_precip_mean_lag1mo ... avg_precip_mean_lag24mo
+[21:04:29] O3 >60 lags: go3_exceed60_dist_lag1mo ... go3_exceed60_dist_lag24mo
+[21:04:29] O3 >80 exceedance lags missing or Stage B unavailable — Stage D will be skipped
+[21:04:29] 
+Stage A skipped (RUN_STAGE_A = FALSE).
+[21:04:29] 
+============================================================
+[21:04:29] STAGE B: PM2.5 > 25 exceedance + Temperature + Precipitation
+[21:04:29]   Climate: temp unpenalized ns (df=3), precip unpenalized ns (df=3)
+[21:04:29] ============================================================
+[21:04:29] Stage B NOT refitted: lag-response reused from 20261122_210802_GFED_fire_penalized_poisson_exceed25_k8_lag1_24_feSY_SM_phaseFE
+[21:04:29] Stage B avg monthly effect (per 14 days >25): 2.718% [1.398, 4.056]
+[21:04:29] 
+============================================================
+[21:04:29] STAGE C: PM2.5 > 25 + Climate + O3 > 60
+[21:04:29] ============================================================
+[21:04:30] 
+Fitting Stage C model...
+[03:34:57] Stage C PM2.5 cumulative (per 14 days >25): 91.862% [41.151, 160.791]
+[03:34:57] Stage C PM2.5 avg monthly effect (per 14 days >25): 2.752% [1.446, 4.075]
+[03:34:57] Stage C O3>60 cumulative (per 14 days): -3.992% [-18.653, 13.311]
+[03:34:57] Stage C O3>60 avg monthly effect (per 14 days): -0.170% [-0.856, 0.522]
+[03:35:24] ✓ Stage C O3 lag-response plot saved
+[03:35:25] ✓ Stage B vs C comparison plot saved
+[03:35:25] 
+Stage D skipped: O3 exceedance lag variables not available or Stage B unavailable.
+[03:35:25] 
+--- Model diagnostics ---
+[03:35:25] 
+Stage C — AIC: 1755989.0 | Deviance explained: 89.6% | Elapsed: 380.0 min
+[03:35:36] Stage C — Effective df for PM2.5 lag term: 4.14 (of 8 basis functions)
+[03:35:36] Stage C — Effective df for O3 lag term: 5.05 (of 8 basis functions)
+[03:35:36] 
+Lag-specific effects — Stage C, PM2.5:
+[03:35:36] 
+Lag-specific effects — Stage C, O3 >60:
+[03:35:37] 
+Basis correlation matrix — Stage B: PM2.5 > 25 (k = 8, n = 1,264,032):
+[03:35:37]       B1    B2    B3    B4    B5    B6    B7    B8
+B1 1.000 0.846 0.282 0.208 0.359 0.076 0.103 0.177
+B2 0.846 1.000 0.624 0.254 0.481 0.212 0.078 0.105
+B3 0.282 0.624 1.000 0.583 0.458 0.523 0.232 0.093
+B4 0.208 0.254 0.583 1.000 0.600 0.490 0.533 0.417
+B5 0.359 0.481 0.458 0.600 1.000 0.588 0.286 0.246
+B6 0.076 0.212 0.523 0.490 0.588 1.000 0.647 0.321
+B7 0.103 0.078 0.232 0.533 0.286 0.647 1.000 0.859
+B8 0.177 0.105 0.093 0.417 0.246 0.321 0.859 1.000
+[03:35:37]   max |off-diagonal r| = 0.859
+[03:35:37] 
+Run completed: 2026-11-24 03:35:37
+
+============================================================
+SUMMARY
+============================================================
+
+--- USER CONFIGURATION ---
+  PM2.5 source:          GFED_fire
+  Model family:          poisson
+  Pollutant:             PM2.5
+  PM2.5 threshold:       25
+  O3 threshold (C):     60
+  O3 threshold (D):     80
+  Lag range:             1-24 months
+  Basis dimension (k):   PM2.5=8, O3=8
+  Scale per:             14 high-exposure days
+  Threads:               1
+  Temp cross-basis df:   3
+  Precip cross-basis df: 3
+  Conley cutoff:         300 km
+  Population weights:    NO
+  Additional covariates: prop_geneXpert
+  Additional covariates: state_pandemic_phase
+  Stage A:               SKIPPED
+
+Stage C — AIC: 1755989.0 | PM2.5 edf: 4.14/8 | O3 edf: 5.05/8 | elapsed: 380.0 min
+  PM2.5 cumulative: 91.862% [41.151, 160.791]
+  PM2.5 avg monthly effect: 2.752% [1.446, 4.075]
+  O3>60 cumulative: -3.992% [-18.653, 13.311]
+  O3>60 avg monthly effect: -0.170% [-0.856, 0.522]
+
+Files saved:
+  models/stageC_exceedance_go3_60.rds
+  plots/basis_correlation_matrix.pdf
+  plots/lag_response_climate_stageC.pdf
+  plots/lag_response_stageB_vs_C.pdf
+  plots/lag_response_stageC_go3.pdf
+  README.txt
+  results/cumulative_effects.rds
+  results/diagnostics_stageC_envelope.rds
+  results/diagnostics_stageC.rds
+  results/lag_response_precip_stageC.rds
+  results/lag_response_stageB.rds
+  results/lag_response_stageC_go3.rds
+  results/lag_response_stageC_pm25.rds
+  results/lag_response_temp_stageC.rds

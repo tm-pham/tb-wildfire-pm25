@@ -1,0 +1,113 @@
+[18:21:44] Loading analysis data...
+[18:23:05] Applying clean_panel_data() — full sample restrictions.
+[18:24:00] Data: 1397088 rows x 1051 cols
+[18:24:00] Municipalities: 5544
+[18:24:00] TB cases covered (sum of total_cases): 1,670,743
+[18:24:02] Fixed effects: municipality + state×year + state×month (additive)
+[18:24:02] Pandemic phase levels: pre_pandemic, wave1_ancestral, wave2_gamma, wave3_omicron, post_acute (n per level: 1142064, 44352, 66528, 33264, 110880)
+[18:24:02] FE levels — municipality: 5544 | state-year: 567 | state-month: 324
+[18:24:02] Config: threshold=15, max_lag=24, min_lag=1, k=8, scale_per=14, nthreads=1
+[18:24:02] Exceedance lags: pm25_exceed15_dist_lag1mo ... pm25_exceed15_dist_lag24mo (using lags 1-24)
+[18:24:02] Temp lags:   avg_temp_mean_lag1mo ... avg_temp_mean_lag24mo
+[18:24:02] Precip lags: avg_precip_mean_lag1mo ... avg_precip_mean_lag24mo
+[18:24:02] NO2 >25 exceedance lags missing or Stage B unavailable — Stage C will be skipped
+[18:24:02] NO2 >40 exceedance lags missing or Stage B unavailable — Stage D will be skipped
+[18:24:02] 
+Stage A skipped (RUN_STAGE_A = FALSE).
+[18:24:02] 
+============================================================
+[18:24:02] STAGE B: PM2.5 > 15 exceedance + Temperature + Precipitation
+[18:24:02]   Climate: temp unpenalized ns (df=3), precip unpenalized ns (df=3)
+[18:24:02] ============================================================
+[18:24:04] Pre-fit data check:
+[18:24:04]   rows:                1,397,088
+[18:24:04]   total_cases NA:      0
+[18:24:04]   total_cases < 0:     0
+[18:24:04]   population NA:       108
+[18:24:04]   population <= 0:     0
+[18:24:04]   dl_mat rows with NA: 133056
+[18:24:04]   prop_geneXpert NA: 0
+[18:24:04]   state_pandemic_phase NA: 0
+[18:24:04] 
+Fitting Stage B model...
+[08:29:54] Stage B cumulative (per 14 days >15): 41.791% [8.982, 84.479]
+[08:29:54] Stage B avg monthly effect (per 14 days >15): 1.466% [0.359, 2.584]
+[08:30:26] ✓ Stage B lag-response plot saved
+[08:30:26] 
+Conley cutoff sweep: 150, 300, 500 km (single fit, re-kerneled)
+[08:31:56] ✓ Stage B Conley cutoff sweep (faceted) plot saved
+[08:31:56]   cutoff 150 km | avg 1.466% [0.300, 2.645] | cumulative 41.79% [7.44, 87.12]
+[08:31:56]   cutoff 300 km | avg 1.466% [0.359, 2.584] | cumulative 41.79% [8.98, 84.48]
+[08:31:56]   cutoff 500 km | avg 1.466% [0.337, 2.607] | cumulative 41.79% [8.42, 85.44]
+[08:31:56] 
+Stage C skipped: NO2 exceedance lag variables not available or Stage B unavailable.
+[08:31:56] 
+Stage D skipped: NO2 exceedance lag variables not available or Stage B unavailable.
+[08:31:56] 
+--- Model diagnostics ---
+[08:31:56] 
+Stage B summary:
+[08:32:44] 
+Stage B — AIC: 1756023.0 | Deviance explained: 89.6%
+[08:33:28] Stage B — Effective df for PM2.5 lag term: 2.74 (of 8 basis functions)
+[08:33:28] 
+Lag-specific effects — Stage B:
+[08:33:29] 
+Basis correlation matrix — Stage B: PM2.5 > 15 (k = 8, n = 1,264,032):
+[08:33:29]       B1    B2    B3    B4    B5    B6    B7    B8
+B1 1.000 0.855 0.301 0.275 0.464 0.102 0.159 0.265
+B2 0.855 1.000 0.635 0.306 0.603 0.260 0.112 0.160
+B3 0.301 0.635 1.000 0.599 0.554 0.623 0.273 0.114
+B4 0.275 0.306 0.599 1.000 0.619 0.574 0.637 0.505
+B5 0.464 0.603 0.554 0.619 1.000 0.604 0.326 0.299
+B6 0.102 0.260 0.623 0.574 0.604 1.000 0.649 0.327
+B7 0.159 0.112 0.273 0.637 0.326 0.649 1.000 0.864
+B8 0.265 0.160 0.114 0.505 0.299 0.327 0.864 1.000
+[08:33:29]   max |off-diagonal r| = 0.864
+[08:33:29] 
+Run completed: 2026-11-26 08:33:29
+
+============================================================
+SUMMARY
+============================================================
+
+--- USER CONFIGURATION ---
+  PM2.5 source:          GFED_fire
+  Model family:          poisson
+  Pollutant:             PM2.5
+  PM2.5 threshold:       15
+  NO2 threshold (C):     25
+  NO2 threshold (D):     40
+  Lag range:             1-24 months
+  Basis dimension (k):   PM2.5=8, NO2=8
+  Scale per:             14 high-exposure days
+  Threads:               1
+  Temp cross-basis df:   3
+  Precip cross-basis df: 3
+  Conley cutoff:         300 km
+  Population weights:    NO
+  Additional covariates: prop_geneXpert
+  Additional covariates: state_pandemic_phase
+  Stage A:               SKIPPED
+
+Stage B — AIC: 1756023.0 | PM2.5 edf: 2.74/8 | elapsed: 3708.5 min
+Stage B cumulative (per 14 days >15): 41.791% [8.982, 84.479]
+Stage B avg monthly effect (per 14 days >15): 1.466% [0.359, 2.584]
+
+Files saved:
+  models/primary_model.txt
+  models/stageB_exceedance_climate.rds
+  plots/basis_correlation_matrix.pdf
+  plots/lag_response_climate_stageB.pdf
+  plots/lag_response_stageB_conley_cutoff_sweep.pdf
+  plots/lag_response_stageB.pdf
+  README.txt
+  results/conley_cutoff_sweep_stageB.csv
+  results/conley_cutoff_sweep_stageB.rds
+  results/cumulative_effects.rds
+  results/diagnostics_stageB_envelope.rds
+  results/diagnostics_stageB.rds
+  results/lag_response_precip_stageB.rds
+  results/lag_response_primary.rds
+  results/lag_response_stageB.rds
+  results/lag_response_temp_stageB.rds
