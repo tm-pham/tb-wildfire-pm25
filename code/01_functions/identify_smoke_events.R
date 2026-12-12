@@ -5,15 +5,22 @@
 # FUNCTION
 # Title: Identify Smoke Events
 # ---------------------------------------------------------------------------- #
-# Description: Identifies discrete smoke or pollution events in daily PM2.5
-# series. An event is a run of days above a threshold lasting at least
-# min_duration days.
+# Description: Identifies discrete smoke or pollution events from daily PM2.5 
+# time series data. An event is defined as a period where PM2.5 concentrations 
+# exceed a specified threshold for a minimum number of days, with optional 
+# tolerance for brief gaps below the threshold.
+
+# The function processes each municipality independently. When gap_tolerance > 0,
+# runs of exceedance days separated by at most gap_tolerance clean days are
+# merged into one event. duration_days counts the exceedance days in the event
+# (bridged clean days are not counted); calendar_span counts all days from
+# first to last exceedance day, and completeness = duration_days / calendar_span.
 #
-# Each municipality is processed separately. With gap_tolerance > 0, short
-# dips below the threshold are bridged with a rolling maximum, so events
-# interrupted by one or a few clean days count as one. completeness =
-# duration_days / calendar_span separates solid events from intermittent
-# exceedances.
+# Fixed 2026-12-12: the earlier version bridged gaps with a centred rolling max
+# (frollmax, n = gap_tolerance + 1), which also flagged the clean day before
+# every run as "above". Every event was dilated by one day (a single exceedance
+# day was reported as a 2-day event) and gaps were not bridged as intended.
+# Events are now built from the exceedance days directly.
 # ============================================================================ #
 
 identify_smoke_events <- function(dt, 
@@ -30,20 +37,17 @@ identify_smoke_events <- function(dt,
   setnames(dt, c(pm_col, date_col, municip_col), c("pm25", "date", "muni"))
   setorder(dt, muni, date)
   
-  dt[, above := pm25 > threshold]
-  
-  if (gap_tolerance > 0) {
-    dt[, above := frollmax(above, n = gap_tolerance + 1, align = "center", fill = 0) > 0, 
-       by = muni]
-  }
-  
-  dt[, event_start := above & !shift(above, fill = FALSE), by = muni]
-  dt[, event_id := cumsum(event_start), by = muni]
-  
-  events <- dt[above == TRUE, .(
+  dt <- dt[!is.na(pm25) & pm25 > threshold]
+
+  # New event when the gap to the previous exceedance day in the same
+  # municipality exceeds gap_tolerance clean days (gap in dates > tol + 1).
+  dt[, gap := as.integer(date - shift(date)), by = muni]
+  dt[, event_id := cumsum(is.na(gap) | gap > gap_tolerance + 1L), by = muni]
+
+  events <- dt[, .(
     start_date = min(date),
     end_date = max(date),
-    duration_days = .N,  # days flagged above threshold (including bridged gaps)
+    duration_days = .N,  # exceedance days in the event (bridged days excluded)
     peak_pm25 = max(pm25, na.rm = TRUE),
     mean_pm25 = mean(pm25, na.rm = TRUE)
   ), by = .(muni, event_id)]

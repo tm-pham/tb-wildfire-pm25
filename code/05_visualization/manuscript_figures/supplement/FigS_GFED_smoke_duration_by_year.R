@@ -26,10 +26,13 @@ library(ggplot2)
 library(lubridate)
 
 # --- 1. Parameters -----------------------------------------------------------
-# THRESHOLD is the primary exposure cutoff (25 ug/m3). MIN_DURATION and
-# GAP_TOL follow identify_smoke_events().
-THRESHOLD    <- 25   # ug/m3, primary exposure cutoff
-MIN_DURATION <- 2    # days; shortest run counted as an event
+# THRESHOLD defaults to the project's primary exposure cutoff (25 ug/m3).
+# MIN_DURATION / GAP_TOL match identify_smoke_events() conventions used in
+# code/04_analysis/03_PM25_wildfire_duration.R.
+THRESHOLD    <- 25   # ug/m3; primary exposure cutoff (settled decision)
+MIN_DURATION <- 1    # days; single high-exposure days count as episodes
+                     # (as in main Fig. 2B; was 2, which with the pre-fix
+                     # dilation bug in identify_smoke_events() kept them anyway)
 GAP_TOL      <- 1    # days below threshold bridged within an event
 
 output_dir <- file.path(FIGURES, "manuscript", "Supplementary", "smoke_duration")
@@ -259,15 +262,15 @@ p_cdf <- ggplot(smoke_events, aes(x = duration_days)) +
   scale_colour_viridis_c(option = "C", name = "Year") +
   scale_x_continuous(
     # trans = "log10",  # uncomment for log scale (durations are right-skewed)
-    breaks = c(2, 5, 10, 20, 50, 100)
+    breaks = c(1, 7, 14, 21, 28, 50, 100)
   ) +
   scale_y_continuous(
     labels = scales::percent_format(accuracy = 1),
     breaks = seq(0, 1, 0.2)
   ) +
   labs(
-    x = "Smoke-event duration, d (days above threshold)",
-    y = "P(duration \u2264 d)"
+    x = expression("High-exposure episode duration, " * italic(d) * " (days)"),
+    y = expression("Proportion of episodes lasting" <= italic(d) ~ "days")
   ) +
   theme_project(base_size = 12) +
   theme(
@@ -283,17 +286,14 @@ ggsave(file.path(output_dir, paste0(base_name, "_cumulative.png")), p_cdf,
 
 # --- 7. Caption --------------------------------------------------------------
 caption_txt <- paste0(
-  "Figure S_. Distribution of wildfire smoke-event duration across Brazilian ",
-  "municipalities by year, Jan 1, 2003 - Dec 31, 2023. Smoke-event duration is ",
-  "derived from GFED4.1s wildfire-related PM2.5 (Hu et al. 2025, ",
-  "https://doi.org/10.5194/essd-17-3741-2025) as the number of consecutive ",
-  "days on which a municipality's daily mean wildfire-related PM2.5 exceeds ",
-  THRESHOLD, " \u00b5g/m\u00b3; only runs of at least ", MIN_DURATION,
-  " days are counted as events (gap tolerance ", GAP_TOL, " day). For each ",
-  "year, the violin shows the duration density (width-scaled) and the inset ",
-  "boxplot shows the median and interquartile range. Based on ",
-  format(summary_stats$n_events, big.mark = ","),
-  " municipality-level smoke events."
+  "Supplementary Fig. _. Empirical cumulative distribution of the duration of ",
+  "high-exposure episodes across Brazil, Jan 1, 2003 - Dec 31, 2023. A ",
+  "high-exposure episode is a run of consecutive high-exposure days (days ",
+  "with wildfire-related PM2.5 above ", THRESHOLD, " \u00b5g/m\u00b3) in a ",
+  "municipality, where runs separated by ", GAP_TOL, " day below the ",
+  "threshold were merged. Duration d is the number of high-exposure days in ",
+  "the episode. Based on ", format(summary_stats$n_events, big.mark = ","),
+  " episodes."
 )
 writeLines(caption_txt,
            file.path(output_dir, paste0(base_name, "_caption.txt")))

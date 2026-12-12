@@ -10,12 +10,12 @@
 #
 #   Manuscript numbering -> script (output folder):
 #     Fig 1   Fig1_TB_state_map_timeseries.R          (Figure1/)
-#     Fig 2   Fig2v2_GFED_exceedance_biome_map_bars.R (Figure2/, SHOW_ARC=1)
+#     Fig 2   Fig2v4_GFED_map_season_episodes.R (Figure2/, SHOW_ARC=1)
 #     Fig 3   Fig3v2_threshold_biome_composite.R      (Figure3v2/)
 #     Fig 4   Fig5c_PAF_microregion_year_biome.R      (Figure5c/)
 #     Table 1 Table1_descriptive_by_biome.R           (tables/manuscript/Table1/)
 #
-# Output: manuscript/NatComms/revision/Source_Data.xlsx
+# Output: output/Source_Data.xlsx
 # Launch with cwd inside code/.
 # ============================================================================ #
 
@@ -25,7 +25,7 @@ library(openxlsx)
 FIG <- file.path(FIGURES, "manuscript")
 TAB <- file.path(PROJECT_ROOT, "output", "tables", "manuscript")
 if (!exists("OUT_FILE")) {
-  OUT_FILE <- file.path(PROJECT_ROOT, "manuscript", "NatComms", "revision", "Source_Data.xlsx")
+  OUT_FILE <- file.path(PROJECT_ROOT, "output", "Source_Data.xlsx")
 }
 
 rd <- function(...) {
@@ -68,7 +68,7 @@ add("Fig 1 insets", data.frame(
 # ---------------------------------------------------------------------------- #
 # Fig 2
 # ---------------------------------------------------------------------------- #
-F2 <- "Fig2v2_GFED_exceedance_biome_map_bars_GFED_T25_2003_2023_arc"
+F2 <- "Fig2v4_GFED_map_season_episodes_GFED_T25_2003_2023_arc_review"
 f2a <- rd(FIG, "Figure2", paste0(F2, "_panelA_data.csv"))
 add("Fig 2A", data.frame(
   `Municipality code (IBGE, 7-digit)` = f2a$code_municip7, Municipality = f2a$name_muni,
@@ -76,15 +76,22 @@ add("Fig 2A", data.frame(
   `Mean days per year with wildfire-related PM2.5 > 25 ug/m3` = r(f2a$mean_days_per_year, 2),
   check.names = FALSE),
   "Fig. 2A. Mean number of days per year with wildfire-related PM2.5 above 25 ug/m3 per municipality, 2003-2023 (uncapped; the map colour scale is capped at the 99th percentile).")
-f2b <- rd(FIG, "Figure2", paste0(F2, "_panelB_data.csv"))
+f2b <- rd(FIG, "Figure2", paste0(F2, "_panelB_episode_curve.csv"))
 add("Fig 2B", data.frame(
-  Biome = f2b$biome, `High-exposure days in the municipality-month` = f2b$bin,
-  `High-exposure days, n` = f2b$total_days,
-  `Proportion of the biome's high-exposure days, % (plotted)` = f2b$share_of_days_pct,
-  `Municipality-months, n` = f2b$n_muni_months,
-  `Proportion of the biome's exposed municipality-months, %` = f2b$share_of_months_pct,
+  Biome = f2b$biome, `Episode duration d, days` = f2b$d,
+  `Proportion of the biome's high-exposure days in episodes of >= d days, % (plotted)` = r(100 * f2b$share, 1),
   check.names = FALSE),
-  "Fig. 2B. Distribution of high-exposure days (> 25 ug/m3) by biome across categories of high-exposure days per municipality-month, 2003-2023. The plotted value is the proportion of days; the proportion of municipality-months is given for reference.")
+  "Fig. 2B. Duration of high-exposure episodes (runs of consecutive days with wildfire-related PM2.5 > 25 ug/m3 in a municipality, runs separated by one day below the threshold merged) by biome, 2003-2023: proportion of the biome's high-exposure days that occurred in episodes lasting at least d days, d = 1-45.")
+f2c <- rd(FIG, "Figure2", paste0(F2, "_panelC_season_by_year.csv"))
+f2c_mean <- rd(FIG, "Figure2", paste0(F2, "_panelC_season_mean.csv"))
+f2c_mean$year <- "Mean 2003-2023"
+f2c$year <- as.character(f2c$year)
+f2c <- rbind(f2c[, c("biome", "year", "month", "days")], f2c_mean[, c("biome", "year", "month", "days")])
+add("Fig 2C", data.frame(
+  Biome = f2c$biome, Year = f2c$year, `Calendar month` = f2c$month,
+  `Mean number of high-exposure days per municipality (plotted)` = r(f2c$days, 3),
+  check.names = FALSE),
+  "Fig. 2C. Seasonal cycle of high-exposure days (> 25 ug/m3) by biome: for each year and calendar month, the number of high-exposure days averaged over all municipalities in the biome, including those without a high-exposure day. Rows with Year = 'Mean 2003-2023' are the mean across years (coloured line).")
 
 # ---------------------------------------------------------------------------- #
 # Fig 3

@@ -293,7 +293,7 @@ supp <- c(
     "residual cross-municipality correlation is left in the errors, understating ",
     "the uncertainty; too wide and the variance estimator accumulates noisy, ",
     "weakly informative long-range pairs, which can either inflate the standard ",
-    "errors or make them unstable. A reviewer may reasonably ask whether our ",
+    "errors or make them unstable. This raises the question of whether our ",
     "reported precision - and the statistical significance that follows from it - ",
     "is an artefact of this single modelling choice. We therefore assess how ",
     "inference changes when the cutoff is widened from our pre-specified primary ",

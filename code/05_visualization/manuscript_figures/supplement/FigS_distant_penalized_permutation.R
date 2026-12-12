@@ -30,13 +30,15 @@
 #   PERM_RUN_DIR   optional collapsed-lag permutation run for panel C
 #                  (run_distant_substitution_perm.R). NULL = no panel C
 #   MIN_RUN_DATE   ignore placebo runs dated before this (YYYYMMDD)
-#   N_PLANNED      planned number of pairings (for the progress note only)
-#   EXCLUDE_SEEDS  finished pairings left out of the figure by the authors:
-#                  seed 2, whose CI overlapped the local CI, and seeds 8 and
-#                  27, whose curves oscillate or rise at long lags. Exclusions
-#                  are stated in the caption and accompanying text.
-#                  integer(0) = all pairings
+#   SEEDS          donor pairings to use. Default: the 30 reported in the
+#                  Supplement (S3.15), i.e. the pairings that had finished when
+#                  the analysis was closed (seeds 1-21, 24, 26-29, 36-39).
+#                  NULL = every finished pairing
 #                  (wrapper: FigS_distant_penalized_permutation_all_pairings.R)
+#   N_PLANNED      planned number of pairings (for the progress note only)
+#   EXCLUDE_SEEDS  pairings to leave out of the figure; any exclusion is
+#                  stated in the caption and accompanying text.
+#                  integer(0) = none (default)
 #   CALIBRATE_CI   TRUE = also draw CIs widened to nominal coverage under the
 #                  placebo null (wrapper: FigS_distant_penalized_permutation_calibrated_ci.R)
 #   CI_INFLATION   "rms" (default), "upper" (upper 95% bound of the factor) or numeric
@@ -71,8 +73,9 @@ if (!exists("PLACEBO_BASE")) PLACEBO_BASE <- file.path(PANEL_RESULTS, "spline_dl
 #     "20261123_184829_GFED_fire_subst_perm_exceed25_lag12mo_mind1500_B500")
 if (!exists("PERM_RUN_DIR")) PERM_RUN_DIR <- NULL
 if (!exists("MIN_RUN_DATE")) MIN_RUN_DATE <- "20261123"
-if (!exists("N_PLANNED"))    N_PLANNED    <- 40
-if (!exists("EXCLUDE_SEEDS")) EXCLUDE_SEEDS <- c(2L, 8L, 27L)
+if (!exists("SEEDS"))        SEEDS        <- c(1:21, 24L, 26:29, 36:39)
+if (!exists("N_PLANNED"))    N_PLANNED    <- if (is.null(SEEDS)) 40 else length(SEEDS)
+if (!exists("EXCLUDE_SEEDS")) EXCLUDE_SEEDS <- integer(0)
 if (!exists("SCALE_PER"))    SCALE_PER    <- 14
 if (!exists("OUTPUT_DIR"))   OUTPUT_DIR   <- file.path(FIGURES, "manuscript",
                                                        "Supplementary", BASE_NAME)
@@ -91,6 +94,11 @@ ord <- order(seed_of, basename(runs), decreasing = TRUE)
 runs <- runs[ord]; seed_of <- seed_of[ord]
 keep <- !duplicated(seed_of)                       # latest timestamp per seed
 runs <- rev(runs[keep]); seed_of <- rev(seed_of[keep])
+if (!is.null(SEEDS)) {
+  missing_seeds <- setdiff(SEEDS, seed_of)
+  if (length(missing_seeds)) stop("Placebo pairings not finished: seed ", paste(missing_seeds, collapse = ", "))
+  runs <- runs[seed_of %in% SEEDS]; seed_of <- seed_of[seed_of %in% SEEDS]
+}
 B_FINISHED <- length(runs)
 excluded <- sort(intersect(seed_of, EXCLUDE_SEEDS))
 runs <- runs[!seed_of %in% excluded]; seed_of <- seed_of[!seed_of %in% excluded]

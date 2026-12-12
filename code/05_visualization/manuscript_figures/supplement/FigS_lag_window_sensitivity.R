@@ -368,18 +368,17 @@ caption <- c(
   paste0(
     "Figure S. Test for residual seasonality in the wildfire-related PM2.5 to ",
     "tuberculosis lag-response. Penalized-spline distributed-lag models ",
-    "(PM2.5 > 25 ug/m3 exceedance days, GFED4.1s), Brazil, Jan 1, 2003 - Dec 31, ",
-    "2023, fitted across municipalities with municipality, state x year and ",
+    "(PM2.5 > 25 ug/m3 exceedance days, GFED4.1s), Brazil, Jan 1, 2005 - Dec 31, ",
+    "2023 (from Jan 1, 2006 for the extended window), fitted across ",
+    "municipalities with municipality, state x year and ",
     "state x month fixed effects, a log-population offset, and Conley spatial HAC ",
     "standard errors (cutoff 300 km). The primary model estimated over a 1-24 ",
     sprintf(paste0("month lag window (pink) is compared with the same model refitted ",
                    "over an extended 1-%d month window (teal), past the 24-month annual ",
                    "harmonic at which residual seasonality would produce a second hump; ",
                    "the two share an identical penalized P-spline lag basis (k = 8) and ",
-                   "differ only in window length. The extended fit is shown and summarised ",
-                   "over lags 1-%d; its final %d lags, at the boundary of the lag basis, ",
-                   "are omitted from the display and from the summaries in (B) and (C)."),
-            EXT_FIT_MAX, EXT_MAX, EXT_FIT_MAX - EXT_MAX)
+                   "differ only in window length."),
+            EXT_MAX)
   ),
   "",
   sprintf(paste0(
@@ -444,17 +443,13 @@ acc <- c(
     "the lag-response near 24 months, whereas a true latency should decay to the ",
     "null after its peak and stay there. To look for this signature we extended ",
     sprintf("the penalized distributed-lag model from 1-24 to 1-%d months -- past the ",
-            EXT_FIT_MAX),
+            EXT_MAX),
     "24-month harmonic -- leaving the model otherwise identical (k = 8 penalized ",
     "P-spline lag basis; municipality, state-by-year and state-by-month fixed ",
     "effects; temperature and precipitation cross-bases; log-population offset; ",
     "Conley spatial HAC standard errors, 300 km). The extended model was fitted ",
     "over the same ", format(n_ext_units, big.mark = ","), " municipalities as the ",
-    sprintf(paste0("primary analysis; because the last %d lags of a %d-month basis sit at ",
-                   "its boundary, where the P-spline is supported by few months and the ",
-                   "fit is least stable, the extended lag-response is displayed and ",
-                   "summarised over lags 1-%d. Period: Jan 1, 2003 - Dec 31, 2023."),
-            EXT_FIT_MAX - EXT_MAX, EXT_FIT_MAX, EXT_MAX)
+    "primary analysis. Period: Jan 1, 2005 - Dec 31, 2023."
   ),
   "",
   paste0(

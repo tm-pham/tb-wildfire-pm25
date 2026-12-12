@@ -14,8 +14,20 @@
 #     2-5. exposure-response slice at lag 12, 15, 18 and 24 months
 #   All are centred (RR = 1) at CEN_VALUE.
 #
-#   The rebuilt crossbasis is checked against the run's saved crosspred, and
-#   the script stops if it does not reproduce the fitted model.
+#   Works for any run of run_penalized_DLNM_pm25.R: the PM2.5 metric is read
+#   from the run's README. Default run = the q90 DLNM. For the monthly-mean DLNM
+#   (fit: 04_analysis/continuous/DLNM/run_penalized_DLNM_pm25_mean.R) launch with
+#     DLNM_RUN=20261211_215055_GFED_fire_penalized_dlnm_pm25_avg_varps_K8_lagns_df4_no_no2_lag1_24_phaseFE \
+#       Rscript -e "source('05_visualization/manuscript_figures/supplement/FigS_pm25_exposure_response_recentered.R')"
+#   Both runs write a step-contrast CSV with the cumulative AND the average
+#   monthly RR; FigS_pm25_step_contrasts_avg_monthly.R combines the two into the
+#   two-panel supplementary figure (q90 / mean).
+#   Metric-specific defaults (reference value, grid, step contrasts) and output
+#   folder are set in section 1b, so the q90 figures are never overwritten.
+#
+#   The rebuilt crossbasis is validated against the run's saved crosspred
+#   (point estimates are vcov-independent) before any figure is produced; the
+#   script aborts if the basis does not reproduce the fitted model.
 #
 # Author: Thi Mui Pham
 # ==============================================================================
@@ -44,23 +56,31 @@ suppressPackageStartupMessages({
 if (!exists("RUN_DIR")) {
   RUN_DIR <- file.path(
     PANEL_RESULTS, "spline_dlnm_pm25",
-    "20261123_183227_GFED_fire_penalized_dlnm_pm25_q90_varps_K8_lagns_df4_no_no2_lag1_24_phaseFE"
+    Sys.getenv("DLNM_RUN",
+      "20261123_183227_GFED_fire_penalized_dlnm_pm25_q90_varps_K8_lagns_df4_no_no2_lag1_24_phaseFE")
   )
 }
-if (!exists("MODEL_FILE"))   MODEL_FILE   <- "stageA_pm25_penalized_dlnm_conley_fixed.rds"
-if (!exists("SAVED_CP_FILE")) SAVED_CP_FILE <- "crosspred_pm25_stageA_conley_fixed.rds"
-if (!exists("CEN_VALUE"))    CEN_VALUE    <- 15    # centring / reference PM2.5 (ug/m3)
-if (!exists("PRED_MAX"))     PRED_MAX     <- 50    # upper limit of the PM2.5 grid
+stopifnot(dir.exists(RUN_DIR))
+# Model / crosspred files carrying the corrected (partial-out) Conley vcov.
+# Runs fitted after the 2026-11-22 fix (commit 2cc636f) have it at fit time
+# in primary_model.rds; the 20261123 headline run needed the post-hoc
+# recompute (*_conley_fixed.rds).
+if (!exists("MODEL_FILE")) {
+  MODEL_FILE <- if (file.exists(file.path(RUN_DIR, "models", "stageA_pm25_penalized_dlnm_conley_fixed.rds")))
+    "stageA_pm25_penalized_dlnm_conley_fixed.rds" else "primary_model.rds"
+}
+if (!exists("SAVED_CP_FILE")) {
+  SAVED_CP_FILE <- if (file.exists(file.path(RUN_DIR, "results", "crosspred_pm25_stageA_conley_fixed.rds")))
+    "crosspred_pm25_stageA_conley_fixed.rds" else "crosspred_pm25_stageA.rds"
+}
 if (!exists("SLICE_LAGS"))   SLICE_LAGS   <- c(12, 15, 18, 24)  # one figure each
-if (!exists("SCALE_PER_PM25")) SCALE_PER_PM25 <- 10  # contrast for the values table
-if (!exists("CONTRAST_BREAKS")) CONTRAST_BREAKS <- c(5, 15, 25, 35)  # consecutive cumulative-RR increases (5->15, 15->25, 25->35)
 if (!exists("OUT_WIDTH"))    OUT_WIDTH    <- 7
 if (!exists("OUT_HEIGHT"))   OUT_HEIGHT   <- 5
+# CEN_VALUE, PRED_MAX, SCALE_PER_PM25 and CONTRAST_BREAKS depend on the PM2.5
+# metric and are set in section 1b once the run's README has been read.
 
-stopifnot(dir.exists(RUN_DIR))
 message("Run directory: ", RUN_DIR)
-message("Centring value: ", CEN_VALUE, " ug/m3 | grid 0-", PRED_MAX,
-        " ug/m3 | slice lags: ", paste(SLICE_LAGS, collapse = ", "))
+message("Model file: ", MODEL_FILE, " | saved crosspred: ", SAVED_CP_FILE)
 
 # ==============================================================================
 # 1. READ THE RUN'S CONFIGURATION FROM ITS README  (avoid config drift)
@@ -110,6 +130,35 @@ message(sprintf(
   if (PM25_VAR_PENALIZED) "ps" else "ns", PM25_VAR_DF,
   if (PM25_LAG_PENALIZED) "ps" else "ns", PM25_LAG_DF,
   MIN_LAG, MAX_LAG))
+
+# ==============================================================================
+# 1b. METRIC-DEPENDENT DEFAULTS  (override any of these before source()-ing)
+# ==============================================================================
+# q90 (headline): reference 15 ug/m3, +10 steps 5->35, grid to 50.
+# Monthly mean: the distribution sits ~40% lower (median 0.9, p90 4.9, p99 15.6,
+# p99.5 21.9 ug/m3 over 2005-2023 municipality-months, vs 1.6 / 8.1 / 24.6 /
+# 33.0 for q90), so 15 would be the 99th percentile. Reference 5 ug/m3 (~p90),
+# +5 steps 5->25 (as reported in Supplementary Section S2.8), grid to 30. The
+# 20->25 step is thin (0.6% of muni-months > 20, 0.38% > 25) but about as well
+# supported as the q90 25->35 step (~1% > 25, 0.43% > 35). The exploratory copy
+# (05_visualization/exploratory/32_...) runs 0->30.
+METRIC_DEFAULTS <- list(
+  q90_pm25 = list(cen = 15, pred_max = 50, scale = 10, breaks = c(5, 15, 25, 35)),
+  avg_pm25 = list(cen = 5,  pred_max = 30, scale = 5,  breaks = seq(5, 25, by = 5))
+)
+md <- METRIC_DEFAULTS[[PM25_METRIC]]
+if (is.null(md)) stop("No figure defaults for PM25_METRIC = '", PM25_METRIC,
+                      "'; add an entry to METRIC_DEFAULTS.")
+if (!exists("CEN_VALUE"))       CEN_VALUE       <- md$cen       # centring / reference PM2.5 (ug/m3)
+if (!exists("PRED_MAX"))        PRED_MAX        <- md$pred_max  # upper limit of the PM2.5 grid
+if (!exists("SCALE_PER_PM25"))  SCALE_PER_PM25  <- md$scale     # contrast for the values table
+if (!exists("CONTRAST_BREAKS")) CONTRAST_BREAKS <- md$breaks    # consecutive cumulative-RR increases
+STEP_SIZES <- unique(diff(CONTRAST_BREAKS))
+
+PM25_METRIC_LABEL <- c(avg_pm25 = "monthly mean", q90_pm25 = "monthly 90th-percentile")[PM25_METRIC]
+message("Centring value: ", CEN_VALUE, " ug/m3 | grid 0-", PRED_MAX,
+        " ug/m3 | steps: ", paste(CONTRAST_BREAKS, collapse = "->"),
+        " | slice lags: ", paste(SLICE_LAGS, collapse = ", "))
 
 # ==============================================================================
 # 2. LOAD + CLEAN DATA  (replicates the run's data prep exactly)
@@ -256,7 +305,7 @@ make_er_plot <- function(df, y_lab) {
     geom_rug(data = data.frame(x = rug_vals), aes(x = x), inherit.aes = FALSE,
              sides = "b", colour = adjustcolor("grey30", alpha.f = 0.12),
              length = unit(0.025, "npc")) +
-    scale_x_continuous(breaks = seq(0, PRED_MAX, by = 10)) +
+    scale_x_continuous(breaks = seq(0, PRED_MAX, by = if (PRED_MAX <= 30) 5 else 10)) +
     coord_cartesian(xlim = c(0, PRED_MAX)) +
     labs(x = bquote(PM[2.5] ~ "(µg/" * m^3 * ")"), y = y_lab) +
     theme_project(base_size = 12) +
@@ -266,10 +315,13 @@ make_er_plot <- function(df, y_lab) {
 # ==============================================================================
 # 8. BUILD THE FIVE CURVES + FIGURES
 # ==============================================================================
-base_name  <- "FigS_pm25_exposure_response"
+# q90 keeps the original (manuscript) name; other metrics get their own name
+# and folder, e.g. FigS_pm25_mean_exposure_response_centered5/.
+metric_tag <- c(q90_pm25 = "", avg_pm25 = "_mean")[PM25_METRIC]
+base_name  <- paste0("FigS_pm25", metric_tag, "_exposure_response")
 cen_tag    <- paste0("centered", sub("\\.", "p", format(CEN_VALUE)))
-output_dir <- file.path(FIGURES, "manuscript", "Supplementary",
-                        paste0(base_name, "_", cen_tag))
+output_dir <- if (exists("OUTPUT_DIR")) OUTPUT_DIR else
+  file.path(FIGURES, "manuscript", "Supplementary", paste0(base_name, "_", cen_tag))
 if (!dir.exists(output_dir)) dir.create(output_dir, recursive = TRUE)
 
 save_fig <- function(plot, tag) {
@@ -328,13 +380,27 @@ save_base_fig("contour", draw_contour)
 # in the point estimate but not in the SE. 80% and 95% CIs are reconstructed
 # log-symmetrically from the cumulative log-RR SE, as in the other forest plots.
 z80 <- qnorm(0.90); z95 <- qnorm(0.975)
+# Project convention: report the AVERAGE MONTHLY effect with the PEAK LAG, not
+# the cumulative effect. Average monthly log-RR = cumulative log-RR / n_lags
+# (CI scaled the same way, since it is a fixed linear transform). Peak lag = lag
+# with the largest lag-specific RR for the same a->b contrast, with its CI.
+N_LAGS <- MAX_LAG - MIN_LAG + 1L
 cumulative_step <- function(a, b) {
-  cpc <- cp_conley(at = c(a, b), cen = a, cumul = TRUE)
+  cpc <- cp_conley(at = c(a, b), cen = a, bylag = 1, cumul = TRUE)
   i   <- which.min(abs(as.numeric(names(cpc$allRRfit)) - b))
   fit <- unname(cpc$allfit[i]); se <- unname(cpc$allse[i])
+  lag_fit <- unname(cpc$matfit[i, ]); lag_se <- unname(cpc$matse[i, ])
+  j <- which.max(lag_fit)
   c(rr   = exp(fit),
     lo80 = exp(fit - z80 * se), hi80 = exp(fit + z80 * se),
-    lo95 = exp(fit - z95 * se), hi95 = exp(fit + z95 * se))
+    lo95 = exp(fit - z95 * se), hi95 = exp(fit + z95 * se),
+    avg_rr   = exp(fit / N_LAGS),
+    avg_lo80 = exp((fit - z80 * se) / N_LAGS), avg_hi80 = exp((fit + z80 * se) / N_LAGS),
+    avg_lo95 = exp((fit - z95 * se) / N_LAGS), avg_hi95 = exp((fit + z95 * se) / N_LAGS),
+    peak_lag  = cp_lag_seq(cpc)[j],
+    peak_rr   = exp(lag_fit[j]),
+    peak_lo95 = exp(lag_fit[j] - z95 * lag_se[j]),
+    peak_hi95 = exp(lag_fit[j] + z95 * lag_se[j]))
 }
 
 steps <- lapply(seq_len(length(CONTRAST_BREAKS) - 1L), function(k) {
@@ -344,7 +410,13 @@ steps <- lapply(seq_len(length(CONTRAST_BREAKS) - 1L), function(k) {
              label = sprintf("%g to %g µg/m³", a, b),
              rr = v["rr"], lo80 = v["lo80"], hi80 = v["hi80"],
              lo95 = v["lo95"], hi95 = v["hi95"],
-             pct_change = (v["rr"] - 1) * 100, row.names = NULL)
+             pct_change = (v["rr"] - 1) * 100,
+             avg_rr = v["avg_rr"], avg_lo80 = v["avg_lo80"], avg_hi80 = v["avg_hi80"],
+             avg_lo95 = v["avg_lo95"], avg_hi95 = v["avg_hi95"],
+             avg_pct_change = (v["avg_rr"] - 1) * 100,
+             peak_lag = v["peak_lag"], peak_rr = v["peak_rr"],
+             peak_lo95 = v["peak_lo95"], peak_hi95 = v["peak_hi95"],
+             row.names = NULL)
 })
 step_df <- do.call(rbind, steps)
 step_df$label <- factor(step_df$label, levels = step_df$label)
@@ -353,6 +425,13 @@ for (i in seq_len(nrow(step_df))) {
   message(sprintf("  %s : RR = %.3f  (80%% %.3f-%.3f; 95%% %.3f-%.3f)",
                   step_df$label[i], step_df$rr[i],
                   step_df$lo80[i], step_df$hi80[i], step_df$lo95[i], step_df$hi95[i]))
+}
+message("Average monthly RR (cumulative / ", N_LAGS, " lags) and peak lag:")
+for (i in seq_len(nrow(step_df))) {
+  message(sprintf("  %s : avg monthly RR = %.4f (95%% %.4f-%.4f) | peak lag %d mo, RR %.4f (95%% %.4f-%.4f)",
+                  step_df$label[i], step_df$avg_rr[i], step_df$avg_lo95[i], step_df$avg_hi95[i],
+                  as.integer(step_df$peak_lag[i]), step_df$peak_rr[i],
+                  step_df$peak_lo95[i], step_df$peak_hi95[i]))
 }
 
 # Numeric annotation (RR with 95% CI) in a right-hand column; expand x to fit it.
@@ -385,34 +464,82 @@ for (ext in c("png", "pdf")) {
   ggsave(file.path(output_dir, paste0(steps_name, ".", ext)),
          p_steps, width = 7, height = 1.1 + 0.75 * nrow(step_df), dpi = 320)
 }
-write.csv(step_df[, c("from", "to", "rr", "lo80", "hi80", "lo95", "hi95", "pct_change")],
+write.csv(step_df[, c("from", "to", "rr", "lo80", "hi80", "lo95", "hi95", "pct_change",
+                      "avg_rr", "avg_lo80", "avg_hi80", "avg_lo95", "avg_hi95", "avg_pct_change",
+                      "peak_lag", "peak_rr", "peak_lo95", "peak_hi95")],
           file.path(output_dir, paste0(steps_name, ".csv")), row.names = FALSE)
 message("  saved: ", steps_name, ".{png,pdf,csv}")
+
+# --- 8g'. Same steps on the AVERAGE MONTHLY scale, peak lag annotated --------
+step_df$avg_lab <- sprintf("%.3f (%.3f-%.3f), peak lag %d mo",
+                           step_df$avg_rr, step_df$avg_lo95, step_df$avg_hi95,
+                           as.integer(step_df$peak_lag))
+avg_lab_x <- max(step_df$avg_hi95) * 1.004
+avg_x_lo  <- min(c(step_df$avg_lo95, 1)) * 0.998
+avg_x_hi  <- avg_lab_x * 1.03
+p_steps_avg <- ggplot(step_df, aes(y = label)) +
+  geom_vline(xintercept = 1, linetype = "dashed", colour = "grey50") +
+  geom_linerange(aes(xmin = avg_lo95, xmax = avg_hi95), orientation = "y",
+                 linewidth = 0.6, colour = COLOR_PRIMARY) +
+  geom_linerange(aes(xmin = avg_lo80, xmax = avg_hi80), orientation = "y",
+                 linewidth = 1.9, colour = COLOR_PRIMARY) +
+  geom_point(aes(x = avg_rr), shape = 21, fill = "white", colour = COLOR_PRIMARY,
+             size = 3.1, stroke = 1.1) +
+  geom_text(aes(x = avg_lab_x, label = avg_lab), hjust = 0, size = 3.4) +
+  scale_y_discrete(limits = rev(levels(step_df$label))) +
+  coord_cartesian(xlim = c(avg_x_lo, avg_x_hi)) +
+  labs(x = "Average monthly relative risk of TB notification",
+       y = bquote("PM"[2.5] ~ "increase (µg/" * m^3 * ")")) +
+  theme_project(base_size = 12) +
+  theme(panel.grid.minor = element_blank())
+steps_avg_name <- sprintf("%s_step_contrasts_avg_monthly_%s", base_name, breaks_tag)
+for (ext in c("png", "pdf")) {
+  ggsave(file.path(output_dir, paste0(steps_avg_name, ".", ext)),
+         p_steps_avg, width = 8.5, height = 1.1 + 0.75 * nrow(step_df), dpi = 320)
+}
+message("  saved: ", steps_avg_name, ".{png,pdf}")
 
 # --- 8h. Methods + interpretation text for the appendix --------------------
 edf_pm25 <- sum(model$edf[grep("^cb_pm25", names(coef(model)))])
 lag_seq  <- cp_lag_seq(cp)
-ix_hi    <- which.min(abs(cp$predvar - 35))          # representative high exposure
+PM25_HI  <- if (PM25_METRIC == "q90_pm25") 35 else max(CONTRAST_BREAKS)  # representative high exposure
+ix_hi    <- which.min(abs(cp$predvar - PM25_HI))
 peak_lag <- lag_seq[which.max(cp$matRRfit[ix_hi, ])] # lag of maximum RR there
 fmt_rr   <- function(i) sprintf("%.2f (%.2f-%.2f)",
                                 step_df$rr[i], step_df$lo95[i], step_df$hi95[i])
 
+# Interpretation paragraphs. The q90 wording (shape claims, 5/15/25/35 steps)
+# was written from the q90 results; any other metric gets descriptive text
+# only, to be rewritten once its figures have been inspected.
+step_lines <- paste(sprintf("%s, %s", gsub(" µg/m³", "", step_df$label), sapply(seq_len(nrow(step_df)), fmt_rr)),
+                    collapse = "; ")
+interp_text <- if (PM25_METRIC == "q90_pm25") c(
+  sprintf("%s_cumulative_%s.png shows the overall cumulative relative risk of TB notification as a function of monthly PM2.5, referenced to %g ug/m3 and summed over lags %d-%d months. The relationship is monotonically increasing and convex: it is essentially flat across the low concentrations where most municipality-months lie (shown by the rug), and steepens progressively above roughly 20-25 ug/m3. The confidence band widens markedly in the upper tail, reflecting the sparse observations at high wildfire-smoke concentrations.",
+          base_name, cen_tag, CEN_VALUE, MIN_LAG, MAX_LAG),
+  sprintf("%s_contour_%s.png shows the full relative-risk surface over the PM2.5 (horizontal axis) by lag (vertical axis) plane, referenced to %g ug/m3 so that the relative risk equals one along the vertical line at that concentration. Elevated risk is concentrated at high PM2.5 and at lags of approximately %d months, consistent with a delayed effect of smoke exposure on subsequent TB notification, with little departure from the null at low concentrations or short lags.",
+          base_name, cen_tag, CEN_VALUE, peak_lag),
+  sprintf("%s.png shows the cumulative relative risk for successive 10 ug/m3 increases in PM2.5 (relative risks with 95%% confidence intervals): 5 to 15 ug/m3, %s; 15 to 25 ug/m3, %s; and 25 to 35 ug/m3, %s. The effect of an identical +10 ug/m3 increment grows as the baseline concentration rises, confirming the convex, supra-linear dose-response seen in the other two figures. The lowest increase falls in the data-dense part of the exposure distribution and is estimated precisely, whereas the 25-to-35 increase lies in a sparse, high-concentration range and is correspondingly uncertain. On each row the open point marks the central estimate and the thick and thin bars show the 80%% and 95%% confidence intervals.",
+          steps_name, fmt_rr(1), fmt_rr(2), fmt_rr(3))
+) else c(
+  sprintf("%s_cumulative_%s.png shows the overall cumulative relative risk of TB notification as a function of %s wildfire-related PM2.5, referenced to %g ug/m3 and summed over lags %d-%d months. [Describe the shape after inspecting the figure.]",
+          base_name, cen_tag, PM25_METRIC_LABEL, CEN_VALUE, MIN_LAG, MAX_LAG),
+  sprintf("%s_contour_%s.png shows the relative-risk surface over the PM2.5 by lag plane, referenced to %g ug/m3. At %g ug/m3 the lag-specific relative risk is largest at a lag of %d months.",
+          base_name, cen_tag, CEN_VALUE, PM25_HI, peak_lag),
+  sprintf("%s.png shows the cumulative relative risk for successive %s ug/m3 increases in %s PM2.5 (relative risks with 95%% confidence intervals, from-to in ug/m3): %s. On each row the open point marks the central estimate and the thick and thin bars show the 80%% and 95%% confidence intervals.",
+          steps_name, paste(STEP_SIZES, collapse = "/"), PM25_METRIC_LABEL, step_lines)
+)
+
 methods_interp <- c(
   "METHODS (appendix)",
   "",
-  sprintf("PM2.5 exposure-response associations were estimated with a penalized distributed-lag non-linear model (DLNM). The exposure-response dimension used a penalized P-spline (maximum basis dimension %d) and the lag-response dimension a natural cubic spline (%d degrees of freedom) over a %d-%d month lag window; the cross-basis penalty was built with cbPen() and its smoothing parameter selected by fast REML, yielding %.1f effective degrees of freedom. Monthly TB notification counts were modelled with a Poisson log link via mgcv::bam(), with municipality, state-by-year and state-by-month fixed effects and a log-population offset, and additional adjustment for temperature and precipitation cross-bases, GeneXpert diagnostic-test coverage and pandemic phase. Confidence intervals for the cross-basis terms were obtained from bespoke post-hoc Conley spatial heteroskedasticity- and autocorrelation-consistent (HAC) standard errors with a 300 km cutoff, computed on the Bayesian posterior covariance of the penalized fit.",
-          PM25_VAR_DF, PM25_LAG_DF, MIN_LAG, MAX_LAG, edf_pm25),
+  sprintf("Exposure-response associations for the %s of wildfire-related PM2.5 were estimated with a penalized distributed-lag non-linear model (DLNM). The exposure-response dimension used a penalized P-spline (maximum basis dimension %d) and the lag-response dimension a natural cubic spline (%d degrees of freedom) over a %d-%d month lag window; the cross-basis penalty was built with cbPen() and its smoothing parameter selected by fast REML, yielding %.1f effective degrees of freedom. Monthly TB notification counts were modelled with a Poisson log link via mgcv::bam(), with municipality, state-by-year and state-by-month fixed effects and a log-population offset, and additional adjustment for temperature and precipitation cross-bases, GeneXpert diagnostic-test coverage and pandemic phase. Confidence intervals for the cross-basis terms were obtained from bespoke post-hoc Conley spatial heteroskedasticity- and autocorrelation-consistent (HAC) standard errors with a 300 km cutoff, computed on the Bayesian posterior covariance of the penalized fit.",
+          PM25_METRIC_LABEL, PM25_VAR_DF, PM25_LAG_DF, MIN_LAG, MAX_LAG, edf_pm25),
   sprintf("The cumulative (overall) relative risk at a given PM2.5 concentration is the exponential of the lag-specific log relative risks summed across lags %d-%d months, expressed relative to a reference concentration of %g ug/m3 (at which the relative risk equals one by construction). For the consecutive-increase comparison, each increase from a to b ug/m3 was computed as a separate prediction referenced to its own lower bound a: although the point estimate is invariant to the reference concentration, the standard error depends on the spline difference between b and a. The 80%% and 95%% confidence intervals were reconstructed log-symmetrically from the Conley standard error of the cumulative log relative risk.",
           MIN_LAG, MAX_LAG, CEN_VALUE),
   "",
   "INTERPRETATION",
   "",
-  sprintf("FigS_pm25_exposure_response_cumulative_centered15.png shows the overall cumulative relative risk of TB notification as a function of monthly PM2.5, referenced to %g ug/m3 and summed over lags %d-%d months. The relationship is monotonically increasing and convex: it is essentially flat across the low concentrations where most municipality-months lie (shown by the rug), and steepens progressively above roughly 20-25 ug/m3. The confidence band widens markedly in the upper tail, reflecting the sparse observations at high wildfire-smoke concentrations.",
-          CEN_VALUE, MIN_LAG, MAX_LAG),
-  sprintf("FigS_pm25_exposure_response_contour_centered15.png shows the full relative-risk surface over the PM2.5 (horizontal axis) by lag (vertical axis) plane, referenced to %g ug/m3 so that the relative risk equals one along the vertical line at that concentration. Elevated risk is concentrated at high PM2.5 and at lags of approximately %d months, consistent with a delayed effect of smoke exposure on subsequent TB notification, with little departure from the null at low concentrations or short lags.",
-          CEN_VALUE, peak_lag),
-  sprintf("FigS_pm25_exposure_response_step_contrasts_%s.png shows the cumulative relative risk for successive 10 ug/m3 increases in PM2.5 (relative risks with 95%% confidence intervals): 5 to 15 ug/m3, %s; 15 to 25 ug/m3, %s; and 25 to 35 ug/m3, %s. The effect of an identical +10 ug/m3 increment grows as the baseline concentration rises, confirming the convex, supra-linear dose-response seen in the other two figures. The lowest increase falls in the data-dense part of the exposure distribution and is estimated precisely, whereas the 25-to-35 increase lies in a sparse, high-concentration range and is correspondingly uncertain. On each row the open point marks the central estimate and the thick and thin bars show the 80%% and 95%% confidence intervals.",
-          breaks_tag, fmt_rr(1), fmt_rr(2), fmt_rr(3))
+  interp_text
 )
 writeLines(methods_interp,
            file.path(output_dir, paste0(base_name, "_methods_interpretation.txt")))
@@ -447,7 +574,7 @@ write.csv(contrast_tbl,
 ref_str    <- paste0(format(CEN_VALUE), " µg/m3")
 lag_window <- paste0(MIN_LAG, "-", MAX_LAG)
 cap_model  <- paste0(
-  "PM2.5 is the GFED4.1s wildfire-related monthly 90th-percentile metric. ",
+  "PM2.5 is the GFED4.1s wildfire-related ", PM25_METRIC_LABEL, " metric. ",
   "Estimates are from a penalized distributed-lag non-linear model of monthly TB ",
   "notification counts (Poisson, log-population offset) with municipality, ",
   "state-by-year and state-by-month fixed effects, adjusted for temperature and ",
@@ -489,9 +616,19 @@ captions[[steps_name]] <- c(
   "Figure S. Cumulative relative risk of tuberculosis notification for successive increases in monthly wildfire-related PM2.5.",
   "",
   paste0("Each row shows the overall cumulative relative risk of TB notification, summed over lags ",
-         lag_window, " months, for a 10 µg/m3 increase in PM2.5 referenced to the lower bound of the ",
+         lag_window, " months, for a ", paste(STEP_SIZES, collapse = "/"), " µg/m3 increase in PM2.5 referenced to the lower bound of the ",
          "increase. Open points mark the central estimates; thick and thin bars show the 80% and 95% ",
          "confidence intervals; the vertical dashed line marks the null. ", cap_model))
+
+captions[[steps_avg_name]] <- c(
+  "Figure S. Average monthly relative risk of tuberculosis notification for successive increases in monthly wildfire-related PM2.5.",
+  "",
+  paste0("Each row shows the average monthly relative risk of TB notification over lags ", lag_window,
+         " months (the cumulative log relative risk divided by ", N_LAGS, ") for a ",
+         paste(STEP_SIZES, collapse = "/"), " µg/m3 increase in PM2.5 referenced to the lower bound of ",
+         "the increase, with the lag at which the lag-specific relative risk peaks. Open points mark the ",
+         "central estimates; thick and thin bars show the 80% and 95% confidence intervals; the vertical ",
+         "dashed line marks the null. ", cap_model))
 
 for (nm in names(captions)) {
   writeLines(captions[[nm]], file.path(output_dir, paste0(nm, "_caption.txt")))

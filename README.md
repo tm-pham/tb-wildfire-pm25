@@ -10,8 +10,9 @@ Thi Mui Pham, PhD; Thiago Mendonça, MSc; Yue Zhang, PhD; Derek Mallia, PhD; Jul
 
 The preprint can be found [here](https://doi.org/10.64898/2026.07.01.26356762).
 
-The model functions are also being released as an R package, paneldlm:
-https://github.com/tm-pham/paneldlm (link to be confirmed before publication).
+The penalized distributed lag models, Conley standard errors and attributable
+fractions are also implemented in the R package paneldlm:
+https://github.com/tm-pham/paneldlm.
 
 ## What changed in the revision
 
@@ -155,23 +156,29 @@ missing core package.
 
 ## 3. Demo
 
-Figure 1 runs from a clean clone with the committed state-level data:
+Figures 1, 3 and 4 run from a clean clone:
 
 ```sh
 cd code
 Rscript -e 'source("05_visualization/manuscript_figures/Fig1_TB_state_map_timeseries.R")'
+Rscript -e 'source("05_visualization/manuscript_figures/Fig3v2_threshold_biome_composite.R")'
+Rscript -e 'source("05_visualization/manuscript_figures/Fig5c_PAF_microregion_year_biome.R")'
 ```
 
-It writes the figure, its plotted values and the caption to
-`output/figures/manuscript/Figure1/`. The first run downloads the state
-boundaries with `geobr` (a network connection is needed once). On the machine
-above it takes under a minute. The CSV files it writes are identical to the
-ones committed in `output/figures/manuscript/Figure1/`.
+Figure 1 uses the committed state-level data. Figures 3 and 4 use the small
+result files (`.rds`) committed in the main, threshold and biome run folders
+under `output/models/panel_regression/` (lag-response curves, cumulative
+effects and attributable fractions, all aggregated). Each script writes the
+figure, its plotted values and the caption to `output/figures/manuscript/`
+(`Figure1/`, `Figure3v2/`, `Figure5c/`). The first run downloads the
+boundaries with `geobr`, so a network connection is needed once. On the machine
+above each script takes under a minute, and the CSV files they write are
+identical to the ones committed.
 
-The other figure scripts read the fitted model folders under
-`output/models/panel_regression/`. The repository keeps the numerical results
-of those folders as CSV (see section 6), but not the fitted model objects
-(several GB each), so these scripts need the model fits to be run first.
+Figure 2 needs the daily wildfire-related PM2.5 by municipality (built in step
+1 from the GFED4.1s data on Zenodo). The supplementary figure scripts read the
+fitted model objects (several GB each), which are not included, so they need
+the model fits to be run first.
 
 ## 4. How to run the analysis
 
@@ -229,7 +236,8 @@ The microregion fits and the figures run fine on a laptop.
 | Biome groups (Fig. 3C-D), S4.4 | `TH/12_biome/01_fit_biome.R` | none | |
 | Biome attributable fractions (Fig. 4C-D) | `TH/12_biome/03_compute_PAF_biome.R` | run folder set at the top | biome fit |
 | S2.5, S3.14 C-SCPC interval | `03_diagnostics/scpc_stageB.R` | `STAGE_B_RUN=<main run folder>` | main fit |
-| S2.8 concentration-based DLNM | `04_analysis/continuous/DLNM/run_penalized_DLNM_pm25.R`, then `recompute_conley_partial_out_dlnm.R` | `DLNM_RUN=<run folder>` for the second | |
+| S2.8 concentration-based DLNM (monthly 90th percentile) | `04_analysis/continuous/DLNM/run_penalized_DLNM_pm25.R`, then `recompute_conley_partial_out_dlnm.R` | `DLNM_RUN=<run folder>` for the second | |
+| S2.8 concentration-based DLNM (monthly mean) | `04_analysis/continuous/DLNM/run_penalized_DLNM_pm25_mean.R` | none (runs the script above with the monthly mean) | |
 | S3.4 O3 adjustment | `TH/04_go3/run_spline_threshold_penalized_go3.R` | `STAGE_B_REF_RUN=<main run folder>` | |
 | S3.5 drought (SPEI-12) | `TH/20_drought_spei/run_spei_sensitivity.R` | none | `climate_land_use/03_extract_muni_spei_drought.R`, `create_panel_data/13_prepare_spei_sensitivity_panel.R` |
 | S3.6 relative humidity | `TH/22_relative_humidity/run_humidity_sensitivity.R` | none | `create_panel_data/15_prepare_humidity_sensitivity_panel.R` |
@@ -239,7 +247,7 @@ The microregion fits and the figures run fine on a laptop.
 | S3.10 bacteriologically confirmed cases | `TH/18_bacteriological_confirmation/run_bac_confirmed_penalized.R` | `BAC_RULE=culture_xpert` or `smear_inclusive` | `create_panel_data/09_prepare_bac_confirmed_panel_data.R` |
 | S3.12 lag window 1-36 months | `TH/21_lag36/run_spline_threshold_penalized_lag36.R` | none | `TH/21_lag36/build_lag36_minimal_panel.R` |
 | S3.13 de-seasonalized exposure | `TH/25_deseasonalized_exposure/run_deseasonalized_exposure.R` | none | |
-| S3.15 distant-exposure placebo | `TH/11_distant_PM25/penalized/run_distant_penalized_nce.R` | `DISTANT_SEED=1` to `40` (one fit per donor pairing) | `create_panel_data/03_create_distant_pairs.R` |
+| S3.15 distant-exposure placebo | `TH/11_distant_PM25/penalized/run_distant_penalized_nce.R` | `DISTANT_SEED=<seed>`, one fit per donor pairing. The Supplement reports 30 pairings: seeds 1-21, 24, 26-29 and 36-39 | `create_panel_data/03_create_distant_pairs.R` |
 | S3.15 collapsed-lag permutation | `TH/11_distant_PM25/run_distant_substitution_perm.R` | none | `create_panel_data/03_create_distant_pairs.R` |
 | S3.16.1 leprosy (negative-control outcome) | `TH/negative_control_outcome/leprosy/run_spline_threshold_penalized_leprosy.R` | none | `02_fetch_leprosy_SINAN.R` |
 | S3.16.2 appendicitis (negative-control outcome) | `TH/negative_control_outcome/appendicitis/run_spline_threshold_penalized_appendicitis.R` | none | `02_fetch_appendicitis_SIH.R`, `create_panel_data/12_prepare_appendicitis_nco_panel_data.R` |
@@ -252,8 +260,12 @@ The microregion fits and the figures run fine on a laptop.
 | S4.3 sex | `TH/17_sex_stratification/run_sex_stratified_penalized.R` | `MAX_LAG=36 SEX_FIT_ORDER=male` and `female` | `create_panel_data/01c_fetch_sex_populations.R`, `create_panel_data/07_prepare_sex_stratified_counts.R` |
 | S5 model diagnostics | `03_diagnostics/run_penalized_DLM_diagnostics.R` | main run folder set at the top | main fit |
 
-The 14-day contrast (Supplementary S2.4) comes from the Global Fire Atlas fire
-durations (`05_visualization/exploratory/brazil_fire_duration.R`).
+The 14-day contrast (Supplementary S2.4) is the difference between the 95th
+and 25th percentiles of fire-event duration (15 days and 1 day) in the Global
+Fire Atlas, for fire events in Brazil and within 300 km of its border.
+`05_visualization/exploratory/brazil_fire_duration.R` computes these
+fire-event durations. It covers Brazil only, for 2003-2022, so its percentiles
+can differ slightly from the published ones.
 
 ### Step 3. Figures and tables
 
@@ -264,11 +276,11 @@ Each one names, near the top, the run folder(s) it reads. They write to
 | Item | Script |
 | --- | --- |
 | Figure 1 | `Fig1_TB_state_map_timeseries.R` |
-| Figure 2 | `Fig2v2_GFED_exceedance_biome_map_bars.R` (with `SHOW_ARC=1`) |
+| Figure 2 | `Fig2v4_GFED_map_season_episodes.R` (with `SHOW_ARC=1`) |
 | Figure 3 | `Fig3v2_threshold_biome_composite.R` |
 | Figure 4 | `Fig5c_PAF_microregion_year_biome.R` |
 | Table 1 | `Table1_descriptive_by_biome.R` |
-| Source Data workbook | `SourceData_workbook.R` (run after the figure scripts) |
+| Source Data workbook | `SourceData_workbook.R` (run after the figure scripts; writes `output/Source_Data.xlsx`) |
 | Supplementary Table 1 | `TableS_state_abbreviations.R` |
 | Supplementary Table 2 | `TableS1_PM25_summary_by_state.R` |
 | Supplementary Figs. 1-59 | `supplement/FigS_*.R` (the mapping is in the table below) |
@@ -292,7 +304,8 @@ Each one names, near the top, the run folder(s) it reads. They write to
 | 15 | `FigS_geneXpert_coverage.R` |
 | 16 | Directed acyclic graph, drawn by hand (no script) |
 | 17 | `FigS_PM25_variance_decomposition.R` |
-| 18-20 | `FigS_pm25_exposure_response_recentered.R` |
+| 18 | `FigS_pm25_step_contrasts_avg_monthly.R` (after `FigS_pm25_exposure_response_recentered.R` for both DLNM runs) |
+| 19-20 | `FigS_pm25_exposure_response_recentered.R` (`DLNM_RUN=<run folder>`; the default is the 90th-percentile run) |
 | 21 | `FigS_threshold_lag_response_curves.R` |
 | 22 | `FigS_threshold_peak_lag_distribution.R` |
 | 23 | `FigS_wildfire_composite_map_timeseries_exceedance.R` |
@@ -312,7 +325,7 @@ Each one names, near the top, the run folder(s) it reads. They write to
 | 38 | `FigS_lag_window_sensitivity.R` |
 | 39 | `FigS_deseasonalized_exposure_sensitivity.R` |
 | 40 | `FigS_conley_cutoff_sensitivity.R` |
-| 41 | `FigS_distant_penalized_permutation.R` |
+| 41 | `FigS_distant_penalized_permutation.R` (the 30 pairings reported in S3.15) |
 | 42 | `FigS_leprosy_negative_control.R` |
 | 43 | `FigS_appendicitis_negative_control.R` |
 | 44 | `FigS_local_fire_sensitivity.R` |
@@ -365,7 +378,8 @@ paper, named `<date>_<time>_<settings>`, with:
   fractions (`paf_exposed` is the attributable fraction in the exposed).
 - `SUMMARY_CONTENTS.txt`: what was exported and what was left out.
 
-The fitted model objects and the panels are not included. The headline run is
+The fitted model objects and the panels are not included, except the small
+aggregated `.rds` result files that the Figure 3 and 4 scripts read (section 3). The headline run is
 `spline_dlm_threshold_penalized/20261122_210802_GFED_fire_penalized_poisson_exceed25_k8_lag1_24_feSY_SM_phaseFE`.
 The folders were exported from the analysis repository with
 `code/00_release/summarise_run.R`.
