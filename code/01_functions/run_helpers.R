@@ -69,6 +69,27 @@ check_stageB_reference <- function(ref_dir, expect, n_rows, vintage_marker) {
   invisible(TRUE)
 }
 
+# crosspred_vcov() -- crosspred() with a user-supplied vcov. dlnm::crosspred()
+# (checked in 2.4.10) re-reads coef(model) and vcov(model) whenever `model` is
+# given and silently ignores a `vcov =` argument, so crosspred(cb, model,
+# vcov = V) returns the model's own (Bayesian) CIs, not the Conley ones. This
+# wrapper passes the cross-basis coefficients and the matching block of V via
+# the coef/vcov interface instead. V may be the full hybrid vcov from
+# build_hybrid_vcov() or NULL (then vcov(model) is used, as before).
+crosspred_vcov <- function(basis, model, vcov = NULL, cb_prefix, ...) {
+  b <- coef(model)
+  idx <- grep(paste0("^", cb_prefix), names(b))
+  if (length(idx) != ncol(basis))
+    stop(sprintf("crosspred_vcov: %d coefficients match '%s', basis has %d columns",
+                 length(idx), cb_prefix, ncol(basis)))
+  V <- if (is.null(vcov)) stats::vcov(model) else vcov
+  if (nrow(V) == length(b)) V <- V[idx, idx, drop = FALSE]
+  if (nrow(V) != length(idx))
+    stop("crosspred_vcov: vcov is neither full-model nor cross-basis sized")
+  dlnm::crosspred(basis, coef = b[idx], vcov = V,
+                  model.link = stats::family(model)$link, ...)
+}
+
 build_hybrid_vcov <- function(model, conley_block, cb_prefix,
                               unconditional = FALSE) {
   V_full <- vcov(model, unconditional = unconditional)

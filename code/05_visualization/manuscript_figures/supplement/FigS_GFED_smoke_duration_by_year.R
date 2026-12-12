@@ -15,6 +15,9 @@
 # Setup ------------------------------------------------------------------------
 source(here::here("00_config/init.R"))
 
+# Figures carry no in-plot title / subtitle / footnote (described in the
+# caption, project style). The supplement figure is the _cumulative plot.
+
 # --- 0. Libraries ------------------------------------------------------------
 library(arrow)
 library(data.table)
@@ -155,27 +158,11 @@ p <- ggplot(smoke_events, aes(x = factor(start_year), y = duration_days)) +
     labels = c("2", "5", "10", "20", "50", "100")
   ) +
   labs(
-    title = "Distribution of Wildfire Smoke-Event Duration in Brazil by Year",
-    subtitle = paste0(
-      "GFED4.1s wildfire-related PM2.5 (Hu et al. 2025) | ",
-      "event = consecutive days > ", THRESHOLD, " ug/m3"
-    ),
     x = "Year",
-    y = "Smoke-event duration (days above threshold)",
-    caption = paste0(
-      "Data: GFED4.1s, https://doi.org/10.5194/essd-17-3741-2025 | ",
-      "Jan 1, 2003 - Dec 31, 2023\n",
-      "Smoke event = run of >= ", MIN_DURATION,
-      " consecutive municipality-days with daily wildfire PM2.5 > ",
-      THRESHOLD, " ug/m3 (gap tolerance ", GAP_TOL, " day)"
-    )
+    y = "Smoke-event duration (days above threshold)"
   ) +
   theme_project(base_size = 12) +
   theme(
-    plot.title    = element_text(face = "bold", size = 14),
-    plot.subtitle = element_text(colour = "grey40", size = 9),
-    plot.caption  = element_text(colour = "grey50", size = 7,
-                                 hjust = 0, lineheight = 1.2),
     axis.text.x   = element_text(angle = 45, hjust = 1),
     panel.grid.minor = element_blank()
   )
@@ -183,7 +170,9 @@ print(p)
 
 # --- 6. Save -----------------------------------------------------------------
 ggsave(file.path(output_dir, paste0(base_name, ".pdf")), p,
-       width = 12, height = 6)
+       width = 12, height = 6, device = cairo_pdf)
+ggsave(file.path(output_dir, paste0(base_name, ".png")), p,
+       width = 12, height = 6, dpi = 300, bg = "white")
 
 # --- 6b. Overall (pooled) duration distribution ------------------------------
 # Pooled across all years and municipalities, with p10 / p25 / median / p75
@@ -206,34 +195,19 @@ p_overall <- ggplot(smoke_events, aes(x = duration_days)) +
     breaks = c(2, 5, 10, 20, 50, 100)
   ) +
   labs(
-    title = "Overall Distribution of Wildfire Smoke-Event Duration in Brazil",
-    subtitle = paste0(
-      "GFED4.1s wildfire-related PM2.5 (Hu et al. 2025) | ",
-      "event = consecutive days > ", THRESHOLD, " ug/m3 | ",
-      "Jan 1, 2003 - Dec 31, 2023"
-    ),
     x = "Smoke-event duration (days above threshold)",
-    y = "Number of smoke events",
-    caption = paste0(
-      "Pooled across all years and municipalities. Based on ",
-      format(nrow(smoke_events), big.mark = ","), " smoke events.\n",
-      "Smoke event = run of >= ", MIN_DURATION,
-      " consecutive municipality-days with daily wildfire PM2.5 > ",
-      THRESHOLD, " ug/m3 (gap tolerance ", GAP_TOL, " day)"
-    )
+    y = "Number of smoke events"
   ) +
   theme_project(base_size = 12) +
   theme(
-    plot.title    = element_text(face = "bold", size = 14),
-    plot.subtitle = element_text(colour = "grey40", size = 9),
-    plot.caption  = element_text(colour = "grey50", size = 7,
-                                 hjust = 0, lineheight = 1.2),
     panel.grid.minor = element_blank()
   )
 print(p_overall)
 
 ggsave(file.path(output_dir, paste0(base_name, "_overall.pdf")), p_overall,
-       width = 10, height = 6)
+       width = 10, height = 6, device = cairo_pdf)
+ggsave(file.path(output_dir, paste0(base_name, "_overall.png")), p_overall,
+       width = 10, height = 6, dpi = 300, bg = "white")
 
 # --- 6c. Survival-type curve of smoke-event duration -------------------------
 # Survival function S(d) = P(duration > d) = 1 - ECDF(d). Durations are fully
@@ -265,33 +239,19 @@ p_surv <- ggplot(smoke_events, aes(x = duration_days)) +
     breaks = seq(0, 1, 0.2)
   ) +
   labs(
-    title = "Survival Curve of Wildfire Smoke-Event Duration in Brazil",
-    subtitle = paste0(
-      "S(d) = P(event lasts > d days) | bold = all years pooled, ",
-      "thin = per year | Jan 1, 2003 - Dec 31, 2023"
-    ),
     x = "Smoke-event duration, d (days above threshold)",
-    y = "P(duration > d)",
-    caption = paste0(
-      "GFED4.1s wildfire-related PM2.5 (Hu et al. 2025). Based on ",
-      format(nrow(smoke_events), big.mark = ","), " smoke events.\n",
-      "Smoke event = run of >= ", MIN_DURATION,
-      " consecutive municipality-days with daily wildfire PM2.5 > ",
-      THRESHOLD, " ug/m3 (gap tolerance ", GAP_TOL, " day)"
-    )
+    y = "P(duration > d)"
   ) +
   theme_project(base_size = 12) +
   theme(
-    plot.title    = element_text(face = "bold", size = 14),
-    plot.subtitle = element_text(colour = "grey40", size = 9),
-    plot.caption  = element_text(colour = "grey50", size = 7,
-                                 hjust = 0, lineheight = 1.2),
     panel.grid.minor = element_blank()
   )
 print(p_surv)
 
 ggsave(file.path(output_dir, paste0(base_name, "_survival.pdf")), p_surv,
-       width = 10, height = 6)
+       width = 10, height = 6, device = cairo_pdf)
+ggsave(file.path(output_dir, paste0(base_name, "_survival.png")), p_surv,
+       width = 10, height = 6, dpi = 300, bg = "white")
 
 # --- 6d. Cumulative distribution (the complement of the survival curve) -------
 # Same data, plotted the other way around: F(d) = P(duration <= d) = ECDF(d),
@@ -315,33 +275,20 @@ p_cdf <- ggplot(smoke_events, aes(x = duration_days)) +
     breaks = seq(0, 1, 0.2)
   ) +
   labs(
-    title = "Cumulative Distribution of Wildfire Smoke-Event Duration in Brazil",
-    subtitle = paste0(
-      "F(d) = P(event lasts <= d days) | bold = all years pooled, ",
-      "thin = per year | Jan 1, 2003 - Dec 31, 2023"
-    ),
     x = "Smoke-event duration, d (days above threshold)",
-    y = "P(duration <= d)",
-    caption = paste0(
-      "GFED4.1s wildfire-related PM2.5 (Hu et al. 2025). Based on ",
-      format(nrow(smoke_events), big.mark = ","), " smoke events.\n",
-      "Smoke event = run of >= ", MIN_DURATION,
-      " consecutive municipality-days with daily wildfire PM2.5 > ",
-      THRESHOLD, " ug/m3 (gap tolerance ", GAP_TOL, " day)"
-    )
+    y = "P(duration \u2264 d)"
   ) +
   theme_project(base_size = 12) +
   theme(
-    plot.title    = element_text(face = "bold", size = 14),
-    plot.subtitle = element_text(colour = "grey40", size = 9),
-    plot.caption  = element_text(colour = "grey50", size = 7,
-                                 hjust = 0, lineheight = 1.2),
     panel.grid.minor = element_blank()
   )
 print(p_cdf)
 
+# The supplement figure (empirical CDF). 10 x 6 in, as the embedded image.
 ggsave(file.path(output_dir, paste0(base_name, "_cumulative.pdf")), p_cdf,
-       width = 10, height = 6)
+       width = 10, height = 6, device = cairo_pdf)
+ggsave(file.path(output_dir, paste0(base_name, "_cumulative.png")), p_cdf,
+       width = 10, height = 6, dpi = 300, bg = "white")
 
 # --- 7. Caption --------------------------------------------------------------
 caption_txt <- paste0(
@@ -349,8 +296,8 @@ caption_txt <- paste0(
   "municipalities by year, Jan 1, 2003 - Dec 31, 2023. Smoke-event duration is ",
   "derived from GFED4.1s wildfire-related PM2.5 (Hu et al. 2025, ",
   "https://doi.org/10.5194/essd-17-3741-2025) as the number of consecutive ",
-  "days on which a municipality's daily mean wildfire PM2.5 exceeds ",
-  THRESHOLD, " ug/m3; only runs of at least ", MIN_DURATION,
+  "days on which a municipality's daily mean wildfire-related PM2.5 exceeds ",
+  THRESHOLD, " \u00b5g/m\u00b3; only runs of at least ", MIN_DURATION,
   " days are counted as events (gap tolerance ", GAP_TOL, " day). For each ",
   "year, the violin shows the duration density (width-scaled) and the inset ",
   "boxplot shows the median and interquartile range. Based on ",

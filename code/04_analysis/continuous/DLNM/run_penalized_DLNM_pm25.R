@@ -541,8 +541,8 @@ pm25_at <- sort(unique(c(
 )))
 log_msg(sprintf("PM2.5 prediction range: %.1f to %.1f µg/m³", min(pm25_at), max(pm25_at)))
 
-cp_pm25_A <- crosspred(
-  cb_pm25, modelA,
+cp_pm25_A <- crosspred_vcov(
+  cb_pm25, modelA, cb_prefix = "cb_pm25",
   at    = pm25_at,
   cen   = PM25_CENVALUE,
   bylag = 1,
@@ -682,8 +682,8 @@ if (!is.null(CONLEY_CUTOFF)) {
 # --- Extract PM2.5 predictions (Stage B) ---
 log_msg("Extracting PM2.5 penalized DLNM predictions (Stage B)...")
 
-cp_pm25_B <- crosspred(
-  cb_pm25, modelB,
+cp_pm25_B <- crosspred_vcov(
+  cb_pm25, modelB, cb_prefix = "cb_pm25",
   at    = pm25_at,
   cen   = PM25_CENVALUE,
   bylag = 1,
@@ -723,8 +723,8 @@ lag_curve_B <- data.frame(
 # --- Extract NO2 predictions (Stage B) ---
 log_msg("Extracting NO2 penalized linear DLM predictions (Stage B)...")
 
-cp_no2_B <- crosspred(
-  cb_no2, modelB,
+cp_no2_B <- crosspred_vcov(
+  cb_no2, modelB, cb_prefix = "cb_no2",
   at    = SCALE_PER_NO2,
   cen   = 0,
   bylag = 1,

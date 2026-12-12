@@ -8,7 +8,9 @@
 # Description:
 # Three-panel map of Brazil. For each PM2.5 threshold (15, 25, 35 µg/m³),
 # municipalities are coloured if they had at least one day with wildfire-
-# sourced PM2.5 above the threshold during the study period (2003-2023).
+# related PM2.5 above the threshold during the study period (2003-2023).
+# The in-panel threshold label is kept (the caption refers to "the indicated
+# threshold"); it is plain, not bold.
 # State boundaries are drawn slightly thicker than municipality boundaries.
 # ============================================================================ #
 
@@ -133,7 +135,7 @@ build_threshold_map <- function(info) {
         )) +
         theme_void(base_size = 12) +
         theme(
-            plot.title       = element_text(face = "bold", hjust = 0.5,
+            plot.title       = element_text(face = "plain", hjust = 0.5,
                                             size = 13),
             legend.position  = "bottom",
             legend.direction = "vertical",
@@ -187,8 +189,9 @@ n_35 <- sum(map_dat$ever_above_35, na.rm = TRUE)
 n_total <- nrow(map_dat)
 
 caption <- paste0(
-"Figure S2. Brazilian municipalities ever exposed to at least one day with ",
-"wildfire-sourced PM2.5 above a given threshold, ", YEAR_START, "-", YEAR_END, ".\n\n",
+"Figure S. Brazilian municipalities ever exposed to at least one day with ",
+"wildfire-related PM2.5 above a given threshold, Jan 1, ", YEAR_START,
+" – Dec 31, ", YEAR_END, ".\n\n",
 
 "Each polygon is a Brazilian municipality (geobr 2020 vintage). Within each ",
 "panel, municipalities are coloured if they had at least one day during the ",

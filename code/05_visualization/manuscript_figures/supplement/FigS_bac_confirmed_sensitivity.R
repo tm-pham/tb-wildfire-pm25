@@ -54,7 +54,7 @@ if (!exists("BAC_RULE")) BAC_RULE <- Sys.getenv("BAC_RULE", unset = "culture_xpe
 # Per-rule settings. Colors match FigS_bac_confirmed_proportion.R.
 RULE <- switch(BAC_RULE,
   culture_xpert = list(
-    run = "20261030_124904_GFED_fire_penalized_bac_confirmed_exceed25_penalized_k8_lag1_24_phaseFE",
+    run = "20261123_183227_GFED_fire_penalized_bac_confirmed_exceed25_penalized_k8_lag1_24_phaseFE",
     fig_base    = "FigS_bac_confirmed_sensitivity",
     label       = "Bacteriologically confirmed",
     short_label = "Bac.\nconfirmed",

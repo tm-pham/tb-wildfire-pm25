@@ -342,12 +342,6 @@ p_avg <- ggplot(avg_long,
 
 # --- Panel B — lag-response curve, PRIMARY threshold only ---------------------
 main_lag_curve <- lag_curves_by_thresh[[MAIN_THRESHOLD]]
-main_thresh_num <- suppressWarnings(as.numeric(MAIN_THRESHOLD))
-main_thresh_title <- if (!is.na(main_thresh_num)) {
-    bquote("PM"[2.5] ~ "threshold: >" ~ .(main_thresh_num) ~ "µg/m"^3)
-} else {
-    bquote("PM"[2.5] ~ "threshold: >" ~ .(MAIN_THRESHOLD) ~ "µg/m"^3)
-}
 lag_breaks_B <- seq(min(main_lag_curve$lag), max(main_lag_curve$lag), by = 2)
 
 p_lag <- ggplot(main_lag_curve, aes(x = lag, y = pct_change)) +
@@ -360,12 +354,11 @@ p_lag <- ggplot(main_lag_curve, aes(x = lag, y = pct_change)) +
     labs(
         x = "Lag (months)",
         y = sprintf("%% change in TB notification rate\nper +%d high-exposure days",
-                    scale_per_val),
-        title = main_thresh_title
+                    scale_per_val)
     ) +
+    # No in-plot title: the caption names the primary threshold for (B).
     theme_fig +
     theme(
-        plot.title  = element_text(face = "bold", size = 12),
         plot.margin = margin(t = 6, r = 8, b = 6, l = 8)
     )
 

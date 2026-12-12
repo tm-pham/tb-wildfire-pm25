@@ -322,7 +322,7 @@ Each one names, near the top, the run folder(s) it reads. They write to
 | 48 | `FigS_never_exposed_sensitivity.R` |
 | 49 | `FigS_age_distribution_by_biome.R` |
 | 50 | `FigS_age_microregion_effect_modification.R` |
-| 51-52 | written by `04_analysis/threshold/14_hiv_stratification/run_hiv_interaction.R` |
+| 51-52 | `05_visualization/manuscript_figures/supplement/FigS_hiv_effect_modification.R` (reads the `run_hiv_interaction.R` run) |
 | 53 | `FigS_sex_stratified_effect_modification.R` |
 | 54 | `FigS_biome_specific_contrast.R` |
 | 55-59 | `FigS_model_diagnostics.R` |

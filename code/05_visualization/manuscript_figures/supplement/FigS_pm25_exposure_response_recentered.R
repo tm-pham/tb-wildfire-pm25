@@ -39,13 +39,21 @@ suppressPackageStartupMessages({
 # ==============================================================================
 
 # Run whose saved model the figures are built from (the latest penalized DLNM).
+# 20261123_183227 = batch-6 refit (ns-intercept fix). Its fit-time Conley vcov
+# fell back to the legacy (no partial-out) estimator because the DLNM block is
+# named cb_pm25; recompute_conley_partial_out_dlnm.R then wrote the corrected
+# (partial-out) Conley block into stageA_pm25_penalized_dlnm_conley_fixed.rds
+# (attr "conley_vcov"; legacy block kept as "conley_vcov_legacy") and the
+# matching crosspred_pm25_stageA_conley_fixed.rds. primary_model.rds and
+# crosspred_pm25_stageA.rds in the same run still carry the LEGACY Conley vcov.
 if (!exists("RUN_DIR")) {
   RUN_DIR <- file.path(
     PANEL_RESULTS, "spline_dlnm_pm25",
-    "20261030_124906_GFED_fire_penalized_dlnm_pm25_q90_varps_K8_lagns_df4_no_no2_lag1_24_phaseFE"
+    "20261123_183227_GFED_fire_penalized_dlnm_pm25_q90_varps_K8_lagns_df4_no_no2_lag1_24_phaseFE"
   )
 }
-if (!exists("MODEL_FILE"))   MODEL_FILE   <- "primary_model.rds"
+if (!exists("MODEL_FILE"))   MODEL_FILE   <- "stageA_pm25_penalized_dlnm_conley_fixed.rds"
+if (!exists("SAVED_CP_FILE")) SAVED_CP_FILE <- "crosspred_pm25_stageA_conley_fixed.rds"
 if (!exists("CEN_VALUE"))    CEN_VALUE    <- 15    # centring / reference PM2.5 (ug/m3)
 if (!exists("PRED_MAX"))     PRED_MAX     <- 50    # upper limit of the PM2.5 grid
 if (!exists("SLICE_LAGS"))   SLICE_LAGS   <- c(12, 15, 18, 24)  # one figure each
@@ -139,6 +147,8 @@ analysis_df <- cleaned$data
 rm(analysis_data); invisible(gc())
 message(sprintf("Cleaned sample: %d rows, %d municipalities",
                 nrow(analysis_df), dplyr::n_distinct(analysis_df$code_municip)))
+# First fitted outcome year (the first MAX_LAG months are lag warm-up only).
+RUN_FIT_START_YEAR <- format(min(analysis_df$date_month), "%Y")
 
 # ==============================================================================
 # 3. REBUILD THE PM2.5 CROSSBASIS  (identical spec to the run)
@@ -174,25 +184,49 @@ conley_cb <- attr(model, "conley_vcov")
 if (is.null(conley_cb)) {
   stop("Saved model has no 'conley_vcov' attribute; cannot reproduce the run's SEs.")
 }
+message("Conley vcov: ", if (is.null(attr(model, "vcov_type"))) "(no vcov_type attribute)" else attr(model, "vcov_type"))
+if (!grepl("partial-out", paste(attr(model, "vcov_type"), collapse = " "))) {
+  warning("MODEL_FILE does not declare a partial-out (corrected) Conley vcov: ", MODEL_FILE)
+}
 # cb block comes from the stored Conley HAC vcov (computed with Vc bread at fit
 # time); the rest of the vcov is irrelevant because only cb columns enter
 # crosspred(). unconditional = FALSE uses Vp (Vc was dropped at slim time).
 vcov_hybrid <- build_hybrid_vcov(model, conley_cb, "cb_pm25", unconditional = FALSE)
 
+# dlnm::crosspred() IGNORES a supplied `vcov` whenever `model` is also given:
+# it re-reads coef(model) and vcov(model) (the Bayesian posterior Vp). Passing
+# crosspred(cb, model, vcov = vcov_hybrid) therefore silently gives Bayesian
+# CIs. Use the coef/vcov interface so the Conley block is actually used.
+cb_beta <- coef(model)[cb_coef]
+cb_V    <- vcov_hybrid[cb_coef, cb_coef]
+cp_conley <- function(...) {
+  crosspred(cb_pm25, coef = cb_beta, vcov = cb_V, model.link = "log", ...)
+}
+
 # ==============================================================================
 # 5. VALIDATE the rebuilt basis against the run's saved crosspred
 #    (point estimates depend only on basis + coef, not on the vcov)
 # ==============================================================================
-saved_cp_path <- file.path(RUN_DIR, "results", "crosspred_pm25_stageA.rds")
+saved_cp_path <- file.path(RUN_DIR, "results", SAVED_CP_FILE)
 if (file.exists(saved_cp_path)) {
   saved_cp <- readRDS(saved_cp_path)
   at_chk <- if (!is.null(saved_cp$predvar)) saved_cp$predvar else as.numeric(names(saved_cp$allRRfit))
-  cp_chk <- crosspred(cb_pm25, model, at = at_chk, cen = saved_cp$cen, cumul = TRUE)
+  cp_chk <- cp_conley(at = at_chk, cen = saved_cp$cen, cumul = TRUE)
   max_dlog <- max(abs(log(cp_chk$allRRfit) - log(saved_cp$allRRfit)), na.rm = TRUE)
   message(sprintf("Validation: max |delta log cumulative RR| vs saved crosspred = %.2e", max_dlog))
   if (max_dlog > 1e-4) {
     stop("Rebuilt crossbasis does NOT reproduce the saved crosspred (delta = ",
          signif(max_dlog, 3), "). Check the crossbasis spec / cleaned sample.")
+  }
+  # The saved crosspred was computed with the corrected Conley block, so its SEs
+  # must also be reproduced by the hybrid vcov (guards against reading a model
+  # file that still carries the legacy Conley vcov).
+  ok_se <- is.finite(saved_cp$allse) & saved_cp$allse > 0
+  max_rel_se <- max(abs(cp_chk$allse[ok_se] / saved_cp$allse[ok_se] - 1))
+  message(sprintf("Validation: max relative SE difference vs saved crosspred = %.2e", max_rel_se))
+  if (max_rel_se > 1e-3) {
+    stop("Hybrid vcov does NOT reproduce the saved crosspred SEs (max rel diff = ",
+         signif(max_rel_se, 3), "). Check MODEL_FILE / SAVED_CP_FILE.")
   }
 } else {
   message("Saved crosspred not found at ", saved_cp_path,
@@ -207,13 +241,11 @@ pm25_at <- sort(unique(c(
   CEN_VALUE, CEN_VALUE + SCALE_PER_PM25
 )))
 
-cp <- crosspred(
-  cb_pm25, model,
+cp <- cp_conley(
   at    = pm25_at,
   cen   = CEN_VALUE,
   bylag = 1,
-  cumul = TRUE,
-  vcov  = vcov_hybrid
+  cumul = TRUE
 )
 
 # Observed-exposure sample for the rug (lag-1 exposure, capped at the grid max)
@@ -310,7 +342,7 @@ save_base_fig("contour", draw_contour)
 # dual-interval convention used in the other manuscript forest plots.
 z80 <- qnorm(0.90); z95 <- qnorm(0.975)
 cumulative_step <- function(a, b) {
-  cpc <- crosspred(cb_pm25, model, at = c(a, b), cen = a, cumul = TRUE, vcov = vcov_hybrid)
+  cpc <- cp_conley(at = c(a, b), cen = a, cumul = TRUE)
   i   <- which.min(abs(as.numeric(names(cpc$allRRfit)) - b))
   fit <- unname(cpc$allfit[i]); se <- unname(cpc$allse[i])
   c(rr   = exp(fit),
@@ -434,7 +466,7 @@ cap_model  <- paste0(
   "state-by-year and state-by-month fixed effects, adjusted for temperature and ",
   "precipitation cross-bases, GeneXpert diagnostic-test coverage and pandemic ",
   "phase; confidence intervals derive from Conley spatial HAC standard errors ",
-  "(300 km cutoff). Brazil, Jan 1, 2003 - Dec 31, 2023.")
+  "(300 km cutoff). Brazil, Jan 1, ", RUN_FIT_START_YEAR, " - Dec 31, 2023.")
 
 captions <- list()
 

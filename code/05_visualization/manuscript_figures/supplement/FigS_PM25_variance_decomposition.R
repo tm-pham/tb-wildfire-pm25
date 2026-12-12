@@ -7,7 +7,7 @@
 # ---------------------------------------------------------------------------- #
 # Description:
 # Two-panel supplementary figure showing how much of the variance in the
-# primary exposure (monthly municipality exceedance days > 25 microg/m^3 of
+# primary exposure (monthly municipality exceedance days > 25 ug/m3 of
 # wildfire-related PM2.5) is absorbed by the model's fixed-effects (FE)
 # structure, and how much identifying within-municipality variation survives.
 #
@@ -45,9 +45,9 @@ YEAR_END   <- 2023
 
 PM25_SOURCE <- "GFED_fire"
 
-# Primary exposure: monthly count of days > 25 microg/m^3 (see CLAUDE.md).
+# Primary exposure: monthly count of days > 25 ug/m3 (see CLAUDE.md).
 EXPOSURE_VAR   <- "days_above_25"
-EXPOSURE_LABEL <- "Exceedance days > 25 microg/m^3"
+EXPOSURE_LABEL <- "exceedance days > 25 \u00b5g/m\u00b3"
 
 panel_file <- file.path(
     DATA_PROCESSED, "panel_regression_data",
@@ -199,8 +199,7 @@ p_decomp <- ggplot(decomp, aes(x = 1, y = marginal_r2, fill = block)) +
         breaks = seq(0, 1, 0.2)
     ) +
     labs(
-        x = NULL, y = "Share of exposure variance",
-        title = "Variance absorbed by fixed-effects blocks"
+        x = NULL, y = "Share of exposure variance"
     ) +
     theme_project(base_size = 11) +
     theme(
@@ -247,12 +246,11 @@ p_resid <- ggplot(resid_df,
     labs(
         x = paste0("Residual ", EXPOSURE_LABEL,
                    "\n(after all fixed effects)"),
-        y = NULL,
-        title = "Identifying variation, by biome",
-        subtitle = annot
+        y = NULL
     ) +
-    theme_project(base_size = 11) +
-    theme(plot.subtitle = element_text(size = 8, lineheight = 0.95))
+    theme_project(base_size = 11)
+# (The overall residual SD / clipped-tail note formerly shown as a subtitle is
+# reported in the caption text instead; no in-plot titles.)
 
 # ==============================================================================
 # 6. COMPOSITE
@@ -261,7 +259,7 @@ composite <- p_decomp + p_resid +
     plot_layout(widths = c(1, 1.6)) +
     plot_annotation(
         tag_levels = "A",
-        theme = theme(plot.tag = element_text(face = "bold", size = 16))
+        theme = theme(plot.tag = element_text(face = "plain", size = 16))
     )
 
 # ==============================================================================
@@ -311,11 +309,11 @@ write.csv(
 # ---- Caption ----
 date_range_full <- "Jan 1, 2003 - Dec 31, 2023"
 caption <- paste0(
-"Figure S8. Variance decomposition of wildfire-related PM2.5 absorbed by ",
+"Figure S. Variance decomposition of wildfire-related PM2.5 absorbed by ",
 "the fixed-effects structure, Brazil, ", date_range_full, ".\n\n",
 
 "(A) Cumulative share of the variance in the primary exposure (monthly ",
-"municipality count of days with wildfire-related PM2.5 > 25 microg/m^3) ",
+"municipality count of days with wildfire-related PM2.5 > 25 \u00b5g/m\u00b3) ",
 "absorbed by each fixed-effects block as blocks are added sequentially: ",
 "municipality, then state x year, then state x month, then state x ",
 "pandemic-phase. Stacked segments give the marginal R^2 contributed by each ",

@@ -106,7 +106,8 @@ theme_cov <- function() {
             axis.text           = element_text(size = 14),
             strip.background    = element_blank(),
             strip.text          = element_text(face = "bold", size = 14),
-            plot.title          = element_text(face = "bold", size = 22,
+            # Panel tags (A, B) are set as plot titles: plain, not bold.
+            plot.title          = element_text(face = "plain", size = 22,
                                                hjust = 0,
                                                margin = margin(t = 8,
                                                                b = 24)),

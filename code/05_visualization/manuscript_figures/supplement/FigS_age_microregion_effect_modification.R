@@ -133,8 +133,12 @@ build_lag_panel <- function(label, show_y, show_x, show_legend) {
     geom_hline(yintercept = 0, linetype = "dashed", color = "gray50") +
     geom_ribbon(aes(ymin = pct_change_lower, ymax = pct_change_upper),
                 alpha = 0.18, color = NA) +
-    geom_line(linewidth = 1.0) +
-    geom_point(size = 1.5) +
+    # show.legend = TRUE: since ggplot2 3.5 the key of a level absent from a
+    # layer's data is drawn empty unless show.legend is TRUE. Each panel holds
+    # one age group, so without it the collected legend shows a glyph only for
+    # the legend panel's own group (Paediatric).
+    geom_line(linewidth = 1.0, show.legend = TRUE) +
+    geom_point(size = 1.5, show.legend = TRUE) +
     # Only one panel emits the colour key (drop = FALSE + breaks keeps all 3
     # entries); the others suppress it so guides="collect" yields ONE legend
     # instead of three stacked copies.
