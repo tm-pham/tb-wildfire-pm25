@@ -1,4 +1,4 @@
-Figure 1. Tuberculosis (TB) notification rates across Brazilian states, Jan 1, 2005 – Dec 1, 2023.
+Figure 1. Tuberculosis (TB) notification rates across Brazilian states, Jan 1, 2005 – Dec 31, 2023.
 
 Choropleth of the average annual TB notification rate per state (per 100,000 population), computed as the mean across years of the annual state-level rate (annual total notifications divided by annual state population, multiplied by 100,000). Time-series insets show the monthly TB notification rate for selected states (Amazonas, Acre, São Paulo, Roraima, Rio de Janeiro), computed as monthly cases divided by annual population interpolated to the month. State labels in darker-filled states are rendered in light grey for legibility; the Rio de Janeiro label is placed just offshore. Leader lines connect each time-series panel to its corresponding state on the map.
 
