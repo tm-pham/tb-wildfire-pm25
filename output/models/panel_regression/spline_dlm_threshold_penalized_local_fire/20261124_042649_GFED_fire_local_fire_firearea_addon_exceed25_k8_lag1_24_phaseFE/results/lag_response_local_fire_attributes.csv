@@ -1,0 +1,4 @@
+"attribute","value"
+"ci_level","0.95"
+"scale_per","1"
+"vcov_type","bam default (Bayesian posterior)"

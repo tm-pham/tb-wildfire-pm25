@@ -1,0 +1,16 @@
+Public summary of run folder: 20261124_031218_GFED_fire_migration_no_immigrant_cases_exceed25_k8_lag1_24_phaseFE
+Fitted models (.rds, several GB) and large diagnostic objects are not included.
+Small .rds result objects were converted to CSV (see summarise_run.R in code/00_release/).
+
+Files:
+  log/migration_sensitivity_run_20261124_031218.txt
+  README.txt
+  results/lag_response_pm25_no_immigrant_cases_attributes.csv
+  results/lag_response_pm25_no_immigrant_cases_coef_vcov.csv
+  results/lag_response_pm25_no_immigrant_cases_cumulative.csv
+  results/lag_response_pm25_no_immigrant_cases_lag_basis.csv
+  results/lag_response_pm25_no_immigrant_cases.csv
+  results/pm25_effect_no_immigrant_cases.csv
+
+Not exported:
+  (none)

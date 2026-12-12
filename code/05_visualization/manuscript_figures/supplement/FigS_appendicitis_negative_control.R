@@ -1,0 +1,409 @@
+# ============================================================================ #
+# Project: TB air pollution
+# Author: Thi Mui Pham
+# Title: Fig S - appendicitis negative-control-outcome (NCO) lag-response
+# ---------------------------------------------------------------------------- #
+# Description:
+#   Compares the main penalized-DLM PM2.5 -> TB lag-response with the same
+#   model fitted to a negative control outcome: monthly acute appendicitis
+#   admissions (SIH-RD, ICD-10 K35). Only the outcome changes, and the
+#   TB-specific prop_geneXpert covariate is dropped.
+#
+#     (A) Lag-response curves (TB above, appendicitis below) on a shared
+#         y-axis, per +14 high-exposure days, with Conley 95% CIs.
+#     (B) Average monthly effect for each outcome (80%/95% CI).
+#     (C) Posterior peak-lag distribution for each outcome.
+#
+#   Appendicitis has no plausible link to PM2.5 or cell-mediated immunity but
+#   shares the population, calendar-time confounders and a similar hospital
+#   ascertainment pathway with TB. A null result argues against shared
+#   confounding or ascertainment artefacts driving the TB signal.
+#
+# Inputs (set before sourcing to override):
+#   MAIN_RUN_DIR  -- main threshold run (lag_response_stageB.rds)
+#   APPX_RUN_DIR  -- appendicitis run from negative_control_outcome/appendicitis/
+#                    run_spline_threshold_penalized_appendicitis.R
+#                    (default: most recent run)
+# Outputs (OUTPUT_DIR; default FIGURES/manuscript/Supplementary/FigS_appendicitis_nco):
+#   FigS_appendicitis_negative_control.{pdf,png}
+#   FigS_appendicitis_negative_control_effects.csv
+#   FigS_appendicitis_negative_control_peak_lag.csv
+#   FigS_appendicitis_negative_control_caption.txt
+# ============================================================================ #
+
+source(here::here("00_config/init.R"))
+library(patchwork)
+
+# ==============================================================================
+# CONFIGURATION
+# ==============================================================================
+
+if (!exists("MAIN_RUN_DIR")) {
+  MAIN_RUN_DIR <- file.path(
+    PANEL_RESULTS, "spline_dlm_threshold_penalized",
+    "20261122_210802_GFED_fire_penalized_poisson_exceed25_k8_lag1_24_feSY_SM_phaseFE"
+  )
+}
+# Appendicitis run: the most recent run by default. Set APPX_RUN_DIR to use
+# another.
+if (!exists("APPX_RUN_DIR")) {
+  appx_root <- file.path(PANEL_RESULTS, "spline_dlm_threshold_penalized_appendicitis")
+  runs <- if (dir.exists(appx_root)) list.dirs(appx_root, recursive = FALSE) else character()
+  if (length(runs) == 0) {
+    stop("No appendicitis NCO run found under ", appx_root, "\n",
+         "Run code/04_analysis/threshold/negative_control_outcome/appendicitis/",
+         "run_spline_threshold_penalized_appendicitis.R first.")
+  }
+  APPX_RUN_DIR <- runs[order(basename(runs), decreasing = TRUE)][1]
+  message("Using appendicitis run: ", basename(APPX_RUN_DIR))
+}
+if (!exists("MAIN_RESPONSE")) MAIN_RESPONSE <- "lag_response_stageB.rds"
+if (!exists("APPX_RESPONSE")) APPX_RESPONSE <- "lag_response_stageB.rds"
+if (!exists("SCALE_PER"))     SCALE_PER     <- 14
+# Peak-lag simulation settings, as in Fig3_threshold_comparison.R
+if (!exists("N_SIM"))            N_SIM            <- 10000
+if (!exists("SEED"))             SEED             <- 42
+if (!exists("PEAK_SEARCH_LAGS")) PEAK_SEARCH_LAGS <- c(3, 22)   # interior argmax
+if (!exists("PEAK_PROMINENCE_RATIO")) PEAK_PROMINENCE_RATIO <- 1.0
+if (!exists("OUTPUT_DIR"))    OUTPUT_DIR    <- file.path(FIGURES, "manuscript",
+                                                         "Supplementary",
+                                                         "FigS_appendicitis_nco")
+
+MAIN_LABEL <- "Tuberculosis (primary)"
+APPX_LABEL <- "Appendicitis (negative control)"
+MODEL_LEVELS <- c(MAIN_LABEL, APPX_LABEL)
+MODEL_COLORS <- setNames(c(COLOR_PRIMARY, COLOR_HIGHLIGHT), MODEL_LEVELS)
+
+dir.create(OUTPUT_DIR, recursive = TRUE, showWarnings = FALSE)
+
+# ==============================================================================
+# LOAD LAG-RESPONSES
+# ==============================================================================
+
+lc_main <- readRDS(locate_in_run(MAIN_RUN_DIR, MAIN_RESPONSE))
+lc_appx <- readRDS(locate_in_run(APPX_RUN_DIR, APPX_RESPONSE))
+
+# Both curves must use the same exposure contrast (scale_per attribute set
+# by extract_lag_response_bam()).
+sp_main <- attr(lc_main, "scale_per"); sp_appx <- attr(lc_appx, "scale_per")
+if (!is.null(sp_main) && !is.null(sp_appx) && !isTRUE(all.equal(sp_main, sp_appx))) {
+  stop(sprintf("scale_per mismatch: main=%s, appendicitis=%s -- not comparable.",
+               sp_main, sp_appx))
+}
+
+cum_main <- attr(lc_main, "cumulative")
+cum_appx <- attr(lc_appx, "cumulative")
+avg_main <- compute_avg(lc_main, ci_levels = c(0.80, 0.95))  # pct_change, lo80/hi80, lo95/hi95
+avg_appx <- compute_avg(lc_appx, ci_levels = c(0.80, 0.95))
+
+pk_main <- lc_main$lag[which.max(lc_main$pct_change)]
+pk_appx <- lc_appx$lag[which.max(lc_appx$pct_change)]
+
+cat(sprintf("TB          : cumulative %+.1f%% [%+.1f, %+.1f], peak lag %d\n",
+            cum_main$pct_change, cum_main$pct_change_lower, cum_main$pct_change_upper, pk_main))
+cat(sprintf("Appendicitis: cumulative %+.1f%% [%+.1f, %+.1f], peak lag %d\n",
+            cum_appx$pct_change, cum_appx$pct_change_lower, cum_appx$pct_change_upper, pk_appx))
+cat(sprintf("TB          : avg monthly %+.2f%% [%+.2f, %+.2f]\n",
+            avg_main$pct_change, avg_main$lo95, avg_main$hi95))
+cat(sprintf("Appendicitis: avg monthly %+.2f%% [%+.2f, %+.2f]\n",
+            avg_appx$pct_change, avg_appx$lo95, avg_appx$hi95))
+
+# ==============================================================================
+# SHARED THEME
+# ==============================================================================
+theme_fig <- theme_template() +
+  theme(
+    panel.background    = element_rect(fill = "white", color = NA),
+    plot.background     = element_rect(fill = "white", color = NA),
+    legend.background   = element_rect(fill = "white", color = NA),
+    # Remove the legend box line drawn by theme_template()
+    legend.box.background = element_blank(),
+    legend.key          = element_rect(fill = "white", color = NA),
+    panel.grid          = element_blank(),
+    panel.border      = element_rect(fill = NA, color = "black", linewidth = 0.5),
+    axis.line         = element_blank(),
+    axis.title        = element_text(size = 13, face = "plain"),
+    axis.title.y      = element_text(size = 15, face = "plain"),
+    axis.text         = element_text(size = 12, face = "plain"),
+    legend.title      = element_blank(),
+    legend.text       = element_text(size = 11)
+  )
+
+# ==============================================================================
+# PANEL A - lag-response curves, TB above and appendicitis below
+# Facets share the y-axis so the control can be read against TB. Each curve
+# is the % change in that outcome's own rate, so the y label is generic.
+# ==============================================================================
+curve_df <- rbind(
+  transform(lc_main[, c("lag", "pct_change", "pct_change_lower", "pct_change_upper")],
+            model = MAIN_LABEL),
+  transform(lc_appx[, c("lag", "pct_change", "pct_change_lower", "pct_change_upper")],
+            model = APPX_LABEL)
+)
+curve_df$model <- factor(curve_df$model, levels = MODEL_LEVELS)
+
+p_curve <- ggplot(curve_df, aes(x = lag, y = pct_change,
+                                color = model, fill = model)) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "gray50") +
+  geom_ribbon(aes(ymin = pct_change_lower, ymax = pct_change_upper),
+              alpha = 0.18, color = NA) +
+  geom_line(linewidth = 1.1) +
+  geom_point(size = 1.6) +
+  facet_wrap(~ model, ncol = 1) +   # stacked, shared y-axis (TB above control)
+  scale_color_manual(values = MODEL_COLORS, drop = FALSE, guide = "none") +
+  scale_fill_manual(values = MODEL_COLORS, drop = FALSE, guide = "none") +
+  scale_x_continuous(breaks = seq(min(curve_df$lag), max(curve_df$lag), by = 3)) +
+  labs(
+    x = "Lag (months)",
+    y = sprintf("%% change in outcome rate\nper +%d high-exposure days", SCALE_PER)
+  ) +
+  theme_fig +
+  theme(
+    legend.position  = "none",
+    strip.background = element_rect(fill = "grey95", color = NA),
+    strip.text       = element_text(size = 12, face = "plain"),
+    plot.margin      = margin(t = 6, r = 10, b = 6, l = 8)
+  )
+
+# short x labels for the narrow panels
+short_lab <- setNames(c("TB\n(primary)", "Appendicitis\n(control)"), MODEL_LEVELS)
+
+# ==============================================================================
+# PANEL B - average monthly effect (80%/95% CI), both outcomes
+# ==============================================================================
+# Geometric-mean monthly rate ratio over the 24-month lag window
+# (compute_avg), as percent change. Same quantity as Fig 3A.
+avg_df <- rbind(
+  data.frame(model = MAIN_LABEL, est = avg_main$pct_change,
+             lo80 = avg_main$lo80, hi80 = avg_main$hi80,
+             lo95 = avg_main$lo95, hi95 = avg_main$hi95),
+  data.frame(model = APPX_LABEL, est = avg_appx$pct_change,
+             lo80 = avg_appx$lo80, hi80 = avg_appx$hi80,
+             lo95 = avg_appx$lo95, hi95 = avg_appx$hi95)
+)
+avg_df$model <- factor(avg_df$model, levels = MODEL_LEVELS)
+
+p_avg <- ggplot(avg_df, aes(x = model, y = est, color = model)) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "gray50") +
+  geom_errorbar(aes(ymin = lo95, ymax = hi95), width = 0.12, linewidth = 0.5) +  # 95% thin outer
+  geom_linerange(aes(ymin = lo80, ymax = hi80), linewidth = 1.8) +               # 80% thick inner
+  geom_point(shape = 21, size = 3.4, fill = "white", stroke = 1.0) +             # white-filled point
+  scale_color_manual(values = MODEL_COLORS, guide = "none") +
+  scale_x_discrete(labels = short_lab) +
+  labs(x = NULL, y = "Avg monthly change (%)") +
+  theme_fig +
+  theme(plot.margin = margin(t = 6, r = 8, b = 4, l = 6))
+
+# ==============================================================================
+# PANEL C - peak-lag posterior, both outcomes
+# Half-boxplot with the jitter beside the box, as in Fig 3B. For a near-null
+# outcome most draws have no interior peak and are dropped (low_prominence),
+# so the cloud is thin.
+# ==============================================================================
+peak_main <- simulate_peaks(lc_main, N_SIM, SEED, PEAK_SEARCH_LAGS, PEAK_PROMINENCE_RATIO)
+peak_appx <- simulate_peaks(lc_appx, N_SIM, SEED, PEAK_SEARCH_LAGS, PEAK_PROMINENCE_RATIO)
+peak_main$model <- MAIN_LABEL
+peak_appx$model <- APPX_LABEL
+
+for (nm in c(MAIN_LABEL, APPX_LABEL)) {
+  pd <- if (nm == MAIN_LABEL) peak_main else peak_appx
+  cat(sprintf("%-28s peak-lag draws dropped (low prominence): %d / %d (%.1f%%)\n",
+              nm, sum(pd$low_prominence), nrow(pd),
+              100 * mean(pd$low_prominence)))
+}
+peak_df <- rbind(peak_main, peak_appx)
+peak_df <- peak_df[!peak_df$low_prominence, , drop = FALSE]
+peak_df$model <- factor(peak_df$model, levels = MODEL_LEVELS)
+peak_df$x_num <- as.numeric(peak_df$model)
+
+# Box: median and IQR. Whiskers at the 2.5/97.5 percentiles, as in Fig 3.
+BOX_MIN_HEIGHT <- 0.4
+box_stats <- do.call(rbind, lapply(split(peak_df, peak_df$model), function(d) {
+  qs   <- quantile(d$peak_lag, c(0.025, 0.25, 0.5, 0.75, 0.975), names = FALSE)
+  ylo  <- qs[2]; ymid <- qs[3]; yhi <- qs[4]
+  if (yhi - ylo < BOX_MIN_HEIGHT) {
+    ylo <- ymid - BOX_MIN_HEIGHT / 2; yhi <- ymid + BOX_MIN_HEIGHT / 2
+  }
+  data.frame(model = d$model[1], x_num = d$x_num[1],
+             ymin = qs[1], ylo = ylo, ymid = ymid, yhi = yhi, ymax = qs[5])
+}))
+box_stats$model <- factor(box_stats$model, levels = MODEL_LEVELS)
+
+JIT_N <- 800
+set.seed(SEED + 1L)
+jit_df <- do.call(rbind, lapply(split(peak_df, peak_df$model), function(d) {
+  if (nrow(d) > JIT_N) d[sample.int(nrow(d), JIT_N), ] else d
+}))
+
+# Box left of each category centre, jitter to its right
+BOX_HALF_WIDTH <- 0.10
+BOX_GAP        <- 0.03
+BOX_CENTER     <- -(BOX_HALF_WIDTH + BOX_GAP)
+JIT_CENTER     <-  (BOX_HALF_WIDTH + BOX_GAP)
+JIT_HALF_WIDTH <- 0.05
+CAP_HALF       <- BOX_HALF_WIDTH * 0.45
+y_lo <- 1                              # y-axis starts at lag 1
+y_hi <- PEAK_SEARCH_LAGS[2] + 0.5
+
+p_peak <- ggplot() +
+  # whiskers and caps
+  geom_segment(data = box_stats,
+    aes(x = x_num + BOX_CENTER, xend = x_num + BOX_CENTER,
+        y = ymin, yend = ymax, color = model), linewidth = 0.5) +
+  geom_segment(data = box_stats,
+    aes(x = x_num + BOX_CENTER - CAP_HALF, xend = x_num + BOX_CENTER + CAP_HALF,
+        y = ymin, yend = ymin, color = model), linewidth = 0.5) +
+  geom_segment(data = box_stats,
+    aes(x = x_num + BOX_CENTER - CAP_HALF, xend = x_num + BOX_CENTER + CAP_HALF,
+        y = ymax, yend = ymax, color = model), linewidth = 0.5) +
+  # IQR box and median
+  geom_rect(data = box_stats,
+    aes(xmin = x_num + BOX_CENTER - BOX_HALF_WIDTH,
+        xmax = x_num + BOX_CENTER + BOX_HALF_WIDTH,
+        ymin = ylo, ymax = yhi, fill = model),
+    color = "gray25", linewidth = 0.4, alpha = 0.9) +
+  geom_segment(data = box_stats,
+    aes(x = x_num + BOX_CENTER - BOX_HALF_WIDTH,
+        xend = x_num + BOX_CENTER + BOX_HALF_WIDTH,
+        y = ymid, yend = ymid), color = "gray15", linewidth = 0.7) +
+  # jitter cloud beside the box
+  geom_jitter(data = jit_df,
+    aes(x = x_num + JIT_CENTER, y = peak_lag, color = model),
+    width = JIT_HALF_WIDTH, height = 0.25, alpha = 0.30, size = 0.55) +
+  scale_color_manual(values = MODEL_COLORS, guide = "none") +
+  scale_fill_manual(values = MODEL_COLORS, guide = "none") +
+  scale_x_continuous(
+    breaks = seq_along(MODEL_LEVELS), labels = short_lab[MODEL_LEVELS],
+    limits = c(0.5, length(MODEL_LEVELS) + 0.5), expand = expansion(mult = 0)) +
+  scale_y_continuous(breaks = sort(unique(c(1, seq(3, max(lc_main$lag), by = 3))))) +
+  coord_cartesian(ylim = c(y_lo, y_hi)) +
+  labs(x = NULL, y = "Peak lag (months)") +
+  theme_fig +
+  theme(plot.margin = margin(t = 4, r = 8, b = 6, l = 6))
+
+# Peak-lag summary (median, 95% interval) for the CSV
+peak_summary <- do.call(rbind, lapply(split(peak_df, peak_df$model), function(d) {
+  qs <- quantile(d$peak_lag, c(0.025, 0.5, 0.975), names = FALSE)
+  data.frame(model = as.character(d$model[1]), n_draws = nrow(d),
+             median_peak_lag = qs[2], peak_lag_lo95 = qs[1], peak_lag_hi95 = qs[3])
+}))
+cat("\nPeak-lag summary (median [95% interval], months):\n")
+for (i in seq_len(nrow(peak_summary))) {
+  cat(sprintf("  %-28s %.0f [%.0f, %.0f]\n", peak_summary$model[i],
+              peak_summary$median_peak_lag[i], peak_summary$peak_lag_lo95[i],
+              peak_summary$peak_lag_hi95[i]))
+}
+
+# ==============================================================================
+# COMPOSE + SAVE
+# ==============================================================================
+right_col <- (p_avg / p_peak) + plot_layout(heights = c(1, 1.15))
+composite <- (p_curve | right_col) +
+  plot_layout(widths = c(2.1, 1)) +
+  plot_annotation(
+    tag_levels = "A",
+    theme = theme(
+      plot.tag        = element_text(face = "plain", size = 14),
+      plot.background = element_rect(fill = "white", color = NA)
+    )
+  )
+
+pdf_path <- file.path(OUTPUT_DIR, "FigS_appendicitis_negative_control.pdf")
+png_path <- file.path(OUTPUT_DIR, "FigS_appendicitis_negative_control.png")
+ggsave(pdf_path, composite, width = 13, height = 6.2, device = cairo_pdf, bg = "white")
+ggsave(png_path, composite, width = 13, height = 6.2, dpi = 300, bg = "white")
+
+# ==============================================================================
+# CSV OUTPUTS
+# ==============================================================================
+# (i) Peak-lag distribution summary (panel C).
+peak_csv <- transform(peak_summary,
+  median_peak_lag = round(median_peak_lag, 1),
+  peak_lag_lo95 = round(peak_lag_lo95, 1), peak_lag_hi95 = round(peak_lag_hi95, 1))
+peak_csv_path <- file.path(OUTPUT_DIR, "FigS_appendicitis_negative_control_peak_lag.csv")
+write.csv(peak_csv, peak_csv_path, row.names = FALSE)
+
+# (ii) Effect summary (cumulative and average monthly).
+effect_csv <- rbind(
+  data.frame(model = MAIN_LABEL, metric = "Cumulative",
+             pct_change = cum_main$pct_change, ci95_lo = cum_main$pct_change_lower, ci95_hi = cum_main$pct_change_upper),
+  data.frame(model = APPX_LABEL, metric = "Cumulative",
+             pct_change = cum_appx$pct_change, ci95_lo = cum_appx$pct_change_lower, ci95_hi = cum_appx$pct_change_upper),
+  data.frame(model = MAIN_LABEL, metric = "Average monthly",
+             pct_change = avg_main$pct_change, ci95_lo = avg_main$lo95, ci95_hi = avg_main$hi95),
+  data.frame(model = APPX_LABEL, metric = "Average monthly",
+             pct_change = avg_appx$pct_change, ci95_lo = avg_appx$lo95, ci95_hi = avg_appx$hi95)
+)
+effect_csv[, 3:5] <- round(effect_csv[, 3:5], 3)
+csv_path <- file.path(OUTPUT_DIR, "FigS_appendicitis_negative_control_effects.csv")
+write.csv(effect_csv, csv_path, row.names = FALSE)
+
+# ==============================================================================
+# CAPTION (describes the figure, no estimates)
+# ==============================================================================
+caption <- c(
+  paste0(
+    "Figure S. Appendicitis as a negative-control outcome for the ",
+    "wildfire-related PM2.5 to tuberculosis lag-response. Penalized-spline ",
+    "distributed-lag model (PM2.5 > 25 ug/m3 exceedance days, GFED4.1s ",
+    "wildfire-related PM2.5), Brazil, with municipality, state x year, and ",
+    "state x month fixed effects, a log-population offset, and Conley spatial ",
+    "HAC standard errors (cutoff 300 km). The primary analysis uses all ",
+    "notified TB cases; the negative-control analysis re-fits the identical ",
+    "model on municipality-monthly counts of acute appendicitis hospital ",
+    "admissions (SIH-RD, ICD-10 K35). The two analyses share the same fixed ",
+    "effects, offset, lag basis, exposure definition, and Conley standard ",
+    "errors; only the outcome count differs (the TB-specific diagnostic-",
+    "coverage covariate is dropped for appendicitis)."
+  ),
+  "",
+  sprintf(paste0(
+    "(A) Lag-response curves for tuberculosis (primary outcome, upper panel) ",
+    "and appendicitis (negative control, lower panel), shown as stacked facets ",
+    "on a shared y-axis so their magnitudes are directly comparable. Each line ",
+    "is the mean percent change in that outcome's own rate per +%d additional ",
+    "high-exposure days (days above 25 ug/m3) at each lag from 1 to 24 months; ",
+    "shaded bands are 95%% Conley confidence intervals. The dashed line ",
+    "indicates no effect."),
+    SCALE_PER),
+  "",
+  sprintf(paste0(
+    "(B) Average monthly effect for each outcome: the geometric mean of the ",
+    "per-month rate ratios across the 1-24 month lag window, expressed as ",
+    "percent change in the outcome's rate per +%d high-exposure days. The ",
+    "white point is the central estimate; thick bars show the 80%% interval ",
+    "and thin bars the 95%% interval, both from Conley spatial HAC standard ",
+    "errors. The dashed line indicates no effect."),
+    SCALE_PER),
+  "",
+  sprintf(paste0(
+    "(C) Posterior distribution of the lag at which the effect peaks, for each ",
+    "outcome. Peak lags are obtained by Monte Carlo sampling (N=%d) of the ",
+    "model coefficients, reconstructing the lag-response curve for each draw, ",
+    "and taking the argmax over lags %d-%d months; draws whose within-window ",
+    "mean of the lag-response was non-positive (no interior peak to locate) ",
+    "were dropped, so a near-null outcome contributes few retained draws by ",
+    "construction. Boxplots show the median and interquartile range with ",
+    "whiskers at the 2.5th and 97.5th percentiles; points are a subsample of ",
+    "retained draws."),
+    N_SIM, PEAK_SEARCH_LAGS[1], PEAK_SEARCH_LAGS[2]),
+  "",
+  paste0(
+    "Appendicitis is a pure negative-control outcome. Acute appendicitis is an ",
+    "acute surgical condition with no plausible link to chronic PM2.5 exposure ",
+    "or to the cell-mediated immunity that contains mycobacteria, yet it shares ",
+    "the same source population, the same calendar-time confounders, and a ",
+    "similar hospital-ascertainment pathway as the TB outcome. A null at the TB ",
+    "peak lag therefore argues against shared time-varying confounding and ",
+    "against generic health-system or ascertainment artifacts as drivers of the ",
+    "TB signal. Effect estimates for both outcomes (cumulative effect over the ",
+    "lag window, average monthly effect, and median peak lag with intervals) ",
+    "are reported in the accompanying CSV files and in the Supplementary text."
+  )
+)
+caption_path <- file.path(OUTPUT_DIR, "FigS_appendicitis_negative_control_caption.txt")
+writeLines(caption, caption_path)
+
+cat("\n==============================================================\n")
+cat("Saved:\n  ", paste(c(pdf_path, png_path, peak_csv_path, csv_path, caption_path), collapse = "\n  "), "\n")
+cat("==============================================================\n")

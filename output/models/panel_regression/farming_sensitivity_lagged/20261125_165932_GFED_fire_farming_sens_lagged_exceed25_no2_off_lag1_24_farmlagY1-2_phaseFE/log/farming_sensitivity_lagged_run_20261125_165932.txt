@@ -1,0 +1,37 @@
+[16:59:32] Loading core analysis data...
+[16:59:53] Applying clean_panel_data() - full sample restrictions.
+[17:00:17] Loading MapBiomas land use data; pulling farming at year-lags {1-2} (and K+1 for delta)...
+[17:00:26] Dropped 252 rows missing farming covariates at requested lags (early years lack Farming_lag_{K+1}).
+[17:00:26] Final merged data: 1396836 rows x 1057 cols
+[17:00:26] Municipalities: 5543
+[17:00:26] Farming covariates added: farming_prop_lag1, farming_prop_lag2, delta_farming_lag1, delta_farming_lag2
+[17:00:27] 
+Basis correlation matrix — PM2.5 lag block (k = 8, n = 1,263,804):
+[17:00:27]       B1    B2    B3    B4    B5    B6    B7    B8
+B1 1.000 0.846 0.282 0.208 0.359 0.076 0.103 0.177
+B2 0.846 1.000 0.624 0.254 0.481 0.212 0.078 0.105
+B3 0.282 0.624 1.000 0.583 0.458 0.523 0.232 0.093
+B4 0.208 0.254 0.583 1.000 0.600 0.490 0.533 0.417
+B5 0.359 0.481 0.458 0.600 1.000 0.588 0.286 0.246
+B6 0.076 0.212 0.523 0.490 0.588 1.000 0.647 0.321
+B7 0.103 0.078 0.232 0.533 0.286 0.647 1.000 0.859
+B8 0.177 0.105 0.093 0.417 0.246 0.321 0.859 1.000
+[17:00:27]   max |off-diagonal r| = 0.859
+[17:00:27] 
+============================================================
+[17:00:27] BASELINE: PM2.5 > 25 + Climate (NO2 excluded)
+[17:00:27] ============================================================
+[17:00:27] Fitting Baseline model...
+[22:59:06] Baseline PM2.5 cumulative (per 14 days >25): 90.407% [39.573, 159.755]
+[22:59:14] 
+============================================================
+[22:59:14] SENSITIVITY: Baseline + farming covariates at year-lags {1-2}
+[22:59:14] ============================================================
+[22:59:14] Fitting Farming Sensitivity (lagged) model...
+[05:00:39] Farming-Lagged Sensitivity PM2.5 cumulative: 86.789% [37.755, 153.277]
+[05:00:39] Farming term estimates (log-scale; SE source: Conley if CONLEY_CUTOFF set, else Bayesian posterior):
+[05:00:39] NULL
+[05:00:46] 
+Generating comparison plots...
+[05:00:47] 
+Run completed: 2026-11-26 05:00:47

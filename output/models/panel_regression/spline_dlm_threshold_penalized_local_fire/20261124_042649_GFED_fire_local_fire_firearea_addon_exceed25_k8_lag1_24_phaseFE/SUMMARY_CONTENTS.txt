@@ -1,0 +1,22 @@
+Public summary of run folder: 20261124_042649_GFED_fire_local_fire_firearea_addon_exceed25_k8_lag1_24_phaseFE
+Fitted models (.rds, several GB) and large diagnostic objects are not included.
+Small .rds result objects were converted to CSV (see summarise_run.R in code/00_release/).
+
+Files:
+  log/local_fire_sensitivity_run_20261124_042649.txt
+  README.txt
+  results/fire_collinearity.csv
+  results/lag_response_local_fire_attributes.csv
+  results/lag_response_local_fire_coef_vcov.csv
+  results/lag_response_local_fire_cumulative.csv
+  results/lag_response_local_fire_lag_basis.csv
+  results/lag_response_local_fire.csv
+  results/lag_response_pm25_fire_addon_attributes.csv
+  results/lag_response_pm25_fire_addon_coef_vcov.csv
+  results/lag_response_pm25_fire_addon_cumulative.csv
+  results/lag_response_pm25_fire_addon_lag_basis.csv
+  results/lag_response_pm25_fire_addon.csv
+  results/pm25_effect_fire_addon.csv
+
+Not exported:
+  (none)

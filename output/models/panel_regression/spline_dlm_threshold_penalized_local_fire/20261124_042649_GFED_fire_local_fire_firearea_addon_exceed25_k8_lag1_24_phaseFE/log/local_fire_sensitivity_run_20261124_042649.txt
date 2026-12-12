@@ -1,0 +1,24 @@
+[04:26:49] Loading analysis data...
+[04:28:21] Applying clean_panel_data() — full sample restrictions (headline settings).
+[04:29:24] Joined local fire lags: +24 columns, rows unchanged (1,397,088)
+[04:29:27] Collinearity of local fire with PM2.5 exposure and climate (Pearson r):
+[04:29:27]   lag 1          fire vs PM2.5 exceedance   r = +0.202
+[04:29:27]   1-24 mo mean   fire vs PM2.5 exceedance   r = +0.195
+[04:29:27]   lag 1          fire vs precipitation      r = -0.143
+[04:29:27]   1-24 mo mean   fire vs temperature        r = +0.234
+[04:29:27] 
+Building cross-basis blocks (PM2.5 penalized + temp/precip/fire ns)...
+[04:29:30] Analytic sample: 1,263,996 of 1,397,088 rows (dropped 133,092 / 9.53%, lag warm-up + NA population)
+[04:29:30] Municipalities: 5544 | TB cases covered: 1,504,346
+[04:29:30] 
+Fitting local fire add-on model...
+[10:16:27]   fit done in 3227.0 min
+[10:33:28] 
+============================================================
+[10:33:28] Local-fire-adjusted PM2.5 effect
+[10:33:28] ============================================================
+[10:33:28] PM2.5 cumulative (per 14 days >25): +96.269% [+44.350, +166.862]   (Conley 95% CI)
+[10:33:28] PM2.5 avg monthly (per 14 days >25): +2.849% [+1.541, +4.175]
+[10:33:28] Local fire cumulative (per +1 log(1 + % area burned)): -6.717% [-11.021, -2.204]
+[10:33:28] 
+Generating plots...

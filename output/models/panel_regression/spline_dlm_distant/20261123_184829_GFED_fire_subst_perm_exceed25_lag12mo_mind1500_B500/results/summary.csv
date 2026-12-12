@@ -1,0 +1,2 @@
+"n_converged","distant_beta_mean","distant_beta_median","distant_beta_sd","distant_beta_q025","distant_beta_q975","local_beta_mean","local_beta_sd","reference_local_beta","p_two_sided","p_one_sided","mean_pair_dist","min_pair_dist","mean_cor_local_distant"
+500,0.000151381720558164,0.000159696591276053,0.000388182326983962,-0.000581537864558606,0.000889757875178802,NA,NA,0.00152878424805425,0,0,2139.77954907213,1500.00084667828,-0.00527517432267076

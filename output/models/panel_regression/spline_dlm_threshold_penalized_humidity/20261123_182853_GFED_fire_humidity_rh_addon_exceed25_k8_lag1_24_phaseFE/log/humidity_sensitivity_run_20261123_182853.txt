@@ -1,0 +1,24 @@
+[18:28:53] Loading analysis data...
+[18:30:41] Applying clean_panel_data() — full sample restrictions (headline settings).
+[18:32:07] Joined humidity lags: +24 columns, rows unchanged (1,397,088)
+[18:32:10] Collinearity of RH with existing climate covariates (Pearson r):
+[18:32:10]   lag 1        RH vs temperature      r = -0.301
+[18:32:10]   lag 1        RH vs precipitation    r = +0.598
+[18:32:10]   1-24 mo mean RH vs temperature      r = -0.428
+[18:32:10]   1-24 mo mean RH vs precipitation    r = +0.466
+[18:32:10] 
+Building cross-basis blocks (PM2.5 penalized + temp/precip/RH ns)...
+[18:32:12] Analytic sample: 1,263,996 of 1,397,088 rows (dropped 133,092 / 9.53%, lag warm-up + NA population)
+[18:32:12] Municipalities: 5544 | TB cases covered: 1,504,346
+[18:32:12] 
+Fitting relative-humidity add-on model...
+[19:49:29]   fit done in 1517.3 min
+[20:02:31] 
+============================================================
+[20:02:31] Relative-humidity-adjusted PM2.5 effect
+[20:02:31] ============================================================
+[20:02:31] PM2.5 cumulative (per 14 days >25): +87.172% [+37.147, +155.443]   (Conley 95% CI)
+[20:02:31] PM2.5 avg monthly (per 14 days >25): +2.646% [+1.325, +3.985]
+[20:02:31] RH cumulative (per +10 pp): -7.982% [-10.375, -5.525]
+[20:02:31] 
+Generating plots...

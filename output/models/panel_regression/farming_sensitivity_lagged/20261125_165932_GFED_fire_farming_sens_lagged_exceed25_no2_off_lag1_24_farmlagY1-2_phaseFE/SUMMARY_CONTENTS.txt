@@ -1,0 +1,41 @@
+Public summary of run folder: 20261125_165932_GFED_fire_farming_sens_lagged_exceed25_no2_off_lag1_24_farmlagY1-2_phaseFE
+Fitted models (.rds, several GB) and large diagnostic objects are not included.
+Small .rds result objects were converted to CSV (see summarise_run.R in code/00_release/).
+
+Files:
+  log/farming_sensitivity_lagged_run_20261125_165932.txt
+  README.txt
+  results/cumulative_comparison.csv
+  results/lag_response_baseline_pm25_attributes.csv
+  results/lag_response_baseline_pm25_coef_vcov.csv
+  results/lag_response_baseline_pm25_cumulative.csv
+  results/lag_response_baseline_pm25_lag_basis.csv
+  results/lag_response_baseline_pm25.csv
+  results/lag_response_farming_lagged_pm25_attributes.csv
+  results/lag_response_farming_lagged_pm25_coef_vcov.csv
+  results/lag_response_farming_lagged_pm25_cumulative.csv
+  results/lag_response_farming_lagged_pm25_lag_basis.csv
+  results/lag_response_farming_lagged_pm25.csv
+  results/lag_response_precip_baseline_attributes.csv
+  results/lag_response_precip_baseline_coef_vcov.csv
+  results/lag_response_precip_baseline_cumulative.csv
+  results/lag_response_precip_baseline_lag_basis.csv
+  results/lag_response_precip_baseline.csv
+  results/lag_response_precip_farming_lagged_attributes.csv
+  results/lag_response_precip_farming_lagged_coef_vcov.csv
+  results/lag_response_precip_farming_lagged_cumulative.csv
+  results/lag_response_precip_farming_lagged_lag_basis.csv
+  results/lag_response_precip_farming_lagged.csv
+  results/lag_response_temp_baseline_attributes.csv
+  results/lag_response_temp_baseline_coef_vcov.csv
+  results/lag_response_temp_baseline_cumulative.csv
+  results/lag_response_temp_baseline_lag_basis.csv
+  results/lag_response_temp_baseline.csv
+  results/lag_response_temp_farming_lagged_attributes.csv
+  results/lag_response_temp_farming_lagged_coef_vcov.csv
+  results/lag_response_temp_farming_lagged_cumulative.csv
+  results/lag_response_temp_farming_lagged_lag_basis.csv
+  results/lag_response_temp_farming_lagged.csv
+
+Not exported:
+  results/farming_term_estimates.rds (could not be read or is empty)

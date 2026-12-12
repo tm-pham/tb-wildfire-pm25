@@ -1,0 +1,16 @@
+Public summary of run folder: 20261124_035606_GFED_fire_migration_no_roraima_exceed25_k8_lag1_24_phaseFE
+Fitted models (.rds, several GB) and large diagnostic objects are not included.
+Small .rds result objects were converted to CSV (see summarise_run.R in code/00_release/).
+
+Files:
+  log/migration_sensitivity_run_20261124_035606.txt
+  README.txt
+  results/lag_response_pm25_no_roraima_attributes.csv
+  results/lag_response_pm25_no_roraima_coef_vcov.csv
+  results/lag_response_pm25_no_roraima_cumulative.csv
+  results/lag_response_pm25_no_roraima_lag_basis.csv
+  results/lag_response_pm25_no_roraima.csv
+  results/pm25_effect_no_roraima.csv
+
+Not exported:
+  (none)

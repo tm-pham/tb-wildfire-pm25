@@ -1,0 +1,80 @@
+[07:51:00] Loading panel: brazil_tb_pm25_GFED_fire_lag36_minimal_analysis_data.rds
+[07:51:03] Joining sex case counts: brazil_tb_sex_case_counts.rds
+[07:51:03] Attaching sex-specific population: sex_populations_census2010_2022.rds
+[07:51:06]   pop_male   : 0.00% NA
+[07:51:06]   pop_female : 0.00% NA
+[07:51:06] Study period: 2003-01-01 to 2023-12-31
+[07:51:06] Loaded: 1,397,844 rows x 126 cols
+[07:51:06] Applying clean_panel_data() - full sample restrictions.
+[07:51:12] After cleaning: 1397088 rows, 5544 municipalities
+[07:51:12] FE levels - municipality: 5544 | state-year: 567 | state-month: 324
+[07:51:12]   Male: 1,125,338 total cases, 79.2% zero-case months
+[07:51:12]   Female: 545,249 total cases, 87.1% zero-case months
+[07:51:12]   Sex-specific cases capture 99.99% of total_cases (remainder = CS_SEXO 'I' / NA)
+[07:51:12] Config: threshold=25, max_lag=36, min_lag=1, penalized_k8, scale_per=14
+[07:51:12] 
+Basis correlation matrix - PM2.5 lag block (k = 8, n = 1,197,504):
+[07:51:12]       B1    B2    B3    B4    B5    B6    B7    B8
+B1 1.000 0.829 0.383 0.316 0.316 0.329 0.117 0.137
+B2 0.829 1.000 0.707 0.484 0.442 0.518 0.248 0.125
+B3 0.383 0.707 1.000 0.763 0.595 0.621 0.543 0.370
+B4 0.316 0.484 0.763 1.000 0.779 0.613 0.480 0.359
+B5 0.316 0.442 0.595 0.779 1.000 0.785 0.550 0.398
+B6 0.329 0.518 0.621 0.613 0.785 1.000 0.734 0.437
+B7 0.117 0.248 0.543 0.480 0.550 0.734 1.000 0.847
+B8 0.137 0.125 0.370 0.359 0.398 0.437 0.847 1.000
+[07:51:12]   max |off-diagonal r| = 0.847
+[07:51:12] 
+============================================================
+Female: PM2.5 > 25 + Climate (penalized_k8)
+[07:51:13] Fitting model for Female (offset = pop_female)...
+[15:04:20] Female cumulative (per 14 days >25): 89.016% [13.885, 213.711]
+[15:07:11] Saved lag-response plot for Female
+[15:07:11] 
+============================================================
+[15:07:11] SEX GROUP COMPARISON
+[15:07:11] ============================================================
+[15:07:11] 
+Cumulative effects by sex:
+[15:07:11] Saved sex group comparison plot
+[15:07:11] Saved faceted sex group plot
+[15:07:11] Saved average effect forest plot
+[15:07:11] 
+Run completed: 2026-11-30 15:07:11
+
+============================================================
+SUMMARY
+============================================================
+
+--- USER CONFIGURATION ---
+  PM2.5 source:          GFED_fire
+  Pollutant:             PM2.5
+  PM2.5 threshold:       25
+  Lag range:             1-36 months
+  Basis:                 penalized_k8
+  Scale per:             14 high-exposure days
+  Threads:               1
+  Study period:          2003-01-01 to 2023-12-31
+  Conley cutoff:         300 km
+  Population weights:    NO
+  Sex-specific pop:      YES
+  Additional covariates: prop_geneXpert, state_pandemic_phase
+  Sex groups:            Male, Female
+
+Female - edf: 4.74
+  Cumulative (per 14 days >25): 89.016% [13.885, 213.711]
+
+Files saved:
+  models/model_female.rds
+  plots/avg_effect_forest.pdf
+  plots/basis_correlation_matrix.pdf
+  plots/lag_response_climate_female.pdf
+  plots/lag_response_female.pdf
+  plots/lag_response_sex_comparison.pdf
+  plots/lag_response_sex_faceted.pdf
+  README.txt
+  results/cumulative_effects_by_sex.rds
+  results/lag_response_all_sex.rds
+  results/lag_response_female.rds
+  results/lag_response_precip_female.rds
+  results/lag_response_temp_female.rds

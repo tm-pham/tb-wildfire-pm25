@@ -1,0 +1,65 @@
+[18:48:29] Loading bac-confirmed panel data...
+[18:49:50] Bac-confirmation rule (from panel attr): BACILOSC_E, BACILOSC_O, CULTURA_ES, CULTURA_OU, TEST_MOLEC
+[18:49:58] Study period: 2003-01-01 to 2023-12-31
+[18:49:58] Loaded: 1,397,844 rows x 1052 cols
+[18:49:58] Applying clean_panel_data() — full sample restrictions.
+[18:50:55] After cleaning: 1397088 rows, 5544 municipalities
+[18:50:58] FE levels — municipality: 5544 | state-year: 567 | state-month: 324
+[18:50:58]   bacteriologically confirmed TB: 1,067,216 total cases, 80.4% zero-case months
+[18:50:58]   Confirmed share of notified cases (analysis sample): 63.9%
+[18:50:58] Config: threshold=25, max_lag=24, min_lag=1, penalized_k8, scale_per=14
+[18:50:59] 
+Basis correlation matrix — PM2.5 lag block (k = 8, n = 1,264,032):
+[18:50:59]       B1    B2    B3    B4    B5    B6    B7    B8
+B1 1.000 0.846 0.282 0.208 0.359 0.076 0.103 0.177
+B2 0.846 1.000 0.624 0.254 0.481 0.212 0.078 0.105
+B3 0.282 0.624 1.000 0.583 0.458 0.523 0.232 0.093
+B4 0.208 0.254 0.583 1.000 0.600 0.490 0.533 0.417
+B5 0.359 0.481 0.458 0.600 1.000 0.588 0.286 0.246
+B6 0.076 0.212 0.523 0.490 0.588 1.000 0.647 0.321
+B7 0.103 0.078 0.232 0.533 0.286 0.647 1.000 0.859
+B8 0.177 0.105 0.093 0.417 0.246 0.321 0.859 1.000
+[18:50:59]   max |off-diagonal r| = 0.859
+[18:50:59] 
+============================================================
+bacteriologically confirmed TB: PM2.5 > 25 + Climate (penalized_k8)
+[18:51:00] Fitting model (outcome = cases_bac_confirmed)...
+[02:18:42] bacteriologically confirmed TB cumulative (per 14 days >25): 84.579% [28.106, 165.947]
+[02:18:42] bacteriologically confirmed TB avg monthly effect (per 14 days >25): 2.587% [1.037, 4.160]
+[02:49:10] Saved lag-response plot for bacteriologically confirmed cases
+[02:49:10] 
+Run completed: 2026-11-26 02:49:10
+
+============================================================
+SUMMARY
+============================================================
+
+--- USER CONFIGURATION ---
+  PM2.5 source:          GFED_fire
+  Pollutant:             PM2.5
+  PM2.5 threshold:       25
+  Lag range:             1-24 months
+  Basis:                 penalized_k8
+  Scale per:             14 high-exposure days
+  Threads:               1
+  Study period:          2003-01-01 to 2023-12-01
+  Conley cutoff:         300 km
+  Population weights:    NO
+  Additional covariates: prop_geneXpert, state_pandemic_phase
+  Outcome:               cases_bac_confirmed (bacteriologically confirmed TB)
+
+Bac-confirmed - edf: 3.61
+  Cumulative (per 14 days >25): 84.579% [28.106, 165.947]
+  Avg monthly effect (per 14 days >25): 2.587% [1.037, 4.160]
+
+Files saved:
+  models/stageB_bac_confirmed.rds
+  plots/basis_correlation_matrix.pdf
+  plots/lag_response_bac_confirmed.pdf
+  plots/lag_response_climate_bac_confirmed.pdf
+  README.txt
+  results/cumulative_effects_bac_confirmed.rds
+  results/diagnostics_stageB.rds
+  results/lag_response_bac_confirmed.rds
+  results/lag_response_precip_bac_confirmed.rds
+  results/lag_response_temp_bac_confirmed.rds

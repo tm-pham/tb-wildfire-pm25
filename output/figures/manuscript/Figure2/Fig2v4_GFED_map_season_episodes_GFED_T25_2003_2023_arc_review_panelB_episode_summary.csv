@@ -1,0 +1,7 @@
+biome,n_episodes,n_days,median_episode,dayweighted_median,pct_days_ge_contrast
+Amazônia,14611,121724,3,24,64.0596759883014
+Pantanal,496,2899,2,15,53.1562607795792
+Cerrado,13175,57677,2,10,43.2702810479047
+Caatinga,195,564,1,8,35.6382978723404
+Mata Atlântica,24585,48235,1,2,2.47330776407173
+Pampa,1880,2955,1,2,0

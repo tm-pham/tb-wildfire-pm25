@@ -1,0 +1,37 @@
+Public summary of run folder: 20261123_210339_GFED_fire_penalized_go3_poisson_exceed25_k8_lag1_24_go3adj60_feSY_SM_phaseFE
+Fitted models (.rds, several GB) and large diagnostic objects are not included.
+Small .rds result objects were converted to CSV (see summarise_run.R in code/00_release/).
+
+Files:
+  log/spline_dlm_threshold_penalized_run_20261123_210339.txt
+  README.txt
+  results/cumulative_effects.csv
+  results/lag_response_precip_stageC_attributes.csv
+  results/lag_response_precip_stageC_coef_vcov.csv
+  results/lag_response_precip_stageC_cumulative.csv
+  results/lag_response_precip_stageC_lag_basis.csv
+  results/lag_response_precip_stageC.csv
+  results/lag_response_stageB_attributes.csv
+  results/lag_response_stageB_coef_vcov.csv
+  results/lag_response_stageB_cumulative.csv
+  results/lag_response_stageB_lag_basis.csv
+  results/lag_response_stageB.csv
+  results/lag_response_stageC_go3_attributes.csv
+  results/lag_response_stageC_go3_coef_vcov.csv
+  results/lag_response_stageC_go3_cumulative.csv
+  results/lag_response_stageC_go3_lag_basis.csv
+  results/lag_response_stageC_go3.csv
+  results/lag_response_stageC_pm25_attributes.csv
+  results/lag_response_stageC_pm25_coef_vcov.csv
+  results/lag_response_stageC_pm25_cumulative.csv
+  results/lag_response_stageC_pm25_lag_basis.csv
+  results/lag_response_stageC_pm25.csv
+  results/lag_response_temp_stageC_attributes.csv
+  results/lag_response_temp_stageC_coef_vcov.csv
+  results/lag_response_temp_stageC_cumulative.csv
+  results/lag_response_temp_stageC_lag_basis.csv
+  results/lag_response_temp_stageC.csv
+
+Not exported:
+  results/diagnostics_stageC_envelope.rds (large .rds (diagnostics or model frame))
+  results/diagnostics_stageC.rds (large .rds (diagnostics or model frame))

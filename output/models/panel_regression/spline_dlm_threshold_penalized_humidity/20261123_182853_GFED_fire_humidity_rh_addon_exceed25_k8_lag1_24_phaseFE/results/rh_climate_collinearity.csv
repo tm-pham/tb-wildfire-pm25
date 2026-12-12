@@ -1,0 +1,5 @@
+"window","pair","pearson_r"
+"lag 1","RH vs temperature",-0.301231256888198
+"lag 1","RH vs precipitation",0.598221682103236
+"1-24 mo mean","RH vs temperature",-0.427639030044068
+"1-24 mo mean","RH vs precipitation",0.466462685262762

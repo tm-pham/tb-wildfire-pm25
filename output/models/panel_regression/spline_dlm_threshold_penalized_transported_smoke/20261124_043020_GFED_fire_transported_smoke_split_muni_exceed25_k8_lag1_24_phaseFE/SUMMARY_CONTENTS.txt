@@ -1,0 +1,23 @@
+Public summary of run folder: 20261124_043020_GFED_fire_transported_smoke_split_muni_exceed25_k8_lag1_24_phaseFE
+Fitted models (.rds, several GB) and large diagnostic objects are not included.
+Small .rds result objects were converted to CSV (see summarise_run.R in code/00_release/).
+
+Files:
+  log/transported_smoke_run_20261124_043020.txt
+  README.txt
+  results/conley_vcov_joint.csv
+  results/contrast_nofire_vs_withfire.csv
+  results/lag_response_pm25_nofire_attributes.csv
+  results/lag_response_pm25_nofire_coef_vcov.csv
+  results/lag_response_pm25_nofire_cumulative.csv
+  results/lag_response_pm25_nofire_lag_basis.csv
+  results/lag_response_pm25_nofire.csv
+  results/lag_response_pm25_withfire_attributes.csv
+  results/lag_response_pm25_withfire_coef_vcov.csv
+  results/lag_response_pm25_withfire_cumulative.csv
+  results/lag_response_pm25_withfire_lag_basis.csv
+  results/lag_response_pm25_withfire.csv
+  results/pm25_effect_transported_smoke.csv
+
+Not exported:
+  (none)

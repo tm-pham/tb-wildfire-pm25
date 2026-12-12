@@ -1,0 +1,18 @@
+[23:33:10] Loading analysis data...
+[23:34:31] Applying clean_panel_data() — full sample restrictions (headline settings).
+[23:35:36] Joined malnutrition counts: 939,044 malnutrition_cases admissions on 1,397,088 rows (24.9% of muni-months non-zero)
+[23:35:39] 
+Building cross-basis blocks (PM2.5 penalized + temp/precip ns)...
+[23:35:41] Analytic sample: 1,263,996 of 1,397,088 rows (dropped 133,092 / 9.53%, lag warm-up + NA population)
+[23:35:41] Municipalities: 5544 | malnutrition admissions covered: 801,541
+[23:35:41] 
+Fitting malnutrition-outcome model...
+[20:17:27]   fit done in 2681.8 min
+[20:34:05] 
+============================================================
+[20:34:05] PM2.5 effect on malnutrition admissions
+[20:34:05] ============================================================
+[20:34:05] PM2.5 cumulative (per 14 days >25): -20.800% [-59.833, +56.165]   (Conley 95% CI)
+[20:34:05] PM2.5 avg monthly (per 14 days >25): -0.967% [-3.729, +1.875]
+[20:34:05] 
+Generating plots...

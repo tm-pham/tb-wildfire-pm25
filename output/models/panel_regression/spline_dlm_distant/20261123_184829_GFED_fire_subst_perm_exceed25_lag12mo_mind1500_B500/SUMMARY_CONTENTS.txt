@@ -1,0 +1,12 @@
+Public summary of run folder: 20261123_184829_GFED_fire_subst_perm_exceed25_lag12mo_mind1500_B500
+Fitted models (.rds, several GB) and large diagnostic objects are not included.
+Small .rds result objects were converted to CSV (see summarise_run.R in code/00_release/).
+
+Files:
+  log/subst_perm_run_20261123_184829.txt
+  README.txt
+  results/reference_real_fit.csv
+  results/summary.csv
+
+Not exported:
+  (none)

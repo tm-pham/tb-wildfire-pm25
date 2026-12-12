@@ -1,0 +1,8 @@
+"name","value"
+"SCALE_PER","14"
+"THRESHOLD","25"
+"USE_PENALIZED","TRUE"
+"LAG_DF","4"
+"LAG_K","8"
+"MIN_LAG","1"
+"MAX_LAG","24"

@@ -1,0 +1,106 @@
+[18:15:24] Loading age-stratified MUNI panel: brazil_tb_pm25_GFED_fire_collapsed_age_stratified_analysis_data.rds
+[18:16:30]   1,464,408 rows x 1057 cols (5547 municipalities)
+[18:16:30] Attaching IBGE microregion codes (cached geobr::lookup_muni())...
+[18:16:38]   558 distinct microregions in panel
+[18:16:38] Dropping 997 existing lag columns (rebuilt below).
+[18:16:38] Population-weighted aggregation for 23 variables.
+[18:16:38] Aggregating to (code_micro, date_month)...
+[18:23:47]   Aggregation: 7.2 minutes
+[18:23:47]   Microregion-month panel: 147,312 rows, 558 microregions, 264 months
+[18:23:47]   Total-case check: muni=1,762,293 vs micro=1,762,293
+[18:23:47]     cases_pediatric_0_14     muni=53,104 vs micro=53,104
+[18:23:47]     cases_working_age_15_59  muni=1,427,416 vs micro=1,427,416
+[18:23:47]     cases_elderly_60_plus    muni=261,653 vs micro=261,653
+[18:23:49] Rebuilding lag variables on microregion panel...
+[18:25:39]   Lag rebuild: 1.8 minutes
+[18:25:40] Study period: 2003-01-01 to 2023-12-31
+[18:25:40] CLEAN_MODE = 'none': dropping first MAX_LAG months per microregion + NA lat/lon only.
+[18:25:41]   140616 -> 127224 rows (dropped 13392)
+[18:25:41] Stacking panel into long format (3 rows per microregion-month)...
+[18:25:43] Stacked panel: 381,672 rows (558 microregions x 228 months x 3 groups)
+[18:25:43]   Pediatric (0-14): 44,179 cases, 84.7% zero-months
+[18:25:43]   Working-age (15-59): 1,220,650 cases, 19.0% zero-months
+[18:25:43]   Elderly (60+): 223,629 cases, 49.8% zero-months
+[18:25:44] Pandemic phase levels: pre_pandemic, wave1_ancestral, wave2_gamma, wave3_omicron, post_acute (n per level: 304668, 13392, 20088, 10044, 33480)
+[18:25:44] FE levels - microregion: 558 | state-year: 513 | state-month: 324
+[18:25:44] 
+--- Building interaction lag blocks ---
+[18:25:44]   Basis mode: PENALIZED P-spline (k=8)
+[18:25:44]   PM2.5 basis: 24 lags x 8 basis functions
+[18:25:44]   Created dl_pm_pediatric_0_14 (n_nonzero = 127,224)
+[18:25:44]   Created dl_pm_working_age_15_59 (n_nonzero = 127,224)
+[18:25:44]   Created dl_pm_elderly_60_plus (n_nonzero = 127,224)
+[18:25:44]   Total penalized blocks: 3
+[18:25:44] 
+--- Building climate cross-bases ---
+[18:25:44] 
+============================================================
+[18:25:44] [MICROREGION] FITTING INTERACTION MODEL: PM2.5 x AGE (penalized)
+[18:25:44] ============================================================
+[18:25:44] 
+Fitting bam() model (fREML, no discrete)...
+[18:41:02] Model fitted in 15.3 minutes
+[18:41:02]   AIC: 952330.3 | Deviance explained: 94.1%
+[18:41:02] 
+--- Computing JOINT Conley vcov (PM2.5 across age groups, cutoff 300 km, bread = Vp) ---
+[18:50:59] 
+--- Extracting lag-response curves per age group ---
+[18:51:00]   Pediatric (0-14) -- PM2.5 cumulative (per 14 days >25): 273.850% [41.830, 885.437]
+[18:51:00]   Pediatric (0-14) -- edf: PM2.5=3.7/8
+[18:51:00]   Working-age (15-59) -- PM2.5 cumulative (per 14 days >25): 37.651% [-12.882, 117.495]
+[18:51:00]   Working-age (15-59) -- edf: PM2.5=4.4/8
+[18:51:00]   Elderly (60+) -- PM2.5 cumulative (per 14 days >25): 2509.767% [839.534, 7149.214]
+[18:51:00]   Elderly (60+) -- edf: PM2.5=2.8/8
+[18:51:02] 
+--- Cumulative effects summary ---
+[18:51:02] 
+--- Omnibus interaction test: PM2.5 heterogeneity across age groups ---
+[18:51:02]   Inference: V_full[cb_block] replaced with JOINT Conley HAC (24 x 24)
+[18:51:02]   Reference group: Working-age (15-59)
+[18:51:02]   Omnibus Wald chi2(2) = 19.042 | p = < 0.0001
+[18:51:02]   Cochran Q(2) = 27.430 | p = < 0.0001
+[18:51:02]   tau^2 (DL) = 0.01075 | tau (per 14 days) = 1.451 | I^2 = 92.7%
+[18:51:02]   => Significant heterogeneity in PM2.5 effect across age groups
+[18:51:02] 
+Generating comparison plots...
+[18:51:03] All comparison plots saved
+[18:51:03] 
+Run completed: 2026-11-23 18:51:03
+
+============================================================
+SUMMARY (MICROREGION FE - AGE INTERACTION)
+============================================================
+
+  PM2.5 source:       GFED_fire
+  Spatial unit:       IBGE microregion (~558 units)
+  PM2.5 threshold:    25
+  Lag range:          1-24 months
+  Basis:              Penalized P-spline, k=8
+  Offset:             age-specific population
+  Conley cutoff:      300 km
+
+--- MODEL RESULTS ---
+  AIC: 952330.3 | Deviance explained: 94.1%
+  Reference group: Working-age (15-59)
+  Omnibus interaction test: chi2(2)=19.042, p=< 0.0001
+  Cochran Q(2)=27.430, p=< 0.0001 | I^2=92.7%
+
+  Pediatric (0-14) / PM2.5: 273.850% [41.830, 885.437] | n=127,224 | microregions=558
+  Working-age (15-59) / PM2.5: 37.651% [-12.882, 117.495] | n=127,224 | microregions=558
+  Elderly (60+) / PM2.5: 2509.767% [839.534, 7149.214] | n=127,224 | microregions=558
+
+Files saved:
+  models/interaction_model.rds
+  plots/avg_effect_forest.pdf
+  plots/comparison_faceted_pm25.pdf
+  plots/comparison_overlay_pm25.pdf
+  plots/lag_response_climate_interaction.pdf
+  README.txt
+  results/cumulative_effects.rds
+  results/fit_metadata.rds
+  results/interaction_test_pm25.rds
+  results/lag_response_pm25_elderly_60_plus.rds
+  results/lag_response_pm25_pediatric_0_14.rds
+  results/lag_response_pm25_working_age_15_59.rds
+  results/lag_response_precip_interaction.rds
+  results/lag_response_temp_interaction.rds

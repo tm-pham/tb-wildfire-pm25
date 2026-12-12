@@ -1,0 +1,19 @@
+[03:12:18] Loading analysis data...
+[03:13:36] Applying clean_panel_data() — full sample restrictions (headline settings).
+[03:14:38] Immigrant cases removed from the outcome: 4,879 of 1,670,743 (0.29%)
+[03:14:41] 
+Building cross-basis blocks (PM2.5 penalized + temp/precip ns)...
+[03:14:43] Analytic sample: 1,263,996 of 1,397,088 rows (dropped 133,092 / 9.53%, lag warm-up + NA population)
+[03:14:43] Municipalities: 5544 | TB cases covered: 1,499,467
+[03:14:43] 
+Fitting migration sensitivity model (no_immigrant_cases)...
+[09:13:05]   fit done in 3238.4 min
+[09:26:20] 
+============================================================
+[09:26:20] Migration sensitivity PM2.5 effect (no_immigrant_cases)
+[09:26:20] ============================================================
+[09:26:20] PM2.5 avg monthly (per 14 days >25): +2.762% [+1.475, +4.065]   (Conley 95% CI)
+[09:26:20] Peak lag (point estimate): 11 months
+[09:26:20] PM2.5 cumulative (per 14 days >25): +92.292% [+42.096, +160.219]
+[09:26:20] 
+Generating plot...

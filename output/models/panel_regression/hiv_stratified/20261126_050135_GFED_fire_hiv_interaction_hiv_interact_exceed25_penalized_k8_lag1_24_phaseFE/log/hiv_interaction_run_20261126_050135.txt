@@ -1,0 +1,41 @@
+[05:01:35] Loading HIV-stratified panel data...
+[05:01:52] Study period: 2003-01-01 to 2023-12-31
+[05:01:52] Applying clean_panel_data() — full restrictions.
+[05:02:14] Stacking panel into long format (2 rows per muni-month)...
+[05:02:22] Stacked panel: 2,794,176 rows (5544 munis x 252 months x 2 groups)
+[05:02:22]   HIV+ (positive): 156,686 cases, 95.5% zero-months
+[05:02:22]   HIV- (negative): 1,514,057 cases, 74.9% zero-months
+[05:02:23] 
+--- Building interaction lag blocks ---
+[05:02:23]   Basis mode: PENALIZED P-spline (k=8)
+[05:02:23]   PM2.5 basis: 24 lags x 8 basis functions
+[05:02:24]   Created dl_pm_hiv_pos (n_nonzero = 1,397,088)
+[05:02:24]   Created dl_pm_hiv_neg (n_nonzero = 1,397,088)
+[05:02:24]   Total penalized blocks: 2
+[05:02:24] 
+--- Building climate cross-bases ---
+[05:02:24] 
+============================================================
+[05:02:24] FITTING INTERACTION MODEL: PM2.5 x HIV status (penalized)
+[05:02:24] ============================================================
+[05:02:24] 
+Fitting bam() model...
+[19:30:57] Model fitted in 868.6 minutes
+[19:30:57]   AIC: 2098788.5 | Deviance explained: 88.6%
+[19:31:49] 
+--- Computing joint Conley spatial HAC vcov over interaction blocks ---
+[19:55:21] 
+--- Extracting lag-response curves ---
+[19:55:21]   HIV+ (positive) -- PM2.5 cumulative (per 14 days >25): -64.099% [-91.593, 53.316]
+[19:55:21]   HIV- (negative) -- PM2.5 cumulative (per 14 days >25): 116.362% [57.684, 196.875]
+[19:55:28] 
+--- Cumulative effects summary ---
+[19:55:28] 
+--- Omnibus interaction test: PM2.5 effect heterogeneity by HIV status ---
+[19:55:28]   Omnibus Wald chi2(1) = 5.675 | p = 0.0172 | vcov: Conley HAC (cutoff = 300 km)
+[19:55:28]   => Significant heterogeneity in PM2.5 effect by HIV status
+[19:55:28] 
+Generating comparison plots...
+[19:55:29] All comparison plots saved
+[19:55:29] 
+Run completed: 2026-11-26 19:55:29

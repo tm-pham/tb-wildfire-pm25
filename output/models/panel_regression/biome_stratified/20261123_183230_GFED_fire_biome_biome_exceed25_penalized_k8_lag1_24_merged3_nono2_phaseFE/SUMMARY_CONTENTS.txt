@@ -1,0 +1,55 @@
+Public summary of run folder: 20261123_183230_GFED_fire_biome_biome_exceed25_penalized_k8_lag1_24_merged3_nono2_phaseFE
+Fitted models (.rds, several GB) and large diagnostic objects are not included.
+Small .rds result objects were converted to CSV (see summarise_run.R in code/00_release/).
+
+Files:
+  log/biome_run_20261123_183230.txt
+  README.txt
+  results/biome_distribution.csv
+  results/cumulative_effects.csv
+  results/fit_metadata_B_pm.csv
+  results/fit_metadata_BIOME_MERGE.csv
+  results/fit_metadata_conley_vcovs_pm25.csv
+  results/fit_metadata_GROUP_LEVELS.csv
+  results/fit_metadata_lags.csv
+  results/fit_metadata_region_clean.csv
+  results/fit_metadata_values.csv
+  results/interaction_test_pm25.csv
+  results/lag_response_pm25_amaz_nia_attributes.csv
+  results/lag_response_pm25_amaz_nia_coef_vcov.csv
+  results/lag_response_pm25_amaz_nia_cumulative.csv
+  results/lag_response_pm25_amaz_nia_lag_basis.csv
+  results/lag_response_pm25_amaz_nia.csv
+  results/lag_response_pm25_cerrado_caatinga_attributes.csv
+  results/lag_response_pm25_cerrado_caatinga_coef_vcov.csv
+  results/lag_response_pm25_cerrado_caatinga_cumulative.csv
+  results/lag_response_pm25_cerrado_caatinga_lag_basis.csv
+  results/lag_response_pm25_cerrado_caatinga.csv
+  results/lag_response_pm25_mata_atl_ntica_pampa_attributes.csv
+  results/lag_response_pm25_mata_atl_ntica_pampa_coef_vcov.csv
+  results/lag_response_pm25_mata_atl_ntica_pampa_cumulative.csv
+  results/lag_response_pm25_mata_atl_ntica_pampa_lag_basis.csv
+  results/lag_response_pm25_mata_atl_ntica_pampa.csv
+  results/lag_response_pm25_pantanal_attributes.csv
+  results/lag_response_pm25_pantanal_coef_vcov.csv
+  results/lag_response_pm25_pantanal_cumulative.csv
+  results/lag_response_pm25_pantanal_lag_basis.csv
+  results/lag_response_pm25_pantanal.csv
+  results/lag_response_precip_interaction_attributes.csv
+  results/lag_response_precip_interaction_coef_vcov.csv
+  results/lag_response_precip_interaction_cumulative.csv
+  results/lag_response_precip_interaction_lag_basis.csv
+  results/lag_response_precip_interaction.csv
+  results/lag_response_temp_interaction_attributes.csv
+  results/lag_response_temp_interaction_coef_vcov.csv
+  results/lag_response_temp_interaction_cumulative.csv
+  results/lag_response_temp_interaction_lag_basis.csv
+  results/lag_response_temp_interaction.csv
+  results/paf_by_biome_original.csv
+  results/paf_by_biome.csv
+  results/paf_global.csv
+
+Not exported:
+  results/fit_metadata_B_no2 (object of class NULL not converted)
+  results/fit_metadata_conley_vcovs_no2 (object of class NULL not converted)
+  results/fit_metadata_NO2_THRESHOLD (object of class NULL not converted)

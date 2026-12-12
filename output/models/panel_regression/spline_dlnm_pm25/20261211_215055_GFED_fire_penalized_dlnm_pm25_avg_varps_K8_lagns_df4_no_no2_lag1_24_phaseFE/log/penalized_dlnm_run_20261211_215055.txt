@@ -1,0 +1,76 @@
+[21:50:55] Loading analysis data...
+[21:51:16] Applying clean_panel_data() - full sample restrictions.
+[21:51:44] Data: 1397088 rows x 1051 cols
+[21:51:44] Municipalities: 5544
+[21:51:45] FE levels — municipality: 5544 | state-year: 567 | state-month: 324
+[21:51:45] Config: lag 1-24, PM2.5 metric=avg_pm25 (monthly mean), argvar=ps_K8, arglag=ns_df4, NO2=excluded
+[21:51:45] 
+============================================================
+[21:51:45] CONSTRUCTING PENALIZED CROSS-BASES
+[21:51:45] ============================================================
+[21:51:45]   PM2.5 argvar: P-spline (penalized, K=8)
+[21:51:45]   PM2.5 arglag: natural spline (fixed, df=4)
+[21:51:54] PM2.5 crossbasis: 32 columns (var=ps_K8 x lag=ns_df4), 3 penalty matrices
+[21:51:54] PM2.5 centering value (median): 0.94 µg/m³
+[21:51:54] NO2 disabled (INCLUDE_NO2 = FALSE) — skipping NO2 crossbasis construction
+[21:51:55] 
+============================================================
+[21:51:55] STAGE A: PM2.5 Penalized DLNM + Climate (no NO2)
+[21:51:55] ============================================================
+[21:51:55] Fitting Stage A model (penalized)...
+[21:51:55]   Formula RHS terms: cb_pm25 (32 cols, penalized) + 6 climate + 2 other + 3 FE
+[21:51:55]   Fitting with bam(fREML) [single-penalty paraPen]...
+[04:10:51]   Fitted via: bam(fREML)
+[04:10:51] Stage A fitted in 378.9 minutes
+[04:10:51]   PM2.5 effective df (sum of edf): 13.0 / 32 basis dim
+[04:10:51] Computing Conley spatial HAC vcov for Stage A (bread = Vp, conditional)...
+[04:25:09]   Stage A SEs: Conley spatial HAC (cutoff = 300 km, partial-out estimator), bread = Vp
+[04:25:09] Extracting PM2.5 penalized DLNM predictions (Stage A)...
+[04:25:09] PM2.5 prediction range: 0.0 to 50.0 µg/m³
+[04:25:09] Stage A cumulative RR (per 10 µg/m³): 1.0664 [0.8545, 1.3307]
+[04:25:09] Stage A cumulative % change: 6.637% [-14.546%, 33.071%]
+[04:25:25] 
+--- Model diagnostics ---
+[04:25:25] Stage A summary:
+[04:25:37] 
+Stage A — AIC: 1755980.2 | Deviance explained: 89.6%
+[04:25:48] 
+Lag-specific effects — Stage A (PM2.5):
+[04:25:48] 
+--- Generating plots ---
+[04:25:49] 
+Run completed: 2026-12-12 04:25:49
+
+============================================================
+SUMMARY
+============================================================
+PM2.5 metric: avg_pm25 (monthly mean)
+PM2.5 DLNM: argvar ps_K8, arglag ns_df4, penalty via cbPen()
+Fitting engine: bam(fREML)
+INCLUDE_NO2: FALSE
+  Stage A effective df: 13.0
+PM2.5 centering value: 0.94 µg/m³
+SEs: Conley spatial HAC (cutoff = 300 km, partial-out estimator), bread = Vp
+Stage A — AIC: 1755980.2 | elapsed: 378.9 min
+Stage A PM2.5 cumulative (per 10 µg/m³): RR=1.0664 [0.8545, 1.3307] | %.change=6.637% [-14.546%, 33.071%]
+
+Files saved:
+  models/primary_model.rds
+  models/stageA_pm25_penalized_dlnm.rds
+  plots/lag_response_climate_stageA.pdf
+  plots/pm25_3d_surface_stageA.pdf
+  plots/pm25_contour_stageA.pdf
+  plots/pm25_cumulative_stageA.pdf
+  plots/pm25_exposure_response_lag12_stageA.pdf
+  plots/pm25_exposure_response_lag15_stageA.pdf
+  plots/pm25_exposure_response_lag18_stageA.pdf
+  plots/pm25_exposure_response_lag3_stageA.pdf
+  plots/pm25_exposure_response_lag6_stageA.pdf
+  plots/pm25_exposure_response_lag9_stageA.pdf
+  plots/pm25_lag_response_stageA.pdf
+  README.txt
+  results/crosspred_pm25_stageA.rds
+  results/cumulative_effects.rds
+  results/lag_response_precip_stageA.rds
+  results/lag_response_stageA.rds
+  results/lag_response_temp_stageA.rds

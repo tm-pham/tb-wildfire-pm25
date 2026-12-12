@@ -1,0 +1,29 @@
+Public summary of run folder: 20261128_025650_GFED_fire_penalized_placebo_exceed25_k8_lag1_24_mind1500_seed39_phaseFE
+Fitted models (.rds, several GB) and large diagnostic objects are not included.
+Small .rds result objects were converted to CSV (see summarise_run.R in code/00_release/).
+
+Files:
+  log/penalized_placebo_run_20261128_025650.txt
+  README.txt
+  results/cumulative_summary.csv
+  results/lag_response_pm25_donor_placebo_attributes.csv
+  results/lag_response_pm25_donor_placebo_coef_vcov.csv
+  results/lag_response_pm25_donor_placebo_cumulative.csv
+  results/lag_response_pm25_donor_placebo_lag_basis.csv
+  results/lag_response_pm25_donor_placebo.csv
+  results/lag_response_precip_penalized_placebo_attributes.csv
+  results/lag_response_precip_penalized_placebo_coef_vcov.csv
+  results/lag_response_precip_penalized_placebo_cumulative.csv
+  results/lag_response_precip_penalized_placebo_lag_basis.csv
+  results/lag_response_precip_penalized_placebo.csv
+  results/lag_response_temp_penalized_placebo_attributes.csv
+  results/lag_response_temp_penalized_placebo_coef_vcov.csv
+  results/lag_response_temp_penalized_placebo_cumulative.csv
+  results/lag_response_temp_penalized_placebo_lag_basis.csv
+  results/lag_response_temp_penalized_placebo.csv
+  results/pair_table.csv
+  results/real_vs_donor_lag_correlations.csv
+
+Not exported:
+  results/diagnostics_penalized_placebo_envelope.rds (large .rds (diagnostics or model frame))
+  results/diagnostics_penalized_placebo.rds (large .rds (diagnostics or model frame))

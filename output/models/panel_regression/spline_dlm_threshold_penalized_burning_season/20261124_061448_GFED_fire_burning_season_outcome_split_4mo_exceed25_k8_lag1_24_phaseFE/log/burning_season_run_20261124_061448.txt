@@ -1,0 +1,47 @@
+[06:14:48] Defining 4-month burning-season windows from 2003-2023 exceedance days > 25...
+[06:14:53]   National window: Jul-Aug-Sep-Oct (96.6% of exceedance days)
+[06:14:53]   AC Jul-Aug-Sep-Oct   7746 days, 100.0% in window
+[06:14:53]   AL Jul-Aug-Sep-Oct      1 days,   0.0% in window (national window)
+[06:14:53]   AM Jul-Aug-Sep-Oct   8782 days,  99.6% in window
+[06:14:53]   AP Jul-Aug-Sep-Oct      0 days,   NaN% in window (national window)
+[06:14:53]   BA Sep-Oct-Nov-Dec    197 days,  89.8% in window
+[06:14:53]   CE Sep-Oct-Nov-Dec    192 days,  95.8% in window
+[06:14:53]   DF Jul-Aug-Sep-Oct      6 days, 100.0% in window (national window)
+[06:14:53]   ES Jul-Aug-Sep-Oct     29 days,  89.7% in window (national window)
+[06:14:53]   GO Jul-Aug-Sep-Oct   7426 days, 100.0% in window
+[06:14:53]   MA Jul-Aug-Sep-Oct   4563 days,  97.0% in window
+[06:14:53]   MG Jul-Aug-Sep-Oct   3593 days, 100.0% in window
+[06:14:53]   MS Aug-Sep-Oct-Nov   6657 days,  99.6% in window
+[06:14:53]   MT Jun-Jul-Aug-Sep  71976 days,  92.9% in window
+[06:14:53]   PA Jul-Aug-Sep-Oct   8075 days,  99.8% in window
+[06:14:53]   PB Jul-Aug-Sep-Oct      0 days,   NaN% in window (national window)
+[06:14:53]   PE Jul-Aug-Sep-Oct     13 days,   0.0% in window (national window)
+[06:14:53]   PI Aug-Sep-Oct-Nov   1342 days,  94.1% in window
+[06:14:53]   PR Jul-Aug-Sep-Oct  15861 days,  98.9% in window
+[06:14:53]   RJ Jul-Aug-Sep-Oct     70 days, 100.0% in window (national window)
+[06:14:53]   RN Jul-Aug-Sep-Oct      0 days,   NaN% in window (national window)
+[06:14:53]   RO Jul-Aug-Sep-Oct  40739 days,  97.2% in window
+[06:14:53]   RR Jan-Feb-Mar-Apr    310 days,  96.5% in window
+[06:14:53]   RS Jul-Aug-Sep-Oct  14276 days,  98.0% in window
+[06:14:53]   SC Jul-Aug-Sep-Oct  10779 days,  97.8% in window
+[06:14:53]   SE Jul-Aug-Sep-Oct     10 days,   0.0% in window (national window)
+[06:14:53]   SP Jul-Aug-Sep-Oct   7195 days, 100.0% in window
+[06:14:53]   TO Jul-Aug-Sep-Oct  24216 days,  99.8% in window
+[06:14:53] 
+Loading analysis data...
+[06:16:20] Applying clean_panel_data() — full sample restrictions (headline settings).
+[06:17:19] Exceedance days (lags 1-24) in the burning-season block: 33.3%
+[06:17:20] 
+Building penalized lag blocks (in-season / off-season) + temp/precip ns...
+[06:17:23] Analytic sample: 1,263,996 of 1,397,088 rows (dropped 133,092 / 9.53%, lag warm-up + NA population)
+[06:17:23] Municipalities: 5544 | TB cases covered: 1,504,346
+[06:17:23] 
+Fitting burning-season split model...
+[10:50:41]   fit done in 3153.3 min
+[11:10:56] 
+============================================================
+[11:10:56] Burning-season outcome split, Conley 95% CI
+[11:10:56] ============================================================
+[11:10:56] Burning-season outcome months  avg monthly (per 14 days >25): +3.28% [+2.01, +4.56], peak lag 13, EDF 3.0
+[11:10:56] Off-season outcome months      avg monthly (per 14 days >25): +2.51% [+1.09, +3.95], peak lag 11, EDF 3.7
+[11:10:56] Contrast (Burning-season outcome months vs Off-season outcome months): avg monthly RR ratio 1.0075 [0.9980, 1.0170], p = 0.121
