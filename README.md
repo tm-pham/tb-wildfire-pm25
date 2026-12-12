@@ -137,7 +137,7 @@ a log and the results.
 | 2 | `00_tb_incidence_dt_diag.R` | Municipality-month and state-month TB counts (new and relapse cases, by date of diagnosis) |
 | 3 | `02_tb_data_diagnostic_test.R` | GeneXpert coverage per municipality-year |
 | 4 | `02_create_brazil_municip_population_data.R`, `02_create_brazil_states_population_data.R` | IBGE population denominators |
-| 5 | `extract_brazil_firepm25.sh`, `02_extract_muni_gfed_fire_pm25.R` | GFED4.1s wildfire-related PM2.5 per municipality-day and month |
+| 5 | `extract_brazil_firepm25.sh`, `02_extract_muni_gfed_fire_pm25.R` | GFED4.1s wildfire-related PM<sub>2.5</sub> per municipality-day and month |
 | 6 | `extract_brazil_qfed_pm25.sh`, `02_extract_muni_qfed_fire_pm25.R`, `create_panel_data/02_create_qfed_pm25_datasets.R` | QFED2.5 aggregates used in the inventory comparison |
 | 7 | `create_panel_data/02_create_gfed_pm25_datasets.R`, `create_panel_data/02_create_wildfire_pm25_datasets.R` | State and municipality exposure aggregates |
 | 8 | `climate_land_use/02_brazil_climate_data_prep.R` | Temperature, precipitation, relative humidity, NO2 and O3 |
@@ -287,7 +287,7 @@ run folders they read near the top.
 | Appendicitis and malnutrition admissions | SIH-SUS, DATASUS | Public, not redistributed |
 | Population | IBGE estimates and census ([SIDRA](https://sidra.ibge.gov.br)) | Public |
 | Boundaries, microregions, biomes | IBGE via the `geobr` package | Public |
-| Wildfire-related PM2.5 | Hu et al. 2025, [ESSD](https://doi.org/10.5194/essd-17-3741-2025): GFED4.1s ([Zenodo](https://doi.org/10.5281/zenodo.15493914)), QFED2.5 ([Zenodo](https://doi.org/10.5281/zenodo.15496596)) | Public |
+| Wildfire-related PM<sub>2.5</sub> | Hu et al. 2025, [ESSD](https://doi.org/10.5194/essd-17-3741-2025): GFED4.1s ([Zenodo](https://doi.org/10.5281/zenodo.15493914)), QFED2.5 ([Zenodo](https://doi.org/10.5281/zenodo.15496596)) | Public |
 | Temperature, relative humidity, NO2, O3 | CAMS EAC4 reanalysis, Copernicus Atmosphere Data Store | Public (registration) |
 | Precipitation | ERA5, Copernicus Climate Data Store | Public (registration) |
 | Land use | MapBiomas Collection 10 | Public |
