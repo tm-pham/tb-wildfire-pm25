@@ -13,26 +13,6 @@ Preprint: https://doi.org/10.64898/2026.07.01.26356762
 The models, Conley standard errors and attributable fractions are also
 available as an R package, [paneldlm](https://github.com/tm-pham/paneldlm).
 
-## Changes since the first release
-
-This branch has the code for the revised paper. The main changes:
-
-- TB notifications are new and relapse cases only, counted in the
-  municipality of residence at notification (`01_functions/coalesce_municip.R`).
-  This adds back São Paulo notifications from 2013. The fitted sample is
-  1,504,346 notifications in 5,544 municipalities, 2005 to 2023.
-- The Conley standard errors now partial out the fixed effects and covariates
-  (`vcov_conley_bam()` in `01_functions/spline_DLM_bam.R`), and a C-SCPC
-  interval is added as a check (`03_diagnostics/scpc_stageB.R`).
-- Attributable fractions use the fitted municipality-months only.
-- New sensitivity, negative-control and effect-modification analyses (listed
-  in step 2 below).
-- All saved results are from the November 2026 refits. The main estimate is
-  an average monthly increase of 2.7% (95% CI 1.4 to 4.1) in the TB
-  notification rate per 14 additional high-exposure days, peaking at a lag of
-  11 months.
-- The folders follow the layout of the analysis code, so scripts run unchanged.
-
 ## Repository layout
 
 ```text
