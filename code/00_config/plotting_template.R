@@ -3,7 +3,7 @@
 # Author: Thi Mui Pham
 # Title: Plotting template for project
 # ----------------------------------------------------------------------------
-# Project plot conventions (per CLAUDE.md):
+# Project plot conventions:
 #   - No background grid lines
 #   - Solid black axis lines
 # Two helpers:

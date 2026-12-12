@@ -45,7 +45,7 @@ YEAR_END   <- 2023
 
 PM25_SOURCE <- "GFED_fire"
 
-# Primary exposure: monthly count of days > 25 ug/m3 (see CLAUDE.md).
+# Primary exposure: monthly count of days > 25 ug/m3 (as in the main analysis).
 EXPOSURE_VAR   <- "days_above_25"
 EXPOSURE_LABEL <- "exceedance days > 25 \u00b5g/m\u00b3"
 

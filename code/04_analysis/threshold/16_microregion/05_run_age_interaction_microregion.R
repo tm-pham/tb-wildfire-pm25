@@ -32,8 +32,8 @@
 #   (Wald chi2 + DerSimonian-Laird Q / tau2 / I2) both read from it.
 #
 # Engine note:
-#   bam(method = "fREML") WITHOUT discrete = TRUE, per the project default
-#   engine documented in code/CLAUDE.md (the exact, non-binned estimator).
+#   bam(method = "fREML") WITHOUT discrete = TRUE, the project default
+#   engine for the DLM fits (the exact, non-binned estimator).
 #   The sibling 02/04 microregion scripts pass discrete = TRUE; at microregion
 #   scale (~420k stacked rows) discretization buys nothing, so it is omitted.
 #

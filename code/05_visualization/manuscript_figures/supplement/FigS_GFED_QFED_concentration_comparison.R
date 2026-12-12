@@ -78,7 +78,7 @@ fire_long <- bind_rows(gfed, qfed) %>%
 
 # Population (annual municipality estimates) for exposure-relevant weighting.
 # Keyed on 7-digit code to match the fire files. NA-population muni-years are
-# dropped (newly-created municipalities; see CLAUDE.md).
+# dropped (these are newly-created municipalities without an IBGE estimate).
 pop_municip <- readRDS(file.path(DATA_PROCESSED, "population_data",
                                  POPULATION_MUNICIP_DATA)) %>%
     transmute(

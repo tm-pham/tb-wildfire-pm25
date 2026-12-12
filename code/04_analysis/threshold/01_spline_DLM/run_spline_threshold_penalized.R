@@ -189,7 +189,7 @@ family_obj <- switch(MODEL_FAMILY,
     poisson = poisson(link = "log"),
     nb      = mgcv::nb(link = "log")
 )
-# discrete=TRUE is off for the DLM fits (settled; see CLAUDE.md). It also only
+# discrete=TRUE is off for the DLM fits (exact, non-binned estimator). It also only
 # works with Poisson here; nb() needs iterative theta.
 USE_DISCRETE <- FALSE
 

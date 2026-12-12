@@ -108,7 +108,7 @@ pop_municip <- readRDS(file.path(
 
 # na.rm: a handful of (mostly newly-created) municipalities lack a population
 # estimate in some years; without na.rm a single NA voids the whole state/national
-# denominator for that year (CLAUDE.md sum-NA gotcha).
+# denominator for that year.
 pop_state_year  <- pop_municip %>%
     group_by(abbrev_state, year) %>%
     summarise(population = sum(population, na.rm = TRUE), .groups = "drop")

@@ -21,7 +21,8 @@
 #
 # Rates are MONTHLY (not annualized): monthly count / that year's population x
 # 100,000. Denominators are annual IBGE municipality estimates summed to state /
-# national level with na.rm (CLAUDE.md sum-NA gotcha).
+# national level with na.rm, so that the few municipality-years without a
+# population estimate (newly-created municipalities) do not void the total.
 #
 # Also writes the numbers quoted in S1.12 (totals, age split, annual rates,
 # share of zero municipality-months) to _summary.csv and _accompanying_text.txt.
