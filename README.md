@@ -1,4 +1,4 @@
-# Wildfire-related PM2.5 and tuberculosis notifications in Brazil
+# Wildfire-related PM<sub>2.5</sub> and tuberculosis notifications in Brazil
 
 Code for the paper:
 
