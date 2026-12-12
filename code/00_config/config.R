@@ -29,7 +29,7 @@ TB_suffix <- "2001_2024"
 
 # TB case definition: SINAN type of entry (TRATAMENTO) codes counted in the
 # outcome -- new and relapse cases (WHO "new and relapse" notifications).
-#   Kept:     1 = new case, 2 = relapse
+#   Included:     1 = new case, 2 = relapse
 #   Excluded: 3 = re-entry after loss to follow-up (resumed treatment of an
 #                 episode already notified; timing reflects return to care)
 #             4 = unknown entry type
