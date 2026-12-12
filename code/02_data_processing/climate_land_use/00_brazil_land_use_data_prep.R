@@ -11,6 +11,10 @@ remove(list = ls())
 
 library(dplyr)
 library(tidyr)
+library(stringr)
+library(arrow)
+library(ggplot2)
+source(here::here("00_config", "plotting_template.R"))  # theme_project()
 
 # Load data --------------------------------------------------------------------
 land_use_prop <- read_parquet("../data/Brazil_land_use/Municipal_Time_Series_of_LULC_in_Proportion_Complete.parquet")
@@ -36,7 +40,7 @@ save(urban_area_municip_yearly, file = "../data/Brazil_land_use/Brazil_land_use_
 
 # Example plot -----------------------------------------------------------------
 # Urban_Area_lag_0 over time
-ggplot(df_urban_area %>% filter(land_use_type == "Urban_Area_lag_0"), 
+ggplot(urban_area_municip_yearly %>% filter(land_use_type == "Urban_Area_lag_0"), 
        aes(x = year, y = proportion, group = CD_MUN)) +
   geom_line(alpha = 0.1) +
   theme_project() +
@@ -48,5 +52,5 @@ ggplot(df_urban_area %>% filter(land_use_type == "Urban_Area_lag_0"),
 # Hierarchical regression
 library(lme4)
 # Random intercept per municipality
-model <- lmer(proportion ~ year + (1 | code_municip), data = df_urban_area %>% filter(land_use_type == "Urban_Area_lag_0"))
+model <- lmer(proportion ~ year + (1 | code_municip), data = urban_area_municip_yearly %>% filter(land_use_type == "Urban_Area_lag_0"))
 summary(model)

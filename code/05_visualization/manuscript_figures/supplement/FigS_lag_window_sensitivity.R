@@ -368,7 +368,7 @@ caption <- c(
   paste0(
     "Figure S. Test for residual seasonality in the wildfire-related PM2.5 to ",
     "tuberculosis lag-response. Penalized-spline distributed-lag models ",
-    "(PM2.5 > 25 ug/m3 exceedance days, GFED4.1s), Brazil, Jan 1, 2003 - Dec 1, ",
+    "(PM2.5 > 25 ug/m3 exceedance days, GFED4.1s), Brazil, Jan 1, 2003 - Dec 31, ",
     "2023, fitted across municipalities with municipality, state x year and ",
     "state x month fixed effects, a log-population offset, and Conley spatial HAC ",
     "standard errors (cutoff 300 km). The primary model estimated over a 1-24 ",

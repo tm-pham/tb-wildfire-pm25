@@ -617,7 +617,7 @@ caption <- paste0(
     "additionally includes cases with a municipality code that cannot be ",
     "assigned to a biome; the biome columns therefore sum to less than ",
     "National. Municipalities with at least one notified case are expressed ",
-    "as a percentage of all Brazilian municipalities. Exposed-case counts are ",
+    "as a percentage of the analytic-cohort municipalities in each column. Exposed-case counts are ",
     "notifications occurring in exposed municipality-months, defined as ",
     "municipality-months whose preceding 1 to 24 months contained at least ",
     "one wildfire-PM2.5 day above the stated threshold. The proportion of urban land is ",

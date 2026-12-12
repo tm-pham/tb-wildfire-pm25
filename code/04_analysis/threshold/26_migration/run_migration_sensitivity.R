@@ -153,7 +153,7 @@ if (nzchar(SUBSET_STATES)) {
 }
 
 # Same cleaning as run_spline_threshold_penalized.R
-log_msg("Applying clean_panel_data() — full sample restrictions (headline settings).")
+log_msg("Applying clean_panel_data() — full sample restrictions (main-analysis settings).")
 cleaned_result <- clean_panel_data(
   data = analysis_data,
   min_population = 1000,
@@ -254,7 +254,7 @@ write_run_readme(
       "No baseline refit here -- compare the saved PM2.5 lag-response to the",
       "existing main-analysis output (Stage B: lag_response_stageB.rds)."
     ),
-    "Sample change vs headline" = spec_lines
+    "Sample change vs main analysis" = spec_lines
   )
 )
 append_run_readme_section(run_dirs$run_dir, "Data extent (observed)",

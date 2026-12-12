@@ -223,7 +223,7 @@ caption <- c(
   paste0(
     "Figure S. Sensitivity of statistical inference to the Conley spatial ",
     "heteroskedasticity- and autocorrelation-consistent (HAC) distance cutoff ",
-    "(300 km primary vs 500 km) for the headline wildfire-related PM2.5 to ",
+    "(300 km primary vs 500 km) for the main wildfire-related PM2.5 to ",
     "tuberculosis lag-response. Penalized-spline distributed-lag model ",
     "(PM2.5 > 25 ug/m3 exceedance days, GFED4.1s) of monthly TB notification ",
     "rates across Brazilian municipalities, ", date_range_full, ", with ",
@@ -280,7 +280,7 @@ supp <- c(
   "PROBLEM",
   "",
   paste0(
-    "Our headline estimates of the wildfire-related PM2.5 to tuberculosis ",
+    "Our main estimates of the wildfire-related PM2.5 to tuberculosis ",
     "lag-response are accompanied by Conley spatial heteroskedasticity- and ",
     "autocorrelation-consistent (HAC) standard errors, which allow the regression ",
     "errors of nearby municipalities to be correlated up to a chosen distance ",
@@ -311,7 +311,7 @@ supp <- c(
     "lag-response curve and the average monthly effect - is, by construction, ",
     "identical across cutoffs; only the confidence intervals ",
     "can change. We exploit this by re-kernelling the same fitted model at each ",
-    "cutoff rather than refitting: starting from the headline run, we recompute ",
+    "cutoff rather than refitting: starting from the main run, we recompute ",
     "the bespoke post-hoc Conley sandwich (scores aggregated by unique ",
     "municipality location, uniform haversine kernel with the indicator distance ",
     "threshold set to each cutoff) and re-derive the lag-response confidence ",

@@ -295,7 +295,7 @@ caption <- paste0(
 "emissions inventories used in the study - GFED4.1s (primary exposure) and ",
 "QFED2.5 (sensitivity analysis) - across the analytic sample, ",
 "Jan 1, 2003 - Dec 31, 2023. High-exposure days are days on which ",
-"fire-attributable PM2.5 exceeds a threshold; 25 microg/m^3 is the study's ",
+"wildfire-related PM2.5 exceeds a threshold; 25 microg/m^3 is the study's ",
 "primary exceedance threshold.\n\n",
 
 "(A) Brazil-wide population-weighted mean number of days per year exceeding ",
@@ -325,7 +325,7 @@ sprintf("under GFED4.1s versus %.1f under QFED2.5; ", mean(paired25$qfed)),
 "inventory, by calendar year. Y-axes are independent across biome panels ",
 "(note scales).\n\n",
 
-"Data sources: GFED4.1s and QFED2.5 fire-attributable PM2.5 from Hu et al. ",
+"Data sources: GFED4.1s and QFED2.5 wildfire-related PM2.5 from Hu et al. ",
 "2025 (https://doi.org/10.5194/essd-17-3741-2025; GFED Zenodo ",
 "https://doi.org/10.5281/zenodo.15493914, QFED Zenodo ",
 "https://doi.org/10.5281/zenodo.15496596); municipality population estimates ",

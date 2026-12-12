@@ -84,7 +84,7 @@ ADDITIONAL_COVARS <- c(
 
 # --- Optional overlay: main-run lag-response (e.g. lag_response_stageB.rds),
 # drawn with the placebo curve if the file exists. NULL to skip.
-HEADLINE_LOCAL_CURVE_RDS <- NULL
+MAIN_LOCAL_CURVE_RDS <- NULL
 
 RUN_SUFFIX <- sprintf(
     "exceed%d_k%d_lag%d_%d_mind%d_seed%d",
@@ -135,7 +135,7 @@ analysis_data <- readRDS(file.path(
     filter(date_month >= START_DATE & date_month <= END_DATE)
 
 if (CLEAN_MODE == "full") {
-    log_msg("Applying clean_panel_data() - full sample restrictions (headline spec).")
+    log_msg("Applying clean_panel_data() - full sample restrictions (main-analysis settings).")
     cleaned_result <- clean_panel_data(
         data                = analysis_data,
         min_population       = 1000,
@@ -201,7 +201,7 @@ write_run_readme(
         "Model structure" = c(
             "Distant PM2.5 NCE, SUBSTITUTION (placebo) design on the penalized DLM.",
             "The real exposure is REPLACED by a random distant donor's exceedance",
-            "history; the headline model is refitted on the donor exposure alone.",
+            "history; the main model is refitted on the donor exposure alone.",
             sprintf("Donor PM2.5 lags %d-%d (penalized P-spline, k=%d), donor >= %d km away",
                     MIN_LAG, MAX_LAG, EXPOSURE_K, MIN_DIST_KM),
             "Climate: temperature + precipitation unpenalized natural-spline cross-bases",
@@ -470,12 +470,12 @@ try_step("placebo lag-response plot", function() {
 # --- Real-vs-placebo overlay (if the main curve is available) ---
 try_step("real-vs-placebo overlay plot", function() {
     placebo_df <- fit$curve %>% mutate(source = "Placebo (distant donor)", time = lag)
-    have_real <- !is.null(HEADLINE_LOCAL_CURVE_RDS) && file.exists(HEADLINE_LOCAL_CURVE_RDS)
+    have_real <- !is.null(MAIN_LOCAL_CURVE_RDS) && file.exists(MAIN_LOCAL_CURVE_RDS)
     plot_df <- if (have_real) {
-        real_curve <- readRDS(HEADLINE_LOCAL_CURVE_RDS)
+        real_curve <- readRDS(MAIN_LOCAL_CURVE_RDS)
         bind_rows(real_curve %>% mutate(source = "Real (local)", time = lag), placebo_df)
     } else {
-        log_msg("  (no headline curve supplied -- plotting placebo only)")
+        log_msg("  (no main-analysis curve supplied -- plotting placebo only)")
         placebo_df
     }
     pal <- c("Real (local)" = COLOR_PRIMARY, "Placebo (distant donor)" = "#7F7F7F")

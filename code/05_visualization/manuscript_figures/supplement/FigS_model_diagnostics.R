@@ -628,7 +628,7 @@ cat("Writing supplementary text + captions...\n")
 P <- function(...) paste0(...)   # build a single unbroken paragraph line
 
 model_sentence <- P(
-  "All diagnostics are evaluated on the headline analysis: a penalized-spline ",
+  "All diagnostics are evaluated on the main analysis: a penalized-spline ",
   "distributed-lag model of monthly tuberculosis notification counts across ",
   "Brazilian municipalities (", date_range_cap, "), with wildfire-related ",
   "PM2.5 entered as the monthly count of days exceeding 25 ug/m3 (GFED4.1s) over ",
@@ -671,7 +671,7 @@ supp_txt <- c(
     "standard errors but is accommodated by the bespoke Conley sandwich, which is ",
     "robust to it, so it does not affect the reported inference."),
   "",
-  P("Figure S. Distributional diagnostics for the headline penalized ",
+  P("Figure S. Distributional diagnostics for the main penalized ",
     "distributed-lag model. (A) Quantile-quantile plot of the randomized-quantile ",
     "(scaled) residuals against the uniform reference distribution; points lying ",
     "along the diagonal indicate agreement between the observed and modelled count ",

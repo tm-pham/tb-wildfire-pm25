@@ -219,10 +219,10 @@ n_munis_per_year <- age_pop %>%
 cat("\nMunicipalities returned per census:\n")
 print(n_munis_per_year)
 
-# Spot check: São Paulo (code 3550308)
-sp <- age_pop %>% filter(code_municip == 3550308)
+# Spot check: São Paulo (code 355030, 6-digit)
+sp <- age_pop %>% filter(code_municip == 355030)
 if (nrow(sp) > 0) {
-    cat("\nSão Paulo (3550308) by age group / census:\n")
+    cat("\nSão Paulo (355030) by age group / census:\n")
     print(sp %>% arrange(census_year, age_group))
 }
 

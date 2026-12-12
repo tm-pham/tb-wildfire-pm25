@@ -245,7 +245,7 @@ create_exceedance_lags <- function(data,
 
       } else if (mode == "pdl") {
         if (!exists("compute_pdl_weights")) {
-          source(file.path(dirname(parent.frame()$ofile), "lag_functions.R"))
+          source(here::here("01_functions", "lag_helpers.R"))
         }
         pdl_weights <- compute_pdl_weights(max_lag = L, degree = pdl_degree, far_end = pdl_far_end)
         if (!include_lag0) {

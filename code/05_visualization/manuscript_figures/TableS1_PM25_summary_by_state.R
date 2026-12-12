@@ -447,7 +447,7 @@ out_docx <- file.path(out_dir, "TableS1_PM25_summary_by_state.docx")
 # span.
 date_range_full <- "Jan 1, 2003 – Dec 31, 2023"
 
-title <- paste0("Table S1. Wildfire-attributable PM2.5 summary statistics ",
+title <- paste0("Table S1. Wildfire-related PM2.5 summary statistics ",
                 "by state, Brazil, ", date_range_full, ".")
 caption <- paste0(
     "Summary statistics cover the study period ", date_range_full, ". ")
@@ -463,7 +463,7 @@ caption <- paste0(caption, paste(
     "(Rest of country). The last three",
     "columns give the percentage of municipality-years with at least one day",
     "above each threshold. States in the 'By state' block are sorted by",
-    "90th-percentile PM2.5. Wildfire-attributable PM2.5 is from Hu et al. 2025",
+    "90th-percentile PM2.5. Wildfire-related PM2.5 is from Hu et al. 2025",
     "(GFED4.1s)."))
 title_fp   <- officer::fp_text(font.family = "Times New Roman",
                                font.size = 11, bold = TRUE)

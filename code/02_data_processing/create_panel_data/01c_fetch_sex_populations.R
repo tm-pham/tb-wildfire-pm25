@@ -183,10 +183,10 @@ n_munis_per_year <- sex_pop %>%
 cat("\nMunicipalities returned per census:\n")
 print(n_munis_per_year)
 
-# Spot check: Sao Paulo (3550308)
-sp <- sex_pop %>% filter(code_municip == 3550308)
+# Spot check: Sao Paulo (355030, 6-digit)
+sp <- sex_pop %>% filter(code_municip == 355030)
 if (nrow(sp) > 0) {
-    cat("\nSao Paulo (3550308) by sex / census:\n")
+    cat("\nSao Paulo (355030) by sex / census:\n")
     print(sp %>% arrange(census_year, sex))
 }
 

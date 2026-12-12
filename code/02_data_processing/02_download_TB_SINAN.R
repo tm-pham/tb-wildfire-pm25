@@ -31,9 +31,10 @@ tb_all <- lapply(all_files, read.dbc::read.dbc) %>%
 # Drop unused factor levels
 tb_2001_2024 <- tb_all %>% droplevels()
 
-saveRDS(tb_2001_2024, file = file.path(DATA_RAW, "TB_Data/TB_2001_2024.rds"))
+saveRDS(tb_2001_2024, file = TB_DATA)  # TB_DATA is set in config.R
 # The RDS takes about 750 MB of RAM when read back. Parquet (arrow) is an
 # alternative if memory is a problem.
 
 # Read back to check
-tb_data <- readRDS(file.path(normalizePath(file.path(here::here(), "..")), "data/Brazil_TB_2001_2019/data_processed/TB_2001_2019.rds"))
+tb_data <- readRDS(TB_DATA)
+stopifnot(nrow(tb_data) == nrow(tb_2001_2024))

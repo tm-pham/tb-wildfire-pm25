@@ -188,7 +188,7 @@ if (nzchar(SUBSET_STATES)) {
                   format(nrow(analysis_data), big.mark = ",")))
 }
 
-log_msg("Applying clean_panel_data() — full sample restrictions (headline settings).")
+log_msg("Applying clean_panel_data() — full sample restrictions (main-analysis settings).")
 cleaned_result <- clean_panel_data(
   data = analysis_data,
   min_population = 1000,
@@ -271,11 +271,11 @@ write_run_readme(
         "Exposure split by calendar month of the exceedance days (month t-l):"
       else
         "Effect modification by calendar month of the outcome (month t):",
-      "  dl_inseason / dl_offseason: penalized P-spline lag blocks (headline basis + penalty, k=8)",
+      "  dl_inseason / dl_offseason: penalized P-spline lag blocks (main-analysis basis + penalty, k=8)",
       "  + temperature (ns df=3) + precipitation (ns df=3) + GeneXpert + pandemic phase",
       "Fixed effects: muni + state×year + state×month",
       "Joint Conley spatial-HAC (300 km) over both blocks; contrast test uses the joint vcov.",
-      "Compare each block to the headline lag_response_stageB.rds."
+      "Compare each block to the main-analysis lag_response_stageB.rds."
     ),
     "Burning-season windows" = c(
       sprintf("National: %s (%.1f%% of exceedance days)",

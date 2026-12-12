@@ -278,7 +278,7 @@ for (key in names(SPEI_SPECS)) {
     caption <- paste0(
         "Figure S. ", spec$label, " (", spec$timescale,
         ") drought index across the analytic sample of Brazilian ",
-        "municipalities, Jan 1, ", YEAR_START, " - Dec 1, ", YEAR_END, ".\n\n",
+        "municipalities, Jan 1, ", YEAR_START, " - Dec 31, ", YEAR_END, ".\n\n",
 
         "The Standardised Precipitation-Evapotranspiration Index (SPEI; CSIC ",
         "SPEIbase v2.11) is a z-scored, multi-scale drought index defined ",

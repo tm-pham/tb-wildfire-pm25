@@ -7,6 +7,8 @@
 # ============================================================================ #
 
 smart_save_hash <- function(data, path, csv_path = NULL) {
+  # Save under the name of the object passed in (e.g. state_table)
+  obj_name <- if (is.name(substitute(data))) deparse(substitute(data)) else "data"
   
   new_hash <- digest::digest(data, algo = "md5")
   hash_file <- paste0(path, ".md5")
@@ -29,7 +31,9 @@ smart_save_hash <- function(data, path, csv_path = NULL) {
   if (needs_save) {
     dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
     
-    save(state_table, file = path)
+    save_env <- new.env()
+    assign(obj_name, data, envir = save_env)
+    save(list = obj_name, envir = save_env, file = path)
     if (!is.null(csv_path)) {
       write.csv(data, file = csv_path, row.names = FALSE)
     }

@@ -270,7 +270,7 @@ write.csv(
 # ==============================================================================
 n_muni <- format(length(analytic_codes), big.mark = ",")
 caption <- paste0(
-"Figure SX. Comparison of fire-attributable PM2.5 concentrations from the two ",
+"Figure SX. Comparison of wildfire-related PM2.5 concentrations from the two ",
 "fire-emissions inventories used in the study - GFED4.1s (primary exposure) ",
 "and QFED2.5 (sensitivity analysis) - across the analytic sample, ",
 "Jan 1, 2003 - Dec 31, 2023.\n\n",
@@ -304,7 +304,7 @@ sprintf("for display the axes are floored at 0.05 microg/m^3 (%s of %s ",
 "municipalities assigned to each biome. Y-axes are independent across biome ",
 "panels (note scales).\n\n",
 
-"Data sources: GFED4.1s and QFED2.5 fire-attributable PM2.5 from Hu et al. ",
+"Data sources: GFED4.1s and QFED2.5 wildfire-related PM2.5 from Hu et al. ",
 "2025 (https://doi.org/10.5194/essd-17-3741-2025; GFED Zenodo ",
 "https://doi.org/10.5281/zenodo.15493914, QFED Zenodo ",
 "https://doi.org/10.5281/zenodo.15496596); municipality population estimates ",

@@ -4,7 +4,7 @@ cat("Running analysis for both PM2.5 sources\n")
 cat("========================================\n\n")
 
 # GFED fire-sourced PM2.5
-cat("🔥 GFED fire-attributed PM2.5\n")
+cat("🔥 GFED wildfire-related PM2.5\n")
 Sys.setenv(PM25_SOURCE = "GFED_fire")
 source(here::here("02_data_processing/create_panel_data/02_prepare_panel_TB_pm25_data.R"))
 cat("\n\n")

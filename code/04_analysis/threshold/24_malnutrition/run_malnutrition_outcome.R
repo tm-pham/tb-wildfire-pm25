@@ -134,7 +134,7 @@ if (nzchar(SUBSET_STATES)) {
 }
 
 # Same cleaning as run_spline_threshold_penalized.R
-log_msg("Applying clean_panel_data() — full sample restrictions (headline settings).")
+log_msg("Applying clean_panel_data() — full sample restrictions (main-analysis settings).")
 cleaned_result <- clean_panel_data(
   data = analysis_data,
   min_population = 1000,
@@ -213,7 +213,7 @@ write_run_readme(
       paste0("Outcome: ", OUTCOME_VAR, " (SIH-RD admissions, ICD-10 E40-E46)"),
       "Single fit: PM2.5 exceedance (penalized P-spline over lag)",
       "  + temperature (ns df=3) + precipitation (ns df=3)",
-      "Sample: TB analytic sample (clean_panel_data on total_cases, headline settings)",
+      "Sample: TB analytic sample (clean_panel_data on total_cases, main-analysis settings)",
       "Fixed effects: muni + state×year + state×month",
       "Conley spatial-HAC SEs (cutoff = 300 km) on the PM2.5 block",
       "Compare the saved PM2.5 lag-response with the TB main-analysis output",

@@ -230,7 +230,7 @@ write.csv(biome_ts,
 caption <- paste0(
 "Figure S3. Mean monthly 2-m air temperature and total precipitation across ",
 "the analytic sample of Brazilian municipalities, ",
-"Jan 1, ", YEAR_START, " - Dec 1, ", YEAR_END, ".\n\n",
+"Jan 1, ", YEAR_START, " - Dec 31, ", YEAR_END, ".\n\n",
 
 "(A) Brazil overall - unweighted spatial mean across all ",
 sprintf("%d ", n_munis),

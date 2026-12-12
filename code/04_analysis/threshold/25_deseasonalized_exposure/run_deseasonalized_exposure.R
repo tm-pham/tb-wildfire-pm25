@@ -141,7 +141,7 @@ log_msg(sprintf("Lag-1 check passed: dist_lag1mo == previous month's %s (%s rows
 rm(chk)
 
 # Same cleaning as run_spline_threshold_penalized.R.
-log_msg("Applying clean_panel_data() — full sample restrictions (headline settings).")
+log_msg("Applying clean_panel_data() — full sample restrictions (main-analysis settings).")
 cleaned_result <- clean_panel_data(
   data = analysis_data,
   min_population = 1000,
@@ -222,7 +222,7 @@ write_run_readme(
       "  + temperature (ns df=3) + precipitation (ns df=3)",
       "Fixed effects: muni + state×year + state×month",
       "Conley spatial-HAC SEs (cutoff = 300 km) on the PM2.5 block",
-      "Compare with the headline run of the same k (Stage B: lag_response_stageB.rds)."
+      "Compare with the main run of the same k (Stage B: lag_response_stageB.rds)."
     )
   )
 )
@@ -355,7 +355,7 @@ append_run_readme_section(run_dirs$run_dir, "De-seasonalised PM2.5 exposure effe
   sprintf("PM2.5 avg monthly: %+.3f%% [%+.3f, %+.3f]",
           avg_pm$pct_change, avg_pm$pct_change_lower, avg_pm$pct_change_upper),
   "",
-  "Compare lag_response_pm25_deseasonalized.rds with the headline run of the",
+  "Compare lag_response_pm25_deseasonalized.rds with the main run of the",
   "same k (lag_response_stageB.rds)."
 ))
 

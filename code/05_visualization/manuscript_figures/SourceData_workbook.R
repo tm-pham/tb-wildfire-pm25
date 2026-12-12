@@ -68,7 +68,7 @@ add("Fig 1 insets", data.frame(
 # ---------------------------------------------------------------------------- #
 # Fig 2
 # ---------------------------------------------------------------------------- #
-F2 <- "Fig2v2_GFED_exceedance_biome_map_bars_GFED_T25_2003_2023_arc_review"
+F2 <- "Fig2v2_GFED_exceedance_biome_map_bars_GFED_T25_2003_2023_arc"
 f2a <- rd(FIG, "Figure2", paste0(F2, "_panelA_data.csv"))
 add("Fig 2A", data.frame(
   `Municipality code (IBGE, 7-digit)` = f2a$code_municip7, Municipality = f2a$name_muni,

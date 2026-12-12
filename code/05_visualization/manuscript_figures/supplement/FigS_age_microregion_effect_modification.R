@@ -397,7 +397,7 @@ acc <- c(
     "elevated pediatric estimate is compatible with children's heightened ",
     "susceptibility following recent infection. These age patterns strengthen ",
     "the biological interpretation of the pooled association and indicate that ",
-    "the tuberculosis burden attributable to wildfire smoke is concentrated in ",
+    "the tuberculosis burden associated with wildfire-related PM2.5 is concentrated in ",
     "older adults."
   )
 )

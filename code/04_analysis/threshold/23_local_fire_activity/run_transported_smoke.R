@@ -142,7 +142,7 @@ if (nzchar(SUBSET_STATES)) {
                   format(nrow(analysis_data), big.mark = ",")))
 }
 
-log_msg("Applying clean_panel_data() — full sample restrictions (headline settings).")
+log_msg("Applying clean_panel_data() — full sample restrictions (main-analysis settings).")
 cleaned_result <- clean_panel_data(
   data = analysis_data,
   min_population = 1000,
@@ -250,11 +250,11 @@ write_run_readme(
       "Single fit, exposure split by local fire in the exposure month (GFA burned area > 0):",
       sprintf("  dl_nofire   = exceedance days in months with NO burned area in the %s", SCALE_LABEL),
       sprintf("  dl_withfire = exceedance days in months WITH burned area in the %s", SCALE_LABEL),
-      "  each a penalized P-spline lag block (same basis + penalty as headline, k=8)",
+      "  each a penalized P-spline lag block (same basis + penalty as the main analysis, k=8)",
       "  + temperature (ns df=3) + precipitation (ns df=3) + GeneXpert + pandemic phase",
       "Fixed effects: muni + state×year + state×month",
       "Joint Conley spatial-HAC (300 km) over both blocks; contrast test uses the joint vcov.",
-      "Compare each block to the headline lag_response_stageB.rds."
+      "Compare each block to the main-analysis lag_response_stageB.rds."
     ),
     "Exposure split" = c(
       sprintf("Share of exceedance days in months without local fire: %.1f%%", 100 * share$overall),

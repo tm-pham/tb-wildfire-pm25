@@ -49,7 +49,7 @@ OUT_HEIGHT   <- 7
 PANEL_WIDTHS <- c(1, 1.45)             # relative widths: map vs bars
 
 # Optional schematic "arc of deforestation" on panel A. Off by default. With
-# SHOW_ARC=1 a separate "_arc_review" figure and caption are written and the
+# SHOW_ARC=1 a separate "_arc" figure and caption are written and the
 # standard outputs are left alone. The arc has no official boundary: the curve
 # is an approximate, hand-placed guide through the agricultural-frontier belt
 # along the eastern and southern margin of the Amazon (waypoints below).
@@ -405,7 +405,7 @@ if (!dir.exists(output_dir)) dir.create(output_dir, recursive = TRUE)
 
 file_suffix <- paste0("GFED_T", THRESHOLD, "_", YEAR_START, "_", YEAR_END)
 base_name   <- paste0("Fig2v2_GFED_exceedance_biome_map_bars_", file_suffix,
-                      if (SHOW_ARC) "_arc_review" else "")
+                      if (SHOW_ARC) "_arc" else "")
 
 ggsave(
     plot     = composite,
@@ -449,7 +449,7 @@ cat("\n✓ Figure 2 v2 saved to:",
 # ==============================================================================
 caption_lines <- c(
     paste0(
-        "Figure 2. Wildfire-attributable PM2.5 exceedance days across Brazilian ",
+        "Figure 2. Wildfire-related PM2.5 exceedance days across Brazilian ",
         "biomes, Jan 1, 2003 - Dec 31, 2023."
     ),
     "",

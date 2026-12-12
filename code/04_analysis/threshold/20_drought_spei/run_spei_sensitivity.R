@@ -131,7 +131,7 @@ if (nzchar(SUBSET_STATES)) {
 
 # Same cleaning settings as run_spline_threshold_penalized.R, so the sample
 # matches the main analysis as far as SPEI completeness allows.
-log_msg("Applying clean_panel_data() — full sample restrictions (headline settings).")
+log_msg("Applying clean_panel_data() — full sample restrictions (main-analysis settings).")
 cleaned_result <- clean_panel_data(
   data = analysis_data,
   min_population = 1000,

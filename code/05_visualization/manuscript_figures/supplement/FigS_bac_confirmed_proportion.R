@@ -221,7 +221,7 @@ caption <- c(
   paste0(
     "Figure S. Annual proportion of bacteriologically confirmed cases among ",
     "notified TB cases (new and relapse) across the analytic sample of Brazilian ",
-    "municipalities, Jan 1, ", YEAR_START, " – Dec 1, ", YEAR_END, ", under ",
+    "municipalities, Jan 1, ", YEAR_START, " – Dec 31, ", YEAR_END, ", under ",
     "the two case definitions used in the bacteriologically confirmed sensitivity ",
     "analyses. Under the culture or Xpert definition (teal), a case is confirmed ",
     "if it is positive on any of: sputum culture (CULTURA_ES = 1), culture of ",

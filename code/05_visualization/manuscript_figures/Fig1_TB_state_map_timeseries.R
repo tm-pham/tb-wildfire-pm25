@@ -372,7 +372,7 @@ selected_names_str <- paste(selected_names, collapse = ", ")
 caption_lines <- c(
     paste0(
         "Figure 1. Tuberculosis (TB) notification rates across Brazilian",
-        " states, Jan 1, ", min(tb_data$year), " – Dec 1, ",
+        " states, Jan 1, ", min(tb_data$year), " – Dec 31, ",
         max(tb_data$year), "."
     ),
     "",
