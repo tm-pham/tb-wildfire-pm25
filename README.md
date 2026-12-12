@@ -100,7 +100,12 @@ nodes). Data preparation, microregion fits and figures run on a desktop.
 ## 2. Installation
 
 There is no build step. Clone the repository and source
-`code/00_config/packages.R` once to install missing packages.
+`code/00_config/packages.R` once to install missing packages. On macOS and
+Windows, CRAN provides binary packages, and a fresh install (143 packages with
+their dependencies, about 0.8 GB) takes a few minutes on a desktop computer,
+depending mainly on the download speed. It took under a minute on the laptop
+described above. On Linux, CRAN packages are built from source, which takes
+longer.
 
 ## 3. Data sources
 
