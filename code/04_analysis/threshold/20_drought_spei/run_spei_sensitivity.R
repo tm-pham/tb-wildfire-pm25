@@ -131,7 +131,7 @@ if (nzchar(SUBSET_STATES)) {
 
 # Same cleaning settings as run_spline_threshold_penalized.R, so the sample
 # matches the main analysis as far as SPEI completeness allows.
-log_msg("Applying clean_panel_data() — full sample restrictions (main-analysis settings).")
+log_msg("Applying clean_panel_data() - full sample restrictions (main-analysis settings).")
 cleaned_result <- clean_panel_data(
   data = analysis_data,
   min_population = 1000,
@@ -385,8 +385,8 @@ ggsave(file.path(run_dirs$plots_dir, "lag_response_spei12.pdf"),
 # ==============================================================================
 
 writeLines(log_lines, log_path)
-log_msg(sprintf("\n✓ All outputs saved to: %s", run_dirs$run_dir))
+log_msg(sprintf("\nAll outputs saved to: %s", run_dirs$run_dir))
 cat("\n==============================================================\n")
-cat("✓ DROUGHT (SPEI-12) SENSITIVITY COMPLETE\n")
+cat("DROUGHT (SPEI-12) SENSITIVITY COMPLETE\n")
 cat("==============================================================\n\n")
 disarm_run_cleanup(.cleanup_state)

@@ -221,7 +221,7 @@ panel_wide <- panel_wide %>%
 log_msg(sprintf("Study period: %s to %s", as.character(eff_start), as.character(eff_end)))
 
 if (CLEAN_MODE == "full") {
-    log_msg("Applying clean_panel_data() — full restrictions.")
+    log_msg("Applying clean_panel_data() - full restrictions.")
     cleaned_result <- clean_panel_data(
         data = panel_wide,
         min_population = 1000,

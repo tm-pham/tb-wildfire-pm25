@@ -93,7 +93,7 @@ chk <- fire_lagged %>%
 max_abs_diff <- max(abs(chk$avg_fire_mean_lag1mo - chk$prev_fire), na.rm = TRUE)
 cat(sprintf("(a) lag1 vs previous-month fire: max |diff| = %.3e (expect ~0)\n", max_abs_diff))
 if (max_abs_diff > 1e-8) {
-  warning("lag-1 rolling mean does not equal previous-month value — check ordering/contiguity.")
+  warning("lag-1 rolling mean does not equal previous-month value - check ordering/contiguity.")
 }
 
 # (b) Unique keys (no fan-out on the downstream join).

@@ -70,7 +70,7 @@ TOPN_REGION     <- 30     # top-N regions to show in forest plots
 CLEAN_MODE <- "none"
 
 cat("==============================================================\n")
-cat("PAF COMPUTATION — PENALIZED SPLINE DLM\n")
+cat("PAF COMPUTATION - PENALIZED SPLINE DLM\n")
 cat("Started:", format(Sys.time(), "%Y-%m-%d %H:%M:%S"), "\n")
 cat("==============================================================\n\n")
 
@@ -257,7 +257,7 @@ if (is.null(fit_start_date) || is.null(fit_end_date)) {
         if (!is.null(actual_range$start)) {
             cat("  Fit window from README (DATA EXTENT actual range)\n")
         } else {
-            cat("  Fit window from README (START_DATE/END_DATE — may be configured value)\n")
+            cat("  Fit window from README (START_DATE/END_DATE - may be configured value)\n")
         }
     }
 }
@@ -281,7 +281,7 @@ analysis_data <- readRDS(file.path(
     filter(date_month >= fit_start_date & date_month <= fit_end_date)
 
 if (CLEAN_MODE == "full") {
-    cat("Applying clean_panel_data() — full sample restrictions.\n")
+    cat("Applying clean_panel_data() - full sample restrictions.\n")
     cleaned_result <- clean_panel_data(
         data = analysis_data,
         min_population = 500,
@@ -722,7 +722,7 @@ if (BY_BIOME) {
         )
         n_no_biome <- sum(is.na(analysis_df_biome$biome))
         if (n_no_biome > 0) {
-            cat(sprintf("  %d rows without biome assignment (%.1f%%) — excluded\n",
+            cat(sprintf("  %d rows without biome assignment (%.1f%%) - excluded\n",
                 n_no_biome, 100 * n_no_biome / nrow(analysis_df_biome)))
             analysis_df_biome <- analysis_df_biome[!is.na(analysis_df_biome$biome), ]
         }

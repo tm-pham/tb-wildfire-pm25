@@ -160,7 +160,7 @@ if (length(failures) > 0) {
 
 
 # ---------------------------------------------------------------------------- #
-# 4. COMBINE SHARDS → MUNI-MONTH PANEL
+# 4. COMBINE SHARDS -> MUNI-MONTH PANEL
 # ---------------------------------------------------------------------------- #
 # Shards are disjoint by year, so the sum below should not change any count.
 

@@ -400,7 +400,7 @@ write.csv(peak_q,
           file.path(output_dir, paste0(base_name, "_peak_lag_quantiles.csv")),
           row.names = FALSE)
 
-cat("\n✓ Inventory-comparison figure saved to:", output_dir, "\n")
+cat("\nInventory-comparison figure saved to:", output_dir, "\n")
 
 # ==============================================================================
 # 8. CAPTION
@@ -462,5 +462,5 @@ caption_lines <- c(
 writeLines(caption_lines,
            con = file.path(output_dir, paste0(base_name, "_caption.txt")),
            useBytes = TRUE)
-cat("✓ Caption written to:",
+cat("Caption written to:",
     file.path(output_dir, paste0(base_name, "_caption.txt")), "\n")

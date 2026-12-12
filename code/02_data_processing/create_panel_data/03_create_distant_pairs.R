@@ -257,7 +257,7 @@ for (T in THRESHOLDS) {
     panel <- panel %>%
         left_join(distant_slice, by = c("code_municip_distant", "date_month"))
 
-    cat(sprintf("  ✓ threshold %2d: added %d distant lag columns\n", T, length(dst_cols)))
+    cat(sprintf("  threshold %2d: added %d distant lag columns\n", T, length(dst_cols)))
 }
 
 
@@ -405,15 +405,15 @@ panel_out <- file.path(out_dir,
 )
 saveRDS(panel, panel_out)
 
-cat(sprintf("✓ Lookup           : %s\n",
+cat(sprintf("Lookup           : %s\n",
     file.path(out_dir, "distant_pairs_lookup.rds")))
-cat(sprintf("✓ Diagnostics txt  : %s\n",
+cat(sprintf("Diagnostics txt  : %s\n",
     file.path(out_dir, "distant_pairs_diagnostics.txt")))
-cat(sprintf("✓ Diagnostics plot : %s\n",
+cat(sprintf("Diagnostics plot : %s\n",
     file.path(out_dir, "distant_pairs_diagnostics.pdf")))
-cat(sprintf("✓ Example map      : %s\n",
+cat(sprintf("Example map      : %s\n",
     file.path(out_dir, "distant_pairs_examples.pdf")))
-cat(sprintf("✓ Augmented panel  : %s\n", panel_out))
+cat(sprintf("Augmented panel  : %s\n", panel_out))
 cat("\n==============================================================\n")
-cat("✓ DISTANT PAIRING DONE\n")
+cat("DISTANT PAIRING DONE\n")
 cat("==============================================================\n")

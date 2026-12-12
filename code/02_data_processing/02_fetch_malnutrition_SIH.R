@@ -222,7 +222,7 @@ if (length(failures) > 0) {
 
 
 # ---------------------------------------------------------------------------- #
-# 5. COMBINE SHARDS → MUNI-MONTH PANEL
+# 5. COMBINE SHARDS -> MUNI-MONTH PANEL
 # ---------------------------------------------------------------------------- #
 # Shards are processing months, but rows are keyed by admission month
 # (DT_INTER), so one admission month can appear in several shards. Summing by

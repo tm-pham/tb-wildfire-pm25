@@ -1,11 +1,11 @@
 # Data inputs
 
-Paths are set in `code/00_config/config.R`: `data/raw/` (`DATA_RAW`) and
-`data/processed/` (`DATA_PROCESSED`) under the repository root.
+Paths are set in `code/00_config/config.R` (`DATA_RAW` = `data/raw/`,
+`DATA_PROCESSED` = `data/processed/`).
 
 ## Committed here
 
-Small aggregated files, enough to run the Figure 1 demo from a clean clone:
+Small aggregated files for the Figure 1 demo:
 
 | Path under `processed/` | Content | Used by |
 | --- | --- | --- |
@@ -14,16 +14,13 @@ Small aggregated files, enough to run the Figure 1 demo from a clean clone:
 | `population_data/brazil_municip_population_2001_2025.rds` | IBGE population per municipality and year | Table 1, panel build |
 | `biomes/municipality_biome_lookup.rds` | Majority-overlap biome of each municipality | Figure 2, Table 1 |
 
-The state-month TB file was rebuilt for the revision (new and relapse cases,
-residence at notification). It contains no individual records.
-
-Spatial layers are downloaded by `geobr` on first use and cached under
-`processed/georeference/geobr_cache/`.
+None of them contains individual records. Map layers are downloaded by
+`geobr` on first use and cached in `processed/georeference/geobr_cache/`.
 
 ## Raw inputs (not redistributed)
 
-Obtain each input from its source and place it under `data/raw/` as shown. The
-scripts in `code/02_data_processing/` read them from there.
+Download each input and put it under `data/raw/` as shown. The file names
+each script expects are given at the top of the script.
 
 | Path under `raw/` | Source | Read by |
 | --- | --- | --- |
@@ -41,13 +38,10 @@ Leprosy notifications (SINAN HANS) and appendicitis and malnutrition hospital
 admissions (SIH-SUS) are downloaded from DATASUS by `02_fetch_leprosy_SINAN.R`,
 `02_fetch_appendicitis_SIH.R` and `02_fetch_malnutrition_SIH.R`.
 
-The exact file names each script expects are given at the top of the script.
-
 ## Derived files (not committed)
 
-The data-preparation scripts write the processed exposure, covariate and
-outcome files and the analysis panels under `data/processed/`. The main panel
-(`panel_regression_data/brazil_tb_pm25_GFED_fire_collapsed_analysis_data.rds`)
-holds TB counts, exposure lags, climate covariates and land use for 5,544
-municipalities by month and is several GB. These files are too large for
-version control and are rebuilt by the scripts.
+The data-preparation scripts write the processed files and the analysis
+panels to `data/processed/`. The main panel
+(`panel_regression_data/brazil_tb_pm25_GFED_fire_collapsed_analysis_data.rds`,
+several GB) has the TB counts, exposure lags, climate and land use for each
+municipality and month.

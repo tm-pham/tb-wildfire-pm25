@@ -359,7 +359,7 @@ write.csv(
 # )
 
 
-cat("\n✓ Composite map + time series saved to:", output_dir, "\n")
+cat("\nComposite map + time series saved to:", output_dir, "\n")
 
 # ==============================================================================
 # Figure caption (.txt)
@@ -401,5 +401,5 @@ writeLines(
     caption_lines,
     con = file.path(output_dir, paste0(base_name, "_caption.txt"))
 )
-cat("✓ Caption written to:",
+cat("Caption written to:",
     file.path(output_dir, paste0(base_name, "_caption.txt")), "\n")

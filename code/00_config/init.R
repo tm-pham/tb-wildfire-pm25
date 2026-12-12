@@ -20,10 +20,10 @@ suppressPackageStartupMessages({
   cat("Loading configuration...\n")
   
   source(here("00_config", "config.R"))
-  cat("✓ Configuration loaded\n")
+  cat("Configuration loaded\n")
   
   source(here("00_config", "packages.R"))
-  cat("✓ Packages loaded\n")
+  cat("Packages loaded\n")
   
   cat("Loading custom functions...\n")
   function_files <- list.files(
@@ -32,7 +32,7 @@ suppressPackageStartupMessages({
     full.names = TRUE
   )
   invisible(lapply(function_files, source))
-  cat("✓", length(function_files), "function files loaded\n")
+  cat("", length(function_files), "function files loaded\n")
   
   cat("Loading model specifications...\n")
   spec_files <- list.files(
@@ -41,7 +41,7 @@ suppressPackageStartupMessages({
     full.names = TRUE
   )
   invisible(lapply(spec_files, source))
-  cat("✓", length(spec_files), "model specification files loaded\n")
+  cat("", length(spec_files), "model specification files loaded\n")
   
   cat("Loading geographical data...\n")
   source(here("00_config", "georeference.R"))
@@ -51,15 +51,15 @@ suppressPackageStartupMessages({
   if (file.exists(.state_codes_file)) state_municip_table <- read_xlsx(.state_codes_file)
   
   
-  cat("✓ Geographical data loaded\n")
+  cat("Geographical data loaded\n")
   
   cat("Loading plotting template...\n")
   source(here("00_config", "plotting_template.R"))
-  cat("✓ Plotting template loaded\n")
+  cat("Plotting template loaded\n")
 
   # Biome colour palette
   source(here("00_config", "biome_palette.R"))
-  cat("✓ Biome palette loaded\n")
+  cat("Biome palette loaded\n")
   
   cat("=========================================================================================\n")
   cat("Environment ready! Date:", as.character(Sys.Date()), "\n")

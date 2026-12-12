@@ -162,7 +162,7 @@ ggsave(file.path(output_dir, paste0(base_name, ".png")), p_curves,
 ggsave(file.path(output_dir, paste0(base_name, ".pdf")), p_curves,
        width = OUT_WIDTH, height = OUT_HEIGHT, device = cairo_pdf, bg = "white")
 
-cat("\n✓ Stacked lag-response figure saved to:", output_dir, "\n")
+cat("\nStacked lag-response figure saved to:", output_dir, "\n")
 
 # ==============================================================================
 # Figure caption (saved alongside as .txt)
@@ -194,5 +194,5 @@ caption_lines <- c(
 )
 writeLines(caption_lines,
            con = file.path(output_dir, paste0(base_name, "_caption.txt")))
-cat("✓ Caption written to:",
+cat("Caption written to:",
     file.path(output_dir, paste0(base_name, "_caption.txt")), "\n")

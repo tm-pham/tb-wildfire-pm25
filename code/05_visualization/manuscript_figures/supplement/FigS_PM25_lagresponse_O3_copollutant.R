@@ -198,7 +198,7 @@ ggsave(file.path(output_dir, paste0(base_name, ".png")), p_pm25,
 ggsave(file.path(output_dir, paste0(base_name, ".pdf")), p_pm25,
        width = OUT_WIDTH, height = OUT_HEIGHT, device = cairo_pdf, bg = "white")
 
-cat("\n✓ O3 co-pollutant supplementary figure saved to:", output_dir, "\n")
+cat("\nO3 co-pollutant supplementary figure saved to:", output_dir, "\n")
 
 # ==============================================================================
 # Figure caption (.txt)
@@ -254,7 +254,7 @@ caption_lines <- c(
 )
 writeLines(caption_lines,
            con = file.path(output_dir, paste0(base_name, "_caption.txt")))
-cat("✓ Caption written to:",
+cat("Caption written to:",
     file.path(output_dir, paste0(base_name, "_caption.txt")), "\n")
 
 # ==============================================================================
@@ -369,4 +369,4 @@ acc_lines <- c(
 )
 acc_path <- file.path(output_dir, paste0(base_name, "_accompanying_text.txt"))
 writeLines(acc_lines, con = acc_path)
-cat("✓ Accompanying text written to:", acc_path, "\n")
+cat("Accompanying text written to:", acc_path, "\n")

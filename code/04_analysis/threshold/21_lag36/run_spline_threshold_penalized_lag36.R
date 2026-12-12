@@ -167,7 +167,7 @@ analysis_data <- readRDS(panel_path) %>%
     filter(date_month >= START_DATE & date_month <= END_DATE)
 
 if (CLEAN_MODE == "full") {
-    log_msg("Applying clean_panel_data() — full sample restrictions.")
+    log_msg("Applying clean_panel_data() - full sample restrictions.")
     cleaned_result <- clean_panel_data(
         data = analysis_data,
         min_population = 1000,
@@ -306,7 +306,7 @@ pop_wts <- if (USE_POP_WEIGHTS) analysis_df$population / mean(analysis_df$popula
 if (USE_POP_WEIGHTS) log_msg("Population weighting: ENABLED")
 
 log_msg(sprintf(
-    "FE levels — municipality: %d | state-year: %d | state-month: %d",
+    "FE levels - municipality: %d | state-year: %d | state-month: %d",
     nlevels(analysis_df$code_municip),
     nlevels(analysis_df$state_year),
     nlevels(analysis_df$state_month)
@@ -338,7 +338,7 @@ if (run_stageB) {
     log_msg(sprintf("Temp lags:   %s ... %s", TEMP_LAG_VARS[1], TEMP_LAG_VARS[MAX_LAG]))
     log_msg(sprintf("Precip lags: %s ... %s", PRECIP_LAG_VARS[1], PRECIP_LAG_VARS[MAX_LAG]))
 } else {
-    log_msg("Temperature and/or precipitation lag variables missing — Stage B will be skipped")
+    log_msg("Temperature and/or precipitation lag variables missing - Stage B will be skipped")
 }
 
 
@@ -418,7 +418,7 @@ if (RUN_STAGE_A) {
     )
     ggsave(file.path(run_dirs$plots_dir, "lag_response_stageA.pdf"),
         p_stageA, width = 8, height = 5, dpi = 300)
-    log_msg("✓ Stage A lag-response plot saved")
+    log_msg("Stage A lag-response plot saved")
 } else {
     log_msg("\nStage A skipped (RUN_STAGE_A = FALSE).")
 }
@@ -613,7 +613,7 @@ if (run_stageB) {
     )
     ggsave(file.path(run_dirs$plots_dir, "lag_response_stageB.pdf"),
         p_stageB, width = 8, height = 5, dpi = 300)
-    log_msg("✓ Stage B lag-response plot saved")
+    log_msg("Stage B lag-response plot saved")
 } else {
     log_msg("\nStage B skipped: climate lag variables not available.")
 }
@@ -672,11 +672,11 @@ get_nb_theta <- function(model) {
 if (RUN_STAGE_A) {
     log_msg("Stage A summary:")
     print(summary(modelA))
-    log_msg(sprintf("\nStage A — AIC: %.1f | Deviance explained: %.1f%%",
+    log_msg(sprintf("\nStage A - AIC: %.1f | Deviance explained: %.1f%%",
         AIC(modelA), summary(modelA)$dev.expl * 100))
     edf_exceed <- sum(modelA$edf[grepl("dl_mat", names(coef(modelA)))])
-    log_msg(sprintf("Stage A — Effective df for PM2.5 lag term: %.2f (of %d basis functions)", edf_exceed, LAG_K))
-    log_msg("\nLag-specific effects — Stage A:")
+    log_msg(sprintf("Stage A - Effective df for PM2.5 lag term: %.2f (of %d basis functions)", edf_exceed, LAG_K))
+    log_msg("\nLag-specific effects - Stage A:")
     lag_curveA %>%
         mutate(sig = ifelse(pct_change_lower > 0 | pct_change_upper < 0, "*", " ")) %>%
         select(lag, pct_change, pct_change_lower, pct_change_upper, rr, sig) %>%
@@ -686,15 +686,15 @@ if (RUN_STAGE_A) {
 if (run_stageB) {
     log_msg("\nStage B summary:")
     print(summary(modelB))
-    log_msg(sprintf("\nStage B — AIC: %.1f | Deviance explained: %.1f%%",
+    log_msg(sprintf("\nStage B - AIC: %.1f | Deviance explained: %.1f%%",
         AIC(modelB), summary(modelB)$dev.expl * 100))
     edf_exceed_B <- sum(modelB$edf[grepl("dl_mat", names(coef(modelB)))])
-    log_msg(sprintf("Stage B — Effective df for PM2.5 lag term: %.2f (of %d basis functions)", edf_exceed_B, LAG_K))
+    log_msg(sprintf("Stage B - Effective df for PM2.5 lag term: %.2f (of %d basis functions)", edf_exceed_B, LAG_K))
     theta_B <- get_nb_theta(modelB)
     if (!is.na(theta_B)) {
-        log_msg(sprintf("Stage B — NB theta: %.4f", theta_B))
+        log_msg(sprintf("Stage B - NB theta: %.4f", theta_B))
     }
-    log_msg("\nLag-specific effects — Stage B:")
+    log_msg("\nLag-specific effects - Stage B:")
     lag_curveB %>%
         mutate(sig = ifelse(pct_change_lower > 0 | pct_change_upper < 0, "*", " ")) %>%
         select(lag, pct_change, pct_change_lower, pct_change_upper, rr, sig) %>%
@@ -719,7 +719,7 @@ if (RUN_STAGE_A) {
 if (!is.null(pl_for_corr)) {
     bc <- basis_correlation(pl_for_corr, label = corr_label)
     log_msg(sprintf(
-        "\nBasis correlation matrix — %s (k = %d, n = %s):",
+        "\nBasis correlation matrix - %s (k = %d, n = %s):",
         corr_label, bc$k, format(bc$n_obs, big.mark = ",")
     ))
     log_msg(format_basis_correlation(bc$cor_mat))
@@ -758,7 +758,7 @@ if (RUN_STAGE_A) {
     log_lines <- c(
         log_lines,
         sprintf("SEs: %s", attr(modelA, "vcov_type")),
-        sprintf("Stage A — AIC: %.1f | PM2.5 edf: %.2f/%d | elapsed: %.1f min",
+        sprintf("Stage A - AIC: %.1f | PM2.5 edf: %.2f/%d | elapsed: %.1f min",
             AIC(modelA), sum(modelA$edf[grepl("dl_mat", names(coef(modelA)))]),
             LAG_K, attr(modelA, "elapsed_min")),
         sprintf("Stage A cumulative (per %d days >%d): %.3f%% [%.3f, %.3f]",
@@ -772,7 +772,7 @@ if (run_stageB) {
     log_lines <- c(
         log_lines,
         sprintf("SEs: %s", attr(modelB, "vcov_type")),
-        sprintf("Stage B — AIC: %.1f | PM2.5 edf: %.2f/%d | elapsed: %.1f min",
+        sprintf("Stage B - AIC: %.1f | PM2.5 edf: %.2f/%d | elapsed: %.1f min",
             AIC(modelB), sum(modelB$edf[grepl("dl_mat", names(coef(modelB)))]),
             LAG_K, attr(modelB, "elapsed_min")),
         sprintf("Stage B cumulative (per %d days >%d): %.3f%% [%.3f, %.3f]",

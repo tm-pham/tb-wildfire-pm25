@@ -300,7 +300,7 @@ create_exceedance_lags <- function(data,
     reset_lag_cache_for(days_var)
   }
 
-  if (verbose) cat("✓", type, "exceedance terms created\n\n")
+  if (verbose) cat("", type, "exceedance terms created\n\n")
   data
 }
 

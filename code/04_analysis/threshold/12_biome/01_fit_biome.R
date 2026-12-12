@@ -490,7 +490,7 @@ if (INCLUDE_URBAN_PANDEMIC_INTERACTION) {
         stop("INCLUDE_URBAN_PANDEMIC_INTERACTION = TRUE requires INCLUDE_PANDEMIC_PHASE = TRUE.")
     }
     if (!"pandemic_phase" %in% names(analysis_df)) {
-        stop("pandemic_phase column missing — was add_pandemic_phase() called and not dropped?")
+        stop("pandemic_phase column missing - was add_pandemic_phase() called and not dropped?")
     }
     if (!"abbrev_state" %in% names(analysis_df)) {
         stop("abbrev_state column missing from analysis_df.")
@@ -988,7 +988,7 @@ if (!is.null(CONLEY_CUTOFF)) {
             NA_integer_
         }, integer(1))
         absV <- abs(V)
-        log_msg(sprintf("  %s — mean |V| per block (diagonal vs cross-biome):",
+        log_msg(sprintf("  %s - mean |V| per block (diagonal vs cross-biome):",
                         label))
         for (i in seq_along(prefixes)) {
             idx_i   <- which(biome_of == i)

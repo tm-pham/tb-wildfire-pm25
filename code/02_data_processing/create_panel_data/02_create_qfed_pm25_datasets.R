@@ -113,7 +113,7 @@ saveRDS(
     file = file.path(QFED_DIR, "pm25_qfed_state_yearly.rds")
 )
 
-cat("\n✓ QFED PM2.5 aggregates saved to:", QFED_DIR, "\n")
+cat("\nQFED PM2.5 aggregates saved to:", QFED_DIR, "\n")
 cat("  - pm25_qfed_municip_monthly.rds\n")
 cat("  - pm25_qfed_state_monthly.rds\n")
 cat("  - pm25_qfed_state_yearly.rds\n")

@@ -190,7 +190,7 @@ p1a <- ggplot(basis_df, aes(x = block, y = edf_ratio)) +
     ) +
     geom_hline(yintercept = 0.9, linetype = "dashed", colour = "#B2182B") +
     annotate("text", x = 0.6, y = 0.92, hjust = 0,
-             label = "EDF / k' ≥ 0.9 → increase k", colour = "#B2182B",
+             label = "EDF / k' ≥ 0.9 -> increase k", colour = "#B2182B",
              size = 3.5) +
     scale_y_continuous(limits = c(0, max(1, max(basis_df$edf_ratio) * 1.15))) +
     labs(
@@ -237,10 +237,10 @@ p1b <- ggplot(basis_df, aes(x = block, y = log10(lambda))) +
 
 p1_caption <- paste(
     "How to read:",
-    "Left — EDF / k' shows how much wiggliness the data justified relative to the maximum the basis allows. Values near 1",
+    "Left - EDF / k' shows how much wiggliness the data justified relative to the maximum the basis allows. Values near 1",
     "mean the basis is too small and the fitted lag shape may be pinned against the basis ceiling (increase k). Values well",
     "below 1 (here ~0.6-0.7) indicate the basis is wide enough and penalization is doing real work.",
-    "Right — log10(lambda) is the smoothing parameter on a log scale. Values near +7 (red band) mean the penalty has shrunk",
+    "Right - log10(lambda) is the smoothing parameter on a log scale. Values near +7 (red band) mean the penalty has shrunk",
     "the term to ~zero (the lag-response is being collapsed by shrinkage, not by data); values near -7 mean the penalty is",
     "inactive and the term may be overfitting. Healthy fits sit in the central range.",
     sep = "\n"
@@ -417,14 +417,14 @@ p2d <- ggplot(zero_df, aes(x = sim_zeros)) +
 
 p2_caption <- paste(
     "How to read:",
-    "Top-left — under a correctly specified model, scaled residuals should be uniform on (0,1), so points fall on the red",
+    "Top-left - under a correctly specified model, scaled residuals should be uniform on (0,1), so points fall on the red",
     "diagonal. Systematic deviations indicate misspecification of the response distribution. With very large N, the KS test",
     "rejects on tiny departures; the visual fit matters more than the p-value.",
-    "Top-right — flat coloured lines along 0.25 / 0.50 / 0.75 mean residual quantiles are stable across the predicted range;",
+    "Top-right - flat coloured lines along 0.25 / 0.50 / 0.75 mean residual quantiles are stable across the predicted range;",
     "sloped lines suggest unmodelled trend or heteroskedasticity.",
-    "Bottom-left — the blue histogram is the dispersion under the fitted Poisson model; the red line is the observed value.",
+    "Bottom-left - the blue histogram is the dispersion under the fitted Poisson model; the red line is the observed value.",
     "Far to the right = overdispersion (switch to nb()/quasipoisson); far to the left = underdispersion.",
-    "Bottom-right — same logic for counts of zeros: observed line far to the right of the histogram = zero-inflation.",
+    "Bottom-right - same logic for counts of zeros: observed line far to the right of the histogram = zero-inflation.",
     sep = "\n"
 )
 
@@ -533,7 +533,7 @@ have_artifacts <- file.exists(env_path)
 if (have_artifacts) {
     env_art <- readRDS(env_path)
     if (!identical(nrow(env_art$X_block), nrow(diag_df))) {
-        warning("Envelope artifacts row count does not match diag_df — ignoring artifacts.")
+        warning("Envelope artifacts row count does not match diag_df - ignoring artifacts.")
         have_artifacts <- FALSE
     }
 }
@@ -645,7 +645,7 @@ rho_p    <- 2 * pnorm(-abs(rho_z))
 env_label <- if (have_artifacts) {
     sprintf("posterior-predictive envelope (bread = %s)", env_art$bread_type)
 } else {
-    "conditional-on-μ̂ envelope (artifacts not found — re-run to enable cross-basis uncertainty)"
+    "conditional-on-μ̂ envelope (artifacts not found - re-run to enable cross-basis uncertainty)"
 }
 cat(sprintf("  Temporal ACF (%s):\n", env_label))
 cat(sprintf("    full window  (%d months): %d / %d lags outside envelope | Ljung-Box(24) p = %.3g\n",
@@ -696,7 +696,7 @@ p3a  <- build_acf_plot(obs_full, env_full_lo, env_full_hi,
                        "full window")
 p3a2 <- build_acf_plot(obs_excl, env_excl_lo, env_excl_hi,
                        lb_excl$p.value, obs_excl$T,
-                       "Temporal autocorrelation — sensitivity",
+                       "Temporal autocorrelation - sensitivity",
                        "excluding 2020–2021 (pandemic notification disruption)")
 
 # --- Panel C: pooled within-municipality ACF --------------------------------
@@ -814,19 +814,19 @@ p3b <- ggplot(moran_df, aes(x = band, y = morans_i, fill = sig)) +
 
 p3_caption <- paste(
     "How to read:",
-    "Top two panels (blue) — autocorrelation of monthly cross-municipality MEAN scaled residuals at successive lags (months).",
+    "Top two panels (blue) - autocorrelation of monthly cross-municipality MEAN scaled residuals at successive lags (months).",
     "The shaded ribbon is the 2.5-97.5% posterior-predictive envelope, constructed by drawing cross-basis coefficients from",
     "their Bayesian posterior, perturbing the fitted mean, simulating Poisson y*, and running the identical aggregation+ACF",
     "pipeline. These detect COMMON temporal misspecification (residual seasonality, shared shocks). Bars inside the envelope",
-    "are a clean pass; bars outside are suggestive — the envelope still omits fixed-effect uncertainty so a single excursion",
+    "are a clean pass; bars outside are suggestive - the envelope still omits fixed-effect uncertainty so a single excursion",
     "is not conclusive misfit. The sensitivity panel re-runs with 2020-2021 dropped to isolate the pandemic notification",
     "disruption from genuine seasonal-FE failure.",
-    "Third panel (purple) — pooled WITHIN-municipality ACF: each muni's own residual series autocorrelated and pooled across",
+    "Third panel (purple) - pooled WITHIN-municipality ACF: each muni's own residual series autocorrelated and pooled across",
     "munis. This exposes idiosyncratic serial dependence that cross-muni averaging hides. The clustered AR(1) coefficient",
     "(municipality-clustered CR1 SEs, Wooldridge/Drukker spirit) summarises it as one statistic. Persistent within-muni",
     "autocorrelation is exactly the dependence the bespoke Conley meat absorbs by summing scores over all time periods within",
-    "a location before the spatial kernel — so this panel JUSTIFIES that within-location summation, it does not flag a gap.",
-    "Bottom — Moran's I correlogram on cross-sectional municipality means. A short-range positive value that decays to ~0 by",
+    "a location before the spatial kernel - so this panel JUSTIFIES that within-location summation, it does not flag a gap.",
+    "Bottom - Moran's I correlogram on cross-sectional municipality means. A short-range positive value that decays to ~0 by",
     "~500 km (as here) is consistent with localised plume-scale clustering; values that stay positive at long distances would",
     "point to large-scale leakage that the FEs haven't absorbed and motivates Conley HAC SEs.",
     sep = "\n"

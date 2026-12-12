@@ -1,60 +1,37 @@
-# Wildfire-Related PM2.5 and Tuberculosis Notifications in Brazil
+# Wildfire-related PM2.5 and tuberculosis notifications in Brazil
 
-This repository contains the code accompanying the manuscript:
+Code for the paper:
 
 **Impact of wildfire-related fine particulate matter on tuberculosis notifications in Brazil: a nationwide panel study**
 
 Thi Mui Pham, PhD; Thiago Mendonça, MSc; Yue Zhang, PhD; Derek Mallia, PhD; Julio Croda, MD, PhD; Ted Cohen, PhD; Jason Andrews, MD; Weeberb J. Réquia\*, PhD; Katharine S. Walter\*, PhD
 
-\* These authors contributed equally to this work and are senior co-authors.
+\* These authors contributed equally and are joint senior authors.
 
-The preprint can be found [here](https://doi.org/10.64898/2026.07.01.26356762).
+Preprint: https://doi.org/10.64898/2026.07.01.26356762
 
-The penalized distributed lag models, Conley standard errors and attributable
-fractions are also implemented in the R package paneldlm:
-https://github.com/tm-pham/paneldlm.
+The models, Conley standard errors and attributable fractions are also
+available as an R package, [paneldlm](https://github.com/tm-pham/paneldlm).
 
-## What changed in the revision
+## Changes since the first release
 
-This branch holds the code for the revised manuscript (Nature Communications
-revision). Compared with the first release:
+This branch has the code for the revised paper. The main changes:
 
-- **Case definition and residence.** TB notifications are new and relapse
-  cases only (SINAN entry types 1 and 2). The municipality of residence is
-  taken from the residence at notification first (`ID_MN_RESI`), then the
-  current residence and the notifying municipality
-  (`01_functions/coalesce_municip.R`). This restores São Paulo notifications
-  after 2013. The fitted sample is 1,504,346 notifications in 5,544
-  municipalities, Jan 1, 2005 to Dec 31, 2023.
-- **Model.** The main model is the penalized P-spline distributed lag model
-  with k = 8, lags 1 to 24 months, municipality, state × year, state × month
-  and state × pandemic-phase fixed effects, GeneXpert coverage, and
-  temperature and precipitation distributed-lag terms. The climate lag bases
-  now keep their intercept.
-- **Standard errors.** The Conley spatial HAC estimator now partials the fixed
-  effects and covariates out of the exposure basis before forming the scores
-  (`vcov_conley_bam()` in `01_functions/spline_DLM_bam.R`). A conditional
-  spatial correlation-robust (C-SCPC) interval is added as a check that does
-  not depend on a distance cutoff (`03_diagnostics/scpc_stageB.R`,
-  `01_functions/scpc.R`).
-- **Attributable fractions** are computed over the fitted municipalities and
-  months only (`04_analysis/threshold/01_spline_DLM/04_compute_PAF_spline_DLM.R`,
-  `04_analysis/threshold/12_biome/03_compute_PAF_biome.R`).
-- **New analyses** requested in review: O3 and relative humidity adjustment,
-  drought (SPEI-12), agricultural expansion, burning season, de-seasonalized
-  exposure, a 1 to 36 month lag window, exclusion of never-exposed
-  municipalities, exclusion of migrant cases and border municipalities,
-  bacteriologically confirmed cases, a distant-exposure negative control,
-  leprosy and appendicitis negative-control outcomes, local fire activity and
-  malnutrition admissions, effect modification by age, HIV status and sex,
-  biome-specific exposure contrasts, and model diagnostics.
-- **Results.** All saved results are from the refits of November 2026. The
-  headline estimate is an average monthly increase of 2.7% (95% CI 1.4 to 4.1)
-  in the TB notification rate per 14 additional high-exposure days, with the
-  peak at a lag of 11 months, and an attributable fraction in the exposed of
-  2.0%.
-- **Layout.** The code now keeps the layout of the analysis repository, so the
-  scripts run unchanged (see "Repository layout").
+- TB notifications are new and relapse cases only, counted in the
+  municipality of residence at notification (`01_functions/coalesce_municip.R`).
+  This adds back São Paulo notifications from 2013. The fitted sample is
+  1,504,346 notifications in 5,544 municipalities, 2005 to 2023.
+- The Conley standard errors now partial out the fixed effects and covariates
+  (`vcov_conley_bam()` in `01_functions/spline_DLM_bam.R`), and a C-SCPC
+  interval is added as a check (`03_diagnostics/scpc_stageB.R`).
+- Attributable fractions use the fitted municipality-months only.
+- New sensitivity, negative-control and effect-modification analyses (listed
+  in step 2 below).
+- All saved results are from the November 2026 refits. The main estimate is
+  an average monthly increase of 2.7% (95% CI 1.4 to 4.1) in the TB
+  notification rate per 14 additional high-exposure days, peaking at a lag of
+  11 months.
+- The folders follow the layout of the analysis code, so scripts run unchanged.
 
 ## Repository layout
 
@@ -87,28 +64,21 @@ output/
   tables/manuscript/          Table 1 and Supplementary Tables 1-2 (CSV)
 ```
 
-Run every script with the working directory inside `code/`. `here::here()`
-finds `code/code.Rproj` and resolves all paths from there. Launched from the
-repository root, `here::here()` stops at the `.git` folder instead and the
-scripts cannot find `00_config/init.R`.
+Run scripts from inside `code/`, where `here::here()` finds `code.Rproj`.
+From the repository root the scripts cannot find `00_config/init.R`. Each
+script first sources `00_config/init.R`, which reads `config.R` and loads the
+packages and the functions in `01_functions/`.
 
-Each script starts with `source(here::here("00_config/init.R"))`, which reads
-`00_config/config.R`, loads the packages and every file in `01_functions/`, and
-sets up the map layers. `PROJECT_ROOT` defaults to the repository root and can
-be set with the environment variable `TB_PROJECT_ROOT`. Results are written
-under `TB_OUTPUT_ROOT` (default: the repository root). `PM25_SOURCE` selects
-the exposure panel: `GFED_fire` (GFED4.1s, the primary exposure and the
-default) or `wildfire` (QFED2.5, the sensitivity analysis in Supplementary
-S3.2).
+Three environment variables change the defaults: `TB_PROJECT_ROOT` (where the
+data are, default the repository root), `TB_OUTPUT_ROOT` (where results go,
+default the repository root) and `PM25_SOURCE` (`GFED_fire`, the main
+exposure and the default, or `wildfire` for the QFED2.5 analysis in S3.2).
 
 ## 1. System requirements
 
-### Software dependencies
-
-The analysis was run with R 4.5.2 (2025-10-31) on macOS and with the R module
-of the University of Utah CHPC cluster (Linux, mgcv 1.9.3). The cluster refit
-of the main model reproduced the laptop result exactly. `00_config/packages.R`
-installs and loads the core packages. The versions used locally:
+The analysis was run with R 4.5.2 on macOS and on the University of Utah
+CHPC cluster (Linux, mgcv 1.9.3), which gave the same result for the main
+model. Package versions on the laptop:
 
 | Package | Version | Package | Version |
 | --- | --- | --- | --- |
@@ -137,22 +107,20 @@ installs and loads the core packages. The versions used locally:
 | sidrar | 0.2.9 | healthbR | 0.2.0 |
 | foreign | 0.8.90 | curl | 8.1.0 |
 
-`read.dbc`, `microdatasus`, `sidrar` and `healthbR` are needed only to
-download the raw data. `terra` and `exactextractr` (with system GDAL and PROJ)
-are needed only for the extraction of the gridded exposures.
+`read.dbc`, `microdatasus`, `sidrar` and `healthbR` are only needed to
+download the raw data, and `terra` and `exactextractr` (with GDAL and PROJ)
+only to extract the gridded exposures.
 
 ### Hardware
 
-The data preparation and the figures run on a desktop computer. Each national
-municipality-level model fit needs 40 to 110 GB of memory and took about 6 h on
-an Apple M4 Pro laptop with 48 GB of RAM (about 35 h on the older cluster
-nodes, `bam(nthreads = 1)`). The microregion fits take minutes.
+A national municipality-level fit needs 40 to 110 GB of memory and took about
+6 h on an Apple M4 Pro laptop with 48 GB of RAM (about 35 h on older cluster
+nodes). Data preparation, microregion fits and figures run on a desktop.
 
 ## 2. Installation
 
-There is no build step. Clone the repository and install the packages, for
-example by sourcing `code/00_config/packages.R` once, which installs any
-missing core package.
+There is no build step. Clone the repository and source
+`code/00_config/packages.R` once to install missing packages.
 
 ## 3. Demo
 
@@ -165,26 +133,21 @@ Rscript -e 'source("05_visualization/manuscript_figures/Fig3v2_threshold_biome_c
 Rscript -e 'source("05_visualization/manuscript_figures/Fig5c_PAF_microregion_year_biome.R")'
 ```
 
-Figure 1 uses the committed state-level data. Figures 3 and 4 use the small
-result files (`.rds`) committed in the main, threshold and biome run folders
-under `output/models/panel_regression/` (lag-response curves, cumulative
-effects and attributable fractions, all aggregated). Each script writes the
-figure, its plotted values and the caption to `output/figures/manuscript/`
-(`Figure1/`, `Figure3v2/`, `Figure5c/`). The first run downloads the
-boundaries with `geobr`, so a network connection is needed once. On the machine
-above each script takes under a minute, and the CSV files they write are
-identical to the ones committed.
+Figure 1 uses the committed state-level data. Figures 3 and 4 use small
+aggregated result files (`.rds`) in the run folders under
+`output/models/panel_regression/`. Each script writes the figure, its plotted
+values and caption to `output/figures/manuscript/`, and the plotted values
+match the committed CSV files. Each takes under a minute. The first run needs
+a network connection to download map boundaries with `geobr`.
 
-Figure 2 needs the daily wildfire-related PM2.5 by municipality (built in step
-1 from the GFED4.1s data on Zenodo). The supplementary figure scripts read the
-fitted model objects (several GB each), which are not included, so they need
-the model fits to be run first.
+Figure 2 needs the daily exposure data (step 1), and the supplementary figures
+need the fitted models, which are too large to include.
 
 ## 4. How to run the analysis
 
-Run the steps in this order. Each analysis script writes a time-stamped run
-folder under `output/models/panel_regression/<analysis>/` with a `README.txt`
-of its settings, a log, and the results.
+Each analysis script writes a time-stamped folder under
+`output/models/panel_regression/<analysis>/` with its settings (`README.txt`),
+a log and the results.
 
 ### Step 1. Raw data and the municipality-month panel
 
@@ -202,14 +165,13 @@ of its settings, a log, and the results.
 | 10 | `create_panel_data/04_assign_municipality_biomes.R` | Biome of each municipality |
 | 11 | `create_panel_data/02_create_panel_both_pm25_sources.R` (runs `02_prepare_panel_TB_pm25_data.R`) | The analysis panels, with the exposure and climate lags |
 
-The panels of the sensitivity and effect-modification analyses are built by the
-other scripts in `create_panel_data/` and `climate_land_use/` (listed with each
-analysis below). They need the main panel first.
+The panels for the other analyses are built from the main panel by the
+scripts listed with each analysis below.
 
 ### Step 2. Model fits
 
-Every fit is one R script, launched from `code/`, with its settings in
-environment variables:
+Each fit is one script, run from `code/` with its settings as environment
+variables:
 
 ```sh
 cd code
@@ -217,12 +179,11 @@ PM25_SOURCE=GFED_fire THRESHOLD=15 Rscript -e 'source("04_analysis/threshold/01_
 ```
 
 On a SLURM cluster, `code/00_chpc_scripts/run_fit.slurm` runs one fit per job
-(`sbatch --export=ALL,RSCRIPT=<script>,<settings> run_fit.slurm`). Set the
-partition and account for your cluster. Results then go to `TB_OUTPUT_ROOT`.
-The microregion fits and the figures run fine on a laptop.
+(`sbatch --export=ALL,RSCRIPT=<script>,<settings> run_fit.slurm`, after setting
+the partition and account).
 
-`TH` below stands for `04_analysis/threshold`. All fits use
-`PM25_SOURCE=GFED_fire` unless stated.
+`TH` stands for `04_analysis/threshold`. All fits use `PM25_SOURCE=GFED_fire`
+unless stated.
 
 | Paper section | Script | Settings | Extra inputs (build first) |
 | --- | --- | --- | --- |
@@ -260,18 +221,16 @@ The microregion fits and the figures run fine on a laptop.
 | S4.3 sex | `TH/17_sex_stratification/run_sex_stratified_penalized.R` | `MAX_LAG=36 SEX_FIT_ORDER=male` and `female` | `create_panel_data/01c_fetch_sex_populations.R`, `create_panel_data/07_prepare_sex_stratified_counts.R` |
 | S5 model diagnostics | `03_diagnostics/run_penalized_DLM_diagnostics.R` | main run folder set at the top | main fit |
 
-The 14-day contrast (Supplementary S2.4) is the difference between the 95th
-and 25th percentiles of fire-event duration (15 days and 1 day) in the Global
-Fire Atlas, for fire events in Brazil and within 300 km of its border.
-`05_visualization/exploratory/brazil_fire_duration.R` computes these
-fire-event durations. It covers Brazil only, for 2003-2022, so its percentiles
-can differ slightly from the published ones.
+The 14-day contrast (S2.4) is the difference between the 95th and 25th
+percentiles of fire-event duration in the Global Fire Atlas (15 days and 1
+day, Brazil and 300 km around it). `05_visualization/exploratory/brazil_fire_duration.R`
+computes these durations for Brazil only (2003-2022), so its percentiles can
+differ slightly.
 
 ### Step 3. Figures and tables
 
-The figure and table scripts are in `code/05_visualization/manuscript_figures/`.
-Each one names, near the top, the run folder(s) it reads. They write to
-`output/figures/manuscript/` and `output/tables/manuscript/`.
+The scripts are in `code/05_visualization/manuscript_figures/` and name the
+run folders they read near the top.
 
 | Item | Script |
 | --- | --- |
@@ -283,7 +242,6 @@ Each one names, near the top, the run folder(s) it reads. They write to
 | Source Data workbook | `SourceData_workbook.R` (run after the figure scripts; writes `output/Source_Data.xlsx`) |
 | Supplementary Table 1 | `TableS_state_abbreviations.R` |
 | Supplementary Table 2 | `TableS1_PM25_summary_by_state.R` |
-| Supplementary Figs. 1-59 | `supplement/FigS_*.R` (the mapping is in the table below) |
 
 | Supplementary Fig. | Script (in `supplement/`) |
 | --- | --- |
@@ -335,7 +293,7 @@ Each one names, near the top, the run folder(s) it reads. They write to
 | 48 | `FigS_never_exposed_sensitivity.R` |
 | 49 | `FigS_age_distribution_by_biome.R` |
 | 50 | `FigS_age_microregion_effect_modification.R` |
-| 51-52 | `05_visualization/manuscript_figures/supplement/FigS_hiv_effect_modification.R` (reads the `run_hiv_interaction.R` run) |
+| 51-52 | `FigS_hiv_effect_modification.R` |
 | 53 | `FigS_sex_stratified_effect_modification.R` |
 | 54 | `FigS_biome_specific_contrast.R` |
 | 55-59 | `FigS_model_diagnostics.R` |
@@ -344,47 +302,39 @@ Each one names, near the top, the run folder(s) it reads. They write to
 
 | Data | Source | Access |
 | --- | --- | --- |
-| TB notifications | SINAN, Brazilian Ministry of Health, via [DATASUS](https://datasus.saude.gov.br/transferencia-de-arquivos/) | De-identified individual records, free to download. Not redistributed here |
-| Leprosy notifications | SINAN (HANS), DATASUS | As above |
-| Appendicitis and malnutrition admissions | SIH-SUS hospital admissions, DATASUS | As above |
+| TB notifications | SINAN, Brazilian Ministry of Health, via [DATASUS](https://datasus.saude.gov.br/transferencia-de-arquivos/) | Public (de-identified records), not redistributed |
+| Leprosy notifications | SINAN (HANS), DATASUS | Public, not redistributed |
+| Appendicitis and malnutrition admissions | SIH-SUS, DATASUS | Public, not redistributed |
 | Population | IBGE estimates and census ([SIDRA](https://sidra.ibge.gov.br)) | Public |
 | Boundaries, microregions, biomes | IBGE via the `geobr` package | Public |
 | Wildfire-related PM2.5 | Hu et al. 2025, [ESSD](https://doi.org/10.5194/essd-17-3741-2025): GFED4.1s ([Zenodo](https://doi.org/10.5281/zenodo.15493914)), QFED2.5 ([Zenodo](https://doi.org/10.5281/zenodo.15496596)) | Public |
-| Temperature, relative humidity, NO2, O3 | CAMS EAC4 reanalysis, Copernicus Atmosphere Data Store | Public, free registration |
-| Precipitation | ERA5, Copernicus Climate Data Store | Public, free registration |
+| Temperature, relative humidity, NO2, O3 | CAMS EAC4 reanalysis, Copernicus Atmosphere Data Store | Public (registration) |
+| Precipitation | ERA5, Copernicus Climate Data Store | Public (registration) |
 | Land use | MapBiomas Collection 10 | Public |
 | Drought | SPEIbase v2.11 (CSIC) | Public |
 | Fire activity | Global Fire Atlas, Andela et al. 2019 ([ESSD](https://doi.org/10.5194/essd-11-529-2019), [Zenodo](https://zenodo.org/records/11400062)) | Public |
 
-No individual-level health records are included in this repository. The
-committed files are aggregated: state-month TB counts, population
-denominators, the municipality biome lookup, and model results.
-`data/README.md` lists where each input is expected.
+No individual health records are included. The committed data are aggregated
+(state-month TB counts, population, the biome lookup), and `data/README.md`
+says where each input goes.
 
 ## 6. Saved model results
 
-`output/models/panel_regression/` holds one folder per model run reported in the
-paper, named `<date>_<time>_<settings>`, with:
-
-- `README.txt`: the settings of the run and the size of the fitted sample
-- `log/`: the run log
-- `results/`: the results as CSV. `lag_response_*.csv` hold the lag-specific
-  estimates (`pct_change` with its 95% CI is the percent change in the TB
-  notification rate per 14 additional high-exposure days). The matching
-  `*_cumulative.csv`, `*_lag_basis.csv` and `*_coef_vcov.csv` hold the
-  cumulative effect, the lag basis, and the basis coefficients with their
-  Conley covariance, from which the curves, the average monthly effect and the
-  peak-lag distribution can be recomputed. `paf_*.csv` hold the attributable
-  fractions (`paf_exposed` is the attributable fraction in the exposed).
-- `SUMMARY_CONTENTS.txt`: what was exported and what was left out.
-
-The fitted model objects and the panels are not included, except the small
-aggregated `.rds` result files that the Figure 3 and 4 scripts read (section 3). The headline run is
+`output/models/panel_regression/` has one folder per model run in the paper,
+with the run settings and sample size (`README.txt`), the log (`log/`), the
+results as CSV (`results/`) and a list of what was exported
+(`SUMMARY_CONTENTS.txt`). The main run is
 `spline_dlm_threshold_penalized/20261122_210802_GFED_fire_penalized_poisson_exceed25_k8_lag1_24_feSY_SM_phaseFE`.
-The folders were exported from the analysis repository with
-`code/00_release/summarise_run.R`.
 
-`output/figures/manuscript/` and `output/tables/manuscript/` hold the plotted
+In `lag_response_*.csv`, `pct_change` and its 95% CI are the percent change in
+the TB notification rate per 14 additional high-exposure days. The lag basis
+(`*_lag_basis.csv`) and the basis coefficients with their Conley covariance
+(`*_coef_vcov.csv`) are enough to recompute the curves and the average monthly
+effect. In `paf_*.csv`, `paf_exposed` is the attributable fraction in the
+exposed. Model objects and panels are not included, apart from the small
+result files used by the demo.
+
+`output/figures/manuscript/` and `output/tables/manuscript/` have the plotted
 values of Figures 1-4 and the values of Table 1 and Supplementary Tables 1-2.
 
 ## Licence

@@ -269,7 +269,7 @@ if (INCLUDE_PANDEMIC_PHASE) {
 }
 
 log_msg(sprintf(
-  "FE levels — municipality: %d | state-year: %d | state-month: %d",
+  "FE levels - municipality: %d | state-year: %d | state-month: %d",
   nlevels(analysis_df$code_municip),
   nlevels(analysis_df$state_year),
   nlevels(analysis_df$state_month)
@@ -376,7 +376,7 @@ if (INCLUDE_NO2) {
     ncol(cb_no2), NO2_LAG_MAXDF, length(pen_no2)
   ))
 } else {
-  log_msg("NO2 disabled (INCLUDE_NO2 = FALSE) — skipping NO2 crossbasis construction")
+  log_msg("NO2 disabled (INCLUDE_NO2 = FALSE) - skipping NO2 crossbasis construction")
 }
 
 # --- Temperature: unpenalized cross-basis ---
@@ -813,11 +813,11 @@ log_msg("Stage A summary:")
 print(summary(modelA))
 
 log_msg(sprintf(
-  "\nStage A — AIC: %.1f | Deviance explained: %.1f%%",
+  "\nStage A - AIC: %.1f | Deviance explained: %.1f%%",
   AIC(modelA), summary(modelA)$dev.expl * 100
 ))
 
-log_msg("\nLag-specific effects — Stage A (PM2.5):")
+log_msg("\nLag-specific effects - Stage A (PM2.5):")
 lag_curve_A %>%
   mutate(sig = ifelse(pct_change_lower > 0 | pct_change_upper < 0, "*", " ")) %>%
   select(lag, pct_change, pct_change_lower, pct_change_upper, rr, sig) %>%
@@ -828,17 +828,17 @@ if (INCLUDE_NO2) {
   print(summary(modelB))
 
   log_msg(sprintf(
-    "\nStage B — AIC: %.1f | Deviance explained: %.1f%%",
+    "\nStage B - AIC: %.1f | Deviance explained: %.1f%%",
     AIC(modelB), summary(modelB)$dev.expl * 100
   ))
 
-  log_msg("\nLag-specific effects — Stage B (PM2.5):")
+  log_msg("\nLag-specific effects - Stage B (PM2.5):")
   lag_curve_B %>%
     mutate(sig = ifelse(pct_change_lower > 0 | pct_change_upper < 0, "*", " ")) %>%
     select(lag, pct_change, pct_change_lower, pct_change_upper, rr, sig) %>%
     print(digits = 4)
 
-  log_msg("\nLag-specific effects — Stage B (NO2):")
+  log_msg("\nLag-specific effects - Stage B (NO2):")
   lag_curve_no2 %>%
     mutate(sig = ifelse(pct_change_lower > 0 | pct_change_upper < 0, "*", " ")) %>%
     select(lag, pct_change, pct_change_lower, pct_change_upper, rr, sig) %>%
@@ -1113,7 +1113,7 @@ summary_lines <- c(
   sprintf("PM2.5 centering value: %.2f µg/m³", PM25_CENVALUE),
   sprintf("SEs: %s", attr(modelA, "vcov_type")),
   sprintf(
-    "Stage A — AIC: %.1f | elapsed: %.1f min",
+    "Stage A - AIC: %.1f | elapsed: %.1f min",
     AIC(modelA), elapsed_A
   ),
   sprintf(
@@ -1126,7 +1126,7 @@ summary_lines <- c(
 if (INCLUDE_NO2) {
   summary_lines <- c(summary_lines,
     sprintf(
-      "Stage B — AIC: %.1f | elapsed: %.1f min",
+      "Stage B - AIC: %.1f | elapsed: %.1f min",
       AIC(modelB), elapsed_B
     ),
     sprintf(

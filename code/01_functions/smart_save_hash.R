@@ -19,7 +19,7 @@ smart_save_hash <- function(data, path, csv_path = NULL) {
     old_hash <- readLines(hash_file, warn = FALSE)
     
     if (new_hash == old_hash) {
-      cat("✓", basename(path), "unchanged (hash match) - skipping\n")
+      cat("", basename(path), "unchanged (hash match) - skipping\n")
       needs_save <- FALSE
     } else {
       cat("📝", basename(path), "changed (hash mismatch) - updating\n")
@@ -40,7 +40,7 @@ smart_save_hash <- function(data, path, csv_path = NULL) {
     
     writeLines(new_hash, hash_file)
     
-    cat("✓ Files updated\n")
+    cat("Files updated\n")
   }
   
   invisible(needs_save)

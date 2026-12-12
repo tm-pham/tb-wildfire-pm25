@@ -155,7 +155,7 @@ analysis_data <- readRDS(bac_data_file)
 # 09_prepare_bac_confirmed_panel_data.R (a placeholder if absent).
 BAC_RULE_FIELDS <- attr(analysis_data, "bac_rule_fields")
 if (is.null(BAC_RULE_FIELDS)) {
-    BAC_RULE_FIELDS <- "<rule not recorded in panel attr — re-run 09_prepare_bac_confirmed_panel_data.R>"
+    BAC_RULE_FIELDS <- "<rule not recorded in panel attr - re-run 09_prepare_bac_confirmed_panel_data.R>"
 }
 log_msg(sprintf("Bac-confirmation rule (from panel attr): %s",
     paste(BAC_RULE_FIELDS, collapse = ", ")))
@@ -180,7 +180,7 @@ log_msg(sprintf("Loaded: %s rows x %d cols",
 
 # Sample restrictions
 if (CLEAN_MODE == "full") {
-    log_msg("Applying clean_panel_data() — full sample restrictions.")
+    log_msg("Applying clean_panel_data() - full sample restrictions.")
     cleaned_result <- clean_panel_data(
         data = analysis_data,
         min_population = 1000,
@@ -271,7 +271,7 @@ if (INCLUDE_PANDEMIC_PHASE) {
 pop_wts <- if (USE_POP_WEIGHTS) analysis_df$population / mean(analysis_df$population) else NULL
 
 log_msg(sprintf(
-    "FE levels — municipality: %d | state-year: %d | state-month: %d",
+    "FE levels - municipality: %d | state-year: %d | state-month: %d",
     nlevels(analysis_df$code_municip),
     nlevels(analysis_df$state_year),
     nlevels(analysis_df$state_month)
@@ -335,7 +335,7 @@ if (USE_PENALIZED) {
                         POLLUTANT_TYPE, THRESHOLD, LAG_K)
     )
     log_msg(sprintf(
-        "\nBasis correlation matrix — PM2.5 lag block (k = %d, n = %s):",
+        "\nBasis correlation matrix - PM2.5 lag block (k = %d, n = %s):",
         bc$k, format(bc$n_obs, big.mark = ",")
     ))
     log_msg(format_basis_correlation(bc$cor_mat))

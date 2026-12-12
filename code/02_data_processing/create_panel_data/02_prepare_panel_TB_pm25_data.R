@@ -98,7 +98,7 @@ common_municip <- Reduce(intersect, list(
   unique(temp_municip_monthly$code_municip),
   unique(pop_municip_long$code_municip)
 ))
-cat("✓ Data loaded\n")
+cat("Data loaded\n")
 cat("  Common municipalities:", length(common_municip), "\n\n")
 
 
@@ -159,7 +159,7 @@ df <- tb_cases_municip_monthly %>%
     by = c("code_municip", "year")
   )
 
-cat("✓ Base dataset merged:", format(nrow(df), big.mark = ","), "rows\n\n")
+cat("Base dataset merged:", format(nrow(df), big.mark = ","), "rows\n\n")
 cat("Column names in the final dataset:\n")
 print(colnames(df))
 
@@ -187,7 +187,7 @@ df <- df %>%
   ) %>%
   ungroup()
 
-cat("✓ All lagged variables created\n\n")
+cat("All lagged variables created\n\n")
 
 
 # ------------------------------------------------------------------------------
@@ -226,11 +226,11 @@ missing_summary <- df %>%
   )
 
 if (nrow(missing_summary) > 0) {
-  cat("⚠ Missing values detected:\n")
+  cat("Warning: Missing values detected:\n")
   print(missing_summary, n = Inf)
   cat("\n")
 } else {
-  cat("✓ No missing values in key variables\n\n")
+  cat("No missing values in key variables\n\n")
 }
 
 # Summary statistics
@@ -256,7 +256,7 @@ cat("  Max observations per municipality:", max(municip_counts$n_obs), "\n")
 cat("  Median observations per municipality:", median(municip_counts$n_obs), "\n\n")
 
 if (min(municip_counts$n_obs) < 12) {
-  cat("⚠ Warning: Some municipalities have fewer than 12 observations\n")
+  cat("Warning: Some municipalities have fewer than 12 observations\n")
   cat("  This may cause issues with 12-month lags\n")
   print(municip_counts %>% filter(n_obs < 12))
   cat("\n")
@@ -289,8 +289,8 @@ output_file <- file.path(
   paste0("brazil_tb_pm25_", PM25_SOURCE, "_", suffix, "_analysis_data_fast.rds")
 )
 saveRDS(df, output_file)
-cat("✓ Saved:", format(nrow(df), big.mark = ","), "rows to", basename(output_file), "\n\n")
+cat("Saved:", format(nrow(df), big.mark = ","), "rows to", basename(output_file), "\n\n")
 
 cat("================================================================================\n")
-cat("✓ ANALYSIS DATASET READY\n")
+cat("ANALYSIS DATASET READY\n")
 cat("================================================================================\n\n")

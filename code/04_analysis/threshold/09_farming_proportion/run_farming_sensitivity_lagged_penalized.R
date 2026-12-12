@@ -354,7 +354,7 @@ bc <- basis_correlation(
                     POLLUTANT_TYPE, THRESHOLD, LAG_K)
 )
 log_msg(sprintf(
-    "\nBasis correlation matrix — PM2.5 lag block (k = %d, n = %s):",
+    "\nBasis correlation matrix - PM2.5 lag block (k = %d, n = %s):",
     bc$k, format(bc$n_obs, big.mark = ",")
 ))
 log_msg(format_basis_correlation(bc$cor_mat))

@@ -155,7 +155,7 @@ pollutant_specs_distributed <- list(
   )
 )
 
-# Lead (future) exposure specs — for negative exposure sensitivity analysis
+# Lead (future) exposure specs - for negative exposure sensitivity analysis
 # Uses same thresholds as main specs; lead windows match collapsed lag windows
 pollutant_specs_leads <- list(
   PM25 = list(
@@ -164,7 +164,7 @@ pollutant_specs_leads <- list(
   )
 )
 
-# Lead (future) dose metric specs — for negative exposure sensitivity analysis
+# Lead (future) dose metric specs - for negative exposure sensitivity analysis
 dose_specs_leads <- list(
   PM25      = list(var = "avg_pm25", lag_periods = c(3, 6, 9, 12, 15, 18, 24))
   # PM25_q90  = list(var = "q90_pm25", lag_periods = c(3, 6, 9, 12, 15, 18, 24))

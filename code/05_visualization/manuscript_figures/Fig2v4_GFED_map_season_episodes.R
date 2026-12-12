@@ -2,19 +2,19 @@
 # Project: TB air pollution
 # Author: Thi Mui Pham
 # Created: 2026-12-12 (from Fig2v3_GFED_exceedance_biome_map_ccdf.R)
-# Title: Figure 2 — exceedance map + high-exposure episode duration by
+# Title: Figure 2 - exceedance map + high-exposure episode duration by
 #        biome + seasonal cycle by biome
 # ---------------------------------------------------------------------------- #
 # Description:
-#   A — Municipality-level choropleth of mean days per year above 25 µg/m³
+#   A - Municipality-level choropleth of mean days per year above 25 µg/m³
 #       (unchanged from Fig 2 v2/v3).
-#   B — High-exposure episode duration by biome: proportion of the biome's
+#   B - High-exposure episode duration by biome: proportion of the biome's
 #       high-exposure days that belong to episodes lasting >= d days
 #       (day-weighted survival curve). An episode is a run of high-exposure
 #       days in a municipality; runs separated by GAP_TOL clean day(s) are
 #       merged. Duration = number of high-exposure days in the episode.
 #       Dashed line + labels at the 14-day exposure contrast.
-#   C — Seasonal cycle by biome: mean number of high-exposure days per
+#   C - Seasonal cycle by biome: mean number of high-exposure days per
 #       municipality in each calendar month, one thin grey line per year
 #       (2003-2023) and the 21-year mean in the biome colour. Shared
 #       square-root y-axis so low-exposure biomes stay visible. Includes all
@@ -98,7 +98,7 @@ pm25_palette_cb <- c(
 )
 
 # ==============================================================================
-# 1. PANEL A DATA — mean days/year above threshold (GFED, as in Fig 2 panel B)
+# 1. PANEL A DATA - mean days/year above threshold (GFED, as in Fig 2 panel B)
 # ==============================================================================
 GFED_DIR <- file.path(DATA_PROCESSED, "GFED_pm25")
 
@@ -185,7 +185,7 @@ episode_summary <- episodes[, .(
 ), by = biome]
 
 # ==============================================================================
-# 3. SPATIAL DATA — municipalities, biomes, country outline
+# 3. SPATIAL DATA - municipalities, biomes, country outline
 # ==============================================================================
 cat("Loading municipality shapes (RDS cache / geobr / GitHub fallback)...\n")
 munis_sf <- cached_geobr_layer(
@@ -231,7 +231,7 @@ country_sf <- sf::st_make_valid(country_sf)
 
 # Biome label anchors: point_on_surface stays inside each polygon. The thin
 # Mata Atlantica coastal strip anchors near the east coast, so its long name
-# runs past the map crop — nudge it inland (west + down) so it fits.
+# runs past the map crop - nudge it inland (west + down) so it fits.
 biome_label_coords <- biomes_sf %>%
     sf::st_point_on_surface() %>%
     { cbind(data.frame(name_biome = as.character(.$name_biome)),
@@ -244,7 +244,7 @@ biome_label_coords <- biomes_sf %>%
 sf::sf_use_s2(prev_s2)
 
 # ==============================================================================
-# 4. PANEL A — municipality choropleth + biome boundaries + labels
+# 4. PANEL A - municipality choropleth + biome boundaries + labels
 # ==============================================================================
 map_data_muni <- munis_sf %>% left_join(municip_avg_A, by = "code_municip7")
 

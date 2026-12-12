@@ -102,12 +102,12 @@ OUTCOME_VAR <- "appendicitis_cases"
 # suffix: appended to the folder name. description: saved as README.txt.
 RUN_SUFFIX <- sprintf("exceed%d_k%d_lag%d_%d", THRESHOLD, LAG_K, MIN_LAG, MAX_LAG)
 RUN_DESCRIPTION <- sprintf(
-    "NCO (appendicitis) — Penalized P-spline DLM: %s > %d exceedance, k=%d, lag months %d-%d",
+    "NCO (appendicitis) - Penalized P-spline DLM: %s > %d exceedance, k=%d, lag months %d-%d",
     POLLUTANT_TYPE, THRESHOLD, LAG_K, MIN_LAG, MAX_LAG
 )
 
 cat("==============================================================\n")
-cat(sprintf("NCO (APPENDICITIS) — PENALIZED SPLINE DLM: %s > %d EXCEEDANCE\n", POLLUTANT_TYPE, THRESHOLD))
+cat(sprintf("NCO (APPENDICITIS) - PENALIZED SPLINE DLM: %s > %d EXCEEDANCE\n", POLLUTANT_TYPE, THRESHOLD))
 cat("Run started:", format(Sys.time(), "%Y-%m-%d %H:%M:%S"), "\n")
 cat("==============================================================\n\n")
 
@@ -204,7 +204,7 @@ log_msg(sprintf(
 ))
 
 if (CLEAN_MODE == "full") {
-    log_msg("Applying clean_panel_data() — full sample restrictions.")
+    log_msg("Applying clean_panel_data() - full sample restrictions.")
     cleaned_result <- clean_panel_data(
         data = analysis_data,
         min_population = 1000,
@@ -302,7 +302,7 @@ pop_wts <- if (USE_POP_WEIGHTS) analysis_df$population / mean(analysis_df$popula
 if (USE_POP_WEIGHTS) log_msg("Population weighting: ENABLED")
 
 log_msg(sprintf(
-    "FE levels — municipality: %d | state-year: %d | state-month: %d",
+    "FE levels - municipality: %d | state-year: %d | state-month: %d",
     nlevels(analysis_df$code_municip),
     nlevels(analysis_df$state_year),
     nlevels(analysis_df$state_month)
@@ -339,7 +339,7 @@ if (run_stageB) {
     log_msg(sprintf("Temp lags:   %s ... %s", TEMP_LAG_VARS[1], TEMP_LAG_VARS[MAX_LAG]))
     log_msg(sprintf("Precip lags: %s ... %s", PRECIP_LAG_VARS[1], PRECIP_LAG_VARS[MAX_LAG]))
 } else {
-    log_msg("Temperature and/or precipitation lag variables missing — Stage B will be skipped")
+    log_msg("Temperature and/or precipitation lag variables missing - Stage B will be skipped")
 }
 
 # Stages C/D need the NO2 lag variables and the user toggle
@@ -352,7 +352,7 @@ if (run_stageC) {
         NO2_EXCEED_LAG_VARS_C[1], NO2_EXCEED_LAG_VARS_C[MAX_LAG]
     ))
 } else {
-    log_msg(sprintf("NO2 >%d exceedance lags missing or Stage B unavailable — Stage C will be skipped", NO2_THRESHOLD_C))
+    log_msg(sprintf("NO2 >%d exceedance lags missing or Stage B unavailable - Stage C will be skipped", NO2_THRESHOLD_C))
 }
 if (run_stageD) {
     log_msg(sprintf(
@@ -360,7 +360,7 @@ if (run_stageD) {
         NO2_EXCEED_LAG_VARS_D[1], NO2_EXCEED_LAG_VARS_D[MAX_LAG]
     ))
 } else {
-    log_msg(sprintf("NO2 >%d exceedance lags missing or Stage B unavailable — Stage D will be skipped", NO2_THRESHOLD_D))
+    log_msg(sprintf("NO2 >%d exceedance lags missing or Stage B unavailable - Stage D will be skipped", NO2_THRESHOLD_D))
 }
 
 
@@ -444,7 +444,7 @@ if (RUN_STAGE_A) {
         p_stageA,
         width = 8, height = 5, dpi = 300
     )
-    log_msg("✓ Stage A lag-response plot saved")
+    log_msg("Stage A lag-response plot saved")
 } else {
     log_msg("\nStage A skipped (RUN_STAGE_A = FALSE).")
 }
@@ -629,7 +629,7 @@ if (run_stageB) {
         p_stageB,
         width = 8, height = 5, dpi = 300
     )
-    log_msg("✓ Stage B lag-response plot saved")
+    log_msg("Stage B lag-response plot saved")
 
     # --- Plot A vs B (if Stage A was run) ---
     if (RUN_STAGE_A) {
@@ -646,7 +646,7 @@ if (run_stageB) {
             p_AvsB,
             width = 9, height = 5.5, dpi = 300
         )
-        log_msg("✓ Stage A vs B comparison plot saved")
+        log_msg("Stage A vs B comparison plot saved")
     }
 } else {
     log_msg("\nStage B skipped: climate lag variables not available.")
@@ -801,7 +801,7 @@ if (run_stageC) {
         p_stageC_no2,
         width = 8, height = 5, dpi = 300
     )
-    log_msg("✓ Stage C NO2 lag-response plot saved")
+    log_msg("Stage C NO2 lag-response plot saved")
 
     # --- Plot B vs C: PM2.5 comparison ---
     edf_pm_C <- sum(modelC$edf[grepl("dl_mat", names(coef(modelC)))])
@@ -818,7 +818,7 @@ if (run_stageC) {
         p_BvsC,
         width = 9, height = 5.5, dpi = 300
     )
-    log_msg("✓ Stage B vs C comparison plot saved")
+    log_msg("Stage B vs C comparison plot saved")
 } else {
     log_msg("\nStage C skipped: NO2 exceedance lag variables not available or Stage B unavailable.")
 }
@@ -972,7 +972,7 @@ if (run_stageD) {
         p_stageD_no2,
         width = 8, height = 5, dpi = 300
     )
-    log_msg("✓ Stage D NO2 lag-response plot saved")
+    log_msg("Stage D NO2 lag-response plot saved")
 
     # --- Plot B vs D: PM2.5 comparison ---
     edf_pm_D <- sum(modelD$edf[grepl("dl_mat", names(coef(modelD)))])
@@ -989,7 +989,7 @@ if (run_stageD) {
         p_BvsD,
         width = 9, height = 5.5, dpi = 300
     )
-    log_msg("✓ Stage B vs D comparison plot saved")
+    log_msg("Stage B vs D comparison plot saved")
 } else {
     log_msg("\nStage D skipped: NO2 exceedance lag variables not available or Stage B unavailable.")
 }
@@ -1068,14 +1068,14 @@ if (RUN_STAGE_A) {
     print(summary(modelA))
 
     log_msg(sprintf(
-        "\nStage A — AIC: %.1f | Deviance explained: %.1f%%",
+        "\nStage A - AIC: %.1f | Deviance explained: %.1f%%",
         AIC(modelA), summary(modelA)$dev.expl * 100
     ))
 
     edf_exceed <- sum(modelA$edf[grepl("dl_mat", names(coef(modelA)))])
-    log_msg(sprintf("Stage A — Effective df for PM2.5 lag term: %.2f (of %d basis functions)", edf_exceed, LAG_K))
+    log_msg(sprintf("Stage A - Effective df for PM2.5 lag term: %.2f (of %d basis functions)", edf_exceed, LAG_K))
 
-    log_msg("\nLag-specific effects — Stage A:")
+    log_msg("\nLag-specific effects - Stage A:")
     lag_curveA %>%
         mutate(sig = ifelse(pct_change_lower > 0 | pct_change_upper < 0, "*", " ")) %>%
         select(lag, pct_change, pct_change_lower, pct_change_upper, rr, sig) %>%
@@ -1087,22 +1087,22 @@ if (run_stageB) {
     print(summary(modelB))
 
     log_msg(sprintf(
-        "\nStage B — AIC: %.1f | Deviance explained: %.1f%%",
+        "\nStage B - AIC: %.1f | Deviance explained: %.1f%%",
         AIC(modelB), summary(modelB)$dev.expl * 100
     ))
 
     edf_exceed_B <- sum(modelB$edf[grepl("dl_mat", names(coef(modelB)))])
-    log_msg(sprintf("Stage B — Effective df for PM2.5 lag term: %.2f (of %d basis functions)", edf_exceed_B, LAG_K))
+    log_msg(sprintf("Stage B - Effective df for PM2.5 lag term: %.2f (of %d basis functions)", edf_exceed_B, LAG_K))
     if (TEMP_PENALIZED) {
         edf_temp_B <- sum(modelB$edf[grepl("temp_cb", names(coef(modelB)))])
-        log_msg(sprintf("Stage B — Effective df for temperature lag term: %.2f (of %d basis functions)", edf_temp_B, TEMP_LAG_K))
+        log_msg(sprintf("Stage B - Effective df for temperature lag term: %.2f (of %d basis functions)", edf_temp_B, TEMP_LAG_K))
     }
     if (PRECIP_PENALIZED) {
         edf_precip_B <- sum(modelB$edf[grepl("precip_cb", names(coef(modelB)))])
-        log_msg(sprintf("Stage B — Effective df for precipitation lag term: %.2f (of %d basis functions)", edf_precip_B, PRECIP_LAG_K))
+        log_msg(sprintf("Stage B - Effective df for precipitation lag term: %.2f (of %d basis functions)", edf_precip_B, PRECIP_LAG_K))
     }
 
-    log_msg("\nLag-specific effects — Stage B:")
+    log_msg("\nLag-specific effects - Stage B:")
     lag_curveB %>%
         mutate(sig = ifelse(pct_change_lower > 0 | pct_change_upper < 0, "*", " ")) %>%
         select(lag, pct_change, pct_change_lower, pct_change_upper, rr, sig) %>%
@@ -1111,30 +1111,30 @@ if (run_stageB) {
 
 if (run_stageC) {
     log_msg(sprintf(
-        "\nStage C — AIC: %.1f | Deviance explained: %.1f%% | Elapsed: %.1f min",
+        "\nStage C - AIC: %.1f | Deviance explained: %.1f%% | Elapsed: %.1f min",
         AIC(modelC), summary(modelC)$dev.expl * 100, elapsed_C
     ))
 
     edf_pm_C <- sum(modelC$edf[grepl("dl_mat", names(coef(modelC)))])
     edf_no2_C <- sum(modelC$edf[grepl("dl_no2", names(coef(modelC)))])
-    log_msg(sprintf("Stage C — Effective df for PM2.5 lag term: %.2f (of %d basis functions)", edf_pm_C, LAG_K))
-    log_msg(sprintf("Stage C — Effective df for NO2 lag term: %.2f (of %d basis functions)", edf_no2_C, NO2_LAG_K))
+    log_msg(sprintf("Stage C - Effective df for PM2.5 lag term: %.2f (of %d basis functions)", edf_pm_C, LAG_K))
+    log_msg(sprintf("Stage C - Effective df for NO2 lag term: %.2f (of %d basis functions)", edf_no2_C, NO2_LAG_K))
     if (TEMP_PENALIZED) {
         edf_temp_C <- sum(modelC$edf[grepl("temp_cb", names(coef(modelC)))])
-        log_msg(sprintf("Stage C — Effective df for temperature lag term: %.2f (of %d basis functions)", edf_temp_C, TEMP_LAG_K))
+        log_msg(sprintf("Stage C - Effective df for temperature lag term: %.2f (of %d basis functions)", edf_temp_C, TEMP_LAG_K))
     }
     if (PRECIP_PENALIZED) {
         edf_precip_C <- sum(modelC$edf[grepl("precip_cb", names(coef(modelC)))])
-        log_msg(sprintf("Stage C — Effective df for precipitation lag term: %.2f (of %d basis functions)", edf_precip_C, PRECIP_LAG_K))
+        log_msg(sprintf("Stage C - Effective df for precipitation lag term: %.2f (of %d basis functions)", edf_precip_C, PRECIP_LAG_K))
     }
 
-    log_msg("\nLag-specific effects — Stage C, PM2.5:")
+    log_msg("\nLag-specific effects - Stage C, PM2.5:")
     lag_curveC_pm %>%
         mutate(sig = ifelse(pct_change_lower > 0 | pct_change_upper < 0, "*", " ")) %>%
         select(lag, pct_change, pct_change_lower, pct_change_upper, rr, sig) %>%
         print(digits = 4)
 
-    log_msg(sprintf("\nLag-specific effects — Stage C, NO2 >%d:", NO2_THRESHOLD_C))
+    log_msg(sprintf("\nLag-specific effects - Stage C, NO2 >%d:", NO2_THRESHOLD_C))
     lag_curveC_no2 %>%
         mutate(sig = ifelse(pct_change_lower > 0 | pct_change_upper < 0, "*", " ")) %>%
         select(lag, pct_change, pct_change_lower, pct_change_upper, rr, sig) %>%
@@ -1143,30 +1143,30 @@ if (run_stageC) {
 
 if (run_stageD) {
     log_msg(sprintf(
-        "\nStage D — AIC: %.1f | Deviance explained: %.1f%% | Elapsed: %.1f min",
+        "\nStage D - AIC: %.1f | Deviance explained: %.1f%% | Elapsed: %.1f min",
         AIC(modelD), summary(modelD)$dev.expl * 100, elapsed_D
     ))
 
     edf_pm_D <- sum(modelD$edf[grepl("dl_mat", names(coef(modelD)))])
     edf_no2_D <- sum(modelD$edf[grepl("dl_no2", names(coef(modelD)))])
-    log_msg(sprintf("Stage D — Effective df for PM2.5 lag term: %.2f (of %d basis functions)", edf_pm_D, LAG_K))
-    log_msg(sprintf("Stage D — Effective df for NO2 lag term: %.2f (of %d basis functions)", edf_no2_D, NO2_LAG_K))
+    log_msg(sprintf("Stage D - Effective df for PM2.5 lag term: %.2f (of %d basis functions)", edf_pm_D, LAG_K))
+    log_msg(sprintf("Stage D - Effective df for NO2 lag term: %.2f (of %d basis functions)", edf_no2_D, NO2_LAG_K))
     if (TEMP_PENALIZED) {
         edf_temp_D <- sum(modelD$edf[grepl("temp_cb", names(coef(modelD)))])
-        log_msg(sprintf("Stage D — Effective df for temperature lag term: %.2f (of %d basis functions)", edf_temp_D, TEMP_LAG_K))
+        log_msg(sprintf("Stage D - Effective df for temperature lag term: %.2f (of %d basis functions)", edf_temp_D, TEMP_LAG_K))
     }
     if (PRECIP_PENALIZED) {
         edf_precip_D <- sum(modelD$edf[grepl("precip_cb", names(coef(modelD)))])
-        log_msg(sprintf("Stage D — Effective df for precipitation lag term: %.2f (of %d basis functions)", edf_precip_D, PRECIP_LAG_K))
+        log_msg(sprintf("Stage D - Effective df for precipitation lag term: %.2f (of %d basis functions)", edf_precip_D, PRECIP_LAG_K))
     }
 
-    log_msg("\nLag-specific effects — Stage D, PM2.5:")
+    log_msg("\nLag-specific effects - Stage D, PM2.5:")
     lag_curveD_pm %>%
         mutate(sig = ifelse(pct_change_lower > 0 | pct_change_upper < 0, "*", " ")) %>%
         select(lag, pct_change, pct_change_lower, pct_change_upper, rr, sig) %>%
         print(digits = 4)
 
-    log_msg(sprintf("\nLag-specific effects — Stage D, NO2 >%d:", NO2_THRESHOLD_D))
+    log_msg(sprintf("\nLag-specific effects - Stage D, NO2 >%d:", NO2_THRESHOLD_D))
     lag_curveD_no2 %>%
         mutate(sig = ifelse(pct_change_lower > 0 | pct_change_upper < 0, "*", " ")) %>%
         select(lag, pct_change, pct_change_lower, pct_change_upper, rr, sig) %>%
@@ -1194,7 +1194,7 @@ if (!is.null(pl_for_corr)) {
     bc <- basis_correlation(pl_for_corr, label = corr_label)
 
     log_msg(sprintf(
-        "\nBasis correlation matrix — %s (k = %d, n = %s):",
+        "\nBasis correlation matrix - %s (k = %d, n = %s):",
         corr_label, bc$k, format(bc$n_obs, big.mark = ",")
     ))
     log_msg(format_basis_correlation(bc$cor_mat))
@@ -1244,7 +1244,7 @@ if (RUN_STAGE_A) {
         log_lines,
         sprintf("SEs: %s", attr(modelA, "vcov_type")),
         sprintf(
-            "Stage A — AIC: %.1f | PM2.5 edf: %.2f/%d | elapsed: %.1f min",
+            "Stage A - AIC: %.1f | PM2.5 edf: %.2f/%d | elapsed: %.1f min",
             AIC(modelA), sum(modelA$edf[grepl("dl_mat", names(coef(modelA)))]),
             LAG_K, attr(modelA, "elapsed_min")
         ),
@@ -1274,7 +1274,7 @@ if (run_stageB) {
     log_lines <- c(
         log_lines,
         sprintf(
-            "Stage B — AIC: %.1f | %s | elapsed: %.1f min",
+            "Stage B - AIC: %.1f | %s | elapsed: %.1f min",
             AIC(modelB), paste(edf_parts_B, collapse = " | "),
             attr(modelB, "elapsed_min")
         ),
@@ -1306,7 +1306,7 @@ if (run_stageC) {
     }
     log_lines <- c(
         log_lines,
-        sprintf("Stage C — AIC: %.1f | %s | elapsed: %.1f min",
+        sprintf("Stage C - AIC: %.1f | %s | elapsed: %.1f min",
             AIC(modelC), paste(edf_parts_C, collapse = " | "), elapsed_C),
         sprintf(
             "  PM2.5 cumulative: %.3f%% [%.3f, %.3f]",
@@ -1344,7 +1344,7 @@ if (run_stageD) {
     }
     log_lines <- c(
         log_lines,
-        sprintf("Stage D — AIC: %.1f | %s | elapsed: %.1f min",
+        sprintf("Stage D - AIC: %.1f | %s | elapsed: %.1f min",
             AIC(modelD), paste(edf_parts_D, collapse = " | "), elapsed_D),
         sprintf(
             "  PM2.5 cumulative: %.3f%% [%.3f, %.3f]",

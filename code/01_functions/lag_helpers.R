@@ -207,7 +207,7 @@ create_rolling_sum_lags <- function(data, var_name, lag_months, suffix = "mo") {
 #     }
 #   }
 #
-#   cat("✓", type, "exceedance lags created\n\n")
+#   cat("", type, "exceedance lags created\n\n")
 #
 #   return(data)
 # }
@@ -405,9 +405,9 @@ verify_lags <- function(data, municip_id = NULL) {
       cat("  Row 13 computed lag12:", computed_lag, "\n")
 
       if (abs(manual_sum - computed_lag) < 0.001) {
-        cat("  ✓ Lag calculation CORRECT\n")
+        cat("  Lag calculation CORRECT\n")
       } else {
-        cat("  ✗ Lag calculation INCORRECT - check grouping!\n")
+        cat("  FAILED: Lag calculation INCORRECT - check grouping!\n")
       }
     }
   }

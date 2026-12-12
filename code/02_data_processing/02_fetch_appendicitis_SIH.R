@@ -198,7 +198,7 @@ if (length(failures) > 0) {
 
 
 # ---------------------------------------------------------------------------- #
-# 5. COMBINE SHARDS → MUNI-MONTH PANEL
+# 5. COMBINE SHARDS -> MUNI-MONTH PANEL
 # ---------------------------------------------------------------------------- #
 # Each shard is one processing-month file, but rows are keyed by admission
 # month (DT_INTER), so one admission month can appear in several shards.

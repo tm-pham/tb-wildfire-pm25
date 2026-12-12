@@ -112,7 +112,7 @@ write_run_readme <- function(run_dir,
   # --- Footer ---
   lines <- c(lines, "",
     strrep("=", 72),
-    sprintf("End of README — generated %s", timestamp),
+    sprintf("End of README - generated %s", timestamp),
     strrep("=", 72)
   )
 
@@ -134,7 +134,7 @@ write_run_readme <- function(run_dir,
 append_run_readme_section <- function(run_dir, section_name, lines) {
   readme_path <- file.path(run_dir, "README.txt")
   if (!file.exists(readme_path)) {
-    warning("README not found at: ", readme_path, " — skipping append.")
+    warning("README not found at: ", readme_path, " - skipping append.")
     return(invisible(NULL))
   }
   block <- c("",

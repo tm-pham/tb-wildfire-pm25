@@ -125,7 +125,7 @@ print(doc, target = out_docx)
 # ==============================================================================
 # 4. Console report
 # ==============================================================================
-cat("\n✓ State-abbreviation table written to:\n",
+cat("\nState-abbreviation table written to:\n",
     "  ", out_csv,  "\n",
     "  ", out_rds,  "\n",
     "  ", out_docx, "\n", sep = "")

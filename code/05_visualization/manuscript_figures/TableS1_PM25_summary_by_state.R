@@ -78,7 +78,7 @@ year_range  <- paste(range(pm25_yearly$year), collapse = "-")
 file_suffix <- paste0(min(pm25_yearly$year), "_", max(pm25_yearly$year))
 
 # ==============================================================================
-# 3. Municipality × year exceedance days (sum months → year)
+# 3. Municipality × year exceedance days (sum months -> year)
 # ==============================================================================
 municip_year <- pm25_municip %>%
     group_by(abbrev_state, code_municip7, year) %>%
@@ -489,11 +489,11 @@ print(doc, target = out_docx)
 # ==============================================================================
 # 11. Console report
 # ==============================================================================
-cat("\n✓ Table S1 (", year_range, ") written to:\n",
+cat("\nTable S1 (", year_range, ") written to:\n",
     "  ", out_csv,  "\n",
     "  ", out_rds,  "\n",
     "  ", out_docx, "\n", sep = "")
-cat("\n✓ Supporting PM2.5 summary CSVs saved to:", output_dir, "\n")
+cat("\nSupporting PM2.5 summary CSVs saved to:", output_dir, "\n")
 cat("  - pm25_summary_state_", file_suffix, ".csv\n", sep = "")
 cat("  - pm25_summary_national_", file_suffix, ".csv\n", sep = "")
 cat("  - pm25_summary_municip_exceedance_", file_suffix, ".csv\n", sep = "")

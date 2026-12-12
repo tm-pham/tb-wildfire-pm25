@@ -101,7 +101,7 @@ max_abs_diff <- max(abs(chk$avg_spei12_mean_lag1mo - chk$prev_spei12), na.rm = T
 cat(sprintf("(a) lag1 vs previous-month SPEI-12: max |diff| = %.3e (expect ~0)\n",
             max_abs_diff))
 if (max_abs_diff > 1e-8) {
-  warning("lag-1 rolling mean does not equal previous-month value — check ordering/contiguity.")
+  warning("lag-1 rolling mean does not equal previous-month value - check ordering/contiguity.")
 }
 
 # (b) Unique keys, so the downstream join does not duplicate rows.

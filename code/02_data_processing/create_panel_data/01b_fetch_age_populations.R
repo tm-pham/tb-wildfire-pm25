@@ -170,7 +170,7 @@ fetch_one_census <- function(year) {
         as.numeric(difftime(Sys.time(), t0, units = "secs"))))
 
     if (nrow(raw) == 0) {
-        stop("No rows returned for census ", year, " — check API and codes.")
+        stop("No rows returned for census ", year, " - check API and codes.")
     }
 
     # Age band column: "Grupo de idade" (table 200) or "Idade" (table 9514)

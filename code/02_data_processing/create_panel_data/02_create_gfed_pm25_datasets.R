@@ -175,7 +175,7 @@ saveRDS(
     file = file.path(GFED_DIR, "pm25_gfed_state_yearly.rds")
 )
 
-cat("\n✓ GFED PM2.5 aggregates saved to:", GFED_DIR, "\n")
+cat("\nGFED PM2.5 aggregates saved to:", GFED_DIR, "\n")
 cat("  - pm25_gfed_municip_daily.parquet\n")
 cat("  - pm25_gfed_municip_monthly.rds\n")
 cat("  - pm25_gfed_state_monthly.rds\n")

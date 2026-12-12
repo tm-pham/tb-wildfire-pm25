@@ -127,7 +127,7 @@ create_spline_crossbasis <- function(data,
 
   if (verbose) {
     cat("  Cross-basis variables:", paste(cb_names, collapse = ", "), "\n")
-    cat("✓ Cross-basis creation complete\n\n")
+    cat("Cross-basis creation complete\n\n")
   }
 
   list(
@@ -230,7 +230,7 @@ create_penalized_lag_block <- function(data,
 
   if (verbose) {
     cat("  Basis matrix:", nrow(B), "lags x", ncol(B), "basis functions\n")
-    cat("✓ Penalized lag block basis/penalty constructed\n\n")
+    cat("Penalized lag block basis/penalty constructed\n\n")
   }
 
   lag_mat <- as.matrix(data[, lag_varnames, drop = FALSE]) # (N x n_lags)
@@ -800,7 +800,7 @@ fit_dlm <- function(data,
   attr(model, "elapsed_min") <- elapsed
 
   if (verbose) {
-    cat(sprintf("✓ Model fitted in %.1f minutes\n", elapsed))
+    cat(sprintf("Model fitted in %.1f minutes\n", elapsed))
     cat("  N observations:", nobs(model), "\n")
     cat("  Pseudo R²:", sprintf("%.4f", fixest::r2(model, type = "pr2")), "\n\n")
   }
@@ -858,7 +858,7 @@ fit_dlm <- function(data,
     cat("  Family:", family_label, "\n")
     cat("  Penalized lag block:", dl_prefix, "\n")
     cat(
-      "  FE levels — municipality:", nlevels(data$code_municip),
+      "  FE levels - municipality:", nlevels(data$code_municip),
       "| state-year:", nlevels(data$state_year),
       "| state-month:", nlevels(data$state_month), "\n"
     )
@@ -889,7 +889,7 @@ fit_dlm <- function(data,
   attr(model, "elapsed_min") <- elapsed
 
   if (verbose) {
-    cat(sprintf("✓ Model fitted in %.1f minutes\n", elapsed))
+    cat(sprintf("Model fitted in %.1f minutes\n", elapsed))
     cat("  N observations:", nobs(model), "\n")
     cat("  AIC:", round(AIC(model), 1), "\n")
     cat("  Deviance explained:", sprintf("%.1f%%", summary(model)$dev.expl * 100), "\n\n")
@@ -1245,7 +1245,7 @@ vcov_conley_bam <- function(model,
       "    Ratio (Conley/Bayesian): range [%.2f, %.2f]\n",
       min(se_conley / se_bayesian), max(se_conley / se_bayesian)
     ))
-    cat("✓ Conley spatial HAC vcov computed\n\n")
+    cat("Conley spatial HAC vcov computed\n\n")
   }
 
   V_conley
@@ -1994,7 +1994,7 @@ cleanup_failed_run <- function(run_dir, verbose = TRUE) {
     if (n_files > 5) {
       if (verbose) {
         message(sprintf(
-          "\n*** Run directory has %d files — keeping for debugging: %s ***\n",
+          "\n*** Run directory has %d files - keeping for debugging: %s ***\n",
           n_files, basename(run_dir)
         ))
       }

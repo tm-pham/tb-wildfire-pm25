@@ -148,7 +148,7 @@ attributable_paf_bam <- function(model,
     lag_varnames <- model_varnames
   } else if (!is.null(model_varnames) && !identical(lag_varnames, model_varnames)) {
     warning("Supplied lag_varnames differ from attr(model, 'lag_varnames'). ",
-            "Using the supplied vector — verify the ordering matches the ",
+            "Using the supplied vector - verify the ordering matches the ",
             "rows of lag_basis.")
   }
 
@@ -433,7 +433,7 @@ attributable_paf_bam <- function(model,
 plot_paf_convergence <- function(paf_result, path, title = "PAF MC convergence") {
   rm <- attr(paf_result, "paf_running_mean")
   if (is.null(rm)) {
-    warning("No paf_running_mean attribute — cannot plot convergence.")
+    warning("No paf_running_mean attribute - cannot plot convergence.")
     return(invisible(NULL))
   }
   draws <- attr(paf_result, "paf_draws")

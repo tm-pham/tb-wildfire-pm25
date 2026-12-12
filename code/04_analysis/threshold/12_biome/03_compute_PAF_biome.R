@@ -61,7 +61,7 @@ CI_LEVEL       <- 0.95
 CLEAN_MODE <- "none"
 
 cat("==============================================================\n")
-cat("PAF COMPUTATION — BIOME INTERACTION MODEL\n")
+cat("PAF COMPUTATION - BIOME INTERACTION MODEL\n")
 cat("Started:", format(Sys.time(), "%Y-%m-%d %H:%M:%S"), "\n")
 cat("==============================================================\n\n")
 
@@ -221,12 +221,12 @@ if (is.null(fit_start_date) || is.null(fit_end_date)) {
 }
 if (is.null(fit_start_date)) {
     fit_start_date <- START_DATE
-    warning("Could not determine fit START_DATE — falling back to global ",
+    warning("Could not determine fit START_DATE - falling back to global ",
             as.character(START_DATE))
 }
 if (is.null(fit_end_date)) {
     fit_end_date <- END_DATE
-    warning("Could not determine fit END_DATE — falling back to global ",
+    warning("Could not determine fit END_DATE - falling back to global ",
             as.character(END_DATE))
 }
 cat(sprintf("  Fit window: %s to %s\n", fit_start_date, fit_end_date))
@@ -374,7 +374,7 @@ for (i in seq_along(GROUP_LEVELS)) {
 
     df_b <- analysis_df %>% filter(biome == reg) %>% as.data.frame()
     if (nrow(df_b) == 0) {
-        cat(sprintf("  %s: 0 rows — skipped\n", reg))
+        cat(sprintf("  %s: 0 rows - skipped\n", reg))
         next
     }
 
@@ -906,7 +906,7 @@ ggsave(file.path(plots_dir, "paf_by_biome_rate_per_100k.png"),
 # ==============================================================================
 
 cat("\n==============================================================\n")
-cat("PAF COMPUTATION COMPLETE — biome interaction\n")
+cat("PAF COMPUTATION COMPLETE - biome interaction\n")
 cat(sprintf("  National PAF:                  %.2f%% [%.2f, %.2f]\n",
     paf_global$paf, paf_global$paf_lo, paf_global$paf_hi))
 cat(sprintf("  National PAF (exposed rows):   %.2f%% [%.2f, %.2f]\n",

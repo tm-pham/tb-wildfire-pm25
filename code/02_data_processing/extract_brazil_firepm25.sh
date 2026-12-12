@@ -67,7 +67,7 @@ LAT_IDX_MIN=$(echo "($LAT_MIN - ($LAT_FIRST)) / $LAT_STEP" | bc)
 LAT_IDX_MAX=$(echo "($LAT_MAX - ($LAT_FIRST)) / $LAT_STEP" | bc)
 
 echo "=============================================="
-echo "GFED Fire PM2.5 — Brazil Extraction"
+echo "GFED Fire PM2.5 - Brazil Extraction"
 echo "=============================================="
 echo "Input dir:  $INPUT_DIR"
 echo "Output dir: $OUTPUT_DIR"
@@ -129,7 +129,7 @@ for YEAR in $(seq $START_YEAR $END_YEAR); do
     if [[ $? -eq 0 && -f "$OUTFILE" ]]; then
         IN_SIZE=$(du -h "$NC_FILE" | cut -f1)
         OUT_SIZE=$(du -h "$OUTFILE" | cut -f1)
-        echo "done (${IN_SIZE} → ${OUT_SIZE})"
+        echo "done (${IN_SIZE} -> ${OUT_SIZE})"
         SUCCESS=$((SUCCESS + 1))
     else
         echo "FAILED (ncks error)"

@@ -262,7 +262,7 @@ write.csv(peak_q,
           file.path(output_dir, paste0(base_name, "_peak_lag_quantiles.csv")),
           row.names = FALSE)
 
-cat("\n✓ Peak-lag distribution figure saved to:", output_dir, "\n")
+cat("\nPeak-lag distribution figure saved to:", output_dir, "\n")
 
 # ==============================================================================
 # Figure caption (saved alongside as .txt)
@@ -298,5 +298,5 @@ caption_lines <- c(
 )
 writeLines(caption_lines,
            con = file.path(output_dir, paste0(base_name, "_caption.txt")))
-cat("✓ Caption written to:",
+cat("Caption written to:",
     file.path(output_dir, paste0(base_name, "_caption.txt")), "\n")

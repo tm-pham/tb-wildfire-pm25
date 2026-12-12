@@ -493,7 +493,7 @@ ggsave(
     bg       = "white"
 )
 
-cat("\n✓ Composite wildfire PM2.5 figure saved to:", output_dir, "\n")
+cat("\nComposite wildfire PM2.5 figure saved to:", output_dir, "\n")
 
 # ==============================================================================
 # Figure caption (saved alongside as .txt)
@@ -546,5 +546,5 @@ writeLines(
     caption_lines,
     con = file.path(output_dir, paste0(base_name, "_caption.txt"))
 )
-cat("✓ Caption written to:",
+cat("Caption written to:",
     file.path(output_dir, paste0(base_name, "_caption.txt")), "\n")

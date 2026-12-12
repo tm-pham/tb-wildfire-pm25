@@ -108,7 +108,7 @@ panel <- panel_hist %>%
 
 if (any(is.na(panel$biome)))
     warning(sum(is.na(panel$biome)),
-            " panel rows missing biome — dropping from biome-specific stats")
+            " panel rows missing biome - dropping from biome-specific stats")
 
 # Standalone municipal population (covers munis even if dropped from the
 # 2023 slice of the analysis panel).
