@@ -4,8 +4,9 @@
 # Date: October 2025
 # Title: Overview of variables related to diagnostics
 # ---------------------------------------------------------------------------- #
-# Description: Explore TEST_MOLEC and TESTE_TUBE variables in TB data
-# TEST_MOLEC: Result of Rapid Molecular test result for TB (TMR-TB)
+# Description: Explore the TEST_MOLEC and TESTE_TUBE variables in the TB data
+# and build the municipality-year prop_geneXpert covariate.
+# TEST_MOLEC: result of the rapid molecular test for TB (TMR-TB)
 # 1. Detectable – sensitive to rifampicin
 # 2. Detectable – resistant to rifampicin
 # 3. Not detectable
@@ -15,12 +16,12 @@
 # ============================================================================ #
 remove(list = ls())
 
-# Intial setup -----------------------------------------------------------------
+# Initial setup ----------------------------------------------------------------
 source(here::here("00_config/init.R"))
 
 # Data preparation -------------------------------------------------------------
 tb_data <- readRDS(TB_DATA)
-# Same case definition as the outcome (new and relapse; TB_ENTRY_TYPES in
+# Same case definition as the outcome (new and relapse, TB_ENTRY_TYPES in
 # config.R), so prop_geneXpert is the tested share of the analysed cases.
 tb_data <- tb_data[as.character(tb_data$TRATAMENTO) %in% TB_ENTRY_TYPES, ]
 # Add year and month columns
@@ -29,10 +30,10 @@ tb_data$month <- as.numeric(format(as.Date(tb_data$DT_DIAG, format="%Y-%m-%d"), 
 tb_data$date_month <- as.Date(format(as.Date(tb_data$DT_DIAG, format="%Y-%m-%d"), "%Y-%m-01"))
 tb_data$code_state <- as.numeric(as.character(tb_data$SG_UF_NOT))
 # Residence at notification (ID_MN_RESI), else current residence (ID_MUNIC_2),
-# else notification municipality (ID_MUNICIP); see coalesce_municip.R.
+# else notification municipality (ID_MUNICIP). See coalesce_municip.R.
 tb_data$code_municip <- coalesce_municip(tb_data$ID_MN_RESI, tb_data$ID_MUNIC_2, tb_data$ID_MUNICIP)
 
-# Ensure output directories exist (config-based, absolute paths)
+# Create output directories
 dir.create(file.path(TABLES, "diagnostic_test"), recursive = TRUE, showWarnings = FALSE)
 dir.create(file.path(DATA_PROCESSED, "diagnostic_test"), recursive = TRUE, showWarnings = FALSE)
 dir.create(file.path(FIGURES, "diagnostic_test"), recursive = TRUE, showWarnings = FALSE)
@@ -58,7 +59,7 @@ tb_data$TESTE_TUBE <- factor(tb_data$TESTE_TUBE,
 # Percentages of each category per year
 # ------------------------------------------------------------------------------
 prop_molec <- prop.table(table(tb_data[, c("TEST_MOLEC", "year")]), margin = 2) * 100 
-# Make dataframe and preserve year as column, round to 4 decimals
+# Wide format, one column per year
 df_prop_molec <- as.data.frame(prop_molec) %>%
   tidyr::pivot_wider(names_from = year, values_from = Freq)
 # Round to 4 decimals
@@ -107,7 +108,9 @@ tb_data_counts_municip <- as.data.frame(table(tb_data[, c("TEST_MOLEC", "code_mu
 write.csv(tb_data_counts_municip, paste0(TABLES, "/diagnostic_test/TB_data_counts_test_molec_per_muni_year.csv"), row.names = FALSE)
 saveRDS(tb_data_counts_municip, paste0(DATA_PROCESSED, "/diagnostic_test/TB_data_counts_test_molec_per_muni_year.rds"))
 
-# Make dataframe with variable to be included in panel regression
+# prop_geneXpert: share of cases per municipality-year with a rapid molecular
+# result (detectable, not detectable or inconclusive). Used in the panel
+# regression.
 df_prop_geneXpert_municip <- tb_data_counts_municip %>%
   filter(TEST_MOLEC %in% c("Detectable - sensitive to rifampicin",
                            "Detectable - resistant to rifampicin",
@@ -161,7 +164,7 @@ saveRDS(df_prop_geneXpert_municip, paste0(DATA_PROCESSED, "/diagnostic_test/TB_d
 # Percentages of each category per state per year
 # ------------------------------------------------------------------------------
 prop_molec_state <- prop.table(table(tb_data[, c("TEST_MOLEC", "code_state", "year")]), margin = c(2,3)) * 100 
-# Make dataframe and preserve year as column, round to 4 decimals
+# Wide format, one column per year
 df_prop_molec_state_wide <- as.data.frame(prop_molec_state) %>%
   tidyr::pivot_wider(names_from = year, values_from = Freq)
 # Round to 4 decimals

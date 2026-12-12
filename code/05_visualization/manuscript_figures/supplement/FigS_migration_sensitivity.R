@@ -1,15 +1,15 @@
 # ============================================================================ #
 # Project: TB air pollution
 # Author: Thi Mui Pham
-# Title: Fig S - migration sensitivity (R3-3) vs main analysis
+# Title: Fig S - migration sensitivity vs main analysis
 # ---------------------------------------------------------------------------- #
 # Description:
-#   Supplement figure comparing the headline penalized-DLM PM2.5 -> TB
-#   lag-response with the migration sensitivity fits from
+#   Compares the main penalized-DLM PM2.5 -> TB lag-response with the
+#   migration sensitivity fits from
 #   04_analysis/threshold/26_migration/run_migration_sensitivity.R:
 #
 #     no_immigrant_cases : immigrant cases (SINAN POP_IMIG == 1) removed from
-#                          the outcome; sample unchanged
+#                          the outcome, sample unchanged
 #     no_roraima         : all Roraima municipalities dropped
 #     no_twin_cities     : the 33 IBGE twin cities dropped
 #     no_border_strip    : the 590 IBGE border-strip municipalities dropped
@@ -20,15 +20,15 @@
 #     (B) Average monthly effect for every model (80% + 95% intervals).
 #     (C) Posterior peak-lag distribution for every model.
 #
-# Inputs (override before sourcing if needed):
-#   MAIN_RUN_DIR -- headline threshold run (lag_response_stageB.rds)
-#   MIGR_BASE    -- spline_dlm_threshold_penalized_migration; the latest
-#                   full national run per spec is used (_smoke_tests skipped)
+# Inputs (set before sourcing to override):
+#   MAIN_RUN_DIR -- main threshold run (lag_response_stageB.rds)
+#   MIGR_BASE    -- spline_dlm_threshold_penalized_migration. The latest
+#                   national run per spec is used (_smoke_tests skipped).
 # Outputs (OUTPUT_DIR; default FIGURES/manuscript/Supplementary/FigS_migration_sensitivity):
 #   FigS_migration_sensitivity.{pdf,png}
 #   FigS_migration_sensitivity_effects.csv
 #   FigS_migration_sensitivity_peak_lag.csv
-#   FigS_migration_sensitivity_caption.txt           (results-free)
+#   FigS_migration_sensitivity_caption.txt           (no estimates)
 #   FigS_migration_sensitivity_accompanying_text.txt (with numbers)
 # ============================================================================ #
 
@@ -191,7 +191,7 @@ p_avg <- ggplot(avg_df, aes(x = model, y = est, color = model)) +
   theme(plot.margin = margin(t = 6, r = 8, b = 4, l = 8))
 
 # ==============================================================================
-# PANEL C - peak-lag posterior (half-box + jitter, Fig 3 convention)
+# PANEL C - peak-lag posterior (half-box + jitter, as in Fig 3)
 # ==============================================================================
 peak_df <- do.call(rbind, lapply(MODEL_LEVELS, function(m) {
   pd <- simulate_peaks(lc_list[[m]], N_SIM, SEED, PEAK_SEARCH_LAGS, PEAK_PROMINENCE_RATIO)
@@ -277,7 +277,7 @@ ggsave(pdf_path, composite, width = 13, height = 9, device = cairo_pdf, bg = "wh
 ggsave(png_path, composite, width = 13, height = 9, dpi = 300, bg = "white")
 
 # ==============================================================================
-# CSV OUTPUTS (average monthly + peak lag; no cumulative)
+# CSV OUTPUTS (average monthly effect and peak lag)
 # ==============================================================================
 read_effect <- function(i) read.csv(file.path(SPEC_INFO$run_dir[i], "results",
                                               sprintf("pm25_effect_%s.csv", SPEC_INFO$spec[i])))
@@ -299,7 +299,7 @@ peak_csv_path <- file.path(OUTPUT_DIR, "FigS_migration_sensitivity_peak_lag.csv"
 write.csv(peak_summary, peak_csv_path, row.names = FALSE)
 
 # ==============================================================================
-# CAPTION (results-free)
+# CAPTION (no estimates)
 # ==============================================================================
 spec_desc <- c(
   no_immigrant_cases = "TB cases recorded as immigrants in SINAN removed from the outcome",

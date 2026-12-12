@@ -3,18 +3,16 @@
 # Author: Thi Mui Pham
 # Created: 2025-11-14
 # FUNCTION
-# Description: Function to smartly save data based on hash comparison
+# Description: Saves data only when its MD5 hash differs from the stored hash
 # ============================================================================ #
 
 smart_save_hash <- function(data, path, csv_path = NULL) {
   
-  # Calculate hash of new data
   new_hash <- digest::digest(data, algo = "md5")
   hash_file <- paste0(path, ".md5")
   
   needs_save <- TRUE
   
-  # Check if hash file exists
   if (file.exists(hash_file)) {
     old_hash <- readLines(hash_file, warn = FALSE)
     
@@ -28,17 +26,14 @@ smart_save_hash <- function(data, path, csv_path = NULL) {
     cat("📝 Creating", basename(path), "\n")
   }
   
-  # Save if needed
   if (needs_save) {
     dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
     
-    # Save data
     save(state_table, file = path)
     if (!is.null(csv_path)) {
       write.csv(data, file = csv_path, row.names = FALSE)
     }
     
-    # Save hash
     writeLines(new_hash, hash_file)
     
     cat("✓ Files updated\n")

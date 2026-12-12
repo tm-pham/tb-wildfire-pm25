@@ -2,13 +2,12 @@
 # Project: TB air pollution
 # Author: Thi Mui Pham
 # Created: 2026-06-15
-# Title: Supplementary Figure - GFED vs QFED fire-PM2.5 concentration comparison
+# Title: Supplementary Figure: GFED vs QFED fire-PM2.5 concentration comparison
 # ---------------------------------------------------------------------------- #
 # Description:
-# Head-to-head comparison of the two fire-attributable PM2.5 inventories used in
-# the study - GFED4.1s (primary exposure) and QFED2.5 (sensitivity, "wildfire"
-# in the run scripts) - on the CONCENTRATIONS themselves, across the analytic
-# sample, 2003-2023.
+# Compares the concentrations of the two fire-related PM2.5 inventories,
+# GFED4.1s (main exposure) and QFED2.5 (sensitivity, "wildfire" in the run
+# scripts), over the analytic sample, 2003-2023.
 #   Panel A: Brazil-wide monthly mean fire-PM2.5 (population-weighted across
 #            analytic-sample municipalities), one line per inventory.
 #   Panel B: Paired municipality x month agreement - GFED (x) vs QFED (y)
@@ -17,10 +16,9 @@
 #   Panel C: Monthly mean fire-PM2.5 by IBGE biome (population-weighted),
 #            faceted, one line per inventory.
 #
-# National and biome aggregates are population-weighted to give an exposure-
-# relevant mean; the weighting is identical for both inventories, so it does
-# not bias the comparison. The scatter is unweighted (one point per
-# municipality-month).
+# National and biome means are population-weighted to reflect exposure. The
+# same weights are used for both inventories, so the comparison is not biased.
+# The scatter is unweighted (one point per municipality-month).
 # ============================================================================ #
 
 source(here::here("00_config/init.R"))
@@ -35,9 +33,8 @@ suppressPackageStartupMessages({
 YEAR_START <- 2003
 YEAR_END   <- 2023
 
-# Inventory aesthetics: GFED4.1s (manuscript primary) in the project-wide dark
-# pink COLOR_PRIMARY (config.R, used across the Fig5 PAF / DLNM figures); QFED2.5
-# in teal-blue. GFED listed first as the primary exposure.
+# Inventory colours: GFED4.1s (main exposure) in COLOR_PRIMARY from config.R,
+# QFED2.5 in teal-blue. GFED is listed first.
 INV_LEVELS <- c("GFED", "QFED")
 INV_LABELS <- c(GFED = "GFED4.1s (primary)", QFED = "QFED2.5")
 INV_COLORS <- c(GFED = COLOR_PRIMARY, QFED = "#1F6F8B")
@@ -55,13 +52,13 @@ panel_file <- file.path(
 # ==============================================================================
 # 1. LOAD DATA
 # ==============================================================================
-# Analytic sample (municipality codes used in the primary TB panel)
+# Analytic sample (municipality codes in the main TB panel)
 panel_df       <- readRDS(panel_file)
 analytic_codes <- unique(as.numeric(panel_df$code_municip7))
 rm(panel_df)
 
-# Inventory loader: restrict to analytic sample + study window, keep the
-# concentration columns only, tag the inventory.
+# Inventory loader: restrict to the analytic sample and study window, keep the
+# concentration columns and tag the inventory.
 load_fire <- function(path, inv) {
     d <- as.data.frame(readRDS(path))
     d <- d[d$year >= YEAR_START & d$year <= YEAR_END &
@@ -76,9 +73,9 @@ qfed <- load_fire(QFED_MUNI_FILE, "QFED")
 fire_long <- bind_rows(gfed, qfed) %>%
     mutate(inventory = factor(inventory, levels = INV_LEVELS))
 
-# Population (annual municipality estimates) for exposure-relevant weighting.
-# Keyed on 7-digit code to match the fire files. NA-population muni-years are
-# dropped (these are newly-created municipalities without an IBGE estimate).
+# Annual municipality population for weighting, keyed on the 7-digit code as
+# in the fire files. Municipality-years without an IBGE estimate (newly
+# created municipalities) are dropped.
 pop_municip <- readRDS(file.path(DATA_PROCESSED, "population_data",
                                  POPULATION_MUNICIP_DATA)) %>%
     transmute(
@@ -87,7 +84,7 @@ pop_municip <- readRDS(file.path(DATA_PROCESSED, "population_data",
         population
     )
 
-# Biome lookup keyed on 6-digit code; derive it from the 7-digit fire code.
+# Biome lookup keyed on the 6-digit code, derived from the 7-digit fire code.
 biome_lookup <- readRDS(file.path(DATA_PROCESSED, "biomes",
                                   "municipality_biome_lookup.rds")) %>%
     transmute(
@@ -96,7 +93,7 @@ biome_lookup <- readRDS(file.path(DATA_PROCESSED, "biomes",
     )
 
 # ==============================================================================
-# 2. PANEL A - NATIONAL POPULATION-WEIGHTED MONTHLY MEAN
+# 2. PANEL A: NATIONAL POPULATION-WEIGHTED MONTHLY MEAN
 # ==============================================================================
 nat_monthly <- fire_long %>%
     left_join(pop_municip, by = c("code_municip7", "year")) %>%
@@ -106,7 +103,7 @@ nat_monthly <- fire_long %>%
               .groups = "drop")
 
 # ==============================================================================
-# 3. PANEL B - PAIRED MUNICIPALITY x MONTH SCATTER
+# 3. PANEL B: PAIRED MUNICIPALITY x MONTH SCATTER
 # ==============================================================================
 paired <- gfed %>%
     select(code_municip7, date_month, gfed = avg_pm25) %>%
@@ -120,7 +117,7 @@ r_pearson  <- cor(paired$gfed, paired$qfed)
 r_spearman <- cor(paired$gfed, paired$qfed, method = "spearman")
 
 # ==============================================================================
-# 4. PANEL C - BIOME POPULATION-WEIGHTED MONTHLY MEAN
+# 4. PANEL C: BIOME POPULATION-WEIGHTED MONTHLY MEAN
 # ==============================================================================
 biome_monthly <- fire_long %>%
     mutate(code_municip6 = floor(code_municip7 / 10)) %>%
@@ -171,11 +168,10 @@ p_national <- ggplot(nat_monthly,
 # ==============================================================================
 # 7. PANEL B PLOT (log-log hexbin, 1:1 line)
 # ==============================================================================
-# Axes are floored at 0.05 microg/m^3: a small fraction of municipality-months
-# have near-zero monthly means in one inventory (down to ~1e-8) which, on a log
-# scale, would stretch the axes across ~10 empty decades and squeeze the
-# informative cloud into a corner. Correlations (Section 3) use ALL positive
-# pairs; only the hexbin display is floored.
+# Axes are floored at 0.05 µg/m^3. A few municipality-months have near-zero
+# means in one inventory (down to ~1e-8), which on a log scale would add about
+# 10 empty decades. Correlations (Section 3) use all positive pairs. Only the
+# hexbin display is floored.
 lim_lo  <- 0.05
 lim_hi  <- ceiling(max(c(paired$gfed, paired$qfed)) / 10) * 10
 log_brk <- c(0.1, 1, 10, 100)
@@ -225,7 +221,7 @@ p_biome <- ggplot(biome_monthly,
     theme_cmp
 
 # ==============================================================================
-# 9. COMPOSITE  (A | B  on top, C full width below)
+# 9. COMPOSITE (A | B on top, C full width below)
 # ==============================================================================
 layout <- c(
     patchwork::area(t = 1, l = 1, b = 3, r = 4),   # A national TS
@@ -239,7 +235,7 @@ composite <- p_national + p_scatter + p_biome +
     theme(plot.tag = element_text(face = "plain", size = 16))
 
 # ==============================================================================
-# 10. SAVE FIGURE + CAPTION + UNDERLYING DATA
+# 10. SAVE FIGURE, CAPTION AND UNDERLYING DATA
 # ==============================================================================
 base_name  <- "FigS_GFED_QFED_concentration_comparison"
 output_dir <- file.path(FIGURES, "manuscript", "Supplementary", base_name)

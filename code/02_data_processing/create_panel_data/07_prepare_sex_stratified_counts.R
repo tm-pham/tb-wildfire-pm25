@@ -4,30 +4,28 @@
 # Title: Create sex-stratified TB case counts (slim, disk-saving)
 # ------------------------------------------------------------------------------
 # Description:
-# Loads the raw SINAN TB data and produces a slim municipality-month case-count
-# table stratified by sex. Unlike 02_prepare_age_stratified_panel_data.R and
-# 05_prepare_hiv_stratified_panel_data.R, this script does NOT duplicate the
-# full panel regression dataset on disk. It writes only the new columns:
+# Builds a municipality-month table of TB case counts by sex from the raw SINAN
+# data. Unlike the age and HIV scripts, it does not write a full copy of the
+# panel, only these columns:
 #
 #   code_municip  date_month  cases_male  cases_female
 #
-# The downstream analysis script joins these counts onto the existing panel
-# data in memory at runtime, which keeps the on-disk footprint to a few MB.
+# The analysis script joins them onto the panel in memory.
 #
 # Sex coding in SINAN (CS_SEXO):
 #   "M" = Male
 #   "F" = Female
 #   "I" or NA = Unknown
 #
-# Cases with sex == "I" / missing are excluded from sex-specific counts but
-# remain in total_cases. Coverage is reported.
+# Cases with unknown sex are excluded from the sex-specific counts but remain
+# in total_cases.
 #
 # Output:
 #   {DATA_PROCESSED}/panel_regression_data/brazil_tb_sex_case_counts.rds
 #
 # Run order:
-#   1. (optional) 01c_fetch_sex_populations.R  - if you want sex-specific pop
-#                                                offsets instead of total pop
+#   1. (optional) 01c_fetch_sex_populations.R, for sex-specific population
+#      offsets
 #   2. This script
 #   3. code/04_analysis/threshold/17_sex_stratification/run_sex_stratified_penalized.R
 # ==============================================================================
@@ -63,7 +61,7 @@ tb_raw <- tb_raw %>%
         diag_date    = as.Date(DT_DIAG, format = "%Y-%m-%d"),
         date_month   = as.Date(format(diag_date, "%Y-%m-01")),
         # Residence at notification (ID_MN_RESI), else current residence
-        # (ID_MUNIC_2), else notification municipality (ID_MUNICIP); see
+        # (ID_MUNIC_2), else notification municipality (ID_MUNICIP). See
         # coalesce_municip.R.
         code_municip = coalesce_municip(ID_MN_RESI, ID_MUNIC_2, ID_MUNICIP),
         sex_raw      = toupper(trimws(as.character(CS_SEXO))),
@@ -77,7 +75,6 @@ tb_raw <- tb_raw %>%
 
 cat(sprintf("  Raw TB records: %s\n", format(nrow(tb_raw), big.mark = ",")))
 
-# Sex coverage
 n_male    <- sum(tb_raw$sex == "male",   na.rm = TRUE)
 n_female  <- sum(tb_raw$sex == "female", na.rm = TRUE)
 n_unknown <- sum(is.na(tb_raw$sex))
@@ -115,21 +112,19 @@ gc(verbose = FALSE)
 # ==============================================================================
 # 2. ASSEMBLE A SLIM (code_municip x date_month) TABLE
 # ==============================================================================
-# The downstream analysis script restricts dates with [START_DATE, END_DATE].
-# We keep all observed (muni, month) pairs here; trimming happens at runtime,
-# which keeps this prep step independent of the analysis window.
+# All observed months are kept. The analysis script applies
+# [START_DATE, END_DATE].
 
 slim <- sex_counts_list[["male"]] %>%
     full_join(sex_counts_list[["female"]],
               by = c("code_municip", "date_month"))
 
-# Replace NA cell counts with 0 (a missing cell means no cases of that sex
-# in that muni-month, not missing data).
+# A missing cell after the join means no cases of that sex, so set it to 0.
 slim$cases_male  [is.na(slim$cases_male)]   <- 0L
 slim$cases_female[is.na(slim$cases_female)] <- 0L
 
-# Drop rows with completely zero counts to avoid storing empty cells
-# unnecessarily. The analysis-side left_join + na->0 fill recovers them.
+# Drop all-zero rows. The analysis script fills them back with 0 after its
+# left join.
 n_before <- nrow(slim)
 slim <- slim %>% filter(cases_male > 0 | cases_female > 0)
 cat(sprintf(
@@ -138,7 +133,6 @@ cat(sprintf(
     format(n_before - nrow(slim), big.mark = ",")
 ))
 
-# Use the smallest integer type that fits — counts are tiny per muni-month.
 slim$cases_male   <- as.integer(slim$cases_male)
 slim$cases_female <- as.integer(slim$cases_female)
 
@@ -171,7 +165,7 @@ for (s in SEX_GROUPS) {
 
 
 # ==============================================================================
-# 4. SAVE (slim — does NOT duplicate the full panel)
+# 4. SAVE
 # ==============================================================================
 
 out_dir  <- file.path(DATA_PROCESSED, "panel_regression_data")

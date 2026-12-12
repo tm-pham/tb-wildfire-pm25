@@ -5,14 +5,10 @@
 # Title: Composite TB incidence map + selected state time series
 # ---------------------------------------------------------------------------- #
 # Description:
-# Composite figure that combines the state-level TB incidence choropleth
-# (from 06_TB_incidence_state_map.R) with monthly time series for selected
-# states (from 07_TB_incidence_state_timeseries.R) on a single canvas via
-# cowplot::ggdraw.
-#
-# Panel positions and leader-line endpoints are specified per state in
-# STATE_LAYOUT below in canvas units [0,1] (x, y measured from the
-# bottom-left corner). Tune these once to match the desired composition.
+# Combines the state TB incidence map (06_TB_incidence_state_map.R) with
+# monthly time series for selected states (07_TB_incidence_state_timeseries.R)
+# on one cowplot::ggdraw canvas. Inset positions and leader lines are set per
+# state in STATE_LAYOUT.
 # ============================================================================ #
 
 # Setup ------------------------------------------------------------------------
@@ -21,8 +17,8 @@ source(here::here("00_config/init.R"))
 # ==============================================================================
 # USER SETTINGS
 # ==============================================================================
-# Outcome period: fitted TB months are Jan 2005 - Dec 2023 (exposure/covariate
-# data from Jan 2003 serve as the 24-month lag history), matching Table 1.
+# Outcome period: TB months Jan 2005 - Dec 2023, as in Table 1 (exposure
+# data from Jan 2003 give the 24-month lag history).
 YEAR_START <- 2005
 YEAR_END <- 2023
 
@@ -32,16 +28,12 @@ SELECTED_STATES <- c("AM", "AC", "SP", "RR", "RJ")
 OUT_WIDTH  <- 12
 OUT_HEIGHT <- 7
 
-# Canvas-coordinate layout per state (canvas is [0,1] x [0,1]):
-#   panel = c(x, y, width, height)  — where the time-series inset is placed
-#   line  = c(x_start, y_start, x_end, y_end)  — leader line from panel to map
-# Tune visually after the first render; the output width/height below are
-# what these coordinates assume.
-# Line map-side endpoints (x_end, y_end) land INSIDE each state's polygon but
-# offset to a side its centroid label does not occupy (AC/SP below the label,
-# AM/RR/RJ above), so the line points into the state without striking the
-# letters. Computed from the lon/lat -> canvas affine + polygon geometry.
-# Panel-side endpoints (x_start, y_start) sit at the panel edge.
+# Layout per state in canvas units ([0,1] x [0,1], from the bottom left):
+#   panel = c(x, y, width, height)              time-series inset
+#   line  = c(x_start, y_start, x_end, y_end)   leader line from panel to map
+# The coordinates assume OUT_WIDTH x OUT_HEIGHT. The map end of each line is
+# inside the state, on the side away from its label, so the line does not
+# cross the letters. The panel end sits at the panel edge.
 STATE_LAYOUT <- list(
     AM = list(
         panel = c(0.04, 0.72, 0.22, 0.24),
@@ -65,9 +57,8 @@ STATE_LAYOUT <- list(
     )
 )
 
-# Shared y-axis title positions (canvas coords). The per-state time-series
-# y-axis title is suppressed inside build_ts_plot; one rotated label is drawn
-# per column.
+# Shared y-axis title positions (canvas units). One rotated title per column
+# replaces the per-panel titles.
 SHARED_YLAB <- "Cases (per 100k)"
 SHARED_YLAB_LEFT  <- c(x = 0.015, y = 0.495)  # centered over left column (AM/AC/SP)
 SHARED_YLAB_RIGHT <- c(x = 0.755, y = 0.690)  # centered over right column (RR/RJ)
@@ -146,12 +137,9 @@ map_data <- states_sf %>% left_join(tb_avg, by = "code_state")
 
 DARK_FILL_STATES <- c("AM")
 
-# Per-state label nudges (map degrees; lon = east+, lat = north+) to pull
-# overlapping centroid labels into clear space. DF is a tiny federal-district
-# enclave inside GO, so its centroid label collides with GO's; nudge it clear
-# and draw a short leader back to the district. RJ is small and dark-filled,
-# so its label sits just offshore on the white background (in black, no
-# leader) instead.
+# Label nudges in map degrees (lon east+, lat north+) for overlapping
+# centroid labels. DF lies inside GO, so its label is moved out with a short
+# leader line. RJ is small and dark, so its label sits offshore in black.
 LABEL_NUDGE <- list(
     DF = c(lon = 0.8, lat = 1.4),
     RJ = c(lon = 1.6, lat = -1.1)
@@ -166,8 +154,8 @@ label_data <- map_data %>%
     ) %>%
     sf::st_drop_geometry()
 
-# Keep the centroid (lon0/lat0) for leader lines, then move the label lon/lat
-# for the states in LABEL_NUDGE into clear space (DF out of GO).
+# Keep the centroid (lon0/lat0) for leader lines, then move the labels listed
+# in LABEL_NUDGE.
 label_data$lon0 <- label_data$lon
 label_data$lat0 <- label_data$lat
 for (st in names(LABEL_NUDGE)) {
@@ -339,7 +327,7 @@ ggsave(
   bg       = "white"
 )
 
-# Underlying numbers (Source Data): map = mean annual rate per state;
+# Underlying numbers (Source Data): map = mean annual rate per state,
 # insets = monthly rate for the selected states.
 write.csv(
   tb_avg %>%
@@ -374,7 +362,7 @@ write.csv(
 cat("\n✓ Composite map + time series saved to:", output_dir, "\n")
 
 # ==============================================================================
-# Figure caption (saved alongside as .txt)
+# Figure caption (.txt)
 # ==============================================================================
 selected_names <- state_table$name_state[
     match(SELECTED_STATES, state_table$abbrev_state)

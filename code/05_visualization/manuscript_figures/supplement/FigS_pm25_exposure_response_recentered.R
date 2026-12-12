@@ -2,21 +2,20 @@
 # Project: TB air pollution
 # Title: Supplementary figures - PM2.5 exposure-response, re-centred reference
 # Description:
-#   Re-centred PM2.5 exposure-response figures built from the LATEST penalized
-#   DLNM run (run_penalized_DLNM_pm25.R). The 6-hour model fit is NOT re-run:
-#   the script loads the saved (slimmed) primary_model.rds together with its
-#   stored Conley HAC vcov, rebuilds the PM2.5 crossbasis from the analysis
-#   data (cheap), and recomputes crosspred() at a user-chosen centring value.
+#   Re-centred PM2.5 exposure-response figures from a saved penalized DLNM run
+#   (run_penalized_DLNM_pm25.R). The model is not refitted. The script loads
+#   the slimmed model with its stored Conley HAC vcov, rebuilds the PM2.5
+#   crossbasis from the analysis data and recomputes crosspred() at the chosen
+#   centring value.
 #
-#   Emits five SEPARATE figures (PNG + PDF), each with the observed-exposure
-#   sample shown as a rug along the bottom and a PM2.5 grid capped at PRED_MAX:
+#   Five figures (PNG + PDF), each with the observed exposure as a rug and a
+#   PM2.5 grid capped at PRED_MAX:
 #     1. overall cumulative exposure-response (summed over lags 1-24)
 #     2-5. exposure-response slice at lag 12, 15, 18 and 24 months
-#   All five are centred (reference RR = 1) at CEN_VALUE.
+#   All are centred (RR = 1) at CEN_VALUE.
 #
-#   The rebuilt crossbasis is validated against the run's saved crosspred
-#   (point estimates are vcov-independent) before any figure is produced; the
-#   script aborts if the basis does not reproduce the fitted model.
+#   The rebuilt crossbasis is checked against the run's saved crosspred, and
+#   the script stops if it does not reproduce the fitted model.
 #
 # Author: Thi Mui Pham
 # ==============================================================================
@@ -38,14 +37,10 @@ suppressPackageStartupMessages({
 # USER CONFIGURATION  (override any of these before source()-ing if needed)
 # ==============================================================================
 
-# Run whose saved model the figures are built from (the latest penalized DLNM).
-# 20261123_183227 = batch-6 refit (ns-intercept fix). Its fit-time Conley vcov
-# fell back to the legacy (no partial-out) estimator because the DLNM block is
-# named cb_pm25; recompute_conley_partial_out_dlnm.R then wrote the corrected
-# (partial-out) Conley block into stageA_pm25_penalized_dlnm_conley_fixed.rds
-# (attr "conley_vcov"; legacy block kept as "conley_vcov_legacy") and the
-# matching crosspred_pm25_stageA_conley_fixed.rds. primary_model.rds and
-# crosspred_pm25_stageA.rds in the same run still carry the LEGACY Conley vcov.
+# Saved penalized DLNM run. The *_conley_fixed files hold the partial-out
+# Conley vcov (attr "conley_vcov"), recomputed after the fit by
+# recompute_conley_partial_out_dlnm.R. primary_model.rds and
+# crosspred_pm25_stageA.rds in the same run carry the raw-block Conley vcov.
 if (!exists("RUN_DIR")) {
   RUN_DIR <- file.path(
     PANEL_RESULTS, "spline_dlnm_pm25",
@@ -70,8 +65,8 @@ message("Centring value: ", CEN_VALUE, " ug/m3 | grid 0-", PRED_MAX,
 # ==============================================================================
 # 1. READ THE RUN'S CONFIGURATION FROM ITS README  (avoid config drift)
 # ==============================================================================
-# The live run_penalized_DLNM_pm25.R may have different defaults than the run
-# that produced RUN_DIR, so the crossbasis spec is taken from the run's README.
+# The crossbasis spec is read from the run's README, because the current
+# run_penalized_DLNM_pm25.R defaults may differ from those of that run.
 readme_path <- file.path(RUN_DIR, "README.txt")
 if (!file.exists(readme_path)) readme_path <- file.path(RUN_DIR, "README.md")
 stopifnot(file.exists(readme_path))
@@ -100,8 +95,8 @@ PM25_LAG_DF        <- get_param("PM25_LAG_DF", as.integer)
 RUN_START_DATE     <- get_param("START_DATE", as.Date)
 RUN_END_DATE       <- get_param("END_DATE", as.Date)
 
-# The figures read the same panel init.R bound REGRESSION_DATA to; guard against
-# pointing RUN_DIR at a run built from a different PM2.5 source.
+# Stop if RUN_DIR was built from a different PM2.5 source than the panel
+# init.R loaded.
 if (!identical(PM25_SOURCE_RUN, Sys.getenv("PM25_SOURCE"))) {
   stop("Run was built with PM25_SOURCE = '", PM25_SOURCE_RUN,
        "' but Sys.getenv('PM25_SOURCE') = '", Sys.getenv("PM25_SOURCE"),
@@ -123,17 +118,13 @@ message("Loading analysis data ...")
 analysis_data <- readRDS(file.path(DATA_PROCESSED, "panel_regression_data", REGRESSION_DATA)) %>%
   filter(date_month >= RUN_START_DATE & date_month <= RUN_END_DATE)
 
-# Rebuild a sample that reproduces the fitted model's PM2.5 crossbasis. Only the
-# exposure RANGE matters here: the var dimension is a P-spline (knots spaced over
-# [min, max] of the pooled exposure) and the lag dimension is sample-independent.
-# The headline run retained ~all municipalities (5,549 of 5,552; the live script's
-# current max_zero_frac was changed after that run), giving a pooled q90 range of
-# [0, 144.253]. max_zero_frac = 1.0 keeps every municipality with a complete lag
-# panel and reproduces that exact range; require_full_panel + max_lag strip the
-# first MAX_LAG warm-up months so the lag matrix carries no NAs. The validation
-# in section 5 aborts if the rebuilt basis does not reproduce the fitted model,
-# so any range mismatch is caught before figures are drawn. pm25_var is left at
-# its default ("avg_pm25") to mirror the run's coverage filter.
+# Rebuild a sample that reproduces the fitted PM2.5 crossbasis. Only the
+# exposure range matters: the var dimension is a P-spline with knots over
+# [min, max] of the pooled exposure, and the lag dimension does not depend on
+# the sample. max_zero_frac = 1.0 keeps every municipality with a complete lag
+# panel, which reproduces the run's pooled q90 range [0, 144.253].
+# require_full_panel + max_lag drop the first MAX_LAG warm-up months so the
+# lag matrix has no NAs. Section 5 stops if the rebuilt basis does not match.
 cleaned <- clean_panel_data(
   data                = analysis_data,
   min_population      = 500,
@@ -188,15 +179,14 @@ message("Conley vcov: ", if (is.null(attr(model, "vcov_type"))) "(no vcov_type a
 if (!grepl("partial-out", paste(attr(model, "vcov_type"), collapse = " "))) {
   warning("MODEL_FILE does not declare a partial-out (corrected) Conley vcov: ", MODEL_FILE)
 }
-# cb block comes from the stored Conley HAC vcov (computed with Vc bread at fit
-# time); the rest of the vcov is irrelevant because only cb columns enter
-# crosspred(). unconditional = FALSE uses Vp (Vc was dropped at slim time).
+# The cb block comes from the stored Conley vcov. Only cb columns enter
+# crosspred(), so the rest does not matter. unconditional = FALSE uses Vp
+# (Vc is dropped when the model is slimmed).
 vcov_hybrid <- build_hybrid_vcov(model, conley_cb, "cb_pm25", unconditional = FALSE)
 
-# dlnm::crosspred() IGNORES a supplied `vcov` whenever `model` is also given:
-# it re-reads coef(model) and vcov(model) (the Bayesian posterior Vp). Passing
-# crosspred(cb, model, vcov = vcov_hybrid) therefore silently gives Bayesian
-# CIs. Use the coef/vcov interface so the Conley block is actually used.
+# dlnm::crosspred() ignores a supplied `vcov` when `model` is also given and
+# uses vcov(model) (the Bayesian Vp). Use the coef/vcov interface so the
+# Conley block is used.
 cb_beta <- coef(model)[cb_coef]
 cb_V    <- vcov_hybrid[cb_coef, cb_coef]
 cp_conley <- function(...) {
@@ -218,9 +208,8 @@ if (file.exists(saved_cp_path)) {
     stop("Rebuilt crossbasis does NOT reproduce the saved crosspred (delta = ",
          signif(max_dlog, 3), "). Check the crossbasis spec / cleaned sample.")
   }
-  # The saved crosspred was computed with the corrected Conley block, so its SEs
-  # must also be reproduced by the hybrid vcov (guards against reading a model
-  # file that still carries the legacy Conley vcov).
+  # The saved crosspred used the partial-out Conley block, so its SEs must
+  # also be reproduced. This catches a model file with the raw-block vcov.
   ok_se <- is.finite(saved_cp$allse) & saved_cp$allse > 0
   max_rel_se <- max(abs(cp_chk$allse[ok_se] / saved_cp$allse[ok_se] - 1))
   message(sprintf("Validation: max relative SE difference vs saved crosspred = %.2e", max_rel_se))
@@ -334,12 +323,10 @@ draw_contour <- function() {
 save_base_fig("contour", draw_contour)
 
 # --- 8g. Cumulative RR for consecutive exposure increases (5->15, 15->25, ...)
-# Each increase a->b is its own crosspred centred at the lower bound a, so the
-# CIs use the correct basis difference B(b)-B(a) under the hybrid Conley vcov.
-# (Centring cancels in the point estimate, but the SE does not - hence a fresh
-# crosspred per step rather than reading the cen=15 curve.) The 80% and 95% CIs
-# are reconstructed log-symmetrically from the cumulative log-RR SE, matching the
-# dual-interval convention used in the other manuscript forest plots.
+# Each increase a->b is its own crosspred centred at a, so the CI uses the
+# basis difference B(b) - B(a) under the hybrid Conley vcov. Centring cancels
+# in the point estimate but not in the SE. 80% and 95% CIs are reconstructed
+# log-symmetrically from the cumulative log-RR SE, as in the other forest plots.
 z80 <- qnorm(0.90); z95 <- qnorm(0.975)
 cumulative_step <- function(a, b) {
   cpc <- cp_conley(at = c(a, b), cen = a, cumul = TRUE)
@@ -510,7 +497,7 @@ for (nm in names(captions)) {
   writeLines(captions[[nm]], file.path(output_dir, paste0(nm, "_caption.txt")))
   message("  caption: ", nm, "_caption.txt")
 }
-# Drop the superseded single combined caption, if present.
+# Remove the older single combined caption, if present.
 old_combined <- file.path(output_dir, paste0(base_name, "_", cen_tag, "_caption.txt"))
 if (file.exists(old_combined)) file.remove(old_combined)
 

@@ -5,22 +5,20 @@
 # Title: Supplementary Figure - GFED vs QFED high-exposure (exceedance) days
 # ---------------------------------------------------------------------------- #
 # Description:
-# Head-to-head comparison of the two fire-attributable PM2.5 inventories -
-# GFED4.1s (primary exposure) and QFED2.5 (sensitivity, "wildfire" in the run
-# scripts) - on HIGH-EXPOSURE DAYS, i.e. the count of days per month/year with
-# fire-PM2.5 above 15 / 25 / 35 microg/m^3, across the analytic sample,
-# 2003-2023. 25 microg/m^3 is the study's primary exceedance threshold.
-#   Panel A: Brazil-wide population-weighted mean days per year above each
-#            threshold (15, 25, 35), one line per inventory, over years.
-#   Panel B: Paired municipality agreement - mean annual days per year above
-#            25 microg/m^3, GFED (x) vs QFED (y), coloured by biome, with the
-#            1:1 line and Pearson / Spearman correlations (sqrt axes).
-#   Panel C: Population-weighted mean days per year above 25 microg/m^3 by IBGE
-#            biome, faceted, one line per inventory, over years.
+# Compares the two wildfire-related PM2.5 inventories, GFED4.1s (primary)
+# and QFED2.5 (sensitivity), on high-exposure days: days per month or year
+# with fire PM2.5 above 15 / 25 / 35 microg/m^3 (25 is the primary
+# threshold), across the analytic sample, 2003-2023.
+#   Panel A: national population-weighted mean days per year above each
+#            threshold, one line per inventory.
+#   Panel B: municipality agreement in mean annual days above 25 microg/m^3,
+#            GFED (x) vs QFED (y), coloured by biome, with the 1:1 line and
+#            Pearson / Spearman correlations (sqrt axes).
+#   Panel C: population-weighted mean days per year above 25 microg/m^3 by
+#            IBGE biome, one line per inventory.
 #
-# National and biome aggregates are population-weighted (identical weights for
-# both inventories, so the comparison is unbiased). The scatter is unweighted
-# (one point per municipality).
+# National and biome means use the same population weights for both
+# inventories. The scatter is unweighted (one point per municipality).
 # ============================================================================ #
 
 source(here::here("00_config/init.R"))
@@ -36,8 +34,8 @@ suppressPackageStartupMessages({
 YEAR_START <- 2003
 YEAR_END   <- 2023
 
-# Inventory colours: GFED4.1s (primary) = project-wide dark pink COLOR_PRIMARY
-# (config.R); QFED2.5 = teal-blue.
+# Inventory colours: GFED4.1s (primary) = COLOR_PRIMARY (config.R),
+# QFED2.5 = teal-blue.
 INV_LEVELS <- c("GFED", "QFED")
 INV_LABELS <- c(GFED = "GFED4.1s (primary)", QFED = "QFED2.5")
 INV_COLORS <- c(GFED = COLOR_PRIMARY, QFED = "#1F6F8B")
@@ -79,7 +77,7 @@ load_fire <- function(path, inv) {
 gfed <- load_fire(GFED_MUNI_FILE, "GFED")
 qfed <- load_fire(QFED_MUNI_FILE, "QFED")
 
-# Municipality x year exceedance totals (sum of monthly exceedance counts).
+# Municipality x year exceedance totals (sum of monthly counts)
 muni_year <- bind_rows(gfed, qfed) %>%
     group_by(inventory, code_municip7, year) %>%
     summarise(
@@ -235,7 +233,7 @@ p_biome <- ggplot(biome_year,
     theme_cmp
 
 # ==============================================================================
-# 9. COMPOSITE  (A full width top; B bottom-left, C bottom-right)
+# 9. COMPOSITE (A full width on top, B bottom left, C bottom right)
 # ==============================================================================
 layout <- c(
     patchwork::area(t = 1, l = 1, b = 3, r = 8),   # A national threshold facets

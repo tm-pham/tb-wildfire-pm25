@@ -4,32 +4,19 @@
 # Title: BUILD: Minimal panel for the 36-month lag sensitivity analysis
 # ------------------------------------------------------------------------------
 # Description:
-# The primary regression panel
-#   brazil_tb_pm25_GFED_fire_collapsed_analysis_data.rds
-# only carries distributed exposure/climate lag columns out to MAX_LAG = 24
-# months (MAX_PM25_LAG_MONTHS / MAX_TEMP_LAG_MONTHS / MAX_PRECIP_LAG_MONTHS in
-# 00_config/config.R). The 36-month lag sensitivity analysis needs the same lag
-# families extended to 36 months:
+# The main panel (brazil_tb_pm25_GFED_fire_collapsed_analysis_data.rds) has
+# lag columns up to 24 months (MAX_*_LAG_MONTHS in 00_config/config.R). The
+# 36-month lag sensitivity analysis needs:
 #   pm25_exceed25_dist_lag{1..36}mo   (PM2.5 > 25 exceedance days at lag k)
 #   avg_temp_mean_lag{1..36}mo        (rolling mean temperature over lags 1..k)
 #   avg_precip_mean_lag{1..36}mo      (rolling mean precipitation over lags 1..k)
+# They are rebuilt from days_above_25, avg_temp and avg_precip with the same
+# helpers as 02_data_processing/create_panel_data/02_prepare_panel_TB_pm25_data.R.
+# Only the columns used by the Stage B fit are kept (about 120), which keeps
+# memory use low.
 #
-# These are NOT stored in the panel, but the base monthly source columns that
-# generate them ARE retained:
-#   days_above_25   -> distributed exceedance lags   (create_exceedance_lags)
-#   avg_temp        -> rolling-mean climate lags      (create_mean_lag)
-#   avg_precip      -> rolling-mean climate lags      (create_mean_lag)
-#
-# This script reproduces the exact lag-construction idiom used in
-# 02_data_processing/create_panel_data/02_prepare_panel_TB_pm25_data.R, but with
-# lag_months / lag_periods = 1:36 instead of 1:24, and keeps ONLY the columns
-# the penalized Stage B fit touches. The result is a compact panel (~120 cols
-# vs. several hundred in the full file) that supports the 36-month lag run while
-# staying well under the memory footprint of the full panel.
-#
-# All ~5,500 municipalities are kept: small municipalities carry ~half of the
-# national case load, so the analytic sample is NOT subset for this build.
-# "Minimal" here means minimal COLUMNS, not minimal rows.
+# All municipalities are kept. Small municipalities carry about half of the
+# cases, so "minimal" refers to columns, not rows.
 #
 # Output:
 #   {DATA_PROCESSED}/panel_regression_data/
@@ -40,8 +27,7 @@
 # ==============================================================================
 # 0. SETUP
 # ==============================================================================
-# Match the primary GFED4.1s wildfire PM2.5 source, then load the shared config
-# + helper functions (create_exceedance_lags, add_dose_metrics_all, etc.).
+# Primary exposure source: GFED4.1s wildfire-related PM2.5
 Sys.setenv(PM25_SOURCE = "GFED_fire")
 PM25_SOURCE <- Sys.getenv("PM25_SOURCE")
 
@@ -51,7 +37,7 @@ source(here::here("00_config/init.R"))
 # Configuration
 # ------------------------------------------------------------------------------
 MAX_LAG_36 <- 36L
-THRESHOLD  <- 25L   # PM2.5 exceedance threshold (primary spec, WHO interim target)
+THRESHOLD  <- 25L   # PM2.5 exceedance threshold (primary)
 
 IN_FILE <- file.path(DATA_PROCESSED, "panel_regression_data", REGRESSION_DATA)
 OUT_FILE <- file.path(
@@ -68,15 +54,15 @@ cat("==============================================================\n\n")
 
 stopifnot(file.exists(IN_FILE))
 
-# Base monthly columns that GENERATE the lag families (must be present).
+# Monthly source columns for the lag families
 BASE_LAG_SOURCES <- c(
     paste0("days_above_", THRESHOLD), # -> pm25_exceed{THRESHOLD}_dist_lag{k}mo
     "avg_temp",                       # -> avg_temp_mean_lag{k}mo
     "avg_precip"                      # -> avg_precip_mean_lag{k}mo
 )
 
-# Columns the Stage B fit + cleaning + Conley SEs + covariates require.
-# (year is derived below from date_month, so it is not required on input.)
+# Columns needed for cleaning, the Stage B fit and Conley SEs. year is added
+# below.
 KEEP_COLS <- c(
     # keys / fixed-effect factors
     "code_municip", "date_month", "abbrev_state", "state_year", "state_month",
@@ -101,11 +87,9 @@ raw <- readRDS(IN_FILE)
 cat(sprintf("  loaded: %s rows x %d cols\n",
     format(nrow(raw), big.mark = ","), ncol(raw)))
 
-# Same analysis window the run scripts use (config START_DATE / END_DATE).
+# Analysis window from config.R
 raw <- raw %>% filter(date_month >= START_DATE & date_month <= END_DATE)
 
-# Fail loudly and early if any required input column is absent, rather than
-# producing a silently incomplete minimal panel.
 missing_cols <- setdiff(KEEP_COLS, names(raw))
 if (length(missing_cols) > 0) {
     stop("Required columns missing from source panel: ",
@@ -118,7 +102,7 @@ df <- raw %>% dplyr::select(dplyr::all_of(KEEP_COLS))
 rm(raw)
 invisible(gc())
 
-# Derive year (clean_panel_data() and diagnostics key on it).
+# year is used by clean_panel_data() and the diagnostics
 df$year <- as.integer(format(as.Date(df$date_month), "%Y"))
 
 cat(sprintf("  minimal frame: %s rows x %d cols\n",
@@ -131,16 +115,12 @@ cat(sprintf("  municipalities: %d | date range: %s to %s\n",
 # ==============================================================================
 # 2. REGENERATE LAG FAMILIES OUT TO 36 MONTHS
 # ==============================================================================
-# get_lag_matrix() (called inside both builders) keys lags on code_municip and
-# requires same-municipality rows to be CONTIGUOUS, so arrange first. It does
-# its own within-municipality grouping, so an explicit dplyr group_by() is not
-# needed (and is avoided here to keep peak memory down).
+# get_lag_matrix() lags within code_municip and needs each municipality's
+# rows to be contiguous. It groups internally, so no group_by() is needed.
 df <- df %>% arrange(code_municip, date_month)
 
-# --- PM2.5 > THRESHOLD distributed exceedance lags (single-month value at lag k)
-# Mirrors pollutant_specs_distributed in config.R (var_name = "days_above_"),
-# producing pm25_exceed{THRESHOLD}_dist_lag{k}mo. Restricted to the primary
-# threshold only (25); other thresholds are not needed for this sensitivity.
+# --- PM2.5 > THRESHOLD distributed exceedance lags (value at lag k) ----------
+# As pollutant_specs_distributed in config.R, primary threshold only
 cat("\nBuilding PM2.5 >", THRESHOLD, "distributed exceedance lags 1..",
     MAX_LAG_36, "...\n", sep = "")
 pm_spec_36 <- list(
@@ -152,10 +132,8 @@ pm_spec_36 <- list(
 df <- add_exceedance_lags_all(df, pm_spec_36, mode = "distributed")
 
 # --- Temperature + precipitation rolling-mean climate lags -------------------
-# Mirrors dose_specs (metric = "mean") in config.R, producing
-# avg_temp_mean_lag{k}mo / avg_precip_mean_lag{k}mo. NOTE: create_mean_lag()
-# computes the ROLLING MEAN over lags 1..k (not the single-month value at lag k)
-# -- this matches the climate cross-basis columns used by the primary fit.
+# As dose_specs (metric = "mean") in config.R. create_mean_lag() gives the
+# rolling mean over lags 1..k, as in the main fit.
 cat("Building temperature + precipitation rolling-mean lags 1..",
     MAX_LAG_36, "...\n", sep = "")
 dose_specs_36 <- list(
@@ -180,8 +158,7 @@ if (length(missing_lag) > 0) {
          if (length(missing_lag) > 20) " ..." else "")
 }
 
-# Spot-check that the 36-month lag is not entirely NA (i.e. the panel really has
-# >=36 months of history for at least some municipalities).
+# Lag 36 must not be entirely NA
 n_nonNA_lag36 <- sum(!is.na(df[[paste0("pm25_exceed", THRESHOLD, "_dist_lag36mo")]]))
 cat(sprintf("\nLag-36 PM2.5 column: %s non-NA rows (warm-up NAs expected in the first 36 months per muni)\n",
     format(n_nonNA_lag36, big.mark = ",")))

@@ -3,12 +3,9 @@
 # Author: Thi Mui Pham
 # Title: Plotting template for project
 # ----------------------------------------------------------------------------
-# Project plot conventions:
-#   - No background grid lines
-#   - Solid black axis lines
-# Two helpers:
-#   - theme_template(): big-font for posters/presentations (existing callers)
-#   - theme_project():  compact drop-in replacement for theme_minimal()
+# Conventions: no grid lines, solid black axis lines.
+#   - theme_template(): large fonts for posters and slides
+#   - theme_project():  compact replacement for theme_minimal()
 # ============================================================================ #
 library(ggthemes)
 

@@ -1,31 +1,26 @@
 # ==============================================================================
 # Project: TB air pollution
 # Author: Thi Mui Pham
-# Title: Distant negative-control-exposure (NCE) helpers for the PENALIZED DLM
+# Title: Distant negative-control-exposure (NCE) helpers for the penalized DLM
 # ------------------------------------------------------------------------------
 # Description:
-# Companion to distant_nce_random.R, but for the penalized spline DLM
-# (mgcv::bam, paraPen) rather than the collapsed-lag fepois model.
+# Penalized-DLM (mgcv::bam, paraPen) counterpart of distant_nce_random.R,
+# which serves the collapsed-lag fepois model.
 #
-# Design: SUBSTITUTION / placebo. The real exposure is REPLACED by a distant
-# donor municipality's exposure history (no local term in the model); the donor
-# lag-response should be null. This matches the placebo framing of the 1,000-
-# draw permutation test in run_distant_random_nce.R (design = "substitution").
+# Substitution (placebo) design: the real exposure is replaced by the exposure
+# history of a distant donor municipality, with no local term, so the donor
+# lag-response should be null. The 1,000-draw permutation test in
+# run_distant_substitution_perm.R uses the same design.
 #
-# Three pieces:
-#   1. make_distant_lag_varnames() - derive `rnce_*` donor column names.
-#   2. attach_distant_lag_block()  - borrow a donor's FULL lag1..N exceedance
-#      columns at the same date (multi-column analogue of
-#      attach_distant_exposure()). The random pairing itself is built with
-#      generate_random_distant_pairs() / high_coverage_munis() from
-#      distant_nce_random.R (geometry-only, exposure-agnostic, reused as-is).
-#   3. fit_substitution_nce_penalized() - fit the headline penalized DLM on a
-#      SINGLE exposure block (the donor's), with Conley HAC, returning the
-#      placebo lag-response + cumulative effect. Pass the real lag vars instead
-#      to reproduce the headline fit.
+#   1. make_distant_lag_varnames()      donor column names (`rnce_*`)
+#   2. attach_distant_lag_block()       copy the donor's lag1..N exceedance
+#      columns at the same date. Pairs come from generate_random_distant_pairs()
+#      in distant_nce_random.R.
+#   3. fit_substitution_nce_penalized() fit the main penalized DLM on one
+#      exposure block, with Conley HAC. Given the real lag variables it
+#      reproduces the main fit.
 #
-# Engine note: bam(method = "fREML"), NO discrete = TRUE (project rule -- the
-# DLM fits do not use discrete; reach for more memory instead).
+# Fitted with bam(method = "fREML") without discrete = TRUE, as for all DLM fits.
 # ==============================================================================
 
 
@@ -35,9 +30,8 @@
 
 #' Derive distant (NCE) lag-variable names from the local ones.
 #'
-#' Prefixes each local lag-variable name with `prefix` so the borrowed donor
-#' columns never collide with the panel's own lag columns (including any
-#' pre-built `*_distant_*` columns from 03_create_distant_pairs.R).
+#' The prefix keeps donor columns apart from the panel's own lag columns,
+#' including `*_distant_*` columns from 03_create_distant_pairs.R.
 #'
 #' @param local_lag_vars Character vector of local lag-variable names.
 #' @param prefix Character. Prefix for the distant names (default "rnce_",
@@ -55,10 +49,9 @@ make_distant_lag_varnames <- function(local_lag_vars, prefix = "rnce_") {
 
 #' Attach a donor municipality's full exceedance lag block to the panel.
 #'
-#' Multi-column analogue of `attach_distant_exposure()`. Self-joins on
-#' (code_municip_distant, date_month) to pull each municipality's donor's
-#' values of EVERY column in `local_lag_vars` at the same date, written into the
-#' parallel `distant_lag_vars` columns.
+#' Multi-column version of `attach_distant_exposure()`. Self-joins on
+#' (code_municip_distant, date_month) to copy the donor's values of each
+#' column in `local_lag_vars` into `distant_lag_vars`.
 #'
 #' @param panel data.frame / data.table with `code_municip`, `date_month`, and
 #'   all of `local_lag_vars`.
@@ -69,9 +62,8 @@ make_distant_lag_varnames <- function(local_lag_vars, prefix = "rnce_") {
 #'   (same length / order as `local_lag_vars`). Default: derived via
 #'   `make_distant_lag_varnames()`.
 #' @return A data.table copy of `panel` with `code_municip_distant` and the
-#'   `distant_lag_vars` columns added/overwritten. Rows whose donor has no value
-#'   at that date carry NA in the distant columns (dropped by the fit's
-#'   na.action downstream).
+#'   `distant_lag_vars` columns added. Rows whose donor has no value at that
+#'   date get NA (dropped by the fit).
 #' @export
 attach_distant_lag_block <- function(panel, pair_table, local_lag_vars,
                                      distant_lag_vars = NULL) {
@@ -86,9 +78,7 @@ attach_distant_lag_block <- function(panel, pair_table, local_lag_vars,
 
   out <- data.table::as.data.table(panel)
 
-  # Match the pair-table key types to the panel's code_municip type so the
-  # joins don't fail with "Incompatible join types" (mirrors
-  # attach_distant_exposure()).
+  # Match key types to avoid "Incompatible join types"
   panel_code_class <- class(out$code_municip)[1]
   cast_fun <- switch(panel_code_class,
     "character" = as.character,
@@ -102,15 +92,12 @@ attach_distant_lag_block <- function(panel, pair_table, local_lag_vars,
         code_municip_distant = cast_fun(code_municip_distant))
   ]
 
-  # Drop any pre-existing version of these columns to keep the join clean.
   drop <- intersect(c("code_municip_distant", distant_lag_vars), names(out))
   if (length(drop) > 0L) out[, (drop) := NULL]
 
   out <- merge(out, pt, by = "code_municip", all.x = TRUE, sort = FALSE)
 
-  # Donor's lag block, keyed by (donor muni, date_month). Renaming
-  # code_municip -> code_municip_distant lets the merge below pull the
-  # DONOR's series onto each municipality's rows.
+  # Donor lag block keyed by (code_municip_distant, date_month)
   slice <- data.table::as.data.table(panel)[
     , c("code_municip", "date_month", local_lag_vars), with = FALSE
   ]
@@ -128,16 +115,13 @@ attach_distant_lag_block <- function(panel, pair_table, local_lag_vars,
 # 3. PENALIZED PLACEBO FIT (donor exposure substituted for the real one)
 # ==============================================================================
 
-#' Fit the headline penalized DLM with a single exposure block.
+#' Fit the main penalized DLM with a single exposure block.
 #'
-#' Substitution / placebo negative-control design: the real exposure is REPLACED
-#' by `exposure_lag_vars` (e.g. a random distant donor's exceedance history) and
-#' nothing else changes. Builds one penalized P-spline distributed-lag block
-#' (`dl_exp`), optional unpenalized climate cross-bases, fits bam(fREML) with
-#' municipality / state-year / state-month fixed effects and a log-population
-#' offset, computes the bespoke Conley HAC vcov for the exposure block, and
-#' returns its lag-response + cumulative effect. Pass the real lag vars to
-#' reproduce the headline fit; pass donor lag vars for the placebo.
+#' One penalized P-spline lag block (`dl_exp`) for `exposure_lag_vars`,
+#' optional unpenalized climate cross-bases, fixed effects and a
+#' log-population offset, fitted with bam(fREML). Returns the lag-response
+#' with Conley HAC CIs. Pass donor lag variables for the placebo, or the real
+#' ones to reproduce the main fit.
 #'
 #' @param data data.frame carrying `exposure_lag_vars`, the fixed-effect factor
 #'   columns, `population`, `lat`, `lon`, and (if used) the climate lag columns.
@@ -157,8 +141,8 @@ attach_distant_lag_block <- function(panel, pair_table, local_lag_vars,
 #' @param family GLM family (default Poisson log-link).
 #' @param pop_weights Optional observation weights, or NULL.
 #' @param nthreads bam thread count.
-#' @param verbose Logical; passes trace through to the basis builders / bam.
-#' @return A list with the fitted `model` (NOT slimmed), `working_data`, the
+#' @param verbose Logical. Passed to the basis builders and bam trace.
+#' @return A list with the fitted `model` (not slimmed), `working_data`, the
 #'   `pl` exposure basis block, `cb_temp` / `cb_precip` climate blocks (NULL if
 #'   omitted), `has_climate`, the `curve` lag-response data.frame (with a
 #'   "cumulative" attribute), `cum`, the per-month `avg`, `edf`, `n_obs`,
@@ -185,12 +169,11 @@ fit_substitution_nce_penalized <- function(data,
                                            nthreads          = 1,
                                            verbose           = TRUE) {
 
-  # data.table matrix-column assignment in create_penalized_lag_block() is
-  # finicky; fit on a plain data.frame.
+  # Matrix columns are unreliable in data.table
   data <- as.data.frame(data)
   stopifnot(all(exposure_lag_vars %in% names(data)))
 
-  # --- 1. Exposure penalized lag block (donor's series for the placebo) ---
+  # --- 1. Exposure penalized lag block ---
   pl <- create_penalized_lag_block(
     data = data, lag_varnames = exposure_lag_vars, k = exposure_k,
     lag_range = lag_range, prefix = "dl_exp", verbose = verbose
@@ -216,8 +199,7 @@ fit_substitution_nce_penalized <- function(data,
   }
 
   # --- 3. Formula + paraPen ---
-  # Leading "0 + dl_exp" drops the global intercept (the FE factors absorb it),
-  # matching the headline penalized DLM.
+  # No global intercept. The FE factors absorb it.
   rhs <- c("0 + dl_exp", climate_covars, additional_covars, fe_terms)
   fml <- stats::as.formula(sprintf(
     "%s ~ %s + offset(log(population))",
@@ -225,7 +207,7 @@ fit_substitution_nce_penalized <- function(data,
   ))
   paraPen <- list(dl_exp = list(as.matrix(pl$penalty_S)))
 
-  # --- 4. Fit (bam fREML, NO discrete -- project rule) ---
+  # --- 4. Fit ---
   t0 <- Sys.time()
   bam_args <- list(
     formula  = fml,

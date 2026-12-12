@@ -6,21 +6,18 @@
 # ---------------------------------------------------------------------------- #
 # Description:
 # QFED counterpart of 02_create_gfed_pm25_datasets.R. Input is the
-# municipality-monthly QFED file produced by
-# 02_extract_muni_qfed_fire_pm25.R. Outputs three RDS files with column
-# names aligned to the wildfire / GFED aggregates so downstream scripts (e.g.
-# 09f_QFED_composite_map_timeseries_exceedance.R) can swap sources with
-# minimal changes.
+# municipality-monthly QFED file from 02_extract_muni_qfed_fire_pm25.R.
+# Column names match the wildfire / GFED aggregates, so downstream scripts
+# can switch inventory.
 #
 # Outputs (all in DATA_PROCESSED/QFED_pm25/):
 #   1. pm25_qfed_municip_monthly.rds
 #   2. pm25_qfed_state_monthly.rds
 #   3. pm25_qfed_state_yearly.rds
 #
-# As with the GFED pipeline, the monthly municipality input is already a
-# summary of daily values, so state-level quantiles are means of monthly
-# municipality quantiles (a summary of summaries, not a true quantile of
-# daily values).
+# The monthly municipality input already summarises daily values, so
+# state-level quantiles are means of monthly municipality quantiles, not true
+# quantiles of daily values.
 # ============================================================================ #
 remove(list = ls())
 

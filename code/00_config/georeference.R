@@ -4,13 +4,12 @@
 # Created: October 2025
 # Title: Create table of Brazilian states sorted from North to South (West to East)
 # ---------------------------------------------------------------------------- #
-# Description: 
-# This script creates a data frame containing Brazilian state codes,
-# abbreviations, and names ordered from North to South (West to East).
+# Description:
+# Data frame of Brazilian state codes, abbreviations and names, ordered from
+# North to South (West to East).
 # ============================================================================ #
 
 # State codes-------------------------------------------------------------------
-# Brazilian state codes (IBGE) ordered from North to South (West to East)
 code_states = c(
   12, # Acre (AC)
   13, # Amazonas (AM)
@@ -67,17 +66,16 @@ state_table <- data.frame(
   name_state = name_states
 )
 
-# Function to smartly save data with hash checking -----------------------------
+# Save only when the data hash changes -----------------------------------------
 # source("01_functions/smart_save_hash.R")
 smart_save_hash <- function(data, path, csv_path = NULL) {
   
-  # Calculate hash of new data
+  # MD5 hash of the new data
   new_hash <- digest::digest(data, algo = "md5")
   hash_file <- paste0(path, ".md5")
   
   needs_save <- TRUE
   
-  # Check if hash file exists
   if (file.exists(hash_file)) {
     old_hash <- readLines(hash_file, warn = FALSE)
     
@@ -91,11 +89,9 @@ smart_save_hash <- function(data, path, csv_path = NULL) {
     cat("📝 Creating", basename(path), "\n")
   }
   
-  # Save if needed
   if (needs_save) {
     dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
     
-    # Save data
     save(state_table, file = path)
     if (!is.null(csv_path)) {
       write.csv(data, file = csv_path, row.names = FALSE)

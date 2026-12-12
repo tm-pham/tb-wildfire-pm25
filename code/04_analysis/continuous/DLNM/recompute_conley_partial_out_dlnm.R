@@ -1,24 +1,24 @@
 # ==============================================================================
-# Recompute the corrected (partial-out) Conley SEs for a finished DLNM run
-# ==============================================================================
+# Project: TB air pollution
+# Author: Thi Mui Pham
+# Title: Recompute partial-out Conley SEs for a saved DLNM run
+# ------------------------------------------------------------------------------
+# Description:
+# The saved concentration-based DLNM (run_penalized_DLNM_pm25.R) carries a
+# Conley vcov computed without partialling out the other terms
+# (partial_out = FALSE). This script computes the partial-out version from the
+# saved fit without refitting, so point estimates are unchanged.
 #
-# Why: in batch 6 the concentration-based DLNM (run_penalized_DLNM_pm25.R)
-# fell back to the legacy Conley estimator, because vcov_conley_bam() looked up
-# the crossbasis coefficients by position ("cb_pm251") while mgcv names them by
-# the crossbasis column names ("cb_pm25v1.l1"). The lookup is fixed in
-# spline_DLM_bam.R; this script applies the corrected estimator to the saved
-# fit. NO refit: point estimates are unchanged, only the SEs move.
-#
-# It rebuilds the Stage A design from the panel (same cleaning and bases as the
-# run script), computes mu = exp(X b + offset) from the saved coefficients
-# (the slimmed model keeps every coefficient, fixed effects included), and
-# reconstitutes the fields vcov_conley_bam() reads. Built-in check: the legacy
-# path (partial_out = FALSE) must reproduce the run's saved conley_vcov, which
-# validates the rebuilt design, sample and fitted values together.
+# It rebuilds the Stage A design from the panel (same cleaning and bases as
+# the run script), computes mu = exp(X b + offset) from the saved coefficients
+# (the slim model keeps all coefficients, fixed effects included), and fills
+# in the fields vcov_conley_bam() reads. As a check, partial_out = FALSE must
+# reproduce the saved conley_vcov, which validates the rebuilt design, sample
+# and fitted values.
 #
 # Outputs (in the run folder):
-#   models/stageA_pm25_penalized_dlnm_conley_fixed.rds  slim model, corrected
-#       conley_vcov attribute (legacy one kept as attr "conley_vcov_legacy")
+#   models/stageA_pm25_penalized_dlnm_conley_fixed.rds  slim model with the
+#       partial-out conley_vcov (the saved one kept as "conley_vcov_legacy")
 #   results/crosspred_pm25_stageA_conley_fixed.rds
 #   results/conley_partial_out/consecutive_increase_old_vs_new.csv + log
 #
@@ -34,7 +34,7 @@ DLNM_RUN <- Sys.getenv(
     "20261123_183227_GFED_fire_penalized_dlnm_pm25_q90_varps_K8_lagns_df4_no_no2_lag1_24_phaseFE"
 )
 
-# Spec of the run (must match its README / run_penalized_DLNM_pm25.R).
+# Must match the run (see its README)
 PM25_METRIC <- "q90_pm25"
 PM25_VAR_DF <- 8        # argvar ps
 PM25_LAG_DF <- 4        # arglag ns
@@ -93,8 +93,8 @@ keep_cols <- c(OUTCOME_VAR, "population", "code_municip", "state_year", "state_m
 analysis_df <- as.data.frame(analysis_df[, keep_cols])
 invisible(gc())
 
-# Crossbasis on the FULL cleaned sample (as in the run: the ps knots depend on
-# the exposure range of every row passed to crossbasis(), NA rows included).
+# Crossbasis on the full cleaned sample, as in the run. The ps knots depend on
+# the exposure range of all rows passed to crossbasis(), NA rows included.
 pm25_lag_mat <- as.matrix(analysis_df[, PM25_LAG_VARS])
 cb_pm25 <- crossbasis(pm25_lag_mat, lag = c(MIN_LAG, MAX_LAG),
                       argvar = list(fun = "ps", df = PM25_VAR_DF),
@@ -112,7 +112,7 @@ dat <- cb_precip$data
 dat[c(PM25_LAG_VARS, TEMP_LAG_VARS, PRECIP_LAG_VARS)] <- NULL
 stopifnot(all(c(cb_temp$cb_names, cb_precip$cb_names) %in% names(b)))
 
-# Rows the fit used: na.omit over the model variables.
+# Rows used by the fit (na.omit over the model variables)
 model_vars <- c(OUTCOME_VAR, "population", "code_municip", "state_year", "state_month",
                 "state_pandemic_phase", "prop_geneXpert", cb_temp$cb_names, cb_precip$cb_names)
 ok <- stats::complete.cases(dat[, model_vars]) & stats::complete.cases(unclass(cb_pm25))
@@ -142,8 +142,8 @@ eta <- drop(cb_fit %*% b[cb_coef_names]) +
     log(dat$population)
 mu <- exp(eta)
 y <- dat[[OUTCOME_VAR]]
-# Poisson score equations: fitted and observed totals agree when the design and
-# coefficients match the fit (unpenalized FE columns sum to zero score).
+# With unpenalized FE, the Poisson score equations make sum(mu) = sum(y) if the
+# design and coefficients match the fit.
 say("Sum(y) = %.1f, sum(mu) = %.1f (ratio %.6f)", sum(y), sum(mu), sum(mu) / sum(y))
 if (abs(sum(mu) / sum(y) - 1) > 1e-4) {
     stop("Rebuilt fitted values do not reproduce the fit (sum(mu) != sum(y)). ",
@@ -151,7 +151,7 @@ if (abs(sum(mu) / sum(y) - 1) > 1e-4) {
 }
 
 # ------------------------------------------------------------------------------
-# 3. Reconstitute the fields of the model object vcov_conley_bam() reads
+# 3. Fill in the model fields vcov_conley_bam() reads
 # ------------------------------------------------------------------------------
 mf <- data.frame(y)
 names(mf) <- OUTCOME_VAR
@@ -174,7 +174,7 @@ m2$terms <- stats::terms(stats::as.formula(paste(
 invisible(gc())
 
 # ------------------------------------------------------------------------------
-# 4. Check (legacy reproduces saved) and corrected Conley
+# 4. Check against the saved vcov, then compute the partial-out Conley vcov
 # ------------------------------------------------------------------------------
 V_old <- vcov_conley_bam(m2, dat, cutoff = CONLEY_CUTOFF, dl_prefix = "cb_pm25",
                          lat = "lat", lon = "lon", unconditional = FALSE,
@@ -220,7 +220,7 @@ for (i in seq_len(nrow(cmp))) {
 }
 
 # ------------------------------------------------------------------------------
-# 6. Save: corrected slim model + crosspred on the run's grid
+# 6. Save the slim model with the new vcov and crosspred on the run's grid
 # ------------------------------------------------------------------------------
 V_out <- V_new
 attr(V_out, "cutoff_km") <- CONLEY_CUTOFF

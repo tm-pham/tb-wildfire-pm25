@@ -4,8 +4,8 @@
 # Title: Fig S - spatial units used in the analysis and how they nest
 # ---------------------------------------------------------------------------- #
 # Description:
-#   Overview of the administrative levels that appear in the manuscript and
-#   how they relate to the biomes (reviewer comment R2-5).
+#   The administrative levels used in the manuscript and how they relate to
+#   the biomes.
 #
 #     (A) Municipalities: unit of analysis. Filled by assigned IBGE biome;
 #         municipalities outside the fitted sample are grey.
@@ -102,10 +102,10 @@ munis_sf$fill_cat <- factor(ifelse(munis_sf$in_sample, munis_sf$biome, EXCLUDED_
                             levels = c(BIOME_LEVELS_6, EXCLUDED_LABEL))
 
 # --- microregions: dominant biome (largest overlap, as in main Fig. 4B) --------
-# Microregion polygons come from the geobr 2010 layer. That cached layer lacks
-# one polygon (Litoral Sul in Rio Grande do Norte); any microregion in the
-# lookup without a polygon is dissolved from its municipalities instead. A small
-# buffer closes the slivers between the simplified municipality polygons.
+# Microregion polygons come from the geobr 2010 layer. The cached layer lacks
+# one polygon (Litoral Sul in Rio Grande do Norte), so microregions without a
+# polygon are dissolved from their municipalities. A small buffer closes the
+# slivers between the simplified municipality polygons.
 micro_sf <- cached_geobr_layer(
   name = "micro_region_2010_simplified",
   geobr_call = function(cache) geobr::read_micro_region(year = 2010, simplified = TRUE,

@@ -1,50 +1,45 @@
 # ==============================================================================
-# Project: TB air pollution — NEGATIVE CONTROL OUTCOME sensitivity analysis
+# Project: TB air pollution (negative control outcome sensitivity analysis)
 # Author: Thi Mui Pham
-# Title: RUN: Penalized Spline DLM, leprosy (hanseniase) outcome (NCO)
+# Title: Penalized spline DLM with leprosy (hanseniase) as outcome (NCO)
 # ------------------------------------------------------------------------------
 # Description:
-# Secondary-outcome sensitivity check for the wildfire-PM2.5 -> TB notification
-# analysis. Replaces the TB outcome with municipality-monthly counts of
-# leprosy (hanseniase) notifications pulled from SINAN-HANS (the
-# hanseniase-specific SINAN module; no ICD filter is needed because the file
-# scope is the case definition).
+# Replaces the TB outcome with monthly municipality counts of leprosy
+# (hanseniase) notifications from SINAN-HANS. This SINAN module covers only
+# leprosy, so no ICD filter is needed.
 #
-# Leprosy plays a dual interpretive role in this study:
-#   (a) NCO interpretation. Leprosy has a long natural latency (5-20 years)
-#       and a notification pathway distinct from acute TB pulmonary care, so
-#       on the assumption that monthly counts are insulated from short-term
-#       environmental shocks, a null at the 10-12 month TB peak argues
-#       against shared time-varying confounding driving the TB signal.
-#   (b) Mechanism-corroboration interpretation. Mycobacterium leprae, like
-#       M. tuberculosis, depends on cell-mediated immunity for host control,
-#       so if PM2.5-induced immunosuppression really drives mycobacterial
-#       activation, leprosy could plausibly respond at similar lags. A
-#       concordant signal would corroborate the TB story rather than refute
-#       it.
-# Framing is deferred until results are inspected; the supplementary appendix
-# pre-specifies inferential criteria under both interpretations.
+# Leprosy can be read in two ways:
+#   (a) Negative control outcome. Leprosy has a long latency (5-20 years)
+#       and a notification pathway separate from TB care. If monthly counts
+#       are insulated from short-term environmental shocks, a null at the
+#       10-12 month TB peak argues against shared time-varying confounding.
+#   (b) Mechanism check. Mycobacterium leprae, like M. tuberculosis, is
+#       controlled by cell-mediated immunity. If PM2.5-induced
+#       immunosuppression drives mycobacterial activation, leprosy could
+#       respond at similar lags, which would support the TB finding.
+# The supplement states the inferential criteria for both readings.
 #
-# Identical to the TB-outcome model in
+# Same model as
 #   code/04_analysis/threshold/01_spline_DLM/run_spline_threshold_penalized.R
 # except for:
-#   (i)   outcome variable: leprosy_cases (joined onto the existing panel
-#         at load time, NA -> 0 fill; date anchored on DT_DIAG with fallback
-#         to DT_NOTIFIC, matching the TB primary outcome)
-#   (ii)  ADDITIONAL_COVARS: drops prop_geneXpert (TB-specific diagnostic-test
-#         coverage); pandemic_phase retained if INCLUDE_PANDEMIC_PHASE = TRUE
-#         (leprosy notifications were materially disrupted by COVID-19)
-#   (iii) output base directory and plot titles
-# Same MAX_LAG = 24, same threshold (25 ug/m3), same FE structure
-# (code_municip + state_year + state_month), same all-cause population offset,
-# same Conley HAC (300 km) hybrid vcov.
+#   (i)   outcome: leprosy_cases, joined onto the panel at load time with
+#         NA -> 0 (date anchored on DT_DIAG with fallback to DT_NOTIFIC, as
+#         for TB)
+#   (ii)  ADDITIONAL_COVARS: no prop_geneXpert (TB-specific test coverage).
+#         The pandemic phase is kept if INCLUDE_PANDEMIC_PHASE = TRUE, since
+#         COVID-19 disrupted leprosy notifications.
+#   (iii) clean_panel_data() settings (min_population 500, max_zero_frac
+#         0.3, max_lag 18)
+#   (iv)  output directory and plot titles
+# MAX_LAG = 24, threshold 25 ug/m3, FE (code_municip + state_year +
+# state_month), all-cause population offset and Conley HAC (300 km) are as
+# in the TB model.
 #
-# Multi-stage approach (mirrors the TB run):
-#   Stage A: Exceedance only - OPTIONAL, off by default
-#   Stage B: Exceedance + temperature + precipitation
+# Stages (as in the TB run):
+#   Stage A: exceedance only (optional, off by default)
+#   Stage B: exceedance + temperature + precipitation
 #   Stage C: Stage B + NO2 exceedance >25 (penalized P-spline over lag)
 #   Stage D: Stage B + NO2 exceedance >40 (penalized P-spline over lag)
-#
 # Outputs (each run in its own timestamped folder):
 #   {PANEL_RESULTS}/spline_dlm_threshold_penalized_leprosy/
 #   |__ {YYYYMMDD_HHMMSS}_penalized[_{suffix}]/
@@ -66,7 +61,7 @@ PM25_SOURCE <- Sys.getenv("PM25_SOURCE")
 source(here::here("00_config/init.R"))
 
 # ==============================================================================
-# USER CONFIGURATION — edit these before each run
+# USER CONFIGURATION
 # ==============================================================================
 
 # --- Stage toggles ---
@@ -92,9 +87,9 @@ SCALE_PER <- 14 # Per X additional high-exposure days
 NTHREADS <- 1
 TEMP_LAG_DF <- 3 # df for temperature cross-basis (unpenalized only)
 PRECIP_LAG_DF <- 3 # df for precipitation cross-basis (unpenalized only)
-# When TRUE, fit climate covariate as a penalized P-spline over the lag
-# index (paraPen, smoothness via fREML) using basis dimension *_LAG_K.
-# When FALSE, use the fixed-df natural-spline cross-basis (*_LAG_DF).
+# TRUE: fit the climate variable as a penalized P-spline over lag (paraPen,
+# basis dimension *_LAG_K). FALSE: fixed-df natural-spline cross-basis
+# (*_LAG_DF).
 TEMP_PENALIZED   <- F
 PRECIP_PENALIZED <- F
 TEMP_LAG_K       <- 8 # P-spline basis dim for temperature (penalized only)
@@ -102,8 +97,8 @@ PRECIP_LAG_K     <- 8 # P-spline basis dim for precipitation (penalized only)
 SCALE_PER_TEMP <- 5 # Display scale for temperature lag-response (per +5 C)
 SCALE_PER_PRECIP <- 10 # Display scale for precipitation lag-response (per +10 mm)
 CONLEY_CUTOFF <- 300 # Conley spatial SE cutoff in km (NULL = bam default)
-# Set to NULL to use bam's default Bayesian posterior
-# vcov (faster, but too narrow due to penalty shrinkage)
+# NULL uses bam's Bayesian posterior vcov, which is too narrow because of
+# the penalty shrinkage.
 LAG_RANGE <- c(MIN_LAG, MAX_LAG)
 
 # --- Population weighting ---
@@ -112,29 +107,26 @@ USE_POP_WEIGHTS <- FALSE # If TRUE, weight observations by normalized population
 # --- Sample restrictions ---
 # "full" : apply all clean_panel_data() filters (population, zero-frac,
 #          PM2.5 coverage, lag completeness, reporting consistency).
-# "none" : skip clean_panel_data(). Only drops the first MAX_LAG months per
-#          municipality (lag incompleteness) and rows with NA lat/lon
-#          (required for Conley SEs). Maximises sample size.
+# "none" : skip clean_panel_data(). Drops only the first MAX_LAG months per
+#          municipality and rows with NA lat/lon (needed for Conley SEs).
 CLEAN_MODE <- "none"
 
 # --- Covariates ---
 # INCLUDE_PANDEMIC_PHASE = TRUE adds a 5-level pandemic-phase factor
-# (pre_pandemic, wave1_ancestral, wave2_gamma, wave3_omicron, post_acute)
-# as a covariate in the model. See add_pandemic_phase() for the date cutoffs.
+# (pre_pandemic, wave1_ancestral, wave2_gamma, wave3_omicron, post_acute).
+# See add_pandemic_phase() for the date cutoffs.
 INCLUDE_PANDEMIC_PHASE <- TRUE
-# NCO override: drop prop_geneXpert (TB-specific diagnostic-test coverage,
-# meaningless for leprosy). Keep pandemic_phase since leprosy notifications
-# were materially disrupted by COVID-19 service interruptions.
+# No prop_geneXpert (TB-specific). The pandemic phase is kept because
+# COVID-19 service interruptions disrupted leprosy notifications.
 ADDITIONAL_COVARS <- if (INCLUDE_PANDEMIC_PHASE) "state_pandemic_phase" else character(0)
 
 # --- Outcome override (NCO) ---
-# init.R sources 00_config/config.R which sets OUTCOME_VAR <- "total_cases".
-# Override here so the formula picks up leprosy_cases.
+# config.R sets OUTCOME_VAR <- "total_cases". Override it for leprosy.
 OUTCOME_VAR <- "leprosy_cases"
 
 # --- Per-run identification ---
-# suffix:      appended to folder name
-# description: free-text rationale saved as README.txt in the run folder
+# suffix:      appended to the folder name
+# description: saved as README.txt in the run folder
 RUN_SUFFIX <- sprintf("exceed%d_k%d_lag%d_%d", THRESHOLD, LAG_K, MIN_LAG, MAX_LAG)
 RUN_DESCRIPTION <- sprintf(
     "NCO (leprosy) — Penalized P-spline DLM: %s > %d exceedance, k=%d, lag months %d-%d",
@@ -173,9 +165,8 @@ log_lines <- character()
 # ==============================================================================
 # 2. LOAD AND PREPARE DATA
 # ==============================================================================
-# Done before write_run_readme() so the recorded START_DATE / END_DATE
-# reflect the *actual* date range bam will fit on (post warm-up slice and
-# any cleaning), not just the configured filter window.
+# Done before write_run_readme() so the recorded dates are the range bam
+# actually fits (after cleaning).
 
 log_msg("Loading analysis data...")
 
@@ -186,11 +177,10 @@ analysis_data <- readRDS(file.path(
     filter(date_month >= START_DATE & date_month <= END_DATE)
 
 # --- NCO: join leprosy monthly counts onto the panel ---------------------- #
-# Reuses every exposure/climate/lag/FE column the TB panel already carries
-# (see 02_data_processing/create_panel_data/02_prepare_panel_TB_pm25_data.R).
-# Absence from SINAN-HANS in a (muni, month) means zero notifications, so we
-# fill NA with 0 after the left_join. The join key is the 6-digit integer
-# code_municip used throughout the TB panel.
+# The TB panel already has all exposure, climate, lag and FE columns
+# (02_data_processing/create_panel_data/02_prepare_panel_TB_pm25_data.R).
+# A (municipality, month) absent from SINAN-HANS has zero notifications, so
+# NA is set to 0 after the join on the 6-digit code_municip.
 lep_file <- file.path(DATA_PROCESSED, "SINAN_HANS", "leprosy_municip_monthly.rds")
 if (!file.exists(lep_file)) {
     stop(sprintf(
@@ -234,7 +224,7 @@ if (CLEAN_MODE == "full") {
         n_before, nrow(analysis_df), n_before - nrow(analysis_df)))
 }
 
-# Actual fit window: the rows bam will see after CLEAN_MODE processing.
+# Actual fit window after CLEAN_MODE processing.
 ACTUAL_START_DATE <- as.Date(min(analysis_df$date_month))
 ACTUAL_END_DATE   <- as.Date(max(analysis_df$date_month))
 
@@ -292,10 +282,9 @@ append_run_readme_section(run_dirs$run_dir, "Data extent (observed)",
 log_msg(sprintf("Data: %d rows x %d cols", nrow(analysis_df), ncol(analysis_df)))
 log_msg(sprintf("Municipalities: %d", n_distinct(analysis_df$code_municip)))
 
-# Ensure factor columns for fixed effects
 analysis_df <- prepare_bam_factors(analysis_df)
 
-# Optional: pandemic-phase factor covariate (controlled by INCLUDE_PANDEMIC_PHASE)
+# Optional pandemic-phase covariate
 if (INCLUDE_PANDEMIC_PHASE) {
     analysis_df <- add_pandemic_phase(analysis_df)
     log_msg(sprintf(
@@ -305,7 +294,7 @@ if (INCLUDE_PANDEMIC_PHASE) {
     ))
 }
 
-# Population weights (normalized to avoid scale issues)
+# Population weights (normalized to mean 1)
 pop_wts <- if (USE_POP_WEIGHTS) analysis_df$population / mean(analysis_df$population) else NULL
 if (USE_POP_WEIGHTS) log_msg("Population weighting: ENABLED")
 
@@ -321,8 +310,8 @@ log_msg(sprintf(
 # 3. DERIVED CONFIGURATION (from user parameters above)
 # ==============================================================================
 
-# Pre-existing lag variable names (full set — lag_range subsets internally)
-# Pattern: {type_clean}_exceed{threshold}_dist_lag{k}mo (from create_exceedance_lags distributed mode)
+# Lag variable names (lag_range subsets them later). Pattern from
+# create_exceedance_lags(mode = "distributed").
 EXCEED_LAG_VARS <- paste0(TYPE_CLEAN, "_exceed", THRESHOLD, "_dist_lag", 1:MAX_LAG, "mo")
 TEMP_LAG_VARS <- paste0("avg_temp_mean_lag", 1:MAX_LAG, "mo")
 PRECIP_LAG_VARS <- paste0("avg_precip_mean_lag", 1:MAX_LAG, "mo")
@@ -352,7 +341,7 @@ if (run_stageB) {
     log_msg("Temperature and/or precipitation lag variables missing — Stage B will be skipped")
 }
 
-# Stage C/D require NO2 exceedance lag variables AND the user toggle to be on
+# Stage C/D need the NO2 lag variables and their toggle
 run_stageC <- RUN_STAGE_C && all(NO2_EXCEED_LAG_VARS_C %in% names(analysis_df)) && run_stageB
 run_stageD <- RUN_STAGE_D && all(NO2_EXCEED_LAG_VARS_D %in% names(analysis_df)) && run_stageB
 
@@ -374,7 +363,6 @@ if (run_stageD) {
 }
 
 
-# plot_stage_comparison() lives in 01_functions/DLNM_postfit_helpers.R
 
 
 # ==============================================================================
@@ -386,7 +374,6 @@ if (RUN_STAGE_A) {
     log_msg(sprintf("STAGE A: %s > %d exceedance only (penalized P-spline over lag)", POLLUTANT_TYPE, THRESHOLD))
     log_msg("============================================================")
 
-    # Create penalized lag block
     pl <- create_penalized_lag_block(
         data         = analysis_df,
         lag_varnames = EXCEED_LAG_VARS,
@@ -396,7 +383,6 @@ if (RUN_STAGE_A) {
         verbose      = TRUE
     )
 
-    # Fit via bam
     log_msg("\nFitting Stage A model...")
     modelA <- fit_dlm(
         data = pl$data,
@@ -414,7 +400,6 @@ if (RUN_STAGE_A) {
         verbose = TRUE
     )
 
-    # Extract lag-response
     lag_curveA <- extract_lag_response_bam(
         model         = modelA,
         lag_basis     = pl$lag_basis,
@@ -479,7 +464,7 @@ if (run_stageB) {
                                   sprintf("unpenalized ns (df=%d)", PRECIP_LAG_DF))))
     log_msg("============================================================")
 
-    # Exceedance penalized lag block (recreate on analysis_df)
+    # Exceedance lag block
     pl_B <- create_penalized_lag_block(
         data         = analysis_df,
         lag_varnames = EXCEED_LAG_VARS,
@@ -519,10 +504,9 @@ if (run_stageB) {
         )
     }
 
-    # --- Build formula + paraPen dynamically ---
-    # Penalized blocks contribute a single matrix term to the RHS and a
-    # penalty matrix to paraPen; unpenalized cross-bases contribute their
-    # cb_b1...cb_bk scalar columns and no paraPen entry.
+    # --- Formula and paraPen ---
+    # Penalized blocks add one matrix term and a paraPen entry. Unpenalized
+    # cross-bases add their cb_b1...cb_bk columns and no paraPen entry.
     rhs_terms_B <- c(
         "0 + dl_mat",
         if (TEMP_PENALIZED)   "temp_cb"   else cb_temp$cb_names,
@@ -555,7 +539,7 @@ if (run_stageB) {
     elapsed_B <- as.numeric(difftime(Sys.time(), t0, units = "mins"))
     attr(modelB, "elapsed_min") <- elapsed_B
 
-    # Conley vcov for the PM2.5 block (the exposure of interest)
+    # Conley vcov for the PM2.5 block
     if (!is.null(CONLEY_CUTOFF)) {
         attr(modelB, "conley_vcov") <- vcov_conley_bam(
             model = modelB, data = cb_precip$data,
@@ -567,7 +551,7 @@ if (run_stageB) {
         attr(modelB, "vcov_type") <- "bam default (Bayesian posterior)"
     }
 
-    # Attach metadata the rest of the pipeline expects (set by fit_dlm previously).
+    # Metadata that fit_dlm() would set, read downstream.
     attr(modelB, "model_type")    <- "bam_penalized_lag"
     attr(modelB, "fit_date")      <- Sys.Date()
     attr(modelB, "mode")          <- "penalized_ps"
@@ -619,13 +603,10 @@ if (run_stageB) {
         file_suffix      = "stageB"
     )
 
-    # Keep a reference to Stage B data for stages C/D.
-    # stageB_climate_covars holds the formula RHS terms for climate +
-    # adjustment covariates; when a climate variable is penalized it
-    # appears as the single matrix term ("temp_cb" / "precip_cb") rather
-    # than its expanded cb_b1...cb_bk columns.
-    # stageB_climate_paraPen holds the paraPen entries that Stage C/D must
-    # carry over so the climate penalties remain active.
+    # Stage B data are reused by Stages C/D. stageB_climate_covars holds the
+    # formula terms for climate and adjustment covariates (a penalized
+    # climate variable appears as one matrix term, "temp_cb" / "precip_cb").
+    # stageB_climate_paraPen holds the climate penalties that C/D carry over.
     stageB_data <- cb_precip$data
     stageB_climate_covars <- c(
         if (TEMP_PENALIZED)   "temp_cb"   else cb_temp$cb_names,
@@ -702,7 +683,7 @@ if (run_stageC) {
         verbose      = TRUE
     )
 
-    # Build bam formula with two penalized blocks
+    # Formula with two penalized blocks
     fe_terms <- c("code_municip", "state_year", "state_month")
     rhs_C <- paste(c(
         "0 + dl_mat", "dl_no2",
@@ -875,7 +856,7 @@ if (run_stageD) {
         verbose      = TRUE
     )
 
-    # Build bam formula with two penalized blocks
+    # Formula with two penalized blocks
     rhs_D <- paste(c(
         "0 + dl_mat", "dl_no2",
         stageB_climate_covars, fe_terms
@@ -1022,8 +1003,8 @@ if (run_stageD) {
 # 8. SAVE PRIMARY MODEL AND SUMMARIES
 # ==============================================================================
 
-# Primary model = Stage B (climate-adjusted PM2.5). Avoid duplicating the
-# (multi-GB) model file: write a small pointer to the canonical stage file.
+# Primary model = Stage B (climate-adjusted PM2.5). Write a pointer to the
+# stage file instead of a second copy of the multi-GB model.
 if (run_stageB) {
     writeLines("stageB_exceedance_climate.rds",
         file.path(run_dirs$models_dir, "primary_model.txt"))
@@ -1034,7 +1015,7 @@ if (run_stageB) {
     saveRDS(lag_curveA, file.path(run_dirs$results_dir, "lag_response_primary.rds"))
 }
 
-# Cumulative + average-monthly effects summary
+# Cumulative and average monthly effects
 make_summary_row <- function(stage, cum, avg) {
     data.frame(
         stage = stage,
@@ -1200,9 +1181,9 @@ if (run_stageD) {
 # ==============================================================================
 # 10. BASIS CORRELATION DIAGNOSTIC
 # ==============================================================================
-# Pearson correlation matrix of the projected design columns Z = X %*% B for
-# the PM2.5 lag block. High off-diagonals indicate collinearity in the GAM
-# design — exactly what the paraPen smoothness penalty is shrinking against.
+# Pearson correlation of the projected design columns Z = X %*% B for the
+# PM2.5 lag block. Large off-diagonals show the collinearity that the
+# smoothness penalty shrinks against.
 
 if (RUN_STAGE_A) {
     pl_for_corr   <- pl
@@ -1284,7 +1265,6 @@ if (RUN_STAGE_A) {
 }
 
 if (run_stageB) {
-    # Collect EDF lines for all penalized terms
     edf_parts_B <- sprintf("PM2.5 edf: %.2f/%d",
         sum(modelB$edf[grepl("dl_mat", names(coef(modelB)))]), LAG_K)
     if (TEMP_PENALIZED) {

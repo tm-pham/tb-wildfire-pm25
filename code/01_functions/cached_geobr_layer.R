@@ -1,19 +1,19 @@
 # ============================================================================ #
-# cached_geobr_layer(): load a geobr layer with disk cache + GitHub fallback.
+# cached_geobr_layer(): load a geobr layer with a disk cache and GitHub fallback.
 # ---------------------------------------------------------------------------- #
 # Tries, in order:
 #   1. project RDS cache at <DATA_PROCESSED>/georeference/geobr_cache/<name>.rds
 #   2. geobr::read_*(cache = TRUE)
 #   3. geobr::read_*(cache = FALSE) after clearing stale .gpkg files in tempdir
-#   4. direct curl from GitHub release URLs (the final offline fallback)
-# On success, saves the result to the RDS cache so subsequent runs short-circuit.
+#   4. direct download from the GitHub release URLs
+# The result is saved to the RDS cache for later runs.
 # ============================================================================ #
 
 GEOBR_RELEASE_BASE <-
     "https://github.com/ipeaGIT/geobr/releases/download/v1.7.0"
 
-# IBGE state codes — used as filename prefixes for geobr's per-state assets
-# (microregions, municipalities). 27 codes total (26 states + DF).
+# IBGE state codes (26 states + DF), used as filename prefixes for geobr's
+# per-state assets (microregions, municipalities).
 GEOBR_STATE_CODES <- c(11, 12, 13, 14, 15, 16, 17,
                        21, 22, 23, 24, 25, 26, 27, 28, 29,
                        31, 32, 33, 35,
@@ -78,8 +78,8 @@ cached_geobr_layer <- function(name, geobr_call, urls_fallback,
 # cached_muni_microregion_lookup(): municipality -> IBGE microregion table
 # (code_municip [6-digit], code_micro, name_micro) from geobr::lookup_muni(),
 # cached as <DATA_PROCESSED>/georeference/geobr_cache/muni_microregion_lookup.rds.
-# CHPC compute nodes have no reliable internet, so batch jobs must hit the
-# cache; geobr is only called when the cache file is missing.
+# Cluster compute nodes may lack internet access, so batch jobs rely on the
+# cache. geobr is called only when the cache file is missing.
 # ---------------------------------------------------------------------------- #
 cached_muni_microregion_lookup <- function(cache_dir = NULL) {
     if (is.null(cache_dir)) {

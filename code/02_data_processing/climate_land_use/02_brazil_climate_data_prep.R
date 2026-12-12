@@ -3,17 +3,18 @@
 # Author: Thi Mui Pham
 # Date: Nov 2025
 # Title: Data preparation for climate variables
-# Description: This script prepares temperature data for analysis by cleaning,
-#              transforming, and merging datasets.
+# Description: Aggregates daily municipality-level climate and pollutant data
+#              (CAMS: temperature, relative humidity, NO2, CO, O3. ERA5:
+#              precipitation) to monthly (and some yearly) summaries by
+#              municipality and state.
 # ============================================================================ #
 # Setup ------------------------------------------------------------------------
 source(here::here("00_config/init.R"))
 
 # Load data --------------------------------------------------------------------
-# Define data directory for temperature (and other climate variables)
+# CAMS data (temperature, humidity, NO2, CO, O3)
 data_dir <- paste0(DATA_RAW, "/CAMS_MUNICIPALITIES/")
 
-# All yearly parquet files
 files <- list.files(
   data_dir,
   pattern = "^CAMS_daily_\\d{4}\\.parquet$",
@@ -22,7 +23,7 @@ files <- list.files(
 
 stopifnot(length(files) > 0)
 
-# Stream all files as one dataset (fast + memory efficient)
+# Read all files as one Arrow dataset
 ds <- open_dataset(files, format = "parquet")
 print(ds)
 
@@ -30,7 +31,6 @@ print(ds)
 # ==============================================================================
 # TEMPERATURE
 # ==============================================================================
-# Select relevant columns and collect data for temperature
 temp_data <- ds %>%
   select(CD_MUN, NM_MUN, SIGLA_UF, date, temp) %>%
   collect() %>%
@@ -44,7 +44,7 @@ temp_data <- ds %>%
   mutate(SIGLA_UF = factor(SIGLA_UF, levels = state_table$abbrev_state))
 save(temp_data, file = "../data/climate/temperature/Brazil_temp_data_raw.RData")
 
-# Min, Avg, Max temperate per municipality per month
+# Min, mean, max temperature per municipality per month
 temp_municip_monthly <- temp_data %>%
   group_by(CD_MUN, NM_MUN, SIGLA_UF, year, date_month) %>%
   summarise(
@@ -63,7 +63,7 @@ temp_municip_monthly <- temp_data %>%
   )
 save(temp_municip_monthly, file = "../data/climate/temperature/Brazil_temp_data_municip_monthly.RData")
 
-# Min, Avg, Max temperate per state per month
+# Min, mean, max temperature per state per month
 temp_state_monthly <- temp_data %>%
   group_by(SIGLA_UF, year, date_month) %>%
   summarise(
@@ -76,11 +76,10 @@ temp_state_monthly <- temp_data %>%
 save(temp_state_monthly, file = "../data/climate/temperature/Brazil_temp_data_state_monthly.RData")
 
 # ==============================================================================
-# Precipitation data preparation
+# PRECIPITATION (ERA5)
 # ==============================================================================
 data_dir <- paste0(DATA_RAW, "/ERA5_MUNICIPALITIES/")
 
-# All yearly parquet files
 files <- list.files(
   data_dir,
   pattern = "^ERA5_daily_\\d{4}\\.parquet$",
@@ -89,7 +88,6 @@ files <- list.files(
 
 stopifnot(length(files) > 0)
 
-# Stream all files as one dataset (fast + memory efficient)
 ds_eras <- open_dataset(files, format = "parquet")
 print(ds_eras)
 
@@ -109,7 +107,8 @@ precip_data <- ds_eras %>%
   )
 saveRDS(precip_data, file = paste0(DATA_RAW, "/precipitation/Brazil_precip_data_raw.rds"))
 
-# Min, Avg, Max precipitation per municipality per month
+# Monthly min, mean and max of the daily maximum precipitation (precip_mm_max)
+# per municipality
 precip_municip_monthly <- precip_data %>%
   group_by(code_municip7, abbrev_state, year, date_month) %>%
   summarise(
@@ -138,7 +137,7 @@ hum_data <- ds %>%
 save(hum_data, file = "../data/raw/relative_humidity/Brazil_hum_data_raw.RData")
 saveRDS(hum_data, file = "../data/raw/relative_humidity/Brazil_hum_data_raw.rds")
 
-# Min, Avg, Max relative humidity per municipality per month
+# Min, mean, max relative humidity per municipality per month
 hum_municip_monthly <- hum_data %>%
   group_by(CD_MUN, NM_MUN, SIGLA_UF, year, date_month) %>%
   summarise(
@@ -159,7 +158,7 @@ save(hum_municip_monthly, file = "../data/processed/relative_humidity/Brazil_hum
 saveRDS(hum_municip_monthly, file = "../data/processed/relative_humidity/Brazil_hum_data_municip_monthly.rds")
 
 # ==============================================================================
-# Nitrofen Dioxide (NO2) data preparation
+# NITROGEN DIOXIDE (NO2)
 # ==============================================================================
 no2_data <- ds %>%
   select(CD_MUN, NM_MUN, SIGLA_UF, date, no2) %>%
@@ -211,7 +210,7 @@ no2_state_monthly <- no2_data %>%
   rename(abbrev_state = SIGLA_UF)
 saveRDS(no2_state_monthly, file = paste0(DATA_PROCESSED, "/NO2/Brazil_no2_data_state_monthly.rds"))
 
-# NO2 yearly summaries per state (for faster GIF creation)
+# NO2 yearly summaries per state (for animated maps)
 no2_state_yearly <- no2_data %>%
   group_by(SIGLA_UF, year) %>%
   summarise(
@@ -224,11 +223,11 @@ no2_state_yearly <- no2_data %>%
   ) %>%
   ungroup() %>%
   rename(abbrev_state = SIGLA_UF) %>%
-  # Create a date column for the middle of each year for visualization
+  # Mid-year date for plotting
   mutate(date_year = as.Date(paste0(year, "-07-01")))
 saveRDS(no2_state_yearly, file = paste0(DATA_PROCESSED, "/NO2/Brazil_no2_data_state_yearly.rds"))
 
-# NO2 yearly summaries per municipality (for faster GIF creation)
+# NO2 yearly summaries per municipality (for animated maps)
 no2_municip_yearly <- no2_data %>%
   group_by(CD_MUN, NM_MUN, SIGLA_UF, year) %>%
   summarise(
@@ -243,7 +242,7 @@ no2_municip_yearly <- no2_data %>%
   mutate(
     code_municip = as.numeric(str_sub(CD_MUN, 1, 6)),
     CD_MUN = as.numeric(CD_MUN),
-    # Create a date column for the middle of each year for visualization
+    # Mid-year date for plotting
     date_year = as.Date(paste0(year, "-07-01"))
   ) %>%
   rename(
@@ -254,7 +253,7 @@ no2_municip_yearly <- no2_data %>%
 saveRDS(no2_municip_yearly, file = paste0(DATA_PROCESSED, "/NO2/Brazil_no2_data_municip_yearly.rds"))
 
 # ==============================================================================
-# Carbon Monoxide (CO) data preparation
+# CARBON MONOXIDE (CO)
 # ==============================================================================
 co_data <- ds %>%
   select(CD_MUN, NM_MUN, SIGLA_UF, date, co) %>%
@@ -291,7 +290,7 @@ co_municip_monthly <- co_data %>%
 saveRDS(co_municip_monthly, file = paste0(DATA_PROCESSED, "/CO/Brazil_co_data_municip_monthly.rds"))
 
 # ==============================================================================
-# Ozone (O3) data preparation
+# OZONE (O3)
 # ==============================================================================
 go3_data <- ds %>%
   select(CD_MUN, NM_MUN, SIGLA_UF, date, go3) %>%

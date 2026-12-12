@@ -1,27 +1,17 @@
 # ============================================================================ #
 # Project: TB air pollution
 # Author: Thi Mui Pham
-# Title: Fig 3 v2 — threshold + biome 4-panel composite
+# Title: Fig 3 v2: threshold + biome 4-panel composite
 # ---------------------------------------------------------------------------- #
 # Description:
-#   2x2 manuscript composite that merges the most informative panels of the
-#   current Figure 3 (threshold comparison) and Figure 4 (biome stratification):
-#
-#     A — Average monthly effect across PM2.5 high-exposure thresholds
-#         (15 / 25 / 35 µg/m³). Point estimate with 80% (thick) + 95% (thin)
-#         CIs per threshold; geometric mean of per-month rate ratios.
-#         [= current Fig 3 panel A]
-#     B — Full lag-response curve for the PRIMARY threshold (25 µg/m³) only.
-#         [= current Fig 3 panel C, primary threshold]
-#     C — Forest plot of the cumulative monthly PM2.5 effect by biome group
-#         (geometric mean across lags). [= current Fig 4 panel C]
-#     D — Faceted lag-response curves, one panel per (merged) biome group.
-#         [= current Fig 4 panel D]
-#
-#   Colour scheme (panels A & B, threshold side): the PRIMARY threshold
-#   (25 µg/m³) is drawn in the dark pink used on the original Figure 3 / poster
-#   (#B5002B); the sensitivity thresholds (15 / 35) recede in dark grey
-#   (#404040), as on the poster. Panels C & D keep the canonical biome palette.
+#   2x2 composite of panels from Figure 3 (thresholds) and Figure 4 (biomes):
+#     A: average monthly effect (geometric mean of monthly rate ratios) at the
+#        15 / 25 / 35 µg/m³ thresholds, with 80% (thick) and 95% (thin) CIs
+#     B: lag-response curve at the primary threshold (25 µg/m³)
+#     C: forest plot of the average monthly effect by biome group
+#     D: lag-response curves by biome group
+#   The primary threshold is dark pink (#B5002B), the others dark grey.
+#   Panels C and D use the biome palette.
 #
 # Inputs:
 #   * Panels A & B: three penalized-spline DLM threshold run folders (RUN_DIRS),
@@ -76,13 +66,11 @@ if (!exists("CI_LEVEL"))       CI_LEVEL       <- 0.95
 if (!exists("CI_LEVEL_INNER")) CI_LEVEL_INNER <- 0.80
 if (!exists("AVG_WINDOW_LAGS")) AVG_WINDOW_LAGS <- c(6, 18)
 
-# Optional per-month contrast override for panel A (see Fig 3 for examples).
+# Optional per-month contrast for panel A (as in Fig 3)
 if (!exists("AVG_CONTRAST_PER_MONTH")) AVG_CONTRAST_PER_MONTH <- NULL
 if (!exists("AVG_CONTRAST_LABEL"))     AVG_CONTRAST_LABEL     <- NULL
 
 # --- Threshold colour scheme (panels A & B) ----------------------------------
-# PRIMARY threshold = dark pink from the original Figure 3 / poster (#B5002B);
-# sensitivity thresholds recede in dark grey (#404040), as on the poster.
 if (!exists("MAIN_THRESHOLD")) MAIN_THRESHOLD <- "25"
 if (!exists("MAIN_COLOR"))     MAIN_COLOR     <- "#B5002B"  # dark pink (primary)
 if (!exists("OTHER_COLOR"))    OTHER_COLOR    <- "#404040"  # dark grey
@@ -122,7 +110,7 @@ x_breaks <- seq_along(threshold_levels)
 
 
 # ------------------------------------------------------------------------------
-# Helpers (mirrors Fig 3)
+# Helpers (as in Fig 3)
 # ------------------------------------------------------------------------------
 # Geometric-mean per-month effect over [lag_min, lag_max] with one or more CI
 # levels. Returns a single-row data.frame with avg_pct_change, ci{level}_lo/hi.
@@ -192,7 +180,7 @@ round_numeric_cols <- function(df, digits = 2) {
 
 
 # ------------------------------------------------------------------------------
-# Shared theme — boxed white panels at manuscript font sizes (Fig 3 style)
+# Shared theme
 # ------------------------------------------------------------------------------
 theme_fig <- theme_template() +
     theme(
@@ -210,7 +198,7 @@ theme_fig <- theme_template() +
 
 
 # ==============================================================================
-# PANELS A & B — threshold side
+# PANELS A & B: thresholds
 # ==============================================================================
 lag_curves_by_thresh <- setNames(
     lapply(RUN_DIRS, function(rd) {
@@ -273,7 +261,7 @@ avg_contrast_text <- if (!is.null(AVG_CONTRAST_LABEL)) {
     sprintf("+%g high-exposure days", avg_contrast_val)
 }
 
-# --- Panel A — average monthly effect: 80% (thick) + 95% (thin) CI overlay ----
+# --- Panel A: average monthly effect, 80% (thick) and 95% (thin) CI ----------
 full_window_label <- sprintf("All lags (%d-%d)",
     summary_df$lag_min_full[1], summary_df$lag_max_full[1])
 window_label_str  <- if (!is.null(AVG_WINDOW_LAGS)) {
@@ -340,7 +328,7 @@ p_avg <- ggplot(avg_long,
         legend.key.height    = unit(0.4, "cm")
     )
 
-# --- Panel B — lag-response curve, PRIMARY threshold only ---------------------
+# --- Panel B: lag-response curve, primary threshold ---------------------------
 main_lag_curve <- lag_curves_by_thresh[[MAIN_THRESHOLD]]
 lag_breaks_B <- seq(min(main_lag_curve$lag), max(main_lag_curve$lag), by = 2)
 
@@ -356,7 +344,6 @@ p_lag <- ggplot(main_lag_curve, aes(x = lag, y = pct_change)) +
         y = sprintf("%% change in TB notification rate\nper +%d high-exposure days",
                     scale_per_val)
     ) +
-    # No in-plot title: the caption names the primary threshold for (B).
     theme_fig +
     theme(
         plot.margin = margin(t = 6, r = 8, b = 6, l = 8)
@@ -364,7 +351,7 @@ p_lag <- ggplot(main_lag_curve, aes(x = lag, y = pct_change)) +
 
 
 # ==============================================================================
-# PANELS C & D — biome side (from Fig 4 results)
+# PANELS C & D: biomes (from the Fig 4 run)
 # ==============================================================================
 biome_fit_meta <- readRDS(file.path(biome_results_dir, "fit_metadata.rds"))
 GROUP_LEVELS_M <- biome_fit_meta$GROUP_LEVELS
@@ -404,13 +391,11 @@ overlay_pm_M$group <- factor(overlay_pm_M$group, levels = GROUP_LEVELS_M)
 
 biome_dist_M <- readRDS(file.path(biome_results_dir, "biome_distribution.rds"))
 
-# Panel C y-axis labels are biome names only; the per-stratum municipality /
-# case counts are reported in the caption instead (keeps the y-axis text narrow
-# so panel A's y-title is not pushed out by column alignment).
+# Biome names only on the y-axis. Counts go in the caption to keep the axis
+# narrow.
 forest_labels_C <- setNames(GROUP_LEVELS_M, GROUP_LEVELS_M)
 forest_colors_C <- setNames(GROUP_COLORS_M[GROUP_LEVELS_M], forest_labels_C)
 
-# Per-stratum counts string for the caption.
 group_counts_txt <- paste(
     vapply(GROUP_LEVELS_M, function(reg) {
         brow <- biome_dist_M[biome_dist_M$biome == reg, ]
@@ -426,7 +411,7 @@ group_counts_txt <- paste(
     collapse = "; "
 )
 
-# --- Panel C — forest plot of cumulative PM2.5 effect (geometric mean) --------
+# --- Panel C: forest plot of the average monthly effect -----------------------
 pm_summary_C <- cum_eff_M %>%
     filter(pollutant == "PM2.5") %>%
     mutate(
@@ -465,7 +450,7 @@ p_forest_C <- p_forest_C +
         plot.margin = margin(t = 6, r = 8, b = 6, l = 8)
     )
 
-# --- Panel D — faceted lag-response curves ------------------------------------
+# --- Panel D: lag-response curves by biome group ------------------------------
 n_groups_M   <- length(GROUP_LEVELS_M)
 ncol_facet_D <- if (n_groups_M >= 4) ceiling(n_groups_M / 2) else 1
 
@@ -497,12 +482,8 @@ p_facets_D <- ggplot(overlay_pm_M, aes(x = lag)) +
 # ==============================================================================
 # COMPOSE + SAVE
 # ==============================================================================
-# free(p_avg, ...): panel A shares its column with the wider y-axis tick labels
-# of panel C (biome names). Without this, patchwork stretches panel A's
-# tick-label column to panel C's width and right-justifies A's short numeric
-# ticks, leaving a large gap between A's y-axis title and its tick labels.
-# free()-ing A's left labels lets them hug A's panel while A/C panel edges stay
-# aligned.
+# free() panel A's left side. Otherwise patchwork widens its tick-label column
+# to fit panel C's biome names, leaving a gap before A's y-axis title.
 composite <- free(p_avg, type = "label", side = "l") +
     p_lag + p_forest_C + p_facets_D +
     plot_layout(
@@ -532,7 +513,7 @@ ggsave(png_path, composite, width = 16, height = 11,
 # ==============================================================================
 # CSV outputs (underlying panel data)
 # ==============================================================================
-# Panel A — per-threshold avg effect (full + window) with 80/95% CIs.
+# Panel A: average effect per threshold (full lag range and window)
 panelA_rows <- list()
 for (i in seq_len(nrow(summary_df))) {
     row <- summary_df[i, ]
@@ -570,7 +551,7 @@ panelA_path <- file.path(OUTPUT_DIR,
     sprintf("Fig3v2_panelA_threshold_avg_%s.csv", OUTPUT_TAG))
 write.csv(panelA_df, panelA_path, row.names = FALSE)
 
-# Panel B — primary-threshold lag-response curve.
+# Panel B
 panelB_df <- round_numeric_cols(data.frame(
     threshold        = MAIN_THRESHOLD,
     lag              = main_lag_curve$lag,
@@ -582,7 +563,7 @@ panelB_path <- file.path(OUTPUT_DIR,
     sprintf("Fig3v2_panelB_lag_response_main_%s.csv", OUTPUT_TAG))
 write.csv(panelB_df, panelB_path, row.names = FALSE)
 
-# Panel C — biome forest estimates.
+# Panel C
 panelC_df <- cum_eff_M %>%
     filter(pollutant == "PM2.5") %>%
     mutate(
@@ -609,7 +590,7 @@ panelC_path <- file.path(OUTPUT_DIR,
     sprintf("Fig3v2_panelC_biome_forest_%s.csv", OUTPUT_TAG))
 write.csv(panelC_df, panelC_path, row.names = FALSE)
 
-# Panel D — biome lag-response curves.
+# Panel D
 panelD_df <- overlay_pm_M %>%
     mutate(group = as.character(group)) %>%
     select(group, lag, pct_change, pct_change_lower, pct_change_upper,

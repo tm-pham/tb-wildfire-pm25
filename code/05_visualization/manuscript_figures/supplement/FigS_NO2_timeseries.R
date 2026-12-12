@@ -6,16 +6,13 @@
 #        by state, and by IBGE biome
 # ---------------------------------------------------------------------------- #
 # Description:
-# Three-panel supplementary figure showing the monthly mean ambient NO2
-# concentration (µg/m³) across the analytic sample, 2003-2023.
-#   Panel A: Brazil overall (population-weighted across municipalities).
-#   Panel B: One series per state (faceted).
-#   Panel C: One series per IBGE biome (population-weighted across
-#            municipalities within biome; faceted).
+# Monthly mean ambient NO2 (µg/m³) across the analytic sample, 2003-2023.
+#   Panel A: Brazil (population-weighted over municipalities).
+#   Panel B: one series per state.
+#   Panel C: one series per IBGE biome (population-weighted within biome).
 #
-# Brazil-overall and per-biome aggregates are population-weighted to give an
-# exposure-relevant national/biome mean. State aggregates use the pre-built
-# state-monthly file (geobr area-weighted average across pixels within state).
+# State series come from the state-monthly file (area-weighted over pixels
+# within each state, geobr boundaries).
 # ============================================================================ #
 
 source(here::here("00_config/init.R"))

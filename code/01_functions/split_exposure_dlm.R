@@ -4,11 +4,11 @@
 # Used by the transported-smoke (23_local_fire_activity/run_transported_smoke.R)
 # and burning-season (27_burning_season/run_burning_season.R) sensitivities.
 #
-# The headline exposure X[, l] (exceedance days at lag l) is split into two
-# parts by a 0/1 indicator per row and lag, X = X * I + X * (1 - I), and each
-# part gets its own penalized P-spline lag block with the SAME basis/penalty.
-# The headline model is the special case where both blocks share one
-# coefficient vector, so the two lag-responses are directly comparable to it.
+# The exposure X[, l] (exceedance days at lag l) is split into two parts by a
+# 0/1 indicator per row and lag, X = X * I + X * (1 - I). Each part gets its
+# own penalized P-spline lag block with the same basis and penalty. The main
+# model is the special case where both blocks share one coefficient vector,
+# so the two lag-responses are directly comparable to it.
 # ============================================================================ #
 
 #' Split exceedance lag columns into two parts by a 0/1 indicator matrix
@@ -47,8 +47,8 @@ split_exposure_share <- function(data, lag_vars, indicator) {
 
 #' Lag-responses, average monthly effects and block contrast for a 2-block fit
 #'
-#' One JOINT Conley sandwich over both blocks (2k x 2k), so the between-block
-#' covariance enters the contrast test; per-block CIs use its diagonal blocks.
+#' One joint Conley sandwich over both blocks (2k x 2k), so the between-block
+#' covariance enters the contrast test. Per-block CIs use its diagonal blocks.
 #'
 #' @param model Fitted bam() with matrix terms named by `blocks`.
 #' @param data Model frame data (lat/lon + block matrix columns).
@@ -91,8 +91,8 @@ summarise_split_blocks <- function(model, data, blocks, lag_basis, lag_positions
             stringsAsFactors = FALSE))
     }
 
-    # Contrast A - B in the cumulative log-RR (equivalently in the average
-    # monthly log-RR, which is cumulative / n_lags: same z and p).
+    # Contrast A - B in the cumulative log-RR. The average monthly log-RR is
+    # cumulative / n_lags, so z and p are the same.
     bn_a <- grep(paste0("^", blocks[[1]]), rownames(V_joint), value = TRUE)
     bn_b <- grep(paste0("^", blocks[[2]]), rownames(V_joint), value = TRUE)
     w <- c(w_cum, -w_cum)

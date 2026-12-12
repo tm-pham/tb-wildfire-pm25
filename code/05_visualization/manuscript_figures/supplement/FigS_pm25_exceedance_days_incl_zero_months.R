@@ -4,15 +4,14 @@
 # Title: Fig S - high-exposure days by biome, including months without exposure
 # ---------------------------------------------------------------------------- #
 # Description:
-#   Companion to main Fig. 2B (reviewer comment R3-7b). Main Fig. 2B shows how
-#   the high-exposure DAYS of each biome are distributed, which leaves out
-#   municipality-months without any high-exposure day. This figure shows how
-#   often high exposure occurs at all, and how much accumulates over the study
-#   period.
+#   Companion to main Fig. 2B, which shows the distribution of high-exposure
+#   days within each biome and so leaves out municipality-months with none.
+#   This figure shows how often high exposure occurs at all and how much
+#   accumulates over the study period.
 #
-#     (A) Share of ALL municipality-months in each category of high-exposure
-#         days (0, 1-5, 6-10, 11-20, >=21), by biome. Same categories as main
-#         Fig. 2B plus the zero category.
+#     (A) Share of all municipality-months in each category of high-exposure
+#         days (0, 1-5, 6-10, 11-20, >=21), by biome. Fig. 2B categories plus
+#         zero.
 #     (B) Cumulative number of high-exposure days per municipality over the
 #         study period, by biome (boxplots; one value per municipality).
 #
@@ -22,7 +21,7 @@
 # Outputs (FIGURES/manuscript/Supplementary/FigS_pm25_exceedance_days_incl_zero_months/):
 #   FigS_pm25_exceedance_days_incl_zero_months.png
 #   ..._data_months.csv, ..._data_cumulative.csv
-#   ..._caption.txt (results-free), ..._accompanying_text.txt (numbers)
+#   ..._caption.txt (no results), ..._accompanying_text.txt (numbers)
 # ============================================================================ #
 
 source(here::here("00_config/init.R"))
@@ -153,7 +152,7 @@ csv_cum <- file.path(OUTPUT_DIR, paste0(BASE_NAME, "_data_cumulative.csv"))
 write.csv(cum_summary, csv_cum, row.names = FALSE)
 
 # ==============================================================================
-# CAPTION (results-free) + ACCOMPANYING TEXT
+# CAPTION (no results) + ACCOMPANYING TEXT
 # ==============================================================================
 caption <- paste0(
   "Supplementary Fig. X. Frequency and cumulative duration of high wildfire-related ",

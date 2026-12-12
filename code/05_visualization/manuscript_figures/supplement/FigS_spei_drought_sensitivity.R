@@ -4,30 +4,29 @@
 # Title: Fig S - drought (SPEI-12) sensitivity vs main analysis
 # ---------------------------------------------------------------------------- #
 # Description:
-#   Supplement figure comparing the headline penalized-DLM PM2.5 -> TB
-#   lag-response (climate-adjusted: temperature + precipitation) with the
-#   drought-adjusted sensitivity that ADDS the SPEI-12 index as a 1-24 month
-#   natural-spline distributed-lag cross-basis.
+#   Compares the main penalized-DLM PM2.5 -> TB lag-response (adjusted for
+#   temperature and precipitation) with a sensitivity model that adds the
+#   SPEI-12 drought index as a 1-24 month natural-spline distributed-lag
+#   cross-basis.
 #
 #     (A) Overlaid lag-response curves (main vs SPEI-12 adjusted), per +14
 #         high-exposure days, with Conley 95% CIs.
-#     (B) Average monthly effect for each model (point + 95% CI).
-#     (C) Posterior peak-lag month distribution for each model (half-boxplot +
-#         jitter beside it), showing the timing is unchanged by drought adjustment.
+#     (B) Average monthly effect for each model (point + 80%/95% CI).
+#     (C) Posterior peak-lag distribution for each model (half-boxplot +
+#         jitter).
 #
-#   The drought-adjusted estimate is a CONSERVATIVE LOWER BOUND (drought is
-#   partly upstream of wildfire: drought -> fire -> PM2.5 -> TB), so adjusting
-#   for it partly blocks the causal channel. Same logic as the LULC spec.
+#   The drought-adjusted estimate is a conservative lower bound. Drought is
+#   partly upstream of wildfire (drought -> fire -> PM2.5 -> TB), so adjusting
+#   for it partly blocks the causal path, as with the land-use adjustment.
 #
 # Inputs (override before sourcing if needed):
-#   MAIN_RUN_DIR  -- headline threshold run (lag_response_stageB.rds)
-#   SPEI_RUN_DIR  -- SPEI-12 add-on run (lag_response_pm25_spei12_addon.rds);
-#                    defaults to the 2026-10-27 k=8 CHPC run.
-# Outputs (OUTPUT_DIR; default FIGURES/manuscript/Supplementary/FigS_spei_drought):
+#   MAIN_RUN_DIR  - main threshold run (lag_response_stageB.rds)
+#   SPEI_RUN_DIR  - SPEI-12 add-on run (lag_response_pm25_spei12_addon.rds)
+# Outputs (OUTPUT_DIR, default FIGURES/manuscript/Supplementary/FigS_spei_drought):
 #   FigS_spei_drought_sensitivity.{pdf,png}
 #   FigS_spei_drought_sensitivity_effects.csv
 #   FigS_spei_drought_sensitivity_peak_lag.csv
-#   FigS_spei_drought_sensitivity_caption.txt          (results-free)
+#   FigS_spei_drought_sensitivity_caption.txt          (no results)
 #   FigS_spei_drought_sensitivity_accompanying_text.txt (with numbers)
 # ============================================================================ #
 
@@ -57,8 +56,8 @@ if (!exists("THRESHOLD"))     THRESHOLD     <- 25
 if (!exists("MIN_LAG"))       MIN_LAG       <- 1
 if (!exists("MAX_LAG"))       MAX_LAG       <- 24
 if (!exists("CONLEY_CUTOFF")) CONLEY_CUTOFF <- 300
-# Peak-lag posterior simulation (defaults match Fig3_threshold_comparison.R so
-# the main-analysis peak-lag distribution here is identical to Fig 3's).
+# Peak-lag simulation settings match Fig3_threshold_comparison.R, so the main
+# peak-lag distribution is the same as in Fig 3.
 if (!exists("N_SIM"))            N_SIM            <- 10000
 if (!exists("SEED"))             SEED             <- 42
 if (!exists("PEAK_SEARCH_LAGS")) PEAK_SEARCH_LAGS <- c(3, 22)   # interior argmax
@@ -81,8 +80,7 @@ dir.create(OUTPUT_DIR, recursive = TRUE, showWarnings = FALSE)
 lc_main <- readRDS(locate_in_run(MAIN_RUN_DIR, MAIN_RESPONSE))
 lc_spei <- readRDS(locate_in_run(SPEI_RUN_DIR, SPEI_RESPONSE))
 
-# Both must be on the same per-month exposure contrast for the overlay to be
-# meaningful. scale_per is stored as an attribute by extract_lag_response_bam().
+# Both curves must use the same exposure contrast (scale_per attribute).
 sp_main <- attr(lc_main, "scale_per"); sp_spei <- attr(lc_spei, "scale_per")
 if (!is.null(sp_main) && !is.null(sp_spei) && !isTRUE(all.equal(sp_main, sp_spei))) {
   stop(sprintf("scale_per mismatch: main=%s, SPEI=%s -- curves are not comparable.",
@@ -103,7 +101,7 @@ cat(sprintf("SPEI: cumulative %+.1f%% [%+.1f, %+.1f], peak lag %d\n",
             cum_spei$pct_change, cum_spei$pct_change_lower, cum_spei$pct_change_upper, pk_spei))
 
 # ==============================================================================
-# SHARED THEME (project style: white bg, no grid, black panel border, plain text)
+# SHARED THEME
 # ==============================================================================
 theme_fig <- theme_template() +
   theme(
@@ -152,15 +150,14 @@ p_curve <- ggplot(curve_df, aes(x = lag, y = pct_change,
     plot.margin          = margin(t = 6, r = 10, b = 6, l = 8)
   )
 
-# short x labels so the two categories don't crowd the narrow panels
+# Short x labels for the narrow panels
 short_lab <- setNames(c("Main", "SPEI-12\nadjusted"), MODEL_LEVELS)
 
 # ==============================================================================
-# PANEL B - average monthly effect (point + 95% CI), both models
+# PANEL B - average monthly effect (point + 80%/95% CI), both models
 # ==============================================================================
-# avg_* is the geometric-mean per-month rate ratio over the 24-month lag window
-# (compute_avg, with 80% and 95% CIs), expressed as percent change -- same
-# quantity as Fig 3A.
+# Geometric-mean monthly rate ratio over the 24-month lag window
+# (compute_avg), as percent change. Same quantity as Fig 3A.
 avg_df <- rbind(
   data.frame(model = MAIN_LABEL, est = avg_main$pct_change,
              lo80 = avg_main$lo80, hi80 = avg_main$hi80,
@@ -184,7 +181,7 @@ p_avg <- ggplot(avg_df, aes(x = model, y = est, color = model)) +
 
 # ==============================================================================
 # PANEL C - peak-lag month distribution (posterior), both models
-# Half-boxplot with the jitter cloud BESIDE the box (Fig 3 panel B convention).
+# Half-boxplot with the jitter cloud beside it, as in Fig 3B.
 # ==============================================================================
 peak_main <- simulate_peaks(lc_main, N_SIM, SEED, PEAK_SEARCH_LAGS, PEAK_PROMINENCE_RATIO)
 peak_spei <- simulate_peaks(lc_spei, N_SIM, SEED, PEAK_SEARCH_LAGS, PEAK_PROMINENCE_RATIO)
@@ -202,8 +199,7 @@ peak_df <- peak_df[!peak_df$low_prominence, , drop = FALSE]
 peak_df$model <- factor(peak_df$model, levels = MODEL_LEVELS)
 peak_df$x_num <- as.numeric(peak_df$model)
 
-# Box stats: median + IQR box, whiskers at the 2.5/97.5 percentiles (matches
-# Fig 3's peak-lag boxplot convention rather than the default 1.5*IQR whiskers).
+# Box: median and IQR, whiskers at the 2.5/97.5 percentiles (as in Fig 3).
 BOX_MIN_HEIGHT <- 0.4
 box_stats <- do.call(rbind, lapply(split(peak_df, peak_df$model), function(d) {
   qs   <- quantile(d$peak_lag, c(0.025, 0.25, 0.5, 0.75, 0.975), names = FALSE)
@@ -222,7 +218,7 @@ jit_df <- do.call(rbind, lapply(split(peak_df, peak_df$model), function(d) {
   if (nrow(d) > JIT_N) d[sample.int(nrow(d), JIT_N), ] else d
 }))
 
-# Box sits left of each category centre; jitter cloud sits to its right.
+# Box left of each category centre, jitter cloud to its right
 BOX_HALF_WIDTH <- 0.10
 BOX_GAP        <- 0.03
 BOX_CENTER     <- -(BOX_HALF_WIDTH + BOX_GAP)
@@ -282,7 +278,7 @@ for (i in seq_len(nrow(peak_summary))) {
 }
 
 # ==============================================================================
-# COMPOSE + SAVE (plain non-bold panel tags; no in-plot titles)
+# COMPOSE + SAVE
 # ==============================================================================
 right_col <- (p_avg / p_peak) + plot_layout(heights = c(1, 1.15))
 composite <- (p_curve | right_col) +
@@ -301,7 +297,7 @@ ggsave(pdf_path, composite, width = 13, height = 6.2, device = cairo_pdf, bg = "
 ggsave(png_path, composite, width = 13, height = 6.2, dpi = 300, bg = "white")
 
 # ==============================================================================
-# CSV OUTPUTS (average monthly effect + peak lag; no cumulative)
+# CSV OUTPUTS (average monthly effect and peak lag)
 # ==============================================================================
 # (i) Peak-lag distribution summary (panel C).
 peak_csv <- transform(peak_summary,
@@ -322,7 +318,7 @@ csv_path <- file.path(OUTPUT_DIR, "FigS_spei_drought_sensitivity_effects.csv")
 write.csv(effect_csv, csv_path, row.names = FALSE)
 
 # ==============================================================================
-# CAPTION (results-free: describes the figure, reports no effect estimates)
+# CAPTION (describes the figure, reports no estimates)
 # ==============================================================================
 caption <- c(
   paste0(
@@ -380,7 +376,7 @@ caption_path <- file.path(OUTPUT_DIR, "FigS_spei_drought_sensitivity_caption.txt
 writeLines(caption, caption_path)
 
 # ==============================================================================
-# ACCOMPANYING TEXT (brief, past tense; with numbers)
+# ACCOMPANYING TEXT (with numbers)
 # ==============================================================================
 spei_effect <- read.csv(file.path(SPEI_RUN_DIR, "results", "pm25_effect_spei12_addon.csv"))
 max_diff    <- max(abs(lc_main$pct_change - lc_spei$pct_change))

@@ -2,29 +2,27 @@
 # Project: TB air pollution
 # Author: Thi Mui Pham
 # Created: 2026-06-26
-# Title: Supplementary Figures - Monthly appendicitis hospital admissions and
+# Title: Supplementary Figures: monthly appendicitis hospital admissions and
 #        admission rate, Brazil overall and by state
 # ---------------------------------------------------------------------------- #
 # Description:
-# Descriptive supplementary figures for the negative-control-outcome
-# (appendicitis) sensitivity analysis. Built from the SIH-RD municipality-monthly
-# extract (primary diagnosis ICD-10 K35, acute appendicitis). Two two-panel
-# figures are produced:
+# Descriptive figures for the appendicitis negative control outcome, from the
+# SIH-RD municipality-monthly extract (primary diagnosis ICD-10 K35, acute
+# appendicitis). Two two-panel figures:
 #   1. Counts    (FigS_appendicitis_admissions_timeseries):
-#        Panel A: Brazil overall monthly admission count.
-#        Panel B: One series per federation unit (faceted, independent y-axes).
+#        Panel A: Brazil, monthly admissions.
+#        Panel B: one series per federation unit (faceted, free y-axes).
 #   2. Incidence (FigS_appendicitis_incidence_timeseries):
-#        Same A/B structure, but monthly admissions per 100,000 population.
+#        Same layout, monthly admissions per 100,000 population.
 #
-# Incidence is a MONTHLY rate (not annualized): monthly admission count divided
-# by that year's population, x 100,000. Denominators are annual IBGE
-# municipality population estimates summed to the state / national level, so the
-# national total equals the sum of states by construction.
+# Incidence is a monthly rate (not annualized): monthly admissions divided by
+# that year's population, x 100,000. Denominators are annual IBGE municipality
+# estimates summed to state or national level, so the national total equals
+# the sum of states.
 #
-# The source file is the full SIH-RD municipality-monthly extract (every
-# municipality with >=1 admission in a month), not restricted to the TB analytic
-# sample. Municipality -> state is the first two digits of the 6-digit IBGE code
-# (project convention).
+# The source file covers every municipality with >=1 admission in a month, not
+# only the TB analytic sample. The state is the first two digits of the
+# 6-digit IBGE code.
 # ============================================================================ #
 
 source(here::here("00_config/init.R"))
@@ -39,16 +37,16 @@ suppressPackageStartupMessages({
 YEAR_START <- 2003 # First year to include (NULL = no lower bound)
 YEAR_END   <- 2023 # Last year to include  (NULL = no upper bound)
 
-# Drop the last N months of the series (guards against the SIH-RD
-# right-truncation cliff). Now 0: the 2024 processing files have been fetched and
-# appendicitis_municip_monthly.rds rebuilt, so late-2023 admissions are
-# backfilled and 2023 is complete. Raise it again only if extending past 2023.
+# Drop the last N months of the series (SIH-RD admissions are right-truncated
+# until later processing files arrive). 0 because the extract includes the
+# 2024 processing files, so 2023 is complete. Raise it if the series is
+# extended past 2023.
 TRIM_TAIL_MONTHS <- 0
 
 BRAZIL_COLOR <- "grey15"
-STATE_COLOR  <- "#1B9E77" # appendicitis accent (distinct from leprosy/TB/NO2)
+STATE_COLOR  <- "#1B9E77" # appendicitis colour (distinct from leprosy/TB/NO2)
 
-# Figure size (inches). Widened for the per-state facet grid.
+# Figure size (inches), wide for the per-state facet grid.
 FIG_WIDTH  <- 15
 FIG_HEIGHT <- 11
 
@@ -73,7 +71,7 @@ appx <- readRDS(appx_file) %>%
         code_state   = as.integer(substr(sprintf("%06d", code_municip), 1, 2))
     )
 
-# Optionally restrict to year range
+# Optional year range
 if (!is.null(YEAR_START)) appx <- appx %>% filter(year >= YEAR_START)
 if (!is.null(YEAR_END))   appx <- appx %>% filter(year <= YEAR_END)
 
@@ -87,7 +85,7 @@ if (TRIM_TAIL_MONTHS > 0 && nrow(appx) > 0) {
                 TRIM_TAIL_MONTHS, format(max(appx$date_month), "%Y-%m")))
 }
 
-# Attach state names; flag any municipality codes that fail to map to a state
+# Attach state names and flag municipality codes that do not map to a state
 appx <- appx %>% left_join(state_table, by = "code_state")
 n_unmapped <- sum(is.na(appx$name_state))
 if (n_unmapped > 0) {
@@ -99,16 +97,16 @@ if (n_unmapped > 0) {
     appx <- appx %>% filter(!is.na(name_state))
 }
 
-# Annual IBGE population estimates -> denominators for incidence rates
+# Annual IBGE population estimates as incidence denominators
 pop_municip <- readRDS(file.path(
     DATA_PROCESSED, "population_data", POPULATION_MUNICIP_DATA
 )) %>%
     mutate(year = as.integer(year)) %>%
     select(abbrev_state, year, population)
 
-# na.rm: a handful of (mostly newly-created) municipalities lack a population
-# estimate in some years; without na.rm a single NA voids the whole state/national
-# denominator for that year.
+# na.rm: a few (mostly newly created) municipalities lack a population
+# estimate in some years. Without na.rm one NA voids the whole state or
+# national denominator for that year.
 pop_state_year  <- pop_municip %>%
     group_by(abbrev_state, year) %>%
     summarise(population = sum(population, na.rm = TRUE), .groups = "drop")
@@ -116,12 +114,12 @@ pop_brazil_year <- pop_municip %>%
     group_by(year) %>%
     summarise(population = sum(population, na.rm = TRUE), .groups = "drop")
 
-# Reporting-coverage ramp (for the caption caveat): how many municipalities
-# record >=1 admission in the first vs last year of the series.
+# Reporting coverage for the caption: municipalities with >=1 admission in the
+# first vs last year of the series.
 n_munis_start <- appx %>% filter(year == min(year)) %>% distinct(code_municip) %>% nrow()
 n_munis_end   <- appx %>% filter(year == max(year)) %>% distinct(code_municip) %>% nrow()
 
-# Observed date range (for titles / captions / filenames)
+# Observed date range (titles, captions, filenames)
 date_min <- min(appx$date_month)
 date_max <- max(appx$date_month)
 fmt_date <- function(d) {
@@ -132,7 +130,7 @@ fmt_date <- function(d) {
 date_range_lab <- sprintf("%s - %s", fmt_date(date_min), fmt_date(date_max))
 
 # ==============================================================================
-# 2. AGGREGATE: BRAZIL OVERALL + PER STATE (counts + incidence per 100k)
+# 2. AGGREGATE: BRAZIL AND PER STATE (counts and incidence per 100k)
 # ==============================================================================
 appx_brazil <- appx %>%
     group_by(year, date_month) %>%
@@ -146,7 +144,7 @@ appx_state <- appx %>%
     left_join(pop_state_year, by = c("abbrev_state", "year")) %>%
     mutate(incidence_100k = appendicitis_cases / population * 1e5)
 
-# Facet order: alphabetical by full state name (matches FigS_NO2_timeseries)
+# Facets in alphabetical order of state name (as in FigS_NO2_timeseries)
 state_name_levels <- state_table %>% arrange(name_state) %>% pull(name_state)
 appx_state <- appx_state %>%
     mutate(name_state = factor(name_state, levels = state_name_levels))
@@ -159,8 +157,8 @@ cat(sprintf("Brazil total appendicitis admissions %s: %s\n",
 # ==============================================================================
 yr_lo <- as.integer(format(date_min, "%Y"))
 yr_hi <- as.integer(format(date_max, "%Y"))
-# X-axis breaks anchored at the first and last year of the (trimmed) series.
-# Panel A every 4 years; Panel B coarser (every 10) to avoid crowding the facets.
+# X-axis breaks anchored at the first and last year of the (trimmed) series:
+# every 4 years in panel A, every 10 in panel B to avoid crowding.
 year_breaks_a <- unique(c(seq(yr_lo, yr_hi, by = 4), yr_hi))
 year_breaks_b <- unique(c(seq(yr_lo, yr_hi, by = 10), yr_hi))
 date_breaks_a <- as.Date(paste0(year_breaks_a, "-01-01"))
@@ -177,8 +175,8 @@ theme_ts <- theme_classic(base_size = 13) +
         plot.margin      = margin(4, 6, 4, 6)
     )
 
-# Build the standard two-panel composite (A: Brazil overall, B: per state)
-# for a given y-variable. yvar is a column present in both data frames.
+# Two-panel composite (A: Brazil, B: per state) for a y-variable present in
+# both data frames.
 build_composite <- function(yvar, y_lab) {
     p_brazil <- ggplot(appx_brazil, aes(x = date_month, y = .data[[yvar]])) +
         geom_line(color = BRAZIL_COLOR, linewidth = 0.7) +
@@ -202,7 +200,7 @@ build_composite <- function(yvar, y_lab) {
               axis.text.y = element_text(size = 10),
               strip.text  = element_text(face = "bold", size = 10))
 
-    # Plain (non-bold) panel tags per project figure convention.
+    # Plain (non-bold) panel tags.
     p_brazil / p_states +
         plot_layout(heights = c(1, 2.6)) +
         plot_annotation(
@@ -211,7 +209,7 @@ build_composite <- function(yvar, y_lab) {
         )
 }
 
-# Save a composite + its underlying series + caption into its own folder.
+# Save a composite, its underlying series and caption into its own folder.
 emit_figure <- function(base_name, composite, caption) {
     output_dir <- file.path(FIGURES, "manuscript", "Supplementary", base_name)
     if (!dir.exists(output_dir)) dir.create(output_dir, recursive = TRUE)
@@ -234,7 +232,7 @@ emit_figure <- function(base_name, composite, caption) {
     cat("Figure saved to:", file.path(output_dir, paste0(base_name, ".png")), "\n")
 }
 
-# Shared data-source / caveat paragraph appended to both captions.
+# Data-source and caveat paragraph appended to both captions.
 notes_common <- paste0(
 "Admissions are SIH-RD hospitalizations for a primary diagnosis of acute ",
 "appendicitis (ICD-10 K35), counted at the patient's municipality of residence ",
@@ -256,7 +254,7 @@ sprintf("admission in %d versus %s in %d), not solely a change in incidence. ",
 )
 
 # ==============================================================================
-# 4. FIGURE 1 - COUNTS
+# 4. FIGURE 1: COUNTS
 # ==============================================================================
 comp_count <- build_composite("appendicitis_cases", "Appendicitis admissions per month")
 
@@ -283,7 +281,7 @@ sprintf("Total admissions over the period: %s.\n\n",
 emit_figure("FigS_appendicitis_admissions_timeseries", comp_count, caption_count)
 
 # ==============================================================================
-# 5. FIGURE 2 - INCIDENCE (PER 100,000 POPULATION)
+# 5. FIGURE 2: INCIDENCE (PER 100,000 POPULATION)
 # ==============================================================================
 comp_inc <- build_composite("incidence_100k", "Appendicitis admissions\nper 100,000 per month")
 

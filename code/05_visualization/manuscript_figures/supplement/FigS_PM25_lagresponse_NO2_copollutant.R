@@ -6,30 +6,19 @@
 #        adjustment (primary penalized-spline DLM)
 # ---------------------------------------------------------------------------- #
 # Description:
-#   Single-panel supplementary figure for the NO2 co-pollutant adjustment of the
-#   primary penalized-spline distributed-lag model (GFED4.1s wildfire PM2.5,
-#   high-exposure threshold 25 µg/m³, lag 1-24 months, Poisson).
-#
-#   PM2.5 lag-response curve from the primary model (PM2.5 high-exposure +
-#   climate, Stage B) overlaid against the same curve after additionally
-#   adjusting for NO2 high-exposure days (>25 µg/m³, Stage C). The two curves are
-#   drawn on a shared axis so the reader can see that the PM2.5 lag-response is
-#   essentially unchanged by NO2 adjustment - i.e. the wildfire-PM2.5 signal is
-#   not confounded by co-varying traffic/combustion NO2. The panel carries no
-#   in-plot title; it is described in the accompanying caption.
-#
-#   This is a robustness companion to the main lag-response figure (Figure 3 /
-#   FigS_threshold_lag_response_curves), restricted to the primary 25 µg/m³
-#   threshold but adding the NO2-adjusted comparison.
+#   Overlays the PM2.5 lag-response from the primary penalized-spline DLM
+#   (GFED4.1s wildfire-related PM2.5, >25 µg/m³, lags 1-24, Stage B) and the
+#   same curve after adding NO2 high-exposure days (>25 µg/m³, Stage C). Shows
+#   whether NO2 from traffic and other combustion confounds the PM2.5 signal.
 #
 # Inputs (one penalized-spline DLM threshold run folder, RUN_DIR):
 #   results/lag_response_stageB.rds      PM2.5 lag-response, climate-adjusted
-#                                        (primary; no NO2)
+#                                        (primary, no NO2)
 #   results/lag_response_stageC_pm25.rds PM2.5 lag-response after NO2 adjustment
 #   results/cumulative_effects.rds       cumulative effects per stage (caption)
-#   Each lag-response object has columns lag / pct_change / pct_change_lower /
+#   Lag-response objects have columns lag, pct_change, pct_change_lower,
 #   pct_change_upper and a scale_per attribute (the +N high-exposure-day
-#   contrast used for the y-axis).
+#   contrast on the y-axis).
 #
 # Outputs (FIGURES/manuscript/Supplementary/<base_name>/):
 #   <base_name>.{png,pdf}
@@ -44,8 +33,8 @@ source(here::here("00_config/init.R"))
 # ==============================================================================
 FOLDER <- file.path(PANEL_RESULTS, "spline_dlm_threshold_penalized")
 
-# Most recent primary-spec run (GFED4.1s, >25 µg/m³, k=6, lag 1-24, Poisson +
-# phase FE) that also ran the NO2 co-pollutant adjustment (Stage C, NO2 > 25).
+# Primary-specification run (GFED4.1s, >25 µg/m³, k=8, lag 1-24, Poisson,
+# phase FE) that includes the NO2 adjustment (Stage C, NO2 > 25).
 if (!exists("RUN_DIR")) {
     RUN_DIR <- file.path(
         FOLDER,
@@ -53,21 +42,19 @@ if (!exists("RUN_DIR")) {
     )
 }
 
-# Stage result files within the run.
 if (!exists("FILE_PM25_PRIMARY")) FILE_PM25_PRIMARY <- "lag_response_stageB.rds"
 if (!exists("FILE_PM25_ADJUSTED")) FILE_PM25_ADJUSTED <- "lag_response_stageC_pm25.rds"
 if (!exists("FILE_CUMULATIVE"))    FILE_CUMULATIVE    <- "cumulative_effects.rds"
 
-# Exposure metadata (for axis / caption text). Pulled from the run README spec.
+# Thresholds for the axis and caption text, as in the run README
 if (!exists("PM25_THRESHOLD")) PM25_THRESHOLD <- 25  # µg/m³ (primary)
 if (!exists("NO2_THRESHOLD"))  NO2_THRESHOLD  <- 25  # µg/m³ (Stage C)
 
-# Colours: PM2.5 primary in the signature dark pink; the NO2-adjusted PM2.5 curve
-# recedes in dark grey (the robustness overlay).
+# Primary curve in dark pink, NO2-adjusted curve in dark grey
 if (!exists("COLOR_PM25_PRIMARY"))  COLOR_PM25_PRIMARY  <- "#B5002B"
 if (!exists("COLOR_PM25_ADJUSTED")) COLOR_PM25_ADJUSTED <- "#404040"
 
-# Output canvas (inches). Single lag-response panel over a 1-24 month lag axis.
+# Output size (inches)
 OUT_WIDTH  <- 9
 OUT_HEIGHT <- 4.5
 
@@ -82,9 +69,8 @@ read_run_file <- function(filename) {
     readRDS(fp)
 }
 
-# Pretty average-monthly-effect string from a cumulative_effects.rds row
-# (avg_* columns = cumulative RR^(1/n_lags); the paper reports these, not the
-# cumulative sum over lags).
+# Average monthly effect as text, from a cumulative_effects.rds row
+# (avg_* columns = cumulative RR^(1/n_lags)).
 fmt_avg <- function(row) {
     sprintf("%+.1f%% [%+.1f%%, %+.1f%%]",
             row$avg_pct_change, row$avg_pct_change_lower, row$avg_pct_change_upper)
@@ -97,8 +83,8 @@ lc_pm25_primary  <- read_run_file(FILE_PM25_PRIMARY)
 lc_pm25_adjusted <- read_run_file(FILE_PM25_ADJUSTED)
 cumulative       <- read_run_file(FILE_CUMULATIVE)
 
-# Per-month high-exposure-day contrast for the y-axis label (P25->P95 = 14 days).
-# Shared across stages; fall back to the primary curve if a stage ever disagrees.
+# High-exposure-day contrast for the y-axis label (P25 to P95 = 14 days). If
+# the stages disagree, the primary curve's value is used.
 scale_pers    <- c(attr(lc_pm25_primary, "scale_per"),
                    attr(lc_pm25_adjusted, "scale_per"))
 scale_per_val <- attr(lc_pm25_primary, "scale_per")
@@ -133,7 +119,7 @@ pm25_df <- rbind(
 )
 pm25_df$model <- factor(pm25_df$model, levels = pm25_levels)
 
-# X-axis breaks: endpoints (1 and 24) plus regular 4-month interior ticks.
+# X-axis breaks: both ends plus every 4 months
 lag_rng    <- range(pm25_df$lag)
 lag_breaks <- sort(unique(c(lag_rng[1],
                             seq(4, lag_rng[2] - 1, by = 4),
@@ -145,7 +131,7 @@ cum_C_pm25 <- cumulative[cumulative$stage == "C_PM25", ]
 cum_C_no2  <- cumulative[grepl("^C_NO2", cumulative$stage), ]
 
 # ==============================================================================
-# Shared theme (matches the sibling lag-response supplementary figure)
+# Shared theme
 # ==============================================================================
 theme_lagresp <- theme_template() +
     theme(
@@ -165,8 +151,7 @@ theme_lagresp <- theme_template() +
         plot.margin       = margin(t = 6, r = 12, b = 6, l = 8)
     )
 
-# Wrapped onto two lines: a single-line label is longer than the panel height
-# and overflows the rotated y-axis (clips above/below the panel).
+# Two lines, because one line is longer than the panel height and gets clipped.
 y_lab <- sprintf("%% change in TB notification rate\nper +%d high-exposure days",
                  scale_days)
 

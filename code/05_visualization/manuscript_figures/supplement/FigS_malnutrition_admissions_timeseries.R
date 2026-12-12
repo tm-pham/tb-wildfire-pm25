@@ -6,27 +6,23 @@
 #        Brazil overall and by state
 # ---------------------------------------------------------------------------- #
 # Description:
-# Descriptive figure for Section S1.12 (data for the malnutrition
-# alternative-pathway analysis, S3.15.2; Reviewer 3, comment 1). Built from the
-# SIH-RD municipality-monthly extract (principal diagnosis ICD-10 E40-E46,
-# protein-energy malnutrition), 02_fetch_malnutrition_SIH.R. Companion to
-# FigS_appendicitis_admissions_timeseries.R (same A/B layout, rate version only,
-# which is the one the supplement shows for appendicitis):
-#   Panel A: Brazil-wide monthly admissions per 100,000 population.
-#   Panel B: one series per federation unit (faceted, independent y-axes).
+# Descriptive figure for the data used in the malnutrition pathway
+# analysis. Uses the SIH-RD municipality-month extract (principal diagnosis
+# ICD-10 E40-E46, protein-energy malnutrition) from 02_fetch_malnutrition_SIH.R.
+# Same layout as FigS_appendicitis_admissions_timeseries.R (rates only):
+#   Panel A: national monthly admissions per 100,000 population.
+#   Panel B: one series per federation unit (independent y-axes).
 #
-# Window = the FITTED OUTCOME window, Jan 2005 - Dec 2023. Exposure starts
-# Jan 2003 and the lag window is 1-24 months, so 2003-2004 enter the models only
-# as lagged exposure, never as outcome months. Descriptives therefore start 2005.
+# Window = fitted outcome months, Jan 2005 - Dec 2023. Exposure from 2003
+# enters the models only as lag history (lags 1-24).
 #
-# Rates are MONTHLY (not annualized): monthly count / that year's population x
-# 100,000. Denominators are annual IBGE municipality estimates summed to state /
-# national level with na.rm, so that the few municipality-years without a
-# population estimate (newly-created municipalities) do not void the total.
+# Rates are monthly (not annualized): monthly count / that year's population
+# x 100,000. Annual IBGE municipal estimates are summed with na.rm, so the few
+# new municipalities without an estimate do not void the total.
 #
-# Also writes the numbers quoted in S1.12 (totals, age split, annual rates,
-# share of zero municipality-months) to _summary.csv and _accompanying_text.txt.
-# The caption is results-free apart from the period and data description.
+# Also writes the numbers used in the supplementary text (totals, age split,
+# annual rates, share of zero municipality-months) to _summary.csv and
+# _accompanying_text.txt. The caption gives only the period and data.
 # ============================================================================ #
 
 source(here::here("00_config/init.R"))
@@ -121,7 +117,7 @@ malnut_state <- malnut_state %>%
     mutate(name_state = factor(name_state, levels = state_name_levels))
 
 # ==============================================================================
-# 3. SUMMARY NUMBERS FOR S1.12
+# 3. SUMMARY NUMBERS
 # ==============================================================================
 n_total <- sum(malnut$malnutrition_cases)
 n_adult <- sum(malnut$malnutrition_cases_adult)
@@ -135,7 +131,7 @@ rate_start <- annual$rate_100k[annual$year == YEAR_START]
 rate_end   <- annual$rate_100k[annual$year == YEAR_END]
 
 # Zero share over the full municipality x month grid (municipalities with a
-# population estimate in that year); the extract stores only non-zero rows.
+# population estimate that year). The extract stores only non-zero rows.
 n_muni_months <- pop_municip %>%
     filter(!is.na(population)) %>%
     distinct(code_municip, year) %>%

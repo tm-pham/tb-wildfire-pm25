@@ -4,23 +4,21 @@
 # Title: Prepare migration sensitivity inputs (immigrant cases + border strip)
 # ------------------------------------------------------------------------------
 # Description:
-# Builds the two small sidecars used by the migration sensitivity analyses
-# (Reviewer 3, comment 3: migration from Venezuela / Bolivia, people seeking
-# care in Brazil while already symptomatic, mobile populations not present
-# during the exposure window).
+# Builds the two small inputs for the migration sensitivity analyses
+# (immigrants from Venezuela or Bolivia seeking care in Brazil when already
+# symptomatic, and mobile populations absent during the exposure window).
 #
-#   1. Immigrant-case counts per municipality-month, from the SINAN TB field
+#   1. Immigrant cases per municipality-month, from the SINAN TB field
 #      POP_IMIG ("populacao imigrante": 1 = yes, 2 = no, 9 = unknown). The run
-#      script subtracts them from total_cases, so the immigrant-excluded
-#      outcome is consistent with the headline outcome by construction.
-#      Same case definition as the panel: TRATAMENTO in TB_ENTRY_TYPES (new +
-#      relapse), DT_DIAG anchor, coalesce_municip(ID_MN_RESI, ID_MUNIC_2, ID_MUNICIP).
-#      POP_IMIG is only populated from ~2014 (93% filled 2015-2023), so the
-#      exclusion is effectively 2014+; the Venezuelan inflow starts 2017-2018.
-#      Unknown / blank POP_IMIG is kept as non-immigrant.
+#      script subtracts them from total_cases. Same case definition as the
+#      panel: TRATAMENTO in TB_ENTRY_TYPES (new + relapse), DT_DIAG date,
+#      coalesce_municip(ID_MN_RESI, ID_MUNIC_2, ID_MUNICIP). POP_IMIG is
+#      filled from about 2014 (93% filled 2015-2023), so the exclusion applies
+#      from 2014. The Venezuelan inflow starts in 2017-2018. Unknown or blank
+#      POP_IMIG counts as non-immigrant.
 #
 #   2. Municipality flags from the IBGE 2022 border-strip list (Faixa de
-#      Fronteira, 150 km from the land border; 590 municipalities incl. all of
+#      Fronteira, 150 km from the land border, 590 municipalities incl. all of
 #      Roraima) and its twin cities (cidades gemeas, 33 border crossings), plus
 #      each municipality's immigrant share of cases 2015-2023 (descriptive).
 #      Source: https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/municipios_da_faixa_de_fronteira/2022/
@@ -87,7 +85,7 @@ tb_raw <- tb_raw %>%
 cat(sprintf("  New + relapse records with valid date and municipality: %s\n",
             format(nrow(tb_raw), big.mark = ",")))
 
-# POP_IMIG completeness by year (documents when the field starts)
+# POP_IMIG completeness by year
 fill_by_year <- tb_raw %>%
     group_by(year) %>%
     summarise(n = n(),
@@ -101,8 +99,8 @@ imm_counts <- tb_raw %>%
     group_by(code_municip, date_month) %>%
     summarise(cases_immigrant = n(), .groups = "drop")
 
-# Consistency check: the recomputed all-case total must match the counts the
-# panel's total_cases comes from (same case definition, same municipality key).
+# Check: the recomputed all-case total must match the counts behind the
+# panel's total_cases (same case definition and municipality key).
 tb_monthly <- readRDS(file.path(DATA_PROCESSED, "TB_data",
                                 "Brazil_TB_diagnoses_municip_monthly_2001_2024.rds")) %>%
     filter(!is.na(code_municip), !is.na(date_month))   # never reach the panel
@@ -166,14 +164,14 @@ if (length(unmatched) > 0) {
     cat(sprintf("  Note: %d border-strip municipalities have no TB record in SINAN: %s\n",
                 length(unmatched), paste(unmatched, collapse = ", ")))
 }
-# Every real Roraima municipality lies in the strip (UF0000 = SINAN's
-# "municipality unknown" placeholder, which has no population in the panel).
+# Every Roraima municipality lies in the strip (UF0000 is SINAN's
+# "municipality unknown" code, which has no population in the panel).
 stopifnot(all(muni_flags$in_border_strip[muni_flags$roraima &
                                          muni_flags$code_municip %% 10000 != 0]))
 
 
 # ==============================================================================
-# 3. DESCRIPTIVE TABLES (for the response letter)
+# 3. DESCRIPTIVE TABLES
 # ==============================================================================
 
 tb_recent <- tb_raw %>%

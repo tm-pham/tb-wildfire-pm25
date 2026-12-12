@@ -2,48 +2,43 @@
 # Project: TB air pollution
 # Author: Thi Mui Pham
 # Date: October 2025
-# Title: Plot number of TB cases over time
+# Title: TB case counts over time
 # Description:
-# This script reads TB case data and plots the number of cases over time.
-# A case is defined based on the date of diagnosis (DT_DIAG).
+# Counts new and relapse TB cases by date of diagnosis (DT_DIAG) per year and
+# month, nationally and by state and municipality, also split by
+# bacteriological confirmation. Saves the tables and plots the time series.
 # ============================================================================ #
-# Set up
 source(here::here("00_config/init.R"))
 
 # Data preparation -------------------------------------------------------------
 tb_data <- readRDS(TB_DATA)
 
-# Case definition: new and relapse cases (TB_ENTRY_TYPES, config.R). Drops
-# transfers, re-entries after loss to follow-up, post-mortem diagnoses and
-# invalid entry codes.
+# New and relapse cases (TB_ENTRY_TYPES, config.R). Drops transfers,
+# re-entries after loss to follow-up, post-mortem diagnoses and invalid codes.
 n_all <- nrow(tb_data)
 tb_data <- tb_data[as.character(tb_data$TRATAMENTO) %in% TB_ENTRY_TYPES, ]
 cat(sprintf("Case definition (TRATAMENTO in %s): kept %s of %s notifications (%.1f%%)\n",
             paste(TB_ENTRY_TYPES, collapse = ","),
             format(nrow(tb_data), big.mark = ","), format(n_all, big.mark = ","),
             100 * nrow(tb_data) / n_all))
-# Add year and month columns
 tb_data$year <- as.numeric(format(as.Date(tb_data$DT_DIAG, format = "%Y-%m-%d"), "%Y"))
 tb_data$month <- as.numeric(format(as.Date(tb_data$DT_DIAG, format = "%Y-%m-%d"), "%m"))
 tb_data$date_month <- as.Date(format(as.Date(tb_data$DT_DIAG, format = "%Y-%m-%d"), "%Y-%m-01"))
-# Municipality of RESIDENCE at notification (ID_MN_RESI), else current residence
-# (ID_MUNIC_2), else municipality of NOTIFICATION (ID_MUNICIP). ID_MN_RESI is used
-# rather than ID_MUNIC_2 because Sao Paulo leaves ID_MUNIC_2 empty from 2013 (it
-# notifies via TBWeb) and ID_MUNIC_2 is updated after transfers; see
-# coalesce_municip.R.
+# Municipality of residence at notification (ID_MN_RESI), else current
+# residence (ID_MUNIC_2), else municipality of notification (ID_MUNICIP).
+# ID_MUNIC_2 is not first because Sao Paulo leaves it empty from 2013 (it
+# notifies via TBWeb) and it is updated after transfers. See coalesce_municip.R.
 tb_data$code_municip <- coalesce_municip(tb_data$ID_MN_RESI, tb_data$ID_MUNIC_2, tb_data$ID_MUNICIP)
 
-# Create data frame that contains the number of cases per date
+# Cases per date
 tb_cases <- as.data.frame(table(tb_data$DT_DIAG))
 colnames(tb_cases) <- c("date", "cases")
 tb_cases$date <- as.Date(tb_cases$date, format = "%Y-%m-%d")
-# Add year and month columns
 tb_cases$year <- as.numeric(format(tb_cases$date, "%Y"))
 tb_cases$month <- as.numeric(format(tb_cases$date, "%m"))
 tb_cases$date_month <- as.Date(format(tb_cases$date, "%Y-%m-01"))
 
 # ------------------------------------------------------------------------------
-# Create data frames that summarize case counts
 # YEARLY SUMMARIES -------------------------------------------------------------
 # Overall case counts per year -------------------------------------------------
 tb_cases_yearly <- tb_cases %>%
@@ -85,10 +80,8 @@ saveRDS(tb_cases_monthly,
 )
 
 # Case counts per municipality per month -----------------------------------------------
-# group_by() + n() emits one row per (muni, month) that had >=1 notification,
-# silently dropping zero-case muni-months. Complete the grid afterwards so
-# every (muni, month) in the observed range appears with an explicit zero —
-# the Poisson regression panel needs a rectangular support including y = 0.
+# Counting gives rows only for months with at least one case. Complete the
+# grid so zero-case months appear explicitly, as the Poisson panel needs them.
 tb_cases_municip_monthly <- tb_data %>%
   group_by(code_municip, date_month) %>%
   summarise(total_cases = n(), .groups = "drop") %>%
@@ -115,7 +108,7 @@ saveRDS(tb_cases_state_monthly,
 
 # ------------------------------------------------------------------------------
 # VISUALIZATION ----------------------------------------------------------------
-# Plot over all case counts per year
+# Cases per year
 (yearly_plot <- ggplot(tb_cases_yearly %>% filter(year >= 2000), aes(x = year, y = total_cases)) +
   geom_bar(stat = "identity", fill = "skyblue3", color = "black") +
   labs(title = "Number of TB diagnoses per year", x = "Calendar year", y = "Number of diagnosed cases") +
@@ -128,7 +121,7 @@ ggsave(yearly_plot,
   width = 10, height = 6
 )
 
-# Plot over all case counts per month
+# Cases per month
 (monthly_plot <- ggplot(
   tb_cases_monthly,
   aes(x = ymd(date_month, truncated = 2), y = total_cases)
@@ -144,7 +137,7 @@ ggsave(monthly_plot,
   width = 11, height = 6
 )
 
-# Plot over all case counts per month for 2001-2005
+# Cases per month, 2001-2005
 (monthly_plot <- ggplot(
   tb_cases_monthly %>% filter(year <= 2005),
   aes(x = ymd(date_month, truncated = 2), y = total_cases)
@@ -164,8 +157,7 @@ ggsave(monthly_plot,
 # ==============================================================================
 # BACTERIOLOGICAL CONFIRMATION STRATIFICATION
 # ==============================================================================
-# A case is bacteriologically confirmed if ANY of the following holds at
-# diagnosis:
+# A case is bacteriologically confirmed if any of these holds at diagnosis:
 #   BACILOSC_E == 1  (positive sputum smear, 1st sample)
 #   BACILOSC_O == 1  (positive smear microscopy of other material)
 #   CULTURA_ES == 1  (positive sputum culture)
@@ -173,15 +165,11 @@ ggsave(monthly_plot,
 #   TEST_MOLEC == 1 or TEST_MOLEC == 2  (positive rapid molecular test:
 #                                        detectable - sensitive/resistant
 #                                        to rifampicin)
-# BACILOS_E2 (sputum smear, 2nd sample) is deliberately excluded: it is a
-# v4-only SINAN field that drops to ~0 from 2015 onward and creates a
-# 2007-2014 inflation artefact in the bac-confirmed share. The 1st sputum
-# sample (BACILOSC_E) already covers the same diagnostic pathway and is
-# recorded across the full study period.
-# Monthly follow-up smears BACILOSC_1..6 (during treatment) and HISTOPATOL
-# (histopathology) are also excluded — the first reflect treatment
-# response rather than initial confirmation, and the second is tissue-based
-# pathology, not bacteriology.
+# BACILOS_E2 (2nd sputum sample) is excluded. It exists only in SINAN v4,
+# drops to ~0 from 2015 and inflates the confirmed share in 2007-2014.
+# BACILOSC_E covers the same test over the full period. Follow-up smears
+# during treatment (BACILOSC_1..6) and histopathology (HISTOPATOL) are also
+# excluded, as they measure treatment response and tissue pathology.
 
 tb_data <- tb_data %>%
   mutate(
@@ -192,11 +180,11 @@ tb_data <- tb_data %>%
         CULTURA_OU == 1 |
         TEST_MOLEC %in% c(1, 2)
     ),
-    # Treat NA as "not confirmed"
+    # NA counts as not confirmed
     bac_confirmed = ifelse(is.na(bac_confirmed), 0L, bac_confirmed)
   )
 
-# YEARLY — by bacteriological confirmation ------------------------------------
+# YEARLY, by bacteriological confirmation ------------------------------------
 # Overall
 tb_cases_bac_yearly <- tb_data %>%
   group_by(year, bac_confirmed) %>%
@@ -226,7 +214,7 @@ saveRDS(tb_cases_bac_state_yearly,
   file = paste0(DATA_PROCESSED, "/TB_data/Brazil_TB_diagnoses_bac_state_yearly_", TB_suffix, ".rds")
 )
 
-# MONTHLY — by bacteriological confirmation ------------------------------------
+# MONTHLY, by bacteriological confirmation ------------------------------------
 # Overall
 tb_cases_bac_monthly <- tb_data %>%
   group_by(year, date_month, bac_confirmed) %>%
@@ -258,10 +246,10 @@ saveRDS(tb_cases_bac_state_monthly,
 
 
 # ==============================================================================
-# VISUALIZATION — YEARLY CASES PER STATE BY BAC. CONFIRMATION
+# VISUALIZATION: YEARLY CASES PER STATE BY BAC. CONFIRMATION
 # ==============================================================================
 
-# Yearly TB diagnoses per state — by bacteriological confirmation --------------
+# Yearly TB diagnoses per state by bacteriological confirmation ---------------
 tb_cases_bac_state_yearly <- tb_cases_bac_state_yearly %>%
   left_join(state_table, by = "code_state") %>%
   mutate(

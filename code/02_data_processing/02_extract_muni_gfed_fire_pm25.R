@@ -1,16 +1,17 @@
 # ==============================================================================
 # Project: TB air pollution
+# Author: Thi Mui Pham
 # Title: Extract municipality-level fire PM2.5 from GFED NetCDF
 # Description:
-#   Reads Brazil-cropped GFED fire PM2.5 NetCDF files (daily, 0.25°),
-#   computes area-weighted zonal statistics per municipality, and produces:
-#     1. Daily dataset:  code_muni × date with mean, min, max PM2.5
-#     2. Monthly dataset: code_muni × year-month with mean, q90, q95,
-#        exceedance days, and other summary statistics
+#   Reads the Brazil-cropped GFED fire PM2.5 NetCDF files (daily, 0.25°),
+#   computes area-weighted zonal statistics per municipality, and writes:
+#     1. Daily:   code_muni × date with mean, min, max PM2.5
+#     2. Monthly: code_muni × year-month with mean, q90, q95, exceedance
+#        days and other summaries
 #
-# Input:  brazil_firepm25_{YEAR}.nc (from extraction bash script)
+# Input:  brazil_firepm25_{YEAR}.nc (from the extraction shell script)
 # Output: fire_pm25_daily_municipality.parquet
-#         fire_pm25_monthly_municipality.parquet
+#         fire_pm25_monthly_municipality.parquet (and .rds)
 #
 # Dependencies: terra, sf, geobr, exactextractr, data.table, arrow
 # ==============================================================================
@@ -30,7 +31,7 @@ START_YEAR <- 2000
 END_YEAR <- 2023
 MUNI_YEAR <- 2010 # Census year for municipality boundaries
 
-# Exceedance thresholds (µg/m³) — fire-source PM2.5
+# Exceedance thresholds (µg/m³)
 THRESHOLDS <- c(15, 25, 35)
 
 dir.create(OUTPUT_DIR, recursive = TRUE, showWarnings = FALSE)
@@ -59,11 +60,11 @@ process_year <- function(year, munis, nc_dir) {
   r <- rast(nc_file)
   n_layers <- nlyr(r)
 
-  # Reconstruct dates (time axis is stored as string, not numeric)
+  # The time axis is stored as a string, so dates are rebuilt
   dates <- seq(as.Date(paste0(year, "-01-01")), by = "day", length.out = n_layers)
   time(r) <- dates
 
-  # Sanity check: layer count should match days in year
+  # Layer count should equal the days in the year
   expected_days <- as.integer(as.Date(paste0(year, "-12-31")) -
     as.Date(paste0(year, "-01-01")) + 1)
   if (n_layers != expected_days) {
@@ -73,22 +74,17 @@ process_year <- function(year, munis, nc_dir) {
   cat(sprintf("%d daily layers. Extracting... ", n_layers))
 
   # --- Area-weighted extraction per municipality ---
-  # exact_extract returns a list (one element per polygon) of data.frames
-  # Each data.frame has columns: value.V1, value.V2, ..., coverage_fraction
-  # For "mean", it returns a matrix directly: nrow = munis, ncol = layers
-
-  # Extract area-weighted mean (primary measure for each grid-muni intersection)
+  # With a summary function, exact_extract() returns one row per municipality
+  # and one column per layer.
   daily_mean <- exact_extract(r, munis, fun = "mean", progress = FALSE)
 
-  # Extract min and max across grid cells within each municipality
+  # Min and max over the grid cells in each municipality
   daily_min <- exact_extract(r, munis, fun = "min", progress = FALSE)
   daily_max <- exact_extract(r, munis, fun = "max", progress = FALSE)
 
   cat("done. Converting to data.table... ")
 
-  # --- Convert to long-format data.table ---
-  # daily_mean is a data.frame with nrow = n_munis, ncol = n_layers
-  # Column names are like "mean.lyr.1", "mean.lyr.2", etc.
+  # --- Convert to long format ---
 
   dt_mean <- as.data.table(daily_mean)
   dt_min <- as.data.table(daily_min)
@@ -98,7 +94,6 @@ process_year <- function(year, munis, nc_dir) {
   dt_min[, code_muni := munis$code_muni]
   dt_max[, code_muni := munis$code_muni]
 
-  # Melt each to long format
   mean_long <- melt(dt_mean,
     id.vars = "code_muni",
     variable.name = "layer", value.name = "fire_pm25_mean"
@@ -112,8 +107,7 @@ process_year <- function(year, munis, nc_dir) {
     variable.name = "layer", value.name = "fire_pm25_max"
   )
 
-  # Extract layer index from column name
-  # Column names could be "mean.lyr.1" or "mean.V1" depending on terra version
+  # Layer index from column names "mean.lyr.1" or "mean.V1" (terra version)
   extract_layer_idx <- function(x) {
     as.integer(gsub("^[a-z]+\\.(lyr\\.|V)", "", x))
   }
@@ -122,7 +116,6 @@ process_year <- function(year, munis, nc_dir) {
   min_long[, layer_idx := extract_layer_idx(layer)]
   max_long[, layer_idx := extract_layer_idx(layer)]
 
-  # Merge the three statistics
   daily <- merge(
     mean_long[, .(code_muni, layer_idx, fire_pm25_mean)],
     min_long[, .(code_muni, layer_idx, fire_pm25_min)],
@@ -134,7 +127,6 @@ process_year <- function(year, munis, nc_dir) {
     by = c("code_muni", "layer_idx")
   )
 
-  # Add date
   daily[, date := dates[layer_idx]]
   daily[, layer_idx := NULL]
 
@@ -196,7 +188,7 @@ monthly <- all_daily[,
   by = .(code_muni, year_month)
 ]
 
-# Parse year and month for easier joins
+# Year and month for joins
 monthly[, `:=`(
   year  = as.integer(substr(year_month, 1, 4)),
   month = as.integer(substr(year_month, 6, 7))
@@ -208,7 +200,7 @@ cat(sprintf("Monthly dataset: %s rows\n", format(nrow(monthly), big.mark = ","))
 
 cat("\nSaving outputs...\n")
 
-# Daily (large — use parquet for efficient storage)
+# Daily (parquet because it is large)
 daily_path <- file.path(OUTPUT_DIR, "fire_pm25_daily_municipality.parquet")
 write_parquet(all_daily, daily_path)
 cat(
@@ -216,7 +208,6 @@ cat(
   sprintf("(%.1f MB)\n", file.size(daily_path) / 1e6)
 )
 
-# Monthly
 monthly_path <- file.path(OUTPUT_DIR, "fire_pm25_monthly_municipality.parquet")
 write_parquet(monthly, monthly_path)
 cat(
@@ -224,7 +215,7 @@ cat(
   sprintf("(%.1f MB)\n", file.size(monthly_path) / 1e6)
 )
 
-# Also save as RDS for quick R access
+# Monthly also as RDS
 saveRDS(monthly, file.path(OUTPUT_DIR, "fire_pm25_monthly_municipality.rds"))
 
 cat("\n================================================================\n")

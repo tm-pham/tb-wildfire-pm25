@@ -1,8 +1,8 @@
 # ============================================================================ #
 # Project: TB air pollution
 # Author: Thi Mui Pham
-# Created: 2026-04-22  (moved to manuscript_figures/ and extended 2026-06-01)
-# Title: Table S1 — wildfire-related PM2.5 summary statistics by state
+# Created: 2026-04-22
+# Title: Table S1: wildfire-related PM2.5 summary statistics by state
 # ---------------------------------------------------------------------------- #
 # Description:
 # Computes per-state and national summary statistics of wildfire-related
@@ -10,34 +10,33 @@
 #
 # Supplementary table (TABLES/manuscript/TableS1/):
 #   TableS1_PM25_summary_by_state.{csv,rds,docx}
-#     A single formatted table with two blocks:
-#       - "Overall": national, arc-of-deforestation, rest-of-country
+#     One table with two blocks:
+#       - "Overall": national, arc of deforestation, rest of country
 #       - "By state": all 27 states, sorted by 90th-percentile PM2.5
-#     Columns: mean PM2.5, 90th-percentile PM2.5, mean days per year
-#     exceeding 15 / 25 / 35 µg/m³, and the % of municipality-years with
-#     >=1 day above each threshold.
+#     Columns: mean PM2.5, 90th-percentile PM2.5, mean days per year above
+#     15 / 25 / 35 µg/m³, and % of municipality-years with >=1 day above
+#     each threshold.
 #
-# Supporting CSVs (FIGURES/PM25/) used for the results-section paragraph:
+# Supporting CSVs (FIGURES/PM25/) for the results text:
 #   1. pm25_summary_state_<years>.csv
-#        Per-state (27 rows): mean of annual avg_pm25 and q90_pm25,
-#        mean of annual days per year exceeding 15/25/35 µg/m³ (averaged
-#        across municipalities within each state-year, then across years).
+#        Per state (27 rows): mean of annual avg_pm25 and q90_pm25, and mean
+#        days per year above 15/25/35 µg/m³ (averaged over municipalities
+#        within each state-year, then over years).
 #   2. pm25_summary_national_<years>.csv
-#        One row per geographic stratum (national, arc-of-deforestation,
-#        rest-of-country) containing mean PM2.5, q90 PM2.5, and mean
-#        municipality-level days/year above each threshold.
+#        One row per stratum (national, arc of deforestation, rest of
+#        country): mean PM2.5, q90 PM2.5 and mean municipality days/year
+#        above each threshold.
 #   3. pm25_summary_municip_exceedance_<years>.csv
 #        Percentage of municipality-years with ≥1 day above each threshold,
 #        overall and split by arc vs. rest-of-country.
 #   4. pm25_summary_monthly_<years>.csv
-#        Per calendar month (1–12), total number of high-exposure days
-#        (>15/25/35 µg/m³) summed across municipality-months and its share
-#        of the annual total, plus monthly mean and q90 PM2.5
-#        (averaged across municipality-months). Stratified by
-#        national / arc / rest.
+#        Per calendar month (1-12): total high-exposure days (>15/25/35
+#        µg/m³) summed over municipality-months and their share of the annual
+#        total, plus mean and q90 PM2.5 averaged over municipality-months.
+#        By national / arc / rest.
 #   5. pm25_summary_monthly_state_<years>.csv
-#        Same per-calendar-month breakdown as (4) but computed separately
-#        for each state; shares are relative to each state's annual total.
+#        As (4), computed per state. Shares are relative to each state's
+#        annual total.
 # ============================================================================ #
 
 # Setup ------------------------------------------------------------------------
@@ -49,16 +48,14 @@ source(here::here("00_config/init.R"))
 YEAR_START <- 2003
 YEAR_END   <- 2023
 
-# "Arc of deforestation" states — used to split national stats into
-# arc vs. rest-of-country. Whole-state approximation; tighten to
-# specific meso-regions if finer geographic resolution is needed.
+# "Arc of deforestation" states, used to split national statistics into arc
+# vs rest of country. Whole states approximate the arc.
 ARC_STATES <- c("PA", "MT", "RO", "AC", "AM", "TO")
 
 # ==============================================================================
 # 1. Load data
 # ==============================================================================
-# GFED4.1s wildfire-related PM2.5 — the primary-exposure product used in
-# the main analyses (matches the GFED4.1s attribution stated in the caption).
+# GFED4.1s wildfire-related PM2.5, the exposure product of the main analyses.
 pm25_yearly  <- readRDS(file.path(
     DATA_PROCESSED, "GFED_pm25", "pm25_gfed_state_yearly.rds"
 ))
@@ -105,8 +102,8 @@ state_pm25 <- pm25_yearly %>%
         .groups   = "drop"
     )
 
-# Days exceeding thresholds: mean across municipalities within each state-year,
-# then mean across years (matches the logic used in 13_PM25_exceedance_state_map.R)
+# Days above thresholds: mean over municipalities within each state-year,
+# then mean over years.
 state_exceed <- municip_year %>%
     group_by(abbrev_state, year) %>%
     summarise(
@@ -130,8 +127,8 @@ state_summary <- state_pm25 %>%
 # ==============================================================================
 # 5. National / arc / rest summary
 # ==============================================================================
-# Helper that computes mean PM2.5 and mean exceedance days over a set of
-# municipalities (defined by the states included).
+# Mean PM2.5 and mean exceedance days over the municipalities of the given
+# states.
 summarise_region <- function(stratum_name, states_included) {
     yearly_sub  <- pm25_yearly  %>% filter(abbrev_state %in% states_included)
     municip_sub <- municip_year %>% filter(abbrev_state %in% states_included)
@@ -185,9 +182,9 @@ exceedance_summary <- dplyr::bind_rows(
 # ==============================================================================
 # 7. Monthly (calendar-month) breakdown of high-exposure days and PM2.5
 # ==============================================================================
-# For each calendar month (1–12), within a stratum:
-#   - total high-exposure days across all municipality-months in that month
-#   - share (%) of the annual total falling in that month
+# For each calendar month (1-12), within a stratum:
+#   - total high-exposure days over all municipality-months in that month
+#   - share (%) of the annual total in that month
 #   - mean of municipality-month avg_pm25 and q90_pm25
 monthly_region <- function(stratum_name, states_included) {
     pm25_municip %>%
@@ -225,7 +222,7 @@ monthly_summary <- dplyr::bind_rows(
     monthly_region("rest_of_country", rest_states)
 )
 
-# Per-state monthly breakdown: shares are relative to each state's annual total
+# Per-state monthly breakdown. Shares are relative to each state's annual total.
 monthly_state_summary <- pm25_municip %>%
     ungroup() %>%
     mutate(month = as.integer(format(date_month, "%m"))) %>%
@@ -305,12 +302,12 @@ write.csv(
 # ==============================================================================
 # 9. Build the manuscript supplementary table (Table S1)
 # ==============================================================================
-# Single formatted table: an "Overall" block (national / arc / rest) on top,
-# then a "By state" block (27 states, sorted by 90th-percentile PM2.5).
-# Layout mirrors Table1_descriptive_by_biome.R: section-header rows have empty
-# stat columns and are bolded in the DOCX.
+# One table: an "Overall" block (national / arc / rest), then a "By state"
+# block (27 states, sorted by 90th-percentile PM2.5). Same layout as
+# Table1_descriptive_by_biome.R: section-header rows have empty statistic
+# columns and are bold in the DOCX.
 
-# Full state names for readable row labels.
+# Full state names for row labels.
 state_names <- c(
     AC = "Acre", AL = "Alagoas", AP = "Amapá", AM = "Amazonas",
     BA = "Bahia", CE = "Ceará", DF = "Distrito Federal",
@@ -328,8 +325,8 @@ fmt1 <- function(x) formatC(x, format = "f", digits = 1)
 stat_cols <- c("mean_pm25", "q90_pm25", "days_yr_15", "days_yr_25", "days_yr_35",
                "pct_15", "pct_25", "pct_35")
 
-# Format a summary block into the shared character-column layout. `df` must
-# carry mean_pm25, q90_pm25, avg_days_above_*, and pct_above_* columns.
+# Format a summary block into the shared character-column layout. `df` needs
+# mean_pm25, q90_pm25, avg_days_above_* and pct_above_* columns.
 fmt_block <- function(df, region_labels) {
     tibble::tibble(
         region     = region_labels,
@@ -351,7 +348,7 @@ header_row <- function(label) {
 }
 
 # Per-state share of municipality-years with >=1 day above each threshold
-# (the per-state analogue of `exceedance_summary`).
+# (state version of `exceedance_summary`).
 state_exceed_pct <- municip_year %>%
     group_by(abbrev_state) %>%
     summarise(
@@ -361,7 +358,7 @@ state_exceed_pct <- municip_year %>%
         .groups = "drop"
     )
 
-# Overall block: national_summary + national/arc/rest exceedance percentages.
+# Overall block: national_summary plus national/arc/rest exceedance percentages.
 overall_data <- national_summary %>%
     left_join(
         exceedance_summary %>%
@@ -372,7 +369,7 @@ overall_data <- national_summary %>%
         by = "stratum"
     )
 
-# State block: state_summary + per-state exceedance percentages.
+# State block: state_summary plus per-state exceedance percentages.
 state_data <- state_summary %>%
     left_join(state_exceed_pct, by = "abbrev_state")
 
@@ -440,14 +437,14 @@ ft <- flextable::flextable(tableS1) |>
     flextable::hline_bottom(border = officer::fp_border(width = 1.2),
                             part = "body") |>
     flextable::autofit() |>
-    # Stretch/shrink the autofit widths to exactly fill the landscape page so
-    # all 9 columns and 32 rows sit on a single page.
+    # Scale the autofit widths to fill the landscape page so all 9 columns
+    # and 32 rows fit on one page.
     flextable::set_table_properties(layout = "autofit", width = 1)
 
 out_docx <- file.path(out_dir, "TableS1_PM25_summary_by_state.docx")
 
-# Full study window (monthly data span). Stated explicitly in manuscript
-# titles/captions rather than the bare year span.
+# Full study window, stated in titles and captions instead of the bare year
+# span.
 date_range_full <- "Jan 1, 2003 – Dec 31, 2023"
 
 title <- paste0("Table S1. Wildfire-attributable PM2.5 summary statistics ",

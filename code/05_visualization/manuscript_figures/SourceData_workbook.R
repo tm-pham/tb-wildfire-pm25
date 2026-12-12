@@ -3,11 +3,10 @@
 # Author: Thi Mui Pham
 # Title: Source Data workbook (Nature Communications)
 # Description:
-#   Collects the values plotted in every panel of main-text Figs 1-4 and the
+#   Collects the values plotted in each panel of main-text Figs 1-4 and the
 #   values of Table 1 into one Excel workbook, one sheet per panel, plus a
-#   README sheet (editor item E3). Reads the per-panel CSVs the figure/table
-#   scripts write; it does not recompute anything, so rerun the relevant
-#   figure script first whenever a figure changes.
+#   README sheet. Reads the CSVs written by the figure and table scripts and
+#   recomputes nothing, so rerun a figure script first when the figure changes.
 #
 #   Manuscript numbering -> script (output folder):
 #     Fig 1   Fig1_TB_state_map_timeseries.R          (Figure1/)
@@ -107,8 +106,8 @@ add("Fig 3B", data.frame(
   paste("Fig. 3B. Lag-specific % change in TB notification rate", PER, "; primary threshold; Conley 300 km 95% CI."))
 f3c <- rd(F3, "Fig3v2_panelC_biome_forest_GFED_fire_stageB.csv")
 # Case counts per biome group from Table 1 (fitted sample, 2005-2023).
-# f3c$total_cases comes from biome_distribution.rds, which 12_biome/01_fit_biome.R
-# computes before the 24-month warm-up slice, so it includes 2003-04 (1,670,743).
+# f3c$total_cases is not used: 12_biome/01_fit_biome.R computes it before the
+# 24-month warm-up is dropped, so it includes 2003-04.
 t1_cases <- num(gsub(",", "", unlist(t1[t1$Characteristic == "Total TB cases (new and relapse), n", -1])))
 names(t1_cases) <- names(t1)[-1]
 grp_cases <- c(

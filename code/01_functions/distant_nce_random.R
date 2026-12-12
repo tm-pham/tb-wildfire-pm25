@@ -4,15 +4,15 @@
 # Title: Randomization-inference distant negative-control exposure (NCE) helpers
 # ------------------------------------------------------------------------------
 # Description:
-# Functions to support a randomization-inference falsification test for the
-# collapsed-lag PM2.5 -> TB threshold model. The deterministic max-distance
-# distant pairing failed because it systematically paired southern munis with
-# Amazon-region munis (high TB AND high PM2.5). This module instead draws B
-# RANDOM pairings (with a min-distance floor), refits the model under each
-# draw, and compares the distribution of distant coefficients to the
-# reference local coefficient from a no-distant model.
+# Randomization-inference falsification test for the collapsed-lag
+# PM2.5 -> TB threshold model. Each municipality is paired at random with a
+# distant donor municipality (above a minimum distance), the model is refitted
+# with the donor's exposure, and the distribution of donor coefficients is
+# compared with the real local coefficient. Random pairing avoids the bias of
+# a fixed farthest-partner pairing, which matched southern municipalities to
+# Amazon municipalities with high TB and high PM2.5.
 #
-# Backend: fixest::fepois() ONLY (no bam, no penalization).
+# Models are fitted with fixest::fepois() (unpenalized).
 # ==============================================================================
 
 
@@ -22,20 +22,16 @@
 
 #' Generate random distant-municipality pairs with a minimum-distance floor.
 #'
-#' For each municipality `i`, draws ONE partner uniformly at random from the
-#' set of municipalities at least `min_dist_km` away AND in `eligible_idx`
-#' (the indices of munis with sufficient temporal coverage of the exposure
-#' column). Deterministic given the seed.
+#' For each municipality, draws one partner uniformly from the eligible
+#' municipalities at least `min_dist_km` away.
 #'
-#' @param munis Character vector of `code_municip` values, ordered identically
-#'   to the rows of `D_km`.
-#' @param D_km  Square numeric matrix of pairwise distances (km). Self-distance
-#'   on the diagonal should be `-Inf`.
-#' @param min_dist_km Numeric. Minimum acceptable pair distance in km.
-#' @param seed Integer. RNG seed.
-#' @param eligible_idx Integer vector of indices into `munis` that are
-#'   eligible to act as a partner (e.g. munis with >= 90% coverage of the
-#'   local exposure column). Default: all rows eligible.
+#' @param munis Character vector of `code_municip`, in the row order of `D_km`.
+#' @param D_km  Square matrix of pairwise distances (km), `-Inf` on the
+#'   diagonal.
+#' @param min_dist_km Minimum pair distance (km).
+#' @param seed RNG seed.
+#' @param eligible_idx Indices into `munis` that may act as partners (e.g.
+#'   from `high_coverage_munis()`). Default: all.
 #' @return data.table with columns code_municip, code_municip_distant, dist_km.
 #' @export
 generate_random_distant_pairs <- function(munis, D_km, min_dist_km = 1500,
@@ -66,14 +62,13 @@ generate_random_distant_pairs <- function(munis, D_km, min_dist_km = 1500,
 }
 
 
-#' Identify municipalities with near-complete temporal coverage of an exposure
-#' column. Used to restrict the eligible partner pool so that the distant
-#' self-join produces (almost) no missing values.
+#' Municipalities with near-complete coverage of an exposure column. Used as
+#' the partner pool so the donor join produces few missing values.
 #'
 #' @param panel data.frame with `code_municip` and `exposure_col`.
-#' @param exposure_col Character. Column name to check.
-#' @param min_frac Numeric. Minimum fraction of the maximum monthly count
-#'   (per muni) that a muni must have non-NA for the column. Default 0.9.
+#' @param exposure_col Column name to check.
+#' @param min_frac Minimum number of non-NA months, as a fraction of the
+#'   largest per-municipality count. Default 0.9.
 #' @return Character vector of `code_municip` values that pass.
 #' @export
 high_coverage_munis <- function(panel, exposure_col, min_frac = 0.9) {
@@ -92,18 +87,14 @@ high_coverage_munis <- function(panel, exposure_col, min_frac = 0.9) {
 
 #' Attach the partner municipality's local exposure series to the panel.
 #'
-#' Self-joins on (code_municip_distant, date_month) to pull each municipality's
-#' partner's value of `local_col` at the same date, written into a new column.
+#' Each row gets the partner's value of `local_col` in the same month.
 #'
-#' @param panel data.table or data.frame containing `code_municip`,
-#'   `date_month`, and `local_col`.
-#' @param pair_table data.table with `code_municip` -> `code_municip_distant`
-#'   mapping (from `generate_random_distant_pairs()`).
-#' @param local_col Character. Column name of the local exceedance variable.
-#' @param new_col Character. Name for the new distant column (default
-#'   "exc_distant").
+#' @param panel data.frame with `code_municip`, `date_month` and `local_col`.
+#' @param pair_table Output of `generate_random_distant_pairs()`.
+#' @param local_col Local exceedance column.
+#' @param new_col Name of the new distant column.
 #' @return A data.table copy of `panel` with `code_municip_distant` and
-#'   `new_col` added/overwritten.
+#'   `new_col` added or overwritten.
 #' @export
 attach_distant_exposure <- function(panel, pair_table, local_col,
                                     new_col = "exc_distant") {
@@ -112,8 +103,7 @@ attach_distant_exposure <- function(panel, pair_table, local_col,
 
   out <- data.table::as.data.table(panel)
 
-  # Match the pair-table key types to the panel's code_municip type so the
-  # joins don't fail with "Incompatible join types".
+  # Cast the pair-table keys to the panel's code_municip type for the joins.
   panel_code_class <- class(out$code_municip)[1]
   cast_fun <- switch(panel_code_class,
     "character" = as.character,
@@ -127,7 +117,6 @@ attach_distant_exposure <- function(panel, pair_table, local_col,
         code_municip_distant = cast_fun(code_municip_distant))
   ]
 
-  # Drop any pre-existing version of these columns to keep the join clean.
   drop <- intersect(c("code_municip_distant", new_col), names(out))
   if (length(drop) > 0L) out[, (drop) := NULL]
 
@@ -151,20 +140,19 @@ attach_distant_exposure <- function(panel, pair_table, local_col,
 
 #' Fit one collapsed-lag fepois model with Conley spatial SEs.
 #'
-#' If `distant_col` is non-NULL, the model includes both local and distant
-#' scalar exceedance terms. If NULL, only the local term is included (used for
-#' the no-distant reference fit).
+#' With `distant_col = NULL` only the local term enters (reference fit).
 #'
-#' @param panel A data frame with the columns referenced below.
-#' @param local_col Character. Local exceedance column name.
-#' @param distant_col Character or NULL. Distant exceedance column name.
-#' @param climate_vars Character vector of climate covariate terms (already
-#'   formatted for the formula, e.g. `splines::ns(avg_temp_mean_lag1_3mo, df=3)`).
-#' @param fe_terms Character vector of fixed-effect column names.
-#' @param outcome_var Character. Outcome column.
-#' @param conley_cutoff Numeric. Conley spatial cutoff in km.
-#' @param lat,lon Character. Lat/lon column names.
-#' @return A one-row data.table with fit summary, or NA-filled row on failure.
+#' @param panel Data frame with the columns named below.
+#' @param local_col Local exceedance column.
+#' @param distant_col Distant (donor) exceedance column, or NULL.
+#' @param design "joint" (local + distant) or "substitution" (distant only).
+#' @param climate_vars Climate terms as formula strings, e.g.
+#'   `splines::ns(avg_temp_mean_lag1_3mo, df = 3)`.
+#' @param fe_terms Fixed-effect column names.
+#' @param outcome_var Outcome column.
+#' @param conley_cutoff Conley cutoff (km). NA or NULL keeps iid SEs.
+#' @param lat,lon Latitude and longitude column names.
+#' @return One-row data.table with the fit summary, NA-filled on failure.
 #' @export
 fit_nce_collapsed_fepois <- function(panel,
                                      local_col,
@@ -184,13 +172,11 @@ fit_nce_collapsed_fepois <- function(panel,
     n_obs = NA_integer_, converged = FALSE
   )
 
-  # design = "joint"        : y ~ local + distant (+ climate) -- co-inclusion;
-  #                           distant coefficient is conditional on local.
-  # design = "substitution" : y ~ distant (+ climate), no local term -- the
-  #                           donor exposure REPLACES the real one (placebo).
-  #                           The donor coefficient is still reported in the
-  #                           distant_* slots (local_* stay NA because local_col
-  #                           is absent from the model -> coef()[local_col] = NA).
+  # joint:        y ~ local + distant (+ climate). The distant coefficient is
+  #               conditional on local exposure.
+  # substitution: y ~ distant (+ climate). The donor exposure replaces the
+  #               real one (placebo). Its coefficient goes to distant_*, and
+  #               local_* stay NA.
   if (design == "substitution") {
     if (is.null(distant_col)) {
       stop("design = 'substitution' requires a non-NULL distant_col (the donor exposure).")
@@ -212,13 +198,8 @@ fit_nce_collapsed_fepois <- function(panel,
   fit_res <- tryCatch({
     m <- fixest::fepois(fml, data = panel, offset = ~log(population),
                         vcov = "iid", notes = FALSE)
-    # conley_cutoff = NA / NULL -> skip the Conley vcov and keep iid SEs. The
-    # Conley step changes only the vcov, never coef(); the substitution
-    # permutation reads POINT estimates only (its null is mean(|placebo| >= |real|),
-    # per-draw SEs are never used), so per-draw Conley is unnecessary. NB it is
-    # NOT the bottleneck -- the per-draw cost is dominated by the fepois Poisson
-    # fit (~30 s on the full panel); skipping Conley saves only a few s/draw.
-    # Reference fits keep Conley.
+    # conley_cutoff = NA or NULL keeps iid SEs. The permutation test uses only
+    # point estimates, so per-draw fits can skip Conley. Reference fits keep it.
     if (!is.null(conley_cutoff) && !is.na(conley_cutoff)) {
       m <- summary(m, vcov = fixest::vcov_conley(
         m, lat = lat, lon = lon, cutoff = conley_cutoff
@@ -257,9 +238,9 @@ fit_nce_collapsed_fepois <- function(panel,
 # 4. BATCH RANDOMIZATION DRIVER
 # ==============================================================================
 
-#' Default 3-month grouped climate covariate terms used by the collapsed-lag
-#' scenario. Wraps each in `splines::ns(..., df=3)` for temperature and df=4
-#' for precipitation, matching the user's requested form.
+#' Default climate terms for the collapsed-lag model: 3-month lag-group means
+#' over lags 1-18, as natural splines with df = 3 (temperature) and df = 4
+#' (precipitation).
 #' @export
 default_collapsed_climate_vars <- function() {
   blocks <- c("1_3", "4_6", "7_9", "10_12", "13_15", "16_18")
@@ -272,18 +253,21 @@ default_collapsed_climate_vars <- function() {
 
 #' Run a batch of B random distant pairings and refit the collapsed-lag model.
 #'
-#' @param panel Cleaned analytic panel containing the local exceedance column,
-#'   `code_municip`, `date_month`, lat/lon, climate vars, and `population`.
-#' @param cent_sf sf POINT object (one row per surviving municipality, EPSG:5880),
-#'   ordered to match `unique(panel$code_municip)`.
-#' @param threshold Numeric exceedance threshold (15, 25, 35, ...).
-#' @param collapsed_lag Integer in PM25_LAG_MONTHS (3, 6, 9, 12, 15, 18, 24).
-#' @param min_dist_km Numeric distance floor for pairing.
-#' @param n_draws Integer number of randomization draws.
-#' @param conley_cutoff Conley spatial SE cutoff (km).
-#' @param base_seed Integer base seed; draw b uses seed = base_seed + b - 1.
-#' @param climate_vars Character vector of climate terms (default 3-month groups).
-#' @return data.table with one row per draw (plus fit summary columns).
+#' @param panel Cleaned analytic panel with the local exceedance column,
+#'   `code_municip`, `date_month`, lat/lon, climate variables and `population`.
+#' @param cent_sf sf POINT object, one row per municipality (EPSG:5880). It is
+#'   reordered to match `unique(panel$code_municip)`.
+#' @param threshold Exceedance threshold (µg/m³).
+#' @param collapsed_lag Collapsed lag in months, one of PM25_LAG_MONTHS.
+#' @param min_dist_km Minimum pair distance (km).
+#' @param n_draws Number of randomization draws.
+#' @param conley_cutoff Conley cutoff (km). NA skips Conley in each draw.
+#' @param base_seed Draw b uses seed base_seed + b - 1.
+#' @param design "joint" or "substitution", see `fit_nce_collapsed_fepois()`.
+#' @param climate_vars Climate terms (default 3-month groups).
+#' @param min_coverage_frac Coverage required of partner municipalities, see
+#'   `high_coverage_munis()`.
+#' @return data.table with one row per draw and the fit summary columns.
 #' @export
 run_nce_randomization <- function(panel,
                                   cent_sf,
@@ -308,13 +292,11 @@ run_nce_randomization <- function(panel,
   if (!setequal(munis, cent_munis)) {
     stop("cent_sf municipality set does not match panel municipality set.")
   }
-  # Reorder cent_sf to match `munis`
   cent_sf <- cent_sf[match(munis, cent_munis), ]
 
-  # Restrict the eligible PARTNER pool to munis with near-complete coverage of
-  # the local exposure column. Without this filter, the self-join still drops
-  # many rows because clean_panel_data() only enforces a global coverage
-  # threshold, not per-month presence.
+  # Partners must have near-complete coverage of the exposure column.
+  # clean_panel_data() enforces only an overall coverage threshold, so the
+  # donor join would otherwise leave many missing values.
   good_munis <- high_coverage_munis(panel, local_col, min_frac = min_coverage_frac)
   eligible_idx <- which(munis %in% good_munis)
   message(sprintf(
@@ -322,7 +304,7 @@ run_nce_randomization <- function(panel,
     length(eligible_idx), length(munis), 100 * min_coverage_frac, local_col
   ))
 
-  # Pairwise distances (km), self set to -Inf
+  # Pairwise distances (km), -Inf on the diagonal.
   message(sprintf("Computing %dx%d distance matrix...", length(munis), length(munis)))
   t_dist <- Sys.time()
   D_m  <- sf::st_distance(cent_sf)
@@ -331,7 +313,6 @@ run_nce_randomization <- function(panel,
   diag(D_km) <- -Inf
   message(sprintf("  done in %.1f s", as.numeric(difftime(Sys.time(), t_dist, units = "secs"))))
 
-  # Pre-allocate result table
   results <- data.table::data.table(
     draw         = seq_len(n_draws),
     seed         = integer(n_draws),
@@ -345,13 +326,10 @@ run_nce_randomization <- function(panel,
 
   pdt <- data.table::as.data.table(panel)
 
-  # --- Memory: update only the distant-exposure COLUMN in place each draw -------
-  # attach_distant_exposure() copies the WHOLE panel every draw; on a large panel
-  # those copies accumulate faster than R reclaims them and OOM-kill long runs
-  # (fine at B=5, dies by B=300). Instead we build a keyed (muni, date) ->
-  # exposure lookup ONCE and, per draw, derive the length-N exc_distant vector by
-  # keyed joins and write it into `pdt` IN PLACE (no full-panel copy), then gc().
-  # This is identical to attach_distant_exposure()'s result, just allocation-free.
+  # Memory: attach_distant_exposure() copies the whole panel, and over hundreds
+  # of draws the copies exhaust memory. Instead, build a keyed (muni, date)
+  # exposure lookup once and overwrite the exc_distant column in place each
+  # draw. The result is the same.
   panel_code_class <- class(pdt$code_municip)[1]
   cast_fun <- switch(panel_code_class,
     "character" = as.character, "integer" = as.integer,
@@ -371,8 +349,8 @@ run_nce_randomization <- function(panel,
       seed = seed_b, eligible_idx = eligible_idx
     )
 
-    # Map each panel row -> its donor, then look up the donor's exposure at the
-    # same date. Keyed joins return vectors in `pdt` row order (no pdt copy).
+    # Donor of each panel row, then the donor's exposure in the same month.
+    # The keyed joins return vectors in pdt row order.
     pt <- data.table::data.table(
       code_municip         = cast_fun(pair_b$code_municip),
       code_municip_distant = cast_fun(pair_b$code_municip_distant)
@@ -438,8 +416,8 @@ run_nce_randomization <- function(panel,
 # 5. SENSITIVITY WRAPPER
 # ==============================================================================
 
-#' Run the randomization NCE across a Cartesian grid of (threshold, lag, min_dist).
-#' Writes per-combo parquet files and a top-level summary.
+#' Run the randomization NCE over a grid of threshold, lag and minimum
+#' distance. Writes one parquet file per combination and a summary file.
 #'
 #' @export
 run_nce_sensitivity <- function(panel,

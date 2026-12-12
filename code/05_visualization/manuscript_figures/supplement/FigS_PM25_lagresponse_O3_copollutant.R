@@ -6,33 +6,19 @@
 #        co-pollutant adjustment (primary penalized-spline DLM)
 # ---------------------------------------------------------------------------- #
 # Description:
-#   Single-panel supplementary figure for the gas-phase ozone (O3, from CAMS)
-#   co-pollutant adjustment of the primary penalized-spline distributed-lag
-#   model (GFED4.1s wildfire PM2.5, high-exposure threshold 25 ug/m3, lag 1-24
-#   months, Poisson).
+#   PM2.5 lag-response from the primary penalized-spline DLM (GFED4.1s
+#   wildfire-related PM2.5, threshold 25 ug/m3, lags 1-24, Poisson, Stage B)
+#   overlaid with the same curve after also adjusting for CAMS ozone
+#   high-exposure days (> 60 ug/m3, Stage C). Shows whether the PM2.5
+#   lag-response is confounded by co-varying ozone. Companion to
+#   FigS_PM25_lagresponse_NO2_copollutant.
 #
-#   PM2.5 lag-response curve from the primary model (PM2.5 high-exposure +
-#   climate, Stage B) overlaid against the same curve after additionally
-#   adjusting for gas-phase O3 high-exposure days (>60 ug/m3, Stage C). The two
-#   curves are drawn on a shared axis so the reader can see that the PM2.5
-#   lag-response is essentially unchanged by O3 adjustment - i.e. the
-#   wildfire-PM2.5 signal is not confounded by co-varying photochemical
-#   (secondary) ozone. The panel carries no in-plot title; it is described in the
-#   accompanying caption.
-#
-#   This is a robustness companion to the main lag-response figure (Figure 3 /
-#   FigS_threshold_lag_response_curves) and the sibling NO2 co-pollutant figure
-#   (FigS_PM25_lagresponse_NO2_copollutant), restricted to the primary 25 ug/m3
-#   PM2.5 threshold but adding the O3-adjusted comparison.
-#
-# Inputs (one penalized-spline DLM O3-adjusted run folder, RUN_DIR):
+# Inputs (one O3-adjusted run folder, RUN_DIR):
 #   results/lag_response_stageB.rds      PM2.5 lag-response, climate-adjusted
-#                                        (primary; no O3)
-#   results/lag_response_stageC_pm25.rds PM2.5 lag-response after O3 adjustment
+#   results/lag_response_stageC_pm25.rds PM2.5 lag-response, also O3-adjusted
 #   results/cumulative_effects.rds       cumulative effects per stage (caption)
-#   Each lag-response object has columns lag / pct_change / pct_change_lower /
-#   pct_change_upper and a scale_per attribute (the +N high-exposure-day
-#   contrast used for the y-axis).
+#   Lag-response objects have columns lag, pct_change, pct_change_lower,
+#   pct_change_upper and a scale_per attribute (high-exposure-day contrast).
 #
 # Outputs (FIGURES/manuscript/Supplementary/<base_name>/):
 #   <base_name>.{png,pdf}
@@ -47,10 +33,9 @@ source(here::here("00_config/init.R"))
 # ==============================================================================
 FOLDER <- file.path(PANEL_RESULTS, "spline_dlm_threshold_penalized_go3")
 
-# Most recent primary-spec O3 co-pollutant run (GFED4.1s, PM2.5 >25 ug/m3, k=6,
-# lag 1-24, Poisson + phase FE) with the O3 exceedance adjustment at >60 ug/m3
-# (Stage C). The default O3 cutoff is 60 ug/m3 because exceedances of higher
-# cutoffs are near-absent in this panel (see run README / the GO3 run script).
+# O3 co-pollutant run (GFED4.1s, PM2.5 > 25 ug/m3, k = 8, lag 1-24, Poisson,
+# phase FE) with O3 exceedance > 60 ug/m3 in Stage C. Higher O3 cutoffs are
+# almost never exceeded in this panel.
 if (!exists("RUN_DIR")) {
     RUN_DIR <- file.path(
         FOLDER,
@@ -58,22 +43,20 @@ if (!exists("RUN_DIR")) {
     )
 }
 
-# Stage result files within the run.
 if (!exists("FILE_PM25_PRIMARY")) FILE_PM25_PRIMARY <- "lag_response_stageB.rds"
 if (!exists("FILE_PM25_ADJUSTED")) FILE_PM25_ADJUSTED <- "lag_response_stageC_pm25.rds"
 if (!exists("FILE_CUMULATIVE"))    FILE_CUMULATIVE    <- "cumulative_effects.rds"
 
-# Exposure metadata (for axis / caption text). Pulled from the run README spec.
+# Exposure thresholds for axis and caption text (from the run README)
 if (!exists("PM25_THRESHOLD")) PM25_THRESHOLD <- 25  # ug/m3 (primary)
 if (!exists("O3_THRESHOLD"))   O3_THRESHOLD   <- 60  # ug/m3 (Stage C)
 
-# Colours: PM2.5 primary in the signature dark pink; the O3-adjusted PM2.5 curve
-# recedes in dark grey (the robustness overlay). Matches the NO2 sibling figure
-# so the two co-pollutant supplements read as a set.
+# Colours: primary PM2.5 in dark pink, O3-adjusted in dark grey, as in the
+# NO2 co-pollutant figure.
 if (!exists("COLOR_PM25_PRIMARY"))  COLOR_PM25_PRIMARY  <- "#B5002B"
 if (!exists("COLOR_PM25_ADJUSTED")) COLOR_PM25_ADJUSTED <- "#404040"
 
-# Output canvas (inches). Single lag-response panel over a 1-24 month lag axis.
+# Output size (inches)
 OUT_WIDTH  <- 9
 OUT_HEIGHT <- 4.5
 
@@ -88,7 +71,7 @@ read_run_file <- function(filename) {
     readRDS(fp)
 }
 
-# Pretty cumulative-effect string from a cumulative_effects.rds row.
+# Cumulative-effect string from a cumulative_effects.rds row
 fmt_cum <- function(row) {
     sprintf("%+.0f%% [%+.0f%%, %+.0f%%]",
             row$pct_change, row$pct_change_lower, row$pct_change_upper)
@@ -101,8 +84,8 @@ lc_pm25_primary  <- read_run_file(FILE_PM25_PRIMARY)
 lc_pm25_adjusted <- read_run_file(FILE_PM25_ADJUSTED)
 cumulative       <- read_run_file(FILE_CUMULATIVE)
 
-# Per-month high-exposure-day contrast for the y-axis label (P25->P95 = 14 days).
-# Shared across stages; fall back to the primary curve if a stage ever disagrees.
+# High-exposure-day contrast for the y-axis label (P25 -> P95 = 14 days).
+# Uses the primary curve's value if the stages disagree.
 scale_pers    <- c(attr(lc_pm25_primary, "scale_per"),
                    attr(lc_pm25_adjusted, "scale_per"))
 scale_per_val <- attr(lc_pm25_primary, "scale_per")
@@ -137,19 +120,19 @@ pm25_df <- rbind(
 )
 pm25_df$model <- factor(pm25_df$model, levels = pm25_levels)
 
-# X-axis breaks: endpoints (1 and 24) plus regular 4-month interior ticks.
+# X-axis breaks: 1, 24 and every 4 months between
 lag_rng    <- range(pm25_df$lag)
 lag_breaks <- sort(unique(c(lag_rng[1],
                             seq(4, lag_rng[2] - 1, by = 4),
                             lag_rng[2])))
 
-# Cumulative effects (over lags 1-24) for subtitles / caption.
+# Cumulative effects (lags 1-24) for the caption
 cum_B      <- cumulative[cumulative$stage == "B", ]
 cum_C_pm25 <- cumulative[cumulative$stage == "C_PM25", ]
 cum_C_o3   <- cumulative[grepl("^C_O3", cumulative$stage), ]
 
 # ==============================================================================
-# Shared theme (matches the sibling lag-response supplementary figure)
+# Shared theme (as in the other lag-response supplementary figures)
 # ==============================================================================
 theme_lagresp <- theme_template() +
     theme(
@@ -169,8 +152,7 @@ theme_lagresp <- theme_template() +
         plot.margin       = margin(t = 6, r = 12, b = 6, l = 8)
     )
 
-# Wrapped onto two lines: a single-line label is longer than the panel height
-# and overflows the rotated y-axis (clips above/below the panel).
+# Two lines, since one line is longer than the panel height
 y_lab <- sprintf("%% change in TB notification rate\nper +%d high-exposure days",
                  scale_days)
 
@@ -219,7 +201,7 @@ ggsave(file.path(output_dir, paste0(base_name, ".pdf")), p_pm25,
 cat("\n✓ O3 co-pollutant supplementary figure saved to:", output_dir, "\n")
 
 # ==============================================================================
-# Figure caption (saved alongside as .txt)
+# Figure caption (.txt)
 # ==============================================================================
 caption_lines <- c(
     paste0(
@@ -276,9 +258,8 @@ cat("✓ Caption written to:",
     file.path(output_dir, paste0(base_name, "_caption.txt")), "\n")
 
 # ==============================================================================
-# Accompanying text (supplementary-material prose with injected numbers; each
-# paragraph is a single unbroken line for clean docx paste, matching the
-# age/sex FigS family). Saved as <base_name>_accompanying_text.txt.
+# Accompanying text with numbers, one paragraph per line, saved as
+# <base_name>_accompanying_text.txt.
 # ==============================================================================
 fmt_pm   <- function(est, lo, hi)
     sprintf("%+.1f%% (95%% CI %.1f to %.1f)", est, lo, hi)
@@ -289,8 +270,8 @@ fmt_cum1 <- function(row)
     sprintf("%+.1f%%, 95%% CI %+.1f to %+.1f",
             row$pct_change, row$pct_change_lower, row$pct_change_upper)
 
-# Peak of the primary PM2.5 lag-response and the adjusted curve at the SAME lag
-# (like-for-like), plus the largest absolute gap between the two curves.
+# Primary peak and the adjusted curve at the same lag, plus the largest
+# absolute gap between the curves.
 peak_i   <- which.max(lc_pm25_primary$pct_change)
 peak_lag <- lc_pm25_primary$lag[peak_i]
 peak_B   <- fmt_pm(lc_pm25_primary$pct_change[peak_i],
@@ -303,8 +284,8 @@ max_gap  <- max(abs(lc_pm25_primary$pct_change - lc_pm25_adjusted$pct_change))
 lag_lo   <- lag_rng[1]
 lag_hi   <- lag_rng[2]
 
-# O3 exceedance sparsity (panel-wide), computed from the monthly municipality O3
-# file when present so the methods sentence stays correct if the cutoff changes.
+# O3 exceedance sparsity, computed from the municipal O3 file so the text
+# follows the cutoff.
 o3_sparsity <- local({
     f   <- file.path(DATA_PROCESSED, "O3", "Brazil_go3_data_municip_monthly.rds")
     col <- paste0("go3_days_above_", O3_THRESHOLD)
@@ -329,7 +310,7 @@ sparsity_clause <- if (!is.null(o3_sparsity)) {
                    "than to estimate an ozone-TB effect"), O3_THRESHOLD)
 }
 
-# Notified-case count from the run README (optional; omitted if unavailable).
+# Notified-case count from the run README, if available
 n_cases <- local({
     rd <- locate_in_run(RUN_DIR, "README.txt", required = FALSE)
     if (is.na(rd)) return(NA_character_)

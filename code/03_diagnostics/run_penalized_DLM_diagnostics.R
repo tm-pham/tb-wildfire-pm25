@@ -4,27 +4,18 @@
 # Title: RUN: Penalized DLM Diagnostics (mgcv / DHARMa)
 # ------------------------------------------------------------------------------
 # Description:
-# Three presentation-ready diagnostic panels for a penalized distributed lag
-# model fit via mgcv::bam() (or mgcv::gam()) with paraPen, intended as a
-# supplement to run_model_diagnostics.R. Produces:
+# Diagnostic panels for a penalized DLM fitted with mgcv::bam() and paraPen,
+# complementing run_model_diagnostics.R:
+#   (A) Basis adequacy: EDF relative to k' and log10 smoothing parameter per
+#       paraPen block. Flags EDF near k' (basis too small) and lambda at the
+#       boundaries (fully shrunk or inactive penalty).
+#   (B) DHARMa panel from saved fitted and observed values, so it works on a
+#       slim bam model: QQ, residual vs predicted, dispersion, zero inflation.
+#   (C) Autocorrelation of scaled residuals: ACF of monthly means, pooled
+#       within-municipality ACF, and a Moran's I correlogram of municipality
+#       means.
 #
-#   (A) Basis adequacy: per-paraPen-block EDF relative to k', plus log10
-#       smoothing parameter with boundary bands. Flags blocks where the
-#       penalty has shrunk the term to zero (lambda >> 1) or is failing to
-#       bite (lambda << 1), and where EDF approaches k' (insufficient basis).
-#
-#   (B) DHARMa 4-panel: simulation-based scaled residuals reconstructed
-#       from saved fitted/observed (so it works on a slim bam model).
-#       QQ uniform, scaled residual vs predicted with quantile lines,
-#       dispersion test, zero-inflation test.
-#
-#   (C) Spatial + temporal autocorrelation: ACF of monthly-aggregated DHARMa
-#       scaled residuals across all municipalities (temporal misspecification);
-#       Moran's I correlogram across multiple distance bands on cross-
-#       sectional mean scaled residuals (spatial leakage beyond the
-#       FE structure).
-#
-# Expects the run directory layout produced by run_spline_threshold_penalized.R:
+# Expects the run folder written by run_spline_threshold_penalized.R:
 #   {MODEL_RUN_DIR}/
 #   ├── models/{MODEL_FILENAME}                 # slim bam/gam object
 #   └── results/diagnostics_{stage label}.rds   # diag_df with fitted+residuals
@@ -59,7 +50,6 @@ MODEL_RUN_DIR <- file.path(
 MODEL_FILENAME <- "stageB_exceedance_climate.rds"
 
 # --- Diagnostics file (fitted + residuals) under {MODEL_RUN_DIR}/results/ ---
-# Conventionally diagnostics_stageA.rds / diagnostics_stageB.rds / etc.
 DIAG_FILENAME <- "diagnostics_stageB.rds"
 
 # --- Short label for naming output files ---
@@ -77,7 +67,7 @@ MORAN_NSIM <- 499
 # --- Reproducibility ---
 SEED <- 42
 
-# --- Output directory (sits alongside models/ and results/ in the run dir) ---
+# --- Output directory (inside the run folder) ---
 OUTPUT_DIR <- file.path(MODEL_RUN_DIR, "diagnostics")
 
 
@@ -97,7 +87,7 @@ stopifnot(
 cat("Loading model:      ", model_path, "\n")
 model <- readRDS(model_path)
 
-# slim_bam_model() drops $model; stub a 1-row frame so summary.gam doesn't trip.
+# slim_bam_model() drops $model. A 1-row stub keeps summary.gam working.
 if (is.null(model$model)) model$model <- data.frame(.dummy = NA_real_)
 
 cat("Loading diagnostics:", diag_path, "\n")
@@ -110,7 +100,7 @@ stopifnot(
         "resid_response" %in% names(diag_df)
 )
 
-# Reconstruct observed response (Poisson y_obs = fitted + (y - fitted))
+# Observed counts = fitted + response residual
 diag_df$y_obs <- as.integer(round(diag_df$fitted + diag_df$resid_response))
 
 cat(sprintf(
@@ -121,7 +111,7 @@ cat(sprintf(
         format(length(unique(diag_df$code_municip)), big.mark = ",") else "NA"
 ))
 
-# Coordinate lookup (required for the Moran correlogram)
+# Coordinates for the Moran correlogram
 coord_lookup <- readRDS(file.path(
     DATA_PROCESSED, "panel_regression_data", REGRESSION_DATA
 )) %>%
@@ -134,24 +124,16 @@ dir.create(OUTPUT_DIR, recursive = TRUE, showWarnings = FALSE)
 # ==============================================================================
 # 3. PLOT 1: BASIS ADEQUACY + SMOOTHING PARAMETER BOUNDARY CHECK
 # ==============================================================================
-# For each paraPen block, report:
-#   - k' (basis dimension) from the penalty matrix
-#   - EDF = sum of model$edf over the coefficients belonging to the block
-#   - lambda from model$sp
-# A block with EDF approaching k' suggests the basis is too small; lambda at
-# 1e-7 / 1e7 indicates an inactive / fully-shrunk penalty.
+# Per paraPen block: k' from the penalty matrix, EDF summed over the block's
+# coefficients, and lambda from model$sp.
 # ==============================================================================
 
 cat("--- Plot 1: basis adequacy ---\n")
 
-# paraPen blocks are stored on the slim object under model$paraPen.
-# Each entry is a list of penalty matrices keyed by block name (e.g. dl_mat).
 para_blocks <- if (!is.null(model$paraPen)) names(model$paraPen) else character()
 
 if (length(para_blocks) == 0) {
-    # Fallback: infer from coefficient name prefixes that match smoothing-param
-    # names in model$sp. For paraPen with a single penalty matrix, sp names
-    # are simply the block name (e.g. "dl_mat", "dl_no2").
+    # With one penalty matrix per block, sp names are the block names.
     para_blocks <- names(model$sp)
 }
 
@@ -163,14 +145,12 @@ if (length(para_blocks) == 0) {
 coef_nm <- names(coef(model))
 
 basis_df <- lapply(para_blocks, function(blk) {
-    # Coefficients belonging to this block are the ones whose names start
-    # with the block name (mgcv adds a numeric suffix: "dl_mat1" ... "dl_matK").
+    # mgcv names block coefficients dl_mat1 ... dl_matK
     idx <- grep(paste0("^", blk), coef_nm)
     if (length(idx) == 0) {
         return(NULL)
     }
 
-    # k' from the penalty matrix if available; otherwise from the coef count.
     k_prime <- if (!is.null(model$paraPen[[blk]][[1]])) {
         ncol(as.matrix(model$paraPen[[blk]][[1]]))
     } else {
@@ -179,9 +159,7 @@ basis_df <- lapply(para_blocks, function(blk) {
 
     edf_blk <- if (!is.null(model$edf)) sum(model$edf[idx]) else NA_real_
 
-    # Smoothing parameter: paraPen blocks with a single penalty matrix have
-    # one sp entry named after the block. If the block was given multiple
-    # penalty matrices, take the geometric mean across them for the summary.
+    # Geometric mean if a block has several penalty matrices
     sp_idx <- grep(paste0("^", blk), names(model$sp))
     lambda <- if (length(sp_idx) > 0) {
         exp(mean(log(pmax(model$sp[sp_idx], .Machine$double.eps))))
@@ -288,9 +266,8 @@ p1 <- (p1a | p1b) +
 # ==============================================================================
 # 4. PLOT 2: DHARMa SCALED RESIDUAL PANEL
 # ==============================================================================
-# Reconstruct scaled residuals via createDHARMa(): simulate from Poisson with
-# the fitted means, compare with reconstructed observed counts. Works on a
-# slimmed bam/gam fit because it bypasses simulate.bam().
+# Scaled residuals via createDHARMa() from Poisson simulations at the fitted
+# means. Does not need simulate.bam(), so it works on a slim fit.
 # ==============================================================================
 
 cat("\n--- Plot 2: DHARMa scaled residuals ---\n")
@@ -310,12 +287,12 @@ dh <- createDHARMa(
 
 scaled_resid <- dh$scaledResiduals
 
-# DHARMa exposes scaled residuals but not its internal simulation distributions
-# for dispersion / zero-inflation, so we compute those directly from sim_resp.
+# DHARMa does not return its simulated dispersion and zero distributions, so
+# these tests are computed from sim_resp.
 unif_test <- testUniformity(dh, plot = FALSE)
 
-# Pearson-style dispersion: variance of (y - mu)/sqrt(mu) compared to the
-# same statistic under the simulation null. Matches DHARMa's "DHARMa" type.
+# Variance of (y - mu)/sqrt(mu) against the simulated null (DHARMa's
+# "DHARMa" type).
 pearson_obs <- (y - mu) / sqrt(pmax(mu, .Machine$double.eps))
 disp_obs    <- var(pearson_obs)
 sim_disp    <- apply(sim_resp, 2, function(s) {
@@ -356,9 +333,7 @@ p2a <- ggplot(qq_df, aes(x = theoretical, y = empirical)) +
     )
 
 # --- Panel B: scaled residual vs predicted with quantile reference lines -----
-# Bin by predicted rank and compute 0.25 / 0.5 / 0.75 quantiles of scaled
-# residuals within bin — DHARMa-style visual check for trend or
-# heteroskedasticity.
+# Quartiles of scaled residuals within bins of predicted rank
 rvp_df <- data.frame(
     pred = rank(mu, ties.method = "average") / length(mu),
     sr   = scaled_resid
@@ -474,13 +449,8 @@ p2 <- (p2a | p2b) / (p2c | p2d) +
 # ==============================================================================
 # 5. PLOT 3: SPATIAL + TEMPORAL AUTOCORRELATION OF SCALED RESIDUALS
 # ==============================================================================
-# Temporal: aggregate scaled residuals by date (mean across municipalities)
-# then plot ACF. A flat ACF inside the white-noise band means the FE / lag
-# structure absorbed the temporal signal; persistent peaks suggest missing
-# dynamics.
-#
-# Spatial: aggregate by municipality (mean across time), then compute Moran's
-# I across nested distance bands (e.g. 0-50, 50-150, ... km) for a correlogram.
+# Temporal: ACF of the monthly mean scaled residual across municipalities.
+# Spatial: Moran's I of municipality means in distance bands (DIST_BANDS_KM).
 # ==============================================================================
 
 cat("\n--- Plot 3: spatial + temporal autocorrelation ---\n")
@@ -488,23 +458,15 @@ cat("\n--- Plot 3: spatial + temporal autocorrelation ---\n")
 stopifnot("date_month" %in% names(diag_df))
 diag_df$scaled <- scaled_resid
 
-# --- Panel A: temporal ACF on monthly means with posterior-predictive band --
-#
-# Why a parametric-bootstrap envelope rather than the classical ±1.96/√T band:
-# r_t = cross-municipality mean of scaled residuals. Even under a correctly
-# specified mean structure, estimated cross-basis (and climate cross-basis)
-# coefficients carry posterior uncertainty that is perfectly common across
-# the ~5,500 munis aggregated into r_t. That common error survives averaging
-# and, because exposure history is itself seasonal, projects onto a seasonal
-# pattern in r_t — exactly producing lag-12/24 spikes the Bartlett band would
-# misread as misfit. We draw δβ ~ MVN(0, V_block) for the cross-basis block
-# (V_block from `vcov(model, unconditional = TRUE)` saved by
-# save_bam_diagnostics), perturb the fitted mean by exp(X_block · δβ),
-# simulate y* ~ Poisson(μ*), and run the identical aggregate-and-acf pipeline.
-# Pointwise 2.5/97.5 percentiles across draws define the null envelope.
-#
-# Asymmetric reading: "inside" is a clean pass; "outside" is suggestive but
-# not conclusive — the envelope still omits FE-block uncertainty.
+# --- Panel A: temporal ACF of monthly means with posterior-predictive band --
+# The usual ±1.96/√T band is too narrow here. Uncertainty in the cross-basis
+# coefficients is common to all municipalities, survives averaging, and,
+# because exposure is seasonal, shows up as lag-12/24 spikes. The envelope
+# draws δβ ~ MVN(0, V_block) (V_block = vcov(model, unconditional = TRUE),
+# saved by save_bam_diagnostics), sets μ* = μ̂ exp(X_block δβ), simulates
+# y* ~ Poisson(μ*) and repeats the ACF. Pointwise 2.5/97.5 percentiles form
+# the band. It omits FE uncertainty, so points outside it are suggestive
+# rather than conclusive.
 
 diag_df <- diag_df %>% mutate(date_month = as.Date(date_month))
 
@@ -521,20 +483,14 @@ build_monthly_acf <- function(df, max_lag) {
 }
 
 # --- Pooled within-municipality ACF -----------------------------------------
-# The cross-municipality mean ACF (build_monthly_acf) detects *common* temporal
-# misspecification but averages away muni-specific serial correlation. The
-# pooled within-muni ACF instead measures the autocorrelation of each muni's
-# own residual series and pools it across munis:
+# The mean ACF above detects common misspecification but averages away
+# serial correlation within municipalities. This pools each municipality's
+# own (demeaned) residual autocorrelation:
 #   rho_k = sum_{i,t} e_{i,t} e_{i,t-k} / sqrt( sum a^2 * sum b^2 )
-# over time-consecutive, pairwise-complete cells (per-muni demeaned). This is
-# precisely the dependence the Conley meat absorbs by summing scores over all
-# time periods within a location before applying the spatial kernel, so the
-# panel justifies that within-location summation rather than exposing a gap.
-#
-# make_grid_map() maps df rows to a (month x muni) grid once; pooled_within_acf
-# fills a residual matrix on that grid (NA -> 0) and uses an observed-cell mask
-# so the per-lag sums count only time-consecutive, both-observed pairs. Fully
-# vectorised so it can be re-run cheaply inside the simulation envelope loop.
+# over time-consecutive, both-observed pairs. The Conley meat sums scores
+# over time within a location, so it already allows for this dependence.
+# make_grid_map() maps rows to a (month x muni) grid once so the ACF is cheap
+# to repeat inside the envelope loop.
 make_grid_map <- function(df) {
     months_vec <- sort(unique(df$date_month))
     munis_vec  <- sort(unique(as.character(df$code_municip)))
@@ -570,7 +526,7 @@ pooled_within_acf <- function(values, gm, max_lag) {
     }, numeric(1))
 }
 
-# Look for the sibling envelope-artifacts file written by save_bam_diagnostics.
+# Envelope inputs written by save_bam_diagnostics()
 env_path <- file.path(MODEL_RUN_DIR, "results",
                       sub("\\.rds$", "_envelope.rds", DIAG_FILENAME))
 have_artifacts <- file.exists(env_path)
@@ -585,7 +541,6 @@ if (have_artifacts) {
 simulate_envelope <- function(df, mu_hat, n_sim, max_lag, artifacts = NULL,
                               within_gm = NULL) {
     if (!is.null(artifacts)) {
-        # Posterior-predictive envelope using saved Vc-block + X_block
         V <- artifacts$V_block
         L <- t(chol(V + diag(1e-10, nrow(V))))
         X <- artifacts$X_block
@@ -619,7 +574,6 @@ simulate_envelope <- function(df, mu_hat, n_sim, max_lag, artifacts = NULL,
 max_lag <- 36   # show through 3-year seasonal periodicities
 obs_full   <- build_monthly_acf(diag_df, max_lag)
 
-# Grid map (month x muni) + observed pooled within-muni ACF on the full window.
 within_gm  <- make_grid_map(diag_df)
 obs_within <- pooled_within_acf(diag_df$scaled, within_gm, max_lag)
 
@@ -642,9 +596,7 @@ obs_excl    <- build_monthly_acf(diag_excl, max_lag)
 set.seed(SEED + 1)
 sim_excl    <- simulate_envelope(diag_excl, diag_excl$fitted, NSIM, max_lag,
                                  artifacts = if (have_artifacts) {
-                                     # Slice X_block to match excluded rows.
-                                     # diag_df was untouched up to this point,
-                                     # so positional indexing is safe.
+                                     # X_block rows follow diag_df rows
                                      idx <- which(!(format(diag_df$date_month, "%Y") %in%
                                                     c("2020", "2021")))
                                      list(V_block = env_art$V_block,
@@ -660,13 +612,10 @@ out_excl   <- sum(obs_excl$acf < env_excl_lo | obs_excl$acf > env_excl_hi)
 out_within <- sum(obs_within < within_lo | obs_within > within_hi, na.rm = TRUE)
 
 # --- Panel serial-correlation test: municipality-clustered AR(1) ------------
-# Wooldridge/Drukker-spirit test for within-panel serial correlation. The
-# canonical Wooldridge test runs on the first-differenced regression; we only
-# have level (within-FE) residuals, so we report the pooled AR(1) coefficient
-# of the scaled residual on its own time-consecutive lag with CR1 SEs
-# clustered by municipality (the pwartest object, in spirit). Scaled (DHARMa)
-# residuals are iid U(0,1) under correct specification, so the null is rho = 0
-# with no Nickell within-transform correction needed.
+# In the spirit of the Wooldridge test, which needs first-differenced
+# residuals we do not have: pooled AR(1) of the scaled residual on its
+# previous month, with CR1 SEs clustered by municipality. Scaled residuals
+# are iid U(0,1) under correct specification, so the null is rho = 0.
 sc_df <- diag_df %>%
     mutate(code_municip = as.character(code_municip),
            month_id = as.integer(format(date_month, "%Y")) * 12L +
@@ -751,9 +700,6 @@ p3a2 <- build_acf_plot(obs_excl, env_excl_lo, env_excl_hi,
                        "excluding 2020–2021 (pandemic notification disruption)")
 
 # --- Panel C: pooled within-municipality ACF --------------------------------
-# Distinct colour (purple) to separate it visually from the cross-muni-mean
-# panels above. Same posterior-predictive envelope construction, but on the
-# pooled per-muni autocorrelation rather than the cross-sectional mean.
 within_df <- data.frame(
     lag = seq_len(max_lag),
     acf = obs_within,
@@ -782,13 +728,12 @@ p3c <- ggplot(within_df, aes(x = lag, y = acf)) +
         plot.subtitle = element_text(colour = "grey40")
     )
 
-# Keep a slim time_df alias so downstream summary code that references it
-# (n_lags, n_sig) still works.
+# Objects used by the summary below
 time_df <- obs_full$series
 acf_df  <- data.frame(lag = seq_len(length(obs_full$acf)),
                       acf = obs_full$acf)
 n_sig   <- out_full
-acf_ci  <- NA_real_   # legacy field, retained for the summary list below
+acf_ci  <- NA_real_   # kept for the summary list below
 
 # --- Panel B: Moran's I correlogram on municipality means -------------------
 muni_df <- diag_df %>%

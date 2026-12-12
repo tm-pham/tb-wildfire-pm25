@@ -3,7 +3,7 @@
 # Title: Shared helpers for figure scripts that read saved DLM runs
 # ---------------------------------------------------------------------------- #
 # Description:
-# Helpers that used to be copy-pasted into the Fig3 / FigS_* scripts:
+# Helpers shared by the Fig3 / FigS_* scripts:
 #   locate_in_run()     find a result file inside a run folder (or results/)
 #   extract_pm_source() PM2.5 inventory tag from a run-folder name
 #   simulate_peaks()    posterior peak-lag draws from a saved lag-response
@@ -29,7 +29,7 @@ locate_in_run <- function(run_dir, filename, required = TRUE) {
 
 
 # PM2.5 inventory tag ("GFED_fire", "QFED_fire", "wildfire", "total") from a
-# run-folder path or name; NA when none matches.
+# run-folder path or name. NA when none matches.
 extract_pm_source <- function(run_dir_path) {
     bn <- basename(run_dir_path)
     for (src in c("GFED_fire", "QFED_fire", "wildfire", "total")) {
@@ -44,7 +44,7 @@ extract_pm_source <- function(run_dir_path) {
 # lags). peak_type: "max" (default), "min" or "abs".
 # low_prominence flags draws whose within-window mean % change is non-positive
 # or whose peak / mean ratio is below prominence_threshold (1.0 = only the
-# non-positive-mean filter); callers drop those draws.
+# non-positive-mean filter). Callers drop those draws.
 simulate_peaks <- function(lag_curve, n_sim, seed, search_range = NULL,
                            prominence_threshold = 1.0, peak_type = "max") {
     lag_basis     <- attr(lag_curve, "lag_basis")
@@ -121,9 +121,9 @@ compute_avg <- function(lag_curve, ci_levels = c(0.80, 0.95), lag_range = NULL) 
 }
 
 
-# Single-month (point-lag) climate lag-response from a saved RUNNING-MEAN fit.
+# Single-month (point-lag) climate lag-response from a saved running-mean fit.
 #
-# The headline temperature / precipitation cross-bases are built on the
+# The main temperature / precipitation cross-bases are built on the
 # running-mean columns avg_*_mean_lag{k}mo = mean(x[t-1], ..., x[t-k])
 # (create_mean_lag), not on single-month lags. The saved curve is therefore
 # f(k) = coefficient on the k-month running mean, which is not the effect of
@@ -133,7 +133,7 @@ compute_avg <- function(lag_curve, ci_levels = c(0.80, 0.95), lag_range = NULL) 
 # i.e. g = T f with T[j, k] = 1/k for j <= k. This returns g(j) for
 # j = 1..max(k) with delta-method CIs from the saved vcov (exact: g is linear
 # in gamma). Columns of T sum to 1, so the cumulative (sustained-shift) effect
-# is unchanged; this is asserted against the saved "cumulative" attribute.
+# is unchanged. This is checked against the saved "cumulative" attribute.
 #
 # lag_curve : saved lag-response data.frame with attributes lag_basis, gamma,
 #             V_gamma, scale_per (from extract_lag_response_bam()).

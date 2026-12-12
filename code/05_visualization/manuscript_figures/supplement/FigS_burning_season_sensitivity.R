@@ -4,23 +4,19 @@
 # Title: Fig S - burning-season sensitivity (month of TB notification)
 # ---------------------------------------------------------------------------- #
 # Description:
-#   Supplement figure for Reviewer 4, comment 5: do the effects differ, or are
-#   they more pronounced, when the analysis is restricted to the burning season?
-#   Uses the OUTCOME split of 27_burning_season/run_burning_season.R: the full
-#   exposure history is kept and the single PM2.5 lag term of the headline model
-#   is replaced by two penalized lag terms fitted jointly, one for TB notified
-#   in burning-season months and one for TB notified in all other months.
-#   The burning season is the state-specific window of 4 consecutive calendar
-#   months holding the largest share of the state's 2003-2023 high-exposure days.
+#   Do effects differ for TB notified in the burning season? Uses the outcome
+#   split of 27_burning_season/run_burning_season.R: the full exposure history
+#   is kept and the single PM2.5 lag term is replaced by two penalized lag
+#   terms fitted jointly, one for TB notified in burning-season months and one
+#   for other months. The burning season is the state's 4 consecutive calendar
+#   months with the largest share of its 2003-2023 high-exposure days.
 #
-#   The EXPOSURE split (burning-season vs off-season exposure days) is not
-#   shown: ~97% of high-exposure days fall in the burning season, so that split
-#   restates the main analysis and its off-season term is not estimable. The
-#   share is reported in the accompanying text instead.
+#   The exposure split is not shown. About 97% of high-exposure days fall in
+#   the burning season, so it repeats the main analysis and its off-season term
+#   is not estimable. The share is given in the accompanying text.
 #
-#   Reading the curves: for TB notified in burning-season months, exposure is
-#   non-zero only at lags of about 1-3, 9-15 and 21-24 months (exposure month
-#   also in the burning season); the curve at the other lags is spline
+#   For TB notified in the burning season, exposure is non-zero only at lags of
+#   about 1-3, 9-15 and 21-24 months. At other lags the curve is spline
 #   interpolation.
 #
 #     (A) Lag-response curves, one facet per notification-month group with the
@@ -30,8 +26,8 @@
 #     (C) Posterior peak-lag distribution for each curve.
 #
 # Inputs (override before sourcing if needed):
-#   MAIN_RUN_DIR      -- headline Stage B run (lag_response_stageB.rds)
-#   OUTCOME_RUN_DIR   -- outcome-split run (default: latest COMPLETE run)
+#   MAIN_RUN_DIR      : main Stage B run (lag_response_stageB.rds)
+#   OUTCOME_RUN_DIR   : outcome-split run (default: latest complete run)
 # Outputs (OUTPUT_DIR; default FIGURES/manuscript/Supplementary/FigS_burning_season):
 #   FigS_burning_season_sensitivity.{pdf,png}
 #   FigS_burning_season_sensitivity_effects.csv
@@ -50,8 +46,7 @@ library(patchwork)
 
 SEASON_BASE <- file.path(PANEL_RESULTS, "spline_dlm_threshold_penalized_burning_season")
 
-# Latest run of a split that actually finished (a run still fitting has a
-# README and the windows file but no effect table).
+# Latest finished run of a split (one still fitting has no effect table)
 latest_complete_run <- function(split) {
   dirs <- sort(list.dirs(SEASON_BASE, recursive = FALSE), decreasing = TRUE)
   dirs <- dirs[grepl(sprintf("_burning_season_%s_split_", split), basename(dirs))]
@@ -138,8 +133,8 @@ theme_fig <- theme_template() +
   )
 
 # ==============================================================================
-# PANEL A - lag-response curves, one facet per sensitivity curve, with the main
-# analysis repeated in every facet as the reference
+# PANEL A - lag-response curves, one facet per curve, with the main analysis
+# repeated in each facet
 # ==============================================================================
 SENS_LEVELS <- setdiff(MODEL_LEVELS, MAIN_LABEL)
 get_curve <- function(nm) curves[[nm]][, c("lag", "pct_change", "pct_change_lower", "pct_change_upper")]
@@ -280,7 +275,7 @@ peak_summary <- do.call(rbind, lapply(split(peak_df, peak_df$model), function(d)
 }))
 
 # ==============================================================================
-# COMPOSE + SAVE (plain non-bold panel tags; no in-plot titles)
+# COMPOSE + SAVE
 # ==============================================================================
 bottom_row <- (p_avg | p_peak) + plot_layout(widths = c(1, 1))
 composite <- (p_curve / bottom_row) +
@@ -299,7 +294,7 @@ ggsave(pdf_path, composite, width = 11.5, height = 9.2, device = cairo_pdf, bg =
 ggsave(png_path, composite, width = 11.5, height = 9.2, dpi = 300, bg = "white")
 
 # ==============================================================================
-# CSV OUTPUTS (average monthly effect + peak lag; no cumulative)
+# CSV OUTPUTS (average monthly effect + peak lag)
 # ==============================================================================
 peak_csv <- transform(peak_summary,
   median_peak_lag = round(median_peak_lag, 1),

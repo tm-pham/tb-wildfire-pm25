@@ -4,14 +4,12 @@
 # Created: 2025-11-14
 # Title: Initialization Script
 # ---------------------------------------------------------------------------- #
-# Description: 
-# Source this at the top of any analysis script:
-# source(here::here("init.R"))
+# Description: Loads config, packages, functions, model specs, geodata and
+# plotting settings. Source it at the top of every analysis script:
+# source(here::here("00_config", "init.R"))
 # ============================================================================ #
-# Suppress startup messages
 suppressPackageStartupMessages({
   
-  # Essential package for paths
   if (!require("here")) install.packages("here")
   library(here)
   
@@ -21,15 +19,12 @@ suppressPackageStartupMessages({
   cat("=========================================================================================\n")
   cat("Loading configuration...\n")
   
-  # Load configuration
   source(here("00_config", "config.R"))
   cat("✓ Configuration loaded\n")
   
-  # Load packages
   source(here("00_config", "packages.R"))
   cat("✓ Packages loaded\n")
   
-  # Load all custom functions
   cat("Loading custom functions...\n")
   function_files <- list.files(
     here("01_functions"),
@@ -39,7 +34,6 @@ suppressPackageStartupMessages({
   invisible(lapply(function_files, source))
   cat("✓", length(function_files), "function files loaded\n")
   
-  # Load model specifications
   cat("Loading model specifications...\n")
   spec_files <- list.files(
     here("00_specs"),
@@ -49,7 +43,6 @@ suppressPackageStartupMessages({
   invisible(lapply(spec_files, source))
   cat("✓", length(spec_files), "model specification files loaded\n")
   
-  # Load geographical data
   cat("Loading geographical data...\n")
   source(here("00_config", "georeference.R"))
   
@@ -60,12 +53,11 @@ suppressPackageStartupMessages({
   
   cat("✓ Geographical data loaded\n")
   
-  # Load plotting template
   cat("Loading plotting template...\n")
   source(here("00_config", "plotting_template.R"))
   cat("✓ Plotting template loaded\n")
 
-  # Load canonical biome palette
+  # Biome colour palette
   source(here("00_config", "biome_palette.R"))
   cat("✓ Biome palette loaded\n")
   

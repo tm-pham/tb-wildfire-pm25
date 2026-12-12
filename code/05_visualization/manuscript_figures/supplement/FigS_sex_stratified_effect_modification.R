@@ -4,35 +4,30 @@
 # Title: Fig S - PM2.5 -> TB lag-response by sex (sex-stratified analysis)
 # ---------------------------------------------------------------------------- #
 # Description:
-#   Sex-stratified summary of the wildfire-PM2.5 -> tuberculosis lag-response,
-#   from the two penalized-spline distributed-lag models (one per sex) fitted by
+#   Wildfire-related PM2.5 -> TB lag-response by sex, from the two
+#   penalized-spline DLMs (one per sex) fitted by
 #   04_analysis/threshold/17_sex_stratification/run_sex_stratified_penalized.R.
 #
-#   Both sexes are fitted with lags 1-36 (MAX_LAG=36, SEX_FIT_ORDER=male / female,
-#   one run each) and SHOWN to lag 24. The 1-24 fit put the female curve's peak
-#   on the window boundary (lag 24); with 36 lags the curve returns to zero by
-#   lag 24, so the 1-24 rise was a boundary artefact. The average monthly
-#   effect and the peak-lag search use lags 1-24 of the 36-lag fits.
+#   Both sexes are fitted with lags 1-36 and shown to lag 24. With a 1-24 lag
+#   window the female curve peaked at the window boundary. With 36 lags it
+#   returns to zero by lag 24. The average monthly effect and peak-lag search
+#   use lags 1-24 of the 36-lag fits.
 #
-#   Panels (mapped to content in the caption; no in-plot titles):
-#     (A) Lag-response curves for male and female TB notifications overlaid on a
-#         common axis: mean % change in the TB notification rate per +SCALE_PER
-#         high-exposure days at each monthly lag, with 95% Conley CIs.
-#     (B) Average monthly effect (geometric mean over the 1-24 month window) per
-#         sex on a common axis: point + 80% (thick) and 95% (thin) intervals.
-#     (C) Posterior distribution of the peak lag (argmax of the lag-response) per
-#         sex: half-boxplot (2.5 / 25 / 50 / 75 / 97.5 quantiles) alongside
-#         jittered posterior draws.
+#   Panels:
+#     (A) Lag-response curves by sex: % change in the TB notification rate per
+#         +SCALE_PER high-exposure days at each lag, with 95% Conley CIs.
+#     (B) Average monthly effect over lags 1-24 by sex, with 80% (thick) and
+#         95% (thin) intervals.
+#     (C) Posterior distribution of the peak lag by sex: half-boxplot
+#         (2.5/25/50/75/97.5 quantiles) and jittered draws.
 #
-#   Unlike the age micro-region figure, the two sexes are estimated as SEPARATE
-#   stratified fits (no single interaction model / formal interaction test), so
-#   the framing is descriptive effect modification.
+#   The sexes are fitted separately, so there is no formal interaction test.
 #
 # Inputs (override before sourcing if needed):
-#   SEX_RUN_DIRS - named character vector c(male = ..., female = ...) of run
-#                  directories of run_sex_stratified_penalized.R (default: the
-#                  latest *_k8_lag1_36_{male,female}Only_phaseFE run per sex
-#                  under {PANEL_RESULTS}/sex_stratified/)
+#   SEX_RUN_DIRS - named vector c(male = ..., female = ...) of run directories
+#                  from run_sex_stratified_penalized.R. Default: the latest
+#                  *_k8_lag1_36_{male,female}Only_phaseFE run per sex under
+#                  {PANEL_RESULTS}/sex_stratified/
 # Outputs (OUTPUT_DIR; default {FIGURES}/manuscript/Supplementary/
 #          FigS_sex_stratified_effect_modification/):
 #   FigS_sex_stratified_effect_modification.{pdf,png}
@@ -52,8 +47,7 @@ library(patchwork)
 if (!exists("SEX_RUN_DIRS")) {
   .sex_base <- file.path(PANEL_RESULTS, "sex_stratified")
   .all_runs <- list.dirs(.sex_base, recursive = FALSE)
-  # One lag-36 run per sex (k = 8). The lag 1-24 runs and the k = 6
-  # sensitivity share this folder and are not used here.
+  # One lag-36 run per sex (k = 8). Other runs in this folder are not used.
   SEX_RUN_DIRS <- vapply(c(male = "male", female = "female"), function(sx) {
     pat   <- sprintf("_sex_exceed25_penalized_k8_lag1_36_%sOnly_phaseFE$", sx)
     cands <- .all_runs[grepl(pat, basename(.all_runs))]
@@ -62,7 +56,7 @@ if (!exists("SEX_RUN_DIRS")) {
            "\nRun run_sex_stratified_penalized.R with MAX_LAG=36 SEX_FIT_ORDER=", sx,
            ", or set SEX_RUN_DIRS.")
     }
-    # Run dirs are timestamp-prefixed (YYYYMMDD_HHMMSS_...), so lexical sort = chronological.
+    # Run dirs start with a timestamp, so the last in sort order is the latest.
     cands[order(basename(cands))][length(cands)]
   }, character(1))
 }
@@ -78,8 +72,7 @@ SEX_LABELS <- c(male = "Male", female = "Female")
 SEX_COLORS <- c(Male = "#2F7F7A", Female = "#C7771A")
 label_levels <- unname(SEX_LABELS[SEX_KEYS])        # Male, Female
 
-# Fit parameters (PM2.5 > 25, penalized k = 8, lags 1-36 fitted, Conley 300 km).
-# MAX_LAG is the displayed / summarised window; FIT_MAX_LAG the fitted one.
+# Fit parameters. MAX_LAG is the displayed window, FIT_MAX_LAG the fitted one.
 THRESHOLD   <- 25
 MIN_LAG     <- 1
 MAX_LAG     <- 24
@@ -113,8 +106,8 @@ for (k in SEX_KEYS) {
   stopifnot(max(lc$lag) == FIT_MAX_LAG)
   if (is.null(SCALE_PER)) SCALE_PER <- attr(lc, "scale_per")
 
-  # Summaries over the displayed window (lags 1-24) of the 1-36 fit; the
-  # unshown tail (lags 25-36) is kept for the accompanying text only.
+  # Summaries over lags 1-24. The tail (lags 25-36) is used only in the
+  # accompanying text.
   a  <- compute_avg(lc, lag_range = c(MIN_LAG, MAX_LAG))
   at <- compute_avg(lc, lag_range = c(MAX_LAG + 1, FIT_MAX_LAG))
   tail_curve <- lc[lc$lag > MAX_LAG, ]
@@ -161,7 +154,7 @@ draws_df$group <- factor(draws_df$group, levels = label_levels)
 
 
 # ==============================================================================
-# SHARED THEME (project style: white bg, no grid, black panel border, plain text)
+# SHARED THEME
 # ==============================================================================
 theme_fig <- theme_template() +
   theme(
@@ -198,7 +191,7 @@ p_lag <- ggplot(lag_df, aes(x = lag, y = pct_change, color = group, fill = group
 
 
 # ==============================================================================
-# PANEL B: AVERAGE MONTHLY EFFECT (common axis; 80% thick + 95% thin)
+# PANEL B: AVERAGE MONTHLY EFFECT (80% thick, 95% thin)
 # ==============================================================================
 
 p_avg <- ggplot(avg_df, aes(x = est, y = group, color = group)) +
@@ -287,11 +280,10 @@ p_peak <- ggplot() +
 
 
 # ==============================================================================
-# COMPOSE + SAVE (plain non-bold panel tags; no in-plot titles)
+# COMPOSE + SAVE
 # ==============================================================================
-# (A) spans the top row; (B) average effect and (C) peak-lag share the bottom.
-# free() the forest's left side so its categorical y-labels do not stretch the
-# bottom row's shared y-gutter.
+# (A) on top, (B) and (C) below. free() on the forest's left side stops its
+# category labels from widening the shared y-axis gutter.
 composite <- (p_lag / (patchwork::free(p_avg, side = "l") | p_peak)) +
   plot_layout(heights = c(1, 0.85), guides = "collect") +
   plot_annotation(
@@ -357,9 +349,8 @@ message("Saved effects table.")
 # RESULTS-FREE CAPTION
 # ==============================================================================
 
-# Fitted outcome window: lags 1-36 need 36 months of exposure history from
-# Jan 2003, so the first fitted month is Jan 2006 (one year later than the
-# 1-24 primary model's Jan 2005).
+# Lags 1-36 need 36 months of exposure history from Jan 2003, so the first
+# fitted month is Jan 2006.
 FIT_PERIOD <- "Jan 1, 2006 – Dec 31, 2023"
 
 caption <- c(
@@ -399,7 +390,7 @@ message("Saved caption: ", caption_path)
 
 
 # ==============================================================================
-# ACCOMPANYING TEXT (descriptive + injected-number interpretation; unbroken lines)
+# ACCOMPANYING TEXT (with numbers)
 # ==============================================================================
 
 m  <- effect_csv[effect_csv$sex == "Male", ]

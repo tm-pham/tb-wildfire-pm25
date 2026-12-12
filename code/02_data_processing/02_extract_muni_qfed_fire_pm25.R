@@ -8,12 +8,10 @@
 #     2. Monthly dataset: code_muni × year-month with mean, q90, q95,
 #        exceedance days, and other summary statistics
 #
-# This is the QFED counterpart of 02_extract_muni_gfed_fire_pm25.R. The output
-# column names are identical so that downstream panel-creation and plotting
-# scripts need only swap the input directory.
+# QFED counterpart of 02_extract_muni_gfed_fire_pm25.R, with the same output
+# column names, so downstream scripts only need a different input directory.
 #
 # Input:  brazil_qfed_firepm25_{YEAR}.nc (from extract_brazil_qfed_pm25.sh)
-#         — or whatever naming scheme ends up in the Brazil/ subfolder.
 # Output: fire_pm25_daily_municipality.parquet
 #         fire_pm25_monthly_municipality.parquet
 #         fire_pm25_monthly_municipality.rds
@@ -36,11 +34,10 @@ START_YEAR <- 2001
 END_YEAR <- 2023
 MUNI_YEAR <- 2010 # Census year for municipality boundaries
 
-# Filename pattern — {YEAR} is replaced with each calendar year.
-# Adjust to match the files actually produced by the shell script / unzip.
+# {YEAR} is replaced with each calendar year.
 NC_FILENAME_PATTERN <- "brazil_qfed_firepm25_{YEAR}.nc"
 
-# Exceedance thresholds (µg/m³) — fire-source PM2.5
+# Exceedance thresholds for fire-sourced PM2.5 (µg/m³)
 THRESHOLDS <- c(15, 25, 35)
 
 dir.create(OUTPUT_DIR, recursive = TRUE, showWarnings = FALSE)
@@ -69,12 +66,11 @@ process_year <- function(year, munis, nc_dir) {
   r <- rast(nc_file)
   n_layers <- nlyr(r)
 
-  # Reconstruct dates (time axis in GFED/QFED fire PM2.5 is stored as string,
-  # so we rebuild from layer count).
+  # The time axis is stored as a string, so dates are rebuilt from the layer
+  # count.
   dates <- seq(as.Date(paste0(year, "-01-01")), by = "day", length.out = n_layers)
   time(r) <- dates
 
-  # Sanity check: layer count should match days in year
   expected_days <- as.integer(as.Date(paste0(year, "-12-31")) -
     as.Date(paste0(year, "-01-01")) + 1)
   if (n_layers != expected_days) {
@@ -83,7 +79,7 @@ process_year <- function(year, munis, nc_dir) {
 
   cat(sprintf("%d daily layers. Extracting... ", n_layers))
 
-  # --- Area-weighted extraction per municipality ---
+  # Area-weighted extraction per municipality
   daily_mean <- exact_extract(r, munis, fun = "mean", progress = FALSE)
   daily_min  <- exact_extract(r, munis, fun = "min",  progress = FALSE)
   daily_max  <- exact_extract(r, munis, fun = "max",  progress = FALSE)
@@ -111,9 +107,8 @@ process_year <- function(year, munis, nc_dir) {
     variable.name = "layer", value.name = "fire_pm25_max"
   )
 
-  # Layer index = factor position. Robust to whatever exact_extract names the
-  # columns (lyr.1, V1, pm25_1, ...). exact_extract preserves layer order, so
-  # the factor level is the layer number.
+  # exact_extract keeps layer order but its column names vary (lyr.1, V1,
+  # ...), so the factor level gives the layer number.
   mean_long[, layer_idx := as.integer(layer)]
   min_long[,  layer_idx := as.integer(layer)]
   max_long[,  layer_idx := as.integer(layer)]

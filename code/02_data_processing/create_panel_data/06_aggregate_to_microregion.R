@@ -4,11 +4,10 @@
 # Title: Aggregate municipality-level panel to IBGE micro-region level
 # ---------------------------------------------------------------------------- #
 # Description:
-#   Sensitivity analysis: collapse the municipality-month panel to a
-#   microregion-month panel and rebuild lag variables from scratch on the
-#   aggregated time series. The output panel has the same column shape as
-#   the original (lag-variable names unchanged) so the downstream analysis
-#   scripts only need to swap `code_municip` -> `code_micro` as the FE.
+#   Sensitivity analysis: collapses the municipality-month panel to
+#   microregion-months and rebuilds the lag variables on the aggregated
+#   series. Column names match the municipality panel, so analysis scripts
+#   only swap `code_municip` for `code_micro` as the FE.
 #
 # Aggregation rules (within (code_micro, date_month)):
 #   - total_cases, population               : sum
@@ -18,28 +17,23 @@
 #        co_days_above_*, go3_days_above_*, avg_no2/co/go3,
 #        avg_temp, avg_precip, avg_hum, urban_area_prop, prop_geneXpert)
 #   - aids_rate_per_100k                    : state-level, take first
-#   - abbrev_state                          : majority by population (in
-#       practice always one state per microregion under IBGE)
+#   - abbrev_state                          : state of the most populous
+#       municipality (microregions lie within one state)
 #
-# After aggregation, lag variables are rebuilt via the same helpers used in
-# 02_prepare_panel_TB_pm25_data.R (add_exceedance_lags_all,
-# add_dose_metrics_all, add_collapsed_lags_all) so naming/structure exactly
-# matches the muni-level panel.
+# Lags are rebuilt with the helpers used in 02_prepare_panel_TB_pm25_data.R.
 #
 # Run order:
 #   1. 02_prepare_panel_TB_pm25_data.R  (creates muni-level panel)
-#   2. THIS SCRIPT                       (creates microregion-level panel)
+#   2. this script                       (creates microregion-level panel)
 #   3. 04_analysis/threshold/16_microregion/* (analysis scripts)
 #
 # Output: brazil_tb_pm25_<source>_collapsed_microregion_analysis_data.rds
 #
-# Set PM25_SOURCE env var to control which source panel to aggregate
-# (defaults to "GFED_fire" to match the primary analysis).
+# PM25_SOURCE selects the source panel (default "GFED_fire").
 # ============================================================================ #
 
 remove(list = ls())
 
-# Default to GFED_fire (the primary exposure source) if not already set.
 if (!nzchar(Sys.getenv("PM25_SOURCE"))) Sys.setenv(PM25_SOURCE = "GFED_fire")
 PM25_SOURCE <- Sys.getenv("PM25_SOURCE")
 
@@ -66,9 +60,8 @@ cat(sprintf("  %s rows x %d cols (%d municipalities)\n",
 # ============================================================================ #
 # 2. ATTACH MICRO-REGION CODE FROM IBGE LOOKUP
 # ============================================================================ #
-# geobr::lookup_muni() returns the full IBGE hierarchy
-# (code_muni, name_muni, code_micro, name_micro, code_meso, name_meso, ...).
-# `code_muni` is the 7-digit code; the panel uses 6-digit `code_municip`.
+# geobr::lookup_muni() gives the IBGE hierarchy. Its code_muni has 7 digits,
+# the panel's code_municip 6.
 
 cat("\nAttaching IBGE microregion codes via geobr::lookup_muni()...\n")
 muni_lookup <- geobr::lookup_muni(name_muni = "all") %>%
@@ -96,30 +89,26 @@ cat(sprintf("  %d distinct microregions in panel\n",
 # ============================================================================ #
 # 3. AGGREGATE CONTEMPORANEOUS VARIABLES TO (code_micro, date_month)
 # ============================================================================ #
-# Drop pre-existing lag columns first; we'll rebuild them on the aggregated
-# time series so the within-microregion lag operator is correct.
+# Drop existing lag columns. They are rebuilt on the aggregated series.
 
 cat("\nDropping pre-existing lag columns (will be rebuilt on aggregated panel)...\n")
 lag_pattern <- "_lag\\d+mo$|_lead\\d+mo$|_dist_lag\\d+mo$|_dist_lead\\d+mo$|_PDL\\d+mo|_wDL\\d+mo$"
 lag_cols    <- grep(lag_pattern, names(muni_panel), value = TRUE)
-# Also drop the legacy non-distributed collapsed lags / collapsed-window cols.
+# Also drop the non-distributed and collapsed-window lag columns
 collapsed_cols <- grep("^pm25_exceed\\d+_lag\\d+mo$|^no2_exceed\\d+_lag\\d+mo$|^co_exceed\\d+_lag\\d+mo$|^go3_exceed\\d+_lag\\d+mo$|_lag\\d+_\\d+mo$", names(muni_panel), value = TRUE)
 drop_cols <- union(lag_cols, collapsed_cols)
 cat(sprintf("  Dropping %d lag columns\n", length(drop_cols)))
 muni_panel <- muni_panel[, setdiff(names(muni_panel), drop_cols), drop = FALSE]
 
 
-# Helper: population-weighted mean (NA-safe; falls back to unweighted if all
-# weights are zero/NA, which can happen when a microregion has no recorded
-# population in a given month).
+# Population-weighted mean ignoring NA. NA if no valid weight.
 pwmean <- function(x, w) {
   ok <- !is.na(x) & !is.na(w) & w > 0
   if (!any(ok)) return(NA_real_)
   sum(x[ok] * w[ok]) / sum(w[ok])
 }
 
-# Identify which contemporaneous columns are present and should be aggregated
-# as a population-weighted mean.
+# Contemporaneous columns aggregated as population-weighted means
 candidate_pwmean_vars <- c(
   # Pollutant intensity
   "avg_pm25", "q90_pm25", "sd_pm25",
@@ -137,7 +126,6 @@ pwmean_vars <- intersect(candidate_pwmean_vars, names(muni_panel))
 cat(sprintf("\nPopulation-weighted aggregation for %d variables:\n  %s\n",
   length(pwmean_vars), paste(pwmean_vars, collapse = ", ")))
 
-# Confirm required base columns
 required_cols <- c("code_micro", "date_month", "year", "month",
                    "abbrev_state", "population", OUTCOME_VAR, "lat", "lon")
 miss_required <- setdiff(required_cols, names(muni_panel))
@@ -149,16 +137,13 @@ if (length(miss_required) > 0) {
 cat("\nAggregating to (code_micro, date_month)...\n")
 t0 <- Sys.time()
 
-# Build the per-month per-microregion aggregate. We group by code_micro +
-# date_month + year + month so the latter three carry through unchanged.
 muni_dt <- as.data.frame(muni_panel)
 
 aggregate_one_month <- function(df) {
   pop_total <- sum(df$population, na.rm = TRUE)
 
-  # State assignment: take the abbrev_state of the muni with the largest
-  # population (microregions never cross state boundaries in IBGE, so this
-  # is a tie-break against the rare situation where the lookup disagrees).
+  # Microregions lie within one state. Use the most populous municipality's
+  # state in case the lookup disagrees.
   if (pop_total > 0) {
     abbrev_state <- df$abbrev_state[which.max(df$population)]
   } else {
@@ -178,7 +163,7 @@ aggregate_one_month <- function(df) {
     out[[v]] <- pwmean(df[[v]], df$population)
   }
 
-  # AIDS rate is state-level, identical across munis in the same (state, year)
+  # AIDS rate is state-level
   if ("aids_rate_per_100k" %in% names(df)) {
     out$aids_rate_per_100k <- df$aids_rate_per_100k[1]
   }
@@ -205,20 +190,15 @@ cat(sprintf("  Microregion-month panel: %s rows, %d microregions, %d months\n",
   dplyr::n_distinct(micro_panel$date_month)))
 
 
-# Mirror code_micro into code_municip BEFORE building lags: the lag helpers
-# (get_lag_matrix) lag within group_var = "code_municip" by default, so that
-# column must exist on the aggregated panel. With code_municip == code_micro,
-# lags are computed within each microregion's time series, as intended.
+# Copy code_micro into code_municip before building lags. get_lag_matrix()
+# lags within "code_municip", and downstream helpers (clean_panel_data,
+# prepare_bam_factors, vcov_conley_bam) also key on it.
 micro_panel$code_municip <- micro_panel$code_micro
 
 
 # ============================================================================ #
 # 4. REBUILD LAG VARIABLES ON THE AGGREGATED PANEL
 # ============================================================================ #
-# Use the same lag-creation helpers as 02_prepare_panel_TB_pm25_data.R so the
-# variable names and structure exactly match the muni-level panel. Because
-# group_by here is by code_micro (== code_municip), the lag helpers respect
-# the microregion time series.
 
 cat("\nRebuilding lag variables on microregion panel...\n")
 t0 <- Sys.time()
@@ -243,17 +223,7 @@ cat(sprintf("  Lag rebuild: %.1f minutes\n",
 
 
 # ============================================================================ #
-# 5. COMPATIBILITY: code_micro MIRRORED INTO code_municip (done above)
-# ============================================================================ #
-# code_municip == code_micro was set before the lag rebuild (section 4) so the
-# lag helpers could group on it. Downstream helpers (clean_panel_data,
-# prepare_bam_factors, vcov_conley_bam, etc.) reference `code_municip` by
-# default and reuse it verbatim, while top-level analysis scripts can still
-# refer to `code_micro` for clarity.
-
-
-# ============================================================================ #
-# 6. QUICK SANITY CHECKS
+# 5. QUICK SANITY CHECKS
 # ============================================================================ #
 
 cat("\nSanity checks:\n")
@@ -266,9 +236,8 @@ cat(sprintf("  Total cases (microregion):   %s\n",
   format(sum(micro_panel$total_cases, na.rm = TRUE), big.mark = ",")))
 cat(sprintf("  Total cases (muni, check):   %s\n",
   format(sum(muni_panel$total_cases, na.rm = TRUE), big.mark = ",")))
-# These should agree (sum of sums is invariant to the partition).
+# The two totals should agree.
 
-# Verify that pop-weighted exposures fall in the right range
 for (v in intersect(c("avg_pm25", "avg_temp", "days_above_25"),
                     names(micro_panel))) {
   vals <- micro_panel[[v]]
@@ -277,7 +246,6 @@ for (v in intersect(c("avg_pm25", "avg_temp", "days_above_25"),
     median(vals, na.rm = TRUE)))
 }
 
-# Spot-check that lag variables exist and look sensible
 expected_lag <- "pm25_exceed25_dist_lag12mo"
 if (expected_lag %in% names(micro_panel)) {
   cat(sprintf("  %-30s  present, NA frac = %.3f\n",
@@ -288,7 +256,7 @@ if (expected_lag %in% names(micro_panel)) {
 
 
 # ============================================================================ #
-# 7. SAVE
+# 6. SAVE
 # ============================================================================ #
 
 out_name <- sub("_collapsed_analysis_data\\.rds$",

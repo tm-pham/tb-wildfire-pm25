@@ -4,10 +4,15 @@
 # Date: Nov 2025
 # Title: Create data set for Panel regression
 # Description:
+# Builds the municipality-month analysis panel. Merges TB notifications,
+# population, PM2.5 (source set by PM25_SOURCE), co-pollutants, climate,
+# urban land use, state AIDS rates and GeneXpert coverage, then adds the
+# exposure lag and lead variables defined in config.R and municipality
+# centroids (lat/lon for Conley SEs).
 # ============================================================================ #
 remove(list = ls())
 
-# Intial setup -----------------------------------------------------------------
+# Initial setup ----------------------------------------------------------------
 source(here::here("00_config/init.R"))
 
 PM25_SOURCE <- Sys.getenv("PM25_SOURCE")
@@ -31,7 +36,7 @@ hum_municip_monthly <- readRDS(paste0(DATA_PROCESSED, "/relative_humidity/Brazil
 # Brazil urban area per municipality per year
 load(paste0(DATA_PROCESSED, "/Brazil_land_use/Brazil_land_use_urban_area_proportion_municip_yearly.RData")) # urban_area_municip_yearly
 
-# Brazil precipitation per municipality per year
+# Brazil precipitation per municipality per month
 precip_municip_monthly <- readRDS(paste0(DATA_PROCESSED, "/precipitation/Brazil_precip_data_municip_monthly.rds"))
 
 # Brazil NO2 per municipality per month
@@ -43,20 +48,20 @@ co_municip_monthly <- readRDS(paste0(DATA_PROCESSED, "/CO/Brazil_co_data_municip
 # Brazil O3 per municipality per month
 go3_municip_monthly <- readRDS(paste0(DATA_PROCESSED, "/O3/Brazil_go3_data_municip_monthly.rds"))
 
-# Load AIDS rates per state per year
+# AIDS rates per state per year
 aids_state_data <- readRDS(paste0(DATA_PROCESSED, AIDS_RATE_DATA))
 
-# Load GeneXpert rates per municipality per year
+# GeneXpert coverage per municipality per year
 geneXpert_data <- readRDS(paste0(DATA_PROCESSED, GENEXPERT_DATA))
 
-# Load PM2.5 data based on source setting
+# PM2.5 data for the chosen source
 cat("📊 Loading PM2.5 data source:", PM25_SOURCE, "\n")
 if (PM25_SOURCE == "wildfire") {
   pm25_munic_monthly <- readRDS(paste0(DATA_PROCESSED, "/pm25/pm25_wildfire_municip_monthly.rds"))
 } else if (PM25_SOURCE == "total") {
   pm25_munic_monthly <- readRDS(paste0(DATA_PROCESSED, "/pm25/general/pm25_municip_monthly.rds"))
 } else if (PM25_SOURCE == "GFED_fire") {
-  # GFED fire-attributed PM2.5 — rename columns to match wildfire/total schema
+  # GFED wildfire-related PM2.5, renamed to the wildfire/total column names
   gfed_raw <- readRDS(file.path(DATA_PROCESSED, "GFED_pm25/fire_pm25_monthly_municipality.rds"))
   pm25_munic_monthly <- gfed_raw %>%
     mutate(
@@ -86,7 +91,7 @@ if (PM25_SOURCE == "wildfire") {
 # DATA PREPARATION
 
 # Merge all data ---------------------------------------------------------------
-# Get common municipalities across all datasets
+# Municipalities present in all core datasets
 common_municip <- Reduce(intersect, list(
   unique(tb_cases_municip_monthly$code_municip),
   unique(pm25_munic_monthly$code_municip),
@@ -102,11 +107,9 @@ cat("  Common municipalities:", length(common_municip), "\n\n")
 # ------------------------------------------------------------------------------
 cat("🔗 Merging datasets...\n")
 
-# Static muni -> state lookup: ensures every TB panel row carries a valid
-# abbrev_state, even for muni-months that the monthly climate/pollution
-# sources don't cover. Without this, the first monthly join to introduce
-# abbrev_state stamps NA on rows it can't match, and subsequent natural
-# joins then treat abbrev_state as a join key (no fill).
+# Fixed municipality -> state lookup, so every row has abbrev_state even
+# where the monthly climate or pollution data are missing. Otherwise the
+# first join would set NA and later natural joins would key on it.
 muni_state_lookup <- pop_municip_long %>%
   distinct(code_municip, abbrev_state)
 
@@ -121,7 +124,7 @@ df <- tb_cases_municip_monthly %>%
     month = month(date_month)
   ) %>%
   left_join(muni_state_lookup, by = "code_municip") %>%
-  # Meterological and pollution data
+  # Meteorological and pollution data
   left_join(pm25_munic_monthly) %>%
   left_join(no2_municip_monthly) %>%
   left_join(co_municip_monthly) %>%
@@ -161,7 +164,7 @@ cat("Column names in the final dataset:\n")
 print(colnames(df))
 
 # ------------------------------------------------------------------------------
-# Create lagged variables programmatically
+# Lag and lead variables (specs in config.R)
 # ------------------------------------------------------------------------------
 cat("⏰ Creating lagged exposure variables...\n")
 
@@ -174,10 +177,10 @@ df <- df %>%
   # -- Past exposure: dose metrics & collapsed lags --
   add_dose_metrics_all(dose_specs, metrics = c("mean", "q90")) %>%
   add_collapsed_lags_all(collapsed_lag_vars, collapsed_lag_specs) %>%
-  # -- Future exposure (negative exposure sensitivity): exceedance leads --
+  # -- Future exposure (negative-control exposure): exceedance leads --
   add_exceedance_lags_all(pollutant_specs_leads, mode = "lead") %>%
   add_exceedance_lags_all(pollutant_specs_leads, mode = "distributed_lead") %>%
-  # -- Future exposure (negative exposure sensitivity): dose metrics leads --
+  # -- Future exposure (negative-control exposure): dose metric leads --
   add_dose_metrics_all(dose_specs_leads,
     metrics = c("mean", "q90"),
     direction = "lead"
@@ -261,7 +264,6 @@ if (min(municip_counts$n_obs) < 12) {
 
 # Add latitude and longitude ---------------------------------------------------
 cat("📍 Adding municipality centroids (lat/lon)...\n")
-# Load municipality boundaries
 munis <- geobr::read_municipality(year = 2010) |>
   sf::st_transform(crs = 5880) # SIRGAS 2000 / Brazil Polyconic
 
@@ -274,7 +276,6 @@ centroids <- munis |>
 centroids$code_municip7 <- munis$code_muni
 names(centroids) <- c("lon", "lat", "code_municip7")
 
-# Merge into your analysis data
 df <- left_join(df, centroids, by = "code_municip7")
 
 # ------------------------------------------------------------------------------

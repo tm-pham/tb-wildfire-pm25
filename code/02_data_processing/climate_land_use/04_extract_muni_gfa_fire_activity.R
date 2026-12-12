@@ -2,26 +2,24 @@
 # Project: TB air pollution
 # Title: Municipality-month local fire activity from the Global Fire Atlas
 # Description:
-#   Builds a municipality x month panel of LOCAL fire activity (burned area and
+#   Builds a municipality x month panel of local fire activity (burned area and
 #   fire counts) to separate smoke exposure from the non-smoke consequences of
-#   fire in the municipality itself (Reviewer 3, comment 1; Editor).
+#   fire in the municipality itself.
 #
 #   Source: Global Fire Atlas (GFA, Andela et al. 2019, Earth Syst. Sci. Data
 #   11, 529-552, https://doi.org/10.5194/essd-11-529-2019), v20240409 ignition
 #   points derived from the MODIS MCD64A1 burned-area product (500 m). Each row
 #   is one fire with its ignition location, start date, final size (km2), and
-#   dominant MODIS land cover. Fires are assigned to the municipality containing
-#   the ignition point and to the month of the start date; the whole fire size is
-#   attributed there. Fires smaller than one MODIS pixel (~0.21 km2) are not
+#   dominant MODIS land cover. Each fire, with its whole size, is assigned to
+#   the municipality containing the ignition point and to its start month. Fires smaller than one MODIS pixel (~0.21 km2) are not
 #   detected, so small agricultural burns are under-counted.
 #
 #   Year files overlap at their edges (a fire starting in Dec 2014 may sit in the
 #   2015 file) but contain no duplicate fires, so all files are pooled and
-#   aggregated by start month. Only months with complete coverage are kept:
-#   2002-02 is short (its January-starting neighbours sit in a 2001 file that
-#   does not exist) and the v20240409 2024 file stops in 2024-02, so the panel
-#   runs 2002-03 to 2023-12 (enough for 1-24 month lags from 2005-01, the first
-#   month the PM2.5 lags are complete).
+#   aggregated by start month. Only months with complete coverage are kept.
+#   2002-02 is incomplete (there is no 2001 file) and the 2024 file stops in
+#   2024-02, so the panel runs 2002-03 to 2023-12. This covers 1-24 month lags
+#   from 2005-01, the first month with complete PM2.5 lags.
 #
 # Input:  data/raw/SHP_ignitions/GFA_v20240409_ignitions_<YEAR>.dbf (2002-2024)
 #         data/processed/georeference/geobr_cache/municipality_2020_simplified.rds
@@ -30,8 +28,8 @@
 #   burned_km2_{forest,savanna_grass,cropland,other}, muni_area_km2, burned_pct
 #
 # Only the .dbf attribute table is read (lat/lon are columns), which is ~10x
-# faster than reading the point shapefiles. Standalone preprocessing step
-# (mirrors 03_extract_muni_spei_drought.R); it does NOT source init.R.
+# faster than reading the point shapefiles. Standalone step that does not
+# source init.R.
 # ==============================================================================
 
 library(sf)

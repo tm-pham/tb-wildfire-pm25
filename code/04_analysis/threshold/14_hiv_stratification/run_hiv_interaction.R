@@ -1,23 +1,17 @@
 # ==============================================================================
 # Project: TB air pollution
 # Author: Thi Mui Pham
-# Title: RUN: HIV-Status Interaction — Spline DLM
+# Title: HIV-status interaction, spline DLM
 # ------------------------------------------------------------------------------
 # Description:
-# Fits a SINGLE model with PM2.5 exceedance lag blocks interacted with HIV
-# status (2 groups: HIV+, HIV-). The panel is stacked into long format so
-# each (municipality, month) contributes two rows — one per HIV group — with
-# the outcome being cases_hiv_positive or cases_hiv_negative.
+# Fits one model in which the PM2.5 exceedance lag block is interacted with
+# HIV status (HIV+, HIV-). The panel is stacked so each municipality-month
+# contributes one row per HIV group, with cases_hiv_positive or
+# cases_hiv_negative as the outcome. A Wald test on the cumulative effects
+# tests whether the lag-response differs by HIV status.
 #
-# This tests whether the PM2.5→TB lag-response differs by HIV co-infection
-# status. A significant interaction (Wald test) means the exposure effect
-# operates differently in HIV+ vs HIV- TB patients.
-#
-# The lag basis can be penalized P-spline or unpenalized ns (toggle via
-# USE_PENALIZED).
-#
-# Prerequisite:
-#   Run 05_prepare_hiv_stratified_panel_data.R first.
+# The lag basis is a penalized P-spline or an unpenalized ns basis
+# (USE_PENALIZED).
 #
 # Run order:
 #   1. code/02_data_processing/create_panel_data/05_prepare_hiv_stratified_panel_data.R
@@ -61,10 +55,9 @@ SCALE_PER  <- 14
 NTHREADS   <- 1
 TEMP_LAG_DF   <- 3 # df for temperature cross-basis (unpenalized only)
 PRECIP_LAG_DF <- 3 # df for precipitation cross-basis (unpenalized only)
-# When TRUE, fit climate covariate as a penalized P-spline over the lag
-# index (paraPen, smoothness via fREML) using basis dimension *_LAG_K.
-# When FALSE, use the fixed-df natural-spline cross-basis (*_LAG_DF).
-# Independent of USE_PENALIZED (which controls the pollutant blocks).
+# TRUE: penalized P-spline over lag for the climate term (k = *_LAG_K).
+# FALSE: natural-spline cross-basis with *_LAG_DF df. Set separately from
+# USE_PENALIZED, which applies to the pollutant blocks.
 TEMP_PENALIZED   <- F
 PRECIP_PENALIZED <- F
 TEMP_LAG_K       <- 8
@@ -85,7 +78,7 @@ STUDY_START <- NULL
 STUDY_END   <- NULL
 
 # --- Covariates ---
-# INCLUDE_PANDEMIC_PHASE = TRUE adds a 5-level pandemic-phase factor as a covariate.
+# TRUE adds a 5-level pandemic-phase factor.
 INCLUDE_PANDEMIC_PHASE <- TRUE
 ADDITIONAL_COVARS <- c(
     "prop_geneXpert",
@@ -200,8 +193,8 @@ if (!file.exists(hiv_data_file)) {
         "HIV-stratified panel not found for PM25_SOURCE=%s.\nRunning %s in a subprocess...\n",
         PM25_SOURCE, basename(prep_script)
     ))
-    # Subprocess inherits PM25_SOURCE from this session's Sys.setenv() above.
-    # Start it from code/ so here::here() inside the prep script finds code.Rproj.
+    # The subprocess inherits PM25_SOURCE. Start it from code/ so here::here()
+    # in the prep script finds code.Rproj.
     old_wd <- getwd()
     setwd(here::here())
     rc <- tryCatch(
@@ -221,14 +214,12 @@ if (!file.exists(hiv_data_file)) {
 log_msg("Loading HIV-stratified panel data...")
 panel_wide <- readRDS(hiv_data_file)
 
-# Apply study period
 eff_start <- if (!is.null(STUDY_START)) STUDY_START else START_DATE
 eff_end   <- if (!is.null(STUDY_END))   STUDY_END   else END_DATE
 panel_wide <- panel_wide %>%
     filter(date_month >= eff_start & date_month <= eff_end)
 log_msg(sprintf("Study period: %s to %s", as.character(eff_start), as.character(eff_end)))
 
-# Apply sample restrictions
 if (CLEAN_MODE == "full") {
     log_msg("Applying clean_panel_data() — full restrictions.")
     cleaned_result <- clean_panel_data(
@@ -256,7 +247,7 @@ if (CLEAN_MODE == "full") {
 append_run_readme_section(run_dirs$run_dir, "Data extent (observed)",
     summarize_data_extent(panel_wide))
 
-# Stack into long format: each (muni, month) → 2 rows (HIV+, HIV-)
+# Stack: two rows per municipality-month (HIV+, HIV-).
 log_msg("Stacking panel into long format (2 rows per muni-month)...")
 analysis_df <- bind_rows(
     panel_wide %>%
@@ -273,7 +264,6 @@ log_msg(sprintf("Stacked panel: %s rows (%d munis x %.0f months x 2 groups)",
     n_distinct(analysis_df$code_municip),
     nrow(analysis_df) / n_distinct(analysis_df$code_municip) / 2))
 
-# Report per-group case counts
 for (grp in GROUP_LEVELS) {
     n_cases <- sum(analysis_df$cases[analysis_df$hiv_group == grp], na.rm = TRUE)
     n_zeros <- sum(analysis_df$cases[analysis_df$hiv_group == grp] == 0, na.rm = TRUE)
@@ -285,7 +275,6 @@ for (grp in GROUP_LEVELS) {
 
 analysis_df <- prepare_bam_factors(analysis_df)
 
-# Optional pandemic-phase factor covariate (controlled by INCLUDE_PANDEMIC_PHASE)
 if (INCLUDE_PANDEMIC_PHASE) {
     analysis_df <- add_pandemic_phase(analysis_df)
 }
@@ -403,9 +392,8 @@ if (PRECIP_PENALIZED) {
 }
 analysis_df <- cb_precip$data
 
-# When climate is penalized, the matrix-term name (e.g. "temp_cb") goes
-# into the formula RHS and a penalty matrix joins paraPen_list; when
-# unpenalized, the expanded cb_b1...cb_bk scalar columns go in directly.
+# A penalized climate term enters the formula as one matrix term with a
+# paraPen penalty. An unpenalized one enters as its basis columns.
 if (TEMP_PENALIZED)   paraPen_list$temp_cb   <- list(as.matrix(cb_temp$penalty_S))
 if (PRECIP_PENALIZED) paraPen_list$precip_cb <- list(as.matrix(cb_precip$penalty_S))
 
@@ -448,8 +436,7 @@ bam_args <- list(
     drop.unused.levels = TRUE,
     control = gam.control(trace = TRUE)
 )
-# Attach paraPen whenever there's at least one penalty matrix — supports
-# climate-only penalization when USE_PENALIZED=FALSE.
+# paraPen is needed whenever any block is penalized, including climate only.
 if (length(paraPen_list) > 0) bam_args$paraPen <- paraPen_list
 if (!is.null(pop_wts)) bam_args$weights <- pop_wts
 model <- do.call(bam, bam_args)
@@ -468,12 +455,9 @@ log_msg(sprintf("  AIC: %.1f | Deviance explained: %.1f%%",
 conley_vcovs   <- list()
 V_conley_joint <- NULL
 if (!is.null(CONLEY_CUTOFF)) {
-    # Single JOINT Conley sandwich over BOTH interaction blocks. The joint
-    # (2k x 2k) matrix carries the cross-block (between-HIV-group) covariance
-    # that the omnibus interaction test needs (section 10) and that a per-block
-    # loop would discard. Per-group lag-response CIs (section 8) are taken from
-    # its diagonal sub-blocks, so one kernel build is the single source of truth
-    # for every Conley SE in this run.
+    # One joint Conley vcov over both group blocks. The interaction test
+    # (section 10) needs the cross-group covariance. Per-group CIs use the
+    # diagonal sub-blocks.
     log_msg("\n--- Computing joint Conley spatial HAC vcov over interaction blocks ---")
     V_conley_joint <- vcov_conley_bam(
         model = model, data = analysis_df,
@@ -533,7 +517,6 @@ for (i in seq_along(GROUP_LEVELS)) {
         stringsAsFactors = FALSE
     ))
 
-    # Save + plot per-group
     saveRDS(lag_curve, file.path(run_dirs$results_dir,
         paste0("lag_response_pm25_", grp_clean, ".rds")))
 
@@ -580,7 +563,7 @@ log_msg("\n--- Omnibus interaction test: PM2.5 effect heterogeneity by HIV statu
 w_pm <- colSums(B_pm)
 all_coefs <- names(coef(model))
 
-# Get cumulative log-RR per group
+# Cumulative log-RR per group.
 region_cum_log <- numeric(length(GROUP_LEVELS))
 region_idx <- list()
 for (i in seq_along(GROUP_LEVELS)) {
@@ -591,13 +574,12 @@ for (i in seq_along(GROUP_LEVELS)) {
     region_cum_log[i] <- sum(w_pm * gamma_i)
 }
 
-# Wald test: H0 = cumulative effect is equal across groups (1 contrast for 2 groups)
+# Wald test of H0: equal cumulative effect in both groups (1 contrast).
 ref <- 1
 n_contrasts <- length(GROUP_LEVELS) - 1
-# Use the joint Conley HAC vcov on the dl_pm blocks when available, so the
-# heterogeneity test rests on the same spatial-HAC SEs as the per-group
-# lag-response CIs; fall back to the Bayesian posterior otherwise. L_mat is zero
-# outside the dl_pm columns, so swapping in only that sub-block is exact.
+# Use the joint Conley vcov for the dl_pm blocks if available, else the
+# Bayesian posterior. L_mat is zero outside the dl_pm columns, so replacing
+# only that sub-block is exact.
 V_full <- vcov(model)
 vcov_label <- "Bayesian posterior"
 if (!is.null(V_conley_joint)) {
@@ -675,10 +657,9 @@ p_facet <- ggplot(overlay_df, aes(x = lag)) +
 ggsave(file.path(run_dirs$plots_dir, "comparison_faceted_pm25.pdf"),
     p_facet, width = 7, height = 5, dpi = 300)
 
-# --- Forest plot (geometric-mean average effect) ---
-# The per-month average is the geometric mean of the cumulative effect, so on the
-# log scale it is beta_cum / n_lags with SE se_cum / n_lags. Both CI levels are
-# built from that single log-scale estimate so the 80% band nests inside the 95%.
+# --- Forest plot (average monthly effect) ---
+# On the log scale the average monthly effect is beta_cum / n_lags with SE
+# se_cum / n_lags. Both CI levels come from this estimate.
 n_lags_model <- length(lags)
 z95 <- qnorm(0.975)
 z80 <- qnorm(0.90)

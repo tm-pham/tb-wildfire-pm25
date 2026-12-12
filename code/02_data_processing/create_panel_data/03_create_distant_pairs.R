@@ -1,22 +1,21 @@
 # ==============================================================================
 # Project: TB air pollution
 # Author: Thi Mui Pham
-# Title: BUILD: Distant-municipality pairing + augmented panel for NCE test
+# Title: Distant-municipality pairing and augmented panel for the NCE test
 # ------------------------------------------------------------------------------
 # Description:
-# Negative control exposure (NCE) prep step. For every municipality, identify
-# the geographically most distant municipality (centroid-to-centroid in
-# EPSG:5880 / SIRGAS 2000 Brazil Polyconic). The resulting lookup table lets
-# us attach a "distant" PM2.5 exposure series to each municipality-month, so
-# that downstream falsification models can fit local + distant PM2.5 jointly
-# and check whether the distant block is null (no plausible smoke transport).
+# Data preparation for the distant-exposure negative control (NCE). For each
+# municipality, finds the most distant municipality (centroid to centroid in
+# EPSG:5880, SIRGAS 2000 Brazil Polyconic) and attaches that municipality's
+# PM2.5 exceedance lags to each municipality-month. Smoke cannot plausibly
+# travel that far, so the distant exposure should show no effect on TB.
 #
-# This is a one-shot data prep script. It writes:
-#   {DATA_PROCESSED}/distant_pairs/
-#   ├── distant_pairs_lookup.rds
-#   ├── distant_pairs_diagnostics.txt
-#   ├── distant_pairs_examples.pdf
-#   └── panel_with_distant_pm25_{PM25_SOURCE}.rds
+# Writes to {DATA_PROCESSED}/distant_pairs/:
+#   distant_pairs_lookup.rds
+#   distant_pairs_diagnostics.txt
+#   distant_pairs_diagnostics.pdf
+#   distant_pairs_examples.pdf
+#   panel_with_distant_pm25_{PM25_SOURCE}.rds
 # ==============================================================================
 
 
@@ -38,21 +37,20 @@ suppressPackageStartupMessages({
 
 
 # ==============================================================================
-# USER CONFIGURATION (parameterized — no hardcoded values inside the logic)
+# USER CONFIGURATION
 # ==============================================================================
 
 THRESHOLDS  <- TEST_PM25_THRESHOLDS    # e.g. c(15, 25, 35)
 MAX_LAG     <- MAX_PM25_LAG_MONTHS     # e.g. 24
-MIN_DIST_KM <- 0                       # 0 = always take farthest. >0 = enforce a floor.
+MIN_DIST_KM <- 0                       # 0 = always take the farthest. >0 = minimum distance.
 PROJ_CRS    <- 5880                    # SIRGAS 2000 / Brazil Polyconic (metres)
 N_EXAMPLES  <- 10                      # number of example pairs to draw on the map
 
-# Coverage-aware pair selection: among candidate distant municipalities,
-# require non-NA coverage on the reference collapsed-lag column to be
-# >= MIN_TARGET_COVERAGE. This prevents the most common failure mode where
-# the farthest muni has sparse PM2.5 data and the join produces NA on a
-# large fraction of rows. If no eligible candidate exists, fall back to the
-# farthest overall (and record the muni in the diagnostics).
+# Coverage-aware pairing: a candidate target must have non-NA coverage
+# >= MIN_TARGET_COVERAGE on the reference collapsed-lag column. Otherwise the
+# farthest municipality may have sparse PM2.5 data and the join gives NA on
+# many rows. If no candidate qualifies, the farthest overall is used and
+# flagged in the diagnostics.
 REF_THRESHOLD       <- 35   # PM2.5 exceedance threshold for the coverage check
 REF_LAG             <- 12   # collapsed-lag window (months) for the coverage check
 MIN_TARGET_COVERAGE <- 1.0 # minimum non-NA fraction of the ref lag column
@@ -78,11 +76,9 @@ panel <- readRDS(file.path(DATA_PROCESSED, "panel_regression_data", REGRESSION_D
 
 stopifnot(all(c("code_municip", "date_month", "lat", "lon") %in% names(panel)))
 
-# IMPORTANT: pair only over municipalities that will survive the analysis
-# cleaning. Otherwise the farthest pair for a surviving municipality may be
-# one of the dropped ones, and the merged distant lag columns become NA →
-# bam() silently drops the row, shrinking the analysis sample dramatically.
-# Use the same clean_panel_data() arguments as the downstream analysis script.
+# Pair only among municipalities kept by clean_panel_data(). Otherwise the
+# farthest partner may be a dropped municipality, its lag columns are NA and
+# bam() silently drops those rows.
 cat("Restricting to municipalities that survive clean_panel_data()...\n")
 cleaned_for_pairing <- clean_panel_data(
     data                = panel %>% filter(date_month >= START_DATE & date_month <= END_DATE),
@@ -107,9 +103,8 @@ centroids <- panel %>%
 cat(sprintf("  %d unique municipalities with coordinates\n", nrow(centroids)))
 
 # ----------------------------------------------------------------------------
-# Per-municipality coverage of the reference collapsed-lag column. This drives
-# the eligibility filter in pick_farthest() so that we only pick distant
-# targets whose lag column is mostly non-NA on the analysis date range.
+# Coverage of the reference collapsed-lag column per municipality, used by
+# the eligibility filter in pick_farthest().
 # ----------------------------------------------------------------------------
 ref_lag_var <- sprintf("pm25_exceed%d_lag%dmo", REF_THRESHOLD, REF_LAG)
 if (!ref_lag_var %in% names(cleaned_for_pairing$data)) {
@@ -121,11 +116,11 @@ coverage_tbl <- cleaned_for_pairing$data %>%
     group_by(code_municip) %>%
     summarise(coverage = mean(!is.na(.data[[ref_lag_var]])), .groups = "drop")
 
-# Align coverage vector to centroids row order (== row order of D_km)
+# Align coverage to the centroid (and D_km) row order
 coverage_vec <- coverage_tbl$coverage[
     match(centroids$code_municip, coverage_tbl$code_municip)
 ]
-coverage_vec[is.na(coverage_vec)] <- 0  # munis without ref column => ineligible
+coverage_vec[is.na(coverage_vec)] <- 0  # no ref column => ineligible
 
 n_eligible <- sum(coverage_vec >= MIN_TARGET_COVERAGE)
 cat(sprintf(
@@ -152,10 +147,9 @@ dim(D_km) <- dim(D_m)
 diag(D_km) <- -Inf
 cat(sprintf("  done in %.1f s\n", as.numeric(difftime(Sys.time(), t0, units = "secs"))))
 
-# For each row pick the farthest municipality whose reference lag column has
-# coverage >= MIN_TARGET_COVERAGE (and optionally distance >= MIN_DIST_KM).
-# If no eligible candidate exists, fall back to the farthest overall and
-# record the muni in `fallback_idx` for diagnostics.
+# For each row, pick the farthest municipality with coverage
+# >= MIN_TARGET_COVERAGE (and distance >= MIN_DIST_KM if set). Otherwise fall
+# back to the farthest overall and flag it in `fallback_idx`.
 fallback_idx <- logical(nrow(D_km))
 pick_farthest <- function(i) {
     row <- D_km[i, ]
@@ -231,14 +225,13 @@ for (cut in c(1000, 1500, 2000, 2500, 3000)) {
 
 
 # ==============================================================================
-# 4. ATTACH DISTANT EXPOSURE TO PANEL (reuse precomputed lag columns)
+# 4. ATTACH DISTANT EXPOSURE TO PANEL (reuses precomputed lag columns)
 # ==============================================================================
 
 cat("\nAttaching distant exposure for thresholds:",
     paste(THRESHOLDS, collapse = ", "), "\n"
 )
 
-# Add the pairing column once
 panel <- panel %>%
     left_join(pair_lookup %>% select(code_municip, code_municip_distant),
         by = "code_municip"

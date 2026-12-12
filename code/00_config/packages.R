@@ -3,7 +3,7 @@
 # Author: Thi Mui Pham
 # Created: 2025-11-14
 # Title: Package Loading and Setup
-# Description:
+# Description: installs any missing packages and loads them.
 # ============================================================================ #
 
 # Baseline packages required for the project
@@ -48,16 +48,14 @@ packages <- c(
   "splines"
 )
 
-# Install missing packages
 new_packages <- packages[!(packages %in% installed.packages()[, "Package"])]
 if (length(new_packages)) install.packages(new_packages)
 
-# Load all packages
 suppressPackageStartupMessages({
   invisible(lapply(packages, library, character.only = TRUE))
 })
 
-# Print session info for reproducibility
+# Session info
 cat("Packages loaded successfully\n")
 cat("R version:", R.version.string, "\n")
 cat("Date:", Sys.Date(), "\n")

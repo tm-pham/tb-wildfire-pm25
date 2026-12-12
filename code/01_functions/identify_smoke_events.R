@@ -5,15 +5,14 @@
 # FUNCTION
 # Title: Identify Smoke Events
 # ---------------------------------------------------------------------------- #
-# Description: Identifies discrete smoke or pollution events from daily PM2.5 
-# time series data. An event is defined as a period where PM2.5 concentrations 
-# exceed a specified threshold for a minimum number of days, with optional 
-# tolerance for brief gaps below the threshold.
-
-# The function processes each municipality independently. When gap_tolerance > 0, 
-# brief dips below the threshold are bridged using a rolling maximum, allowing 
-# events interrupted by one or a few clean days to be treated as continuous. 
-# This metric helps distinguish solid events from those with intermittent 
+# Description: Identifies discrete smoke or pollution events in daily PM2.5
+# series. An event is a run of days above a threshold lasting at least
+# min_duration days.
+#
+# Each municipality is processed separately. With gap_tolerance > 0, short
+# dips below the threshold are bridged with a rolling maximum, so events
+# interrupted by one or a few clean days count as one. completeness =
+# duration_days / calendar_span separates solid events from intermittent
 # exceedances.
 # ============================================================================ #
 
@@ -44,7 +43,7 @@ identify_smoke_events <- function(dt,
   events <- dt[above == TRUE, .(
     start_date = min(date),
     end_date = max(date),
-    duration_days = .N,  # Changed: actual observed days above threshold
+    duration_days = .N,  # days flagged above threshold (including bridged gaps)
     peak_pm25 = max(pm25, na.rm = TRUE),
     mean_pm25 = mean(pm25, na.rm = TRUE)
   ), by = .(muni, event_id)]

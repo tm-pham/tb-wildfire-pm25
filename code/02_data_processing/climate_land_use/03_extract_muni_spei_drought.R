@@ -6,12 +6,12 @@
 #   crops to Brazil, computes coverage-weighted zonal means per municipality,
 #   and produces a municipality x year-month panel of SPEI-03 and SPEI-12.
 #
-#   SPEI (Standardised Precipitation-Evapotranspiration Index) is a z-scored,
-#   multi-scale drought index. Negative = drier than the 1901-2020 climatology
-#   (drought); positive = wetter. The "03" / "12" suffix is the accumulation
-#   timescale in months (3 = short-term/agricultural drought; 12 = hydrological
-#   drought, ~annual). The value at month t already integrates the prior n
-#   months of water balance, so NO further within-month aggregation is needed.
+#   SPEI (Standardised Precipitation-Evapotranspiration Index) is a z-scored
+#   drought index. Negative values are drier than the 1901-2020 climatology,
+#   positive values wetter. The "03" / "12" suffix is the accumulation window
+#   in months (3 = short-term or agricultural drought, 12 = hydrological
+#   drought). The value at month t already integrates the previous n months of
+#   water balance, so no further aggregation is needed.
 #
 # Input:  data/raw/SPEI_drought_index/spei03.nc, spei12.nc
 #         (global, lon 720 x lat 360, monthly, var "spei", _FillValue 1e30,
@@ -20,8 +20,7 @@
 # Output: data/processed/SPEI/spei_municip_monthly.{rds,parquet}
 #
 # Dependencies: terra, sf, geobr, exactextractr, data.table, arrow
-# This is a standalone geospatial preprocessing step (mirrors
-# 02_extract_muni_gfed_fire_pm25.R); it does NOT source init.R.
+# Standalone preprocessing step that does not source init.R.
 # ==============================================================================
 
 library(terra)
@@ -37,24 +36,22 @@ PROJECT_ROOT <- normalizePath(file.path(here::here(), ".."))
 NC_DIR     <- file.path(PROJECT_ROOT, "data/raw/SPEI_drought_index")
 OUTPUT_DIR <- file.path(PROJECT_ROOT, "data/processed/SPEI")
 
-# SPEI timescales to extract: file suffix -> output column name
+# File suffix -> output column name
 SPEI_SCALES <- c(spei03 = "spei03", spei12 = "spei12")
 
 # CSIC SPEIbase v2.11 time axis: monthly, starting Jan 1901.
 SPEI_START   <- as.Date("1901-01-01")
-MUNI_YEAR    <- 2010   # municipality boundary vintage (matches GFED/climate pipeline)
-# Generous Brazil bounding box (lon/lat, WGS84) for the initial crop.
+MUNI_YEAR    <- 2010   # boundary year, as in the GFED and climate extraction
+# Brazil bounding box with a margin (lon/lat, WGS84)
 BRAZIL_EXT   <- terra::ext(-75, -33, -35, 7)
-SPEI_FILL    <- 1e30   # NetCDF _FillValue (defensive; terra usually applies it)
+SPEI_FILL    <- 1e30   # NetCDF _FillValue, set explicitly in case terra misses it
 
 dir.create(OUTPUT_DIR, recursive = TRUE, showWarnings = FALSE)
 
 # --- 1. Municipality boundaries ----------------------------------------------
-# Prefer the project-local saved polygons; geobr's multi-file downloader is
-# flaky (it resumes a corrupted session-temp partial and one failed per-state
-# file nukes the whole call -> NULL -> "File cached locally seems to be
-# corrupted"). The local .rds is the full-resolution 2010 set used everywhere
-# else in the pipeline. Falls back to geobr if the file is absent.
+# Use the saved full-resolution 2010 polygons if present. geobr's download
+# fails often (one failed state file returns NULL with "File cached locally
+# seems to be corrupted"), so it is only the fallback.
 
 MUNI_CACHE <- file.path(PROJECT_ROOT, "data/processed/georeference/geobr_cache",
                         sprintf("municipality_%d.rds", MUNI_YEAR))
@@ -72,14 +69,13 @@ if (file.exists(MUNI_CACHE)) {
          "save the combined sf to:\n  ", MUNI_CACHE)
   }
   dir.create(dirname(MUNI_CACHE), recursive = TRUE, showWarnings = FALSE)
-  saveRDS(munis, MUNI_CACHE)  # persist for future runs
+  saveRDS(munis, MUNI_CACHE)
 }
 
-# Drop the two RS lagoon polygons (Lagoa dos Patos 4300001, Lagoa Mirim 4300002):
-# IBGE non-municipality water bodies that geobr ships in the municipality layer.
-# Both 7-digit codes truncate to the 6-digit 430000, which would COLLIDE in the
-# project's 6-digit code_municip key (two rows per month). They carry no TB cases
-# or population, so the regression panel excludes 430000 regardless.
+# Drop the two RS lagoon polygons (Lagoa dos Patos 4300001, Lagoa Mirim
+# 4300002). They are water bodies, not municipalities, and both truncate to the
+# 6-digit code 430000, which would give two rows per month. They have no cases
+# or population and are not in the regression panel.
 NON_MUNI_CODES <- c(4300001, 4300002)
 n_lagoon <- sum(as.numeric(munis$code_muni) %in% NON_MUNI_CODES)
 munis <- munis[!as.numeric(munis$code_muni) %in% NON_MUNI_CODES, ]
@@ -97,27 +93,26 @@ extract_spei_scale <- function(nc_stub, value_col, munis) {
   if (!file.exists(nc_file)) stop("File not found: ", nc_file)
 
   cat(sprintf("[%s] Reading %s ...\n", value_col, basename(nc_file)))
-  r <- rast(nc_file, subds = "spei")           # pick the gridded SPEI variable
-  r <- crop(r, BRAZIL_EXT)                      # drop the rest of the globe
+  r <- rast(nc_file, subds = "spei")
+  r <- crop(r, BRAZIL_EXT)
 
   n_layers <- nlyr(r)
   cat(sprintf("  %d monthly layers after crop\n", n_layers))
 
-  # Defensive: ensure the _FillValue is treated as NA even if terra missed it.
-  # (Valid SPEI is a z-score in roughly [-4, 4]; anything huge is fill.)
+  # Valid SPEI lies roughly in [-4, 4], so 1e30 is fill.
   NAflag(r) <- SPEI_FILL
 
-  # Reconstruct the monthly date axis from a fixed origin. Robust regardless of
-  # whether terra parsed the CF "days since 1900-1-1" axis.
+  # Build the date axis from the known start rather than relying on terra to
+  # parse the CF "days since 1900-1-1" axis.
   dates <- seq(SPEI_START, by = "month", length.out = n_layers)
   if (n_layers != 1488L) {
     warning(sprintf("[%s] expected 1488 monthly layers, found %d; date axis ends %s",
                     value_col, n_layers, as.character(max(dates))))
   }
 
-  # Coverage-weighted municipality means. exact_extract ignores NA (ocean) cells
-  # in the weighted mean, so coastal munis resolve to their overlapping land
-  # cells; a muni overlapping ONLY ocean returns NaN (logged below).
+  # Coverage-weighted means. exact_extract ignores NA (ocean) cells, so coastal
+  # municipalities use their land cells. A municipality over ocean cells only
+  # returns NaN (counted below).
   cat("  Extracting coverage-weighted municipality means...\n")
   m <- exact_extract(r, munis, fun = "mean", progress = FALSE)
   m <- as.matrix(m)                             # n_munis x n_layers, in layer order
@@ -156,9 +151,8 @@ spei <- Reduce(function(a, b) merge(a, b, by = c("code_muni", "date_month"),
                                     all = TRUE),
                scale_tables)
 
-# Restrict to the analysis-relevant span (TB data start + lag warm-up to end).
-# Lags are computed downstream on whatever span this file carries, so keep a
-# generous window: 2000-01 onward fully covers a 24-month warm-up before 2003.
+# Keep 2000-01 onward, which covers a 24-month lag warm-up before 2003. Lags
+# are computed downstream.
 spei <- spei[date_month >= as.Date("2000-01-01")]
 
 # --- 4. Final schema (match the project's municipality keying) ---------------
@@ -200,10 +194,9 @@ print(spei[, .(
   spei12_sd   = round(sd(spei12,   na.rm = TRUE), 3)
 )])
 
-# Known-drought face validity: the broad 2014-2016 SE-Brazil drought should show
-# clearly negative national-mean SPEI-12. (2010's drought was a regional, mid-year
-# Amazon event, so its ANNUAL national mean can be ~0 or positive -- printed for
-# context, not as a strict expectation.)
+# Face validity: the 2014-2016 south-east drought should give a negative
+# national-mean SPEI-12. The 2010 drought was a regional Amazon event, so its
+# national annual mean may be near zero.
 cat("\nNational mean SPEI-12 by year (2014-2016 expected negative):\n")
 print(spei[year %in% c(2010, 2014, 2015, 2016),
            .(spei12 = round(mean(spei12, na.rm = TRUE), 3)), by = year][order(year)])

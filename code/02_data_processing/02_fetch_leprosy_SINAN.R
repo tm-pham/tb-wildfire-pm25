@@ -9,17 +9,13 @@
 # DataSUS FTP via curl, parses them with read.dbc, and aggregates to
 # municipality-of-residence (ID_MN_RESI, 6-digit IBGE) x month for 2003-2023.
 #
-# SINAN-HANS is hanseniase-only by construction, so no ICD filter is needed.
-# The date column is anchored on DT_DIAG (date of diagnosis) with a row-level
-# fallback to DT_NOTIFIC (date of notification) when DT_DIAG is missing,
-# matching the date anchoring of the TB primary outcome in
-# 02_data_processing/00_tb_incidence_dt_diag.R.
+# SINAN-HANS holds only leprosy, so no ICD filter is needed. Cases are dated
+# by DT_DIAG (diagnosis), or DT_NOTIFIC (notification) when DT_DIAG is
+# missing, as for the TB outcome (00_tb_incidence_dt_diag.R).
 #
-# Resumable: per-year shards are cached as parquet under
-#   data/raw/SINAN_HANS/hans_<year>.parquet
-# Re-running skips shards already present on disk. The puller tries the
-# .../FINAIS/ subdirectory first and falls back to .../PRELIM/ for recent
-# years that have not yet been finalised.
+# Per-year shards are cached as data/raw/SINAN_HANS/hans_<year>.parquet and
+# skipped on re-runs. Files come from FINAIS/, or PRELIM/ for recent years
+# that are not yet final.
 #
 # Final processed monthly file (used by the leprosy NCO analysis):
 #   data/processed/SINAN_HANS/leprosy_municip_monthly.rds
@@ -54,9 +50,7 @@ FTP_PRELIM <- "ftp://ftp.datasus.gov.br/dissemin/publicos/SINAN/DADOS/PRELIM"
 # ---------------------------------------------------------------------------- #
 # 2. FETCH ONE YEAR
 # ---------------------------------------------------------------------------- #
-# Tries FINAIS first, then PRELIM. Returns a data.table aggregated to
-# (code_municip, date_month) or NULL when the year is empty / unavailable.
-# date_field uses DT_DIAG with row-wise fallback to DT_NOTIFIC.
+# Returns counts by (code_municip, date_month), or NULL when the year is empty.
 
 pull_leprosy_year <- function(year) {
     yy <- sprintf("%02d", year %% 100)
@@ -84,19 +78,16 @@ pull_leprosy_year <- function(year) {
     raw <- read.dbc::read.dbc(tmp)
     dt <- as.data.table(raw)
 
-    # Keep only the columns we use, defensively (some years omit DT_DIAG).
+    # Some years omit DT_DIAG.
     keep <- intersect(c("DT_DIAG", "DT_NOTIFIC", "ID_MN_RESI"), names(dt))
     dt <- dt[, ..keep]
 
-    # Row-wise: DT_DIAG when present, else DT_NOTIFIC.
     dt[, dt_diag_chr   := if ("DT_DIAG"   %in% names(dt)) as.character(DT_DIAG)   else NA_character_]
     dt[, dt_notif_chr  := if ("DT_NOTIFIC" %in% names(dt)) as.character(DT_NOTIFIC) else NA_character_]
     dt[, date_field    := fifelse(!is.na(dt_diag_chr) & nzchar(dt_diag_chr),
                                   dt_diag_chr, dt_notif_chr)]
 
-    # Parse date robustly: SINAN typically stores YYYY-MM-DD; some legacy years
-    # store YYYYMMDD. as.Date handles "YYYY-MM-DD" natively; for "YYYYMMDD" we
-    # fall back to a second parse attempt.
+    # Dates are YYYY-MM-DD, but some older years use YYYYMMDD.
     parsed <- suppressWarnings(as.Date(dt$date_field))
     needs_alt <- is.na(parsed) & !is.na(dt$date_field) & nzchar(dt$date_field)
     if (any(needs_alt)) {
@@ -120,8 +111,8 @@ pull_leprosy_year <- function(year) {
 
     agg <- dt[, .(leprosy_cases = .N), by = .(code_municip, date_month)]
 
-    # Defensive: SINAN ID_MN_RESI is the 6-digit IBGE code; flag if a shard
-    # ever returns 7-digit codes (would break the join with the TB panel).
+    # ID_MN_RESI is the 6-digit IBGE code. 7-digit codes would break the join
+    # with the TB panel.
     stopifnot(
         max(nchar(as.character(agg$code_municip)), na.rm = TRUE) == 6
     )
@@ -131,7 +122,7 @@ pull_leprosy_year <- function(year) {
 
 
 # ---------------------------------------------------------------------------- #
-# 3. LOOP — CACHE PER YEAR TO PARQUET (RESUMABLE)
+# 3. LOOP OVER YEARS, CACHE EACH TO PARQUET
 # ---------------------------------------------------------------------------- #
 
 failures <- character()
@@ -171,9 +162,7 @@ if (length(failures) > 0) {
 # ---------------------------------------------------------------------------- #
 # 4. COMBINE SHARDS → MUNI-MONTH PANEL
 # ---------------------------------------------------------------------------- #
-# Per-year shards are disjoint by construction (each row is restricted to
-# its year of DT_DIAG/DT_NOTIFIC), so combining is a straight bind. The
-# sum-by collapse is defensive — should be a no-op.
+# Shards are disjoint by year, so the sum below should not change any count.
 
 leprosy_municip_monthly <- open_dataset(raw_dir) |>
     collect() |>

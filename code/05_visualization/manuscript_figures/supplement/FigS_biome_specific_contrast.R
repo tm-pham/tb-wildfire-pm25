@@ -4,25 +4,24 @@
 # Title: Fig S - biome-specific exposure contrasts
 # ---------------------------------------------------------------------------- #
 # Description:
-#   Supplement figure for Reviewer 4, comment 3: is the uniform 14-day contrast
-#   appropriate in biomes where 14 high-exposure days in a month are rare?
-#   The biome-stratified estimates of main Fig. 3C,D (per +14 high-exposure
-#   days) are re-expressed for a contrast taken from each biome group's own
-#   exposure distribution: the difference between the 95th and 25th percentiles
-#   of the monthly number of high-exposure days among municipality-months with
-#   at least one such day. The model is linear in the day-count, so this is an
-#   exact rescaling of the saved biome fit (no refit):
+#   Asks whether a uniform 14-day contrast suits biomes where 14
+#   high-exposure days in a month are rare. The biome-stratified estimates of
+#   Fig. 3C,D (per +14 high-exposure days) are re-expressed for a contrast
+#   from each biome group's own exposure distribution: P95 minus P25 of the
+#   monthly number of high-exposure days among municipality-months with at
+#   least one such day. The model is linear in the day count, so this is an
+#   exact rescaling of the saved fit (no refit):
 #       rr_contrast = rr^(contrast_days / SCALE_PER).
 #   The main figure keeps the uniform 14-day contrast.
 #
 #     (A) Empirical cumulative distribution of monthly high-exposure days among
-#         exposed municipality-months, by biome group; points mark P25 and P95,
+#         exposed municipality-months, by biome group. Points mark P25 and P95,
 #         the dashed line the uniform 14-day contrast.
 #     (B) Average monthly effect by biome group for the uniform 14-day contrast
 #         (open) and the biome-specific contrast (filled), 80%/95% CI.
 #     (C) Lag-response curves by biome group for the biome-specific contrast.
 #
-# Inputs (override before sourcing if needed):
+# Inputs (set before sourcing to override):
 #   BIOME_RUN_DIR -- biome-stratified run (cumulative_effects.rds,
 #                    lag_response_pm25_*.rds, fit_metadata.rds)
 #   GFED municipality-month exposure file + municipality biome lookup
@@ -31,7 +30,7 @@
 #   FigS_biome_specific_contrast.{pdf,png}
 #   FigS_biome_specific_contrast_effects.csv
 #   FigS_biome_specific_contrast_lag_response.csv
-#   FigS_biome_specific_contrast_caption.txt           (results-free)
+#   FigS_biome_specific_contrast_caption.txt           (no estimates)
 #   FigS_biome_specific_contrast_accompanying_text.txt (with numbers)
 # ============================================================================ #
 
@@ -96,7 +95,7 @@ expo <- readRDS(file.path(DATA_PROCESSED, "GFED_pm25",
       select(code_municip, biome),
     by = "code_municip")
 
-# Map the six biomes onto the fitted (merged) groups via the group labels.
+# Map the six biomes onto the fitted (merged) groups by group label
 for (gl in GROUP_LEVELS) {
   for (part in trimws(strsplit(gl, "\\+")[[1]])) {
     expo$biome[expo$biome == part] <- gl
@@ -191,7 +190,7 @@ lag_df <- bind_rows(lapply(seq_along(GROUP_LEVELS), function(i) {
   mutate(group = factor(group, levels = GROUP_LEVELS))
 
 # ==============================================================================
-# SHARED THEME (project style: white bg, no grid, black panel border, plain text)
+# SHARED THEME
 # ==============================================================================
 theme_fig <- theme_template() +
   theme(
@@ -293,7 +292,7 @@ p_lag <- ggplot(lag_df, aes(x = lag)) +
   )
 
 # ==============================================================================
-# COMPOSE + SAVE (plain non-bold panel tags; no in-plot titles)
+# COMPOSE + SAVE
 # ==============================================================================
 composite <- (p_ecdf | p_forest) / p_lag +
   plot_layout(heights = c(1.15, 1)) +
@@ -332,7 +331,7 @@ write.csv(lag_df %>% mutate(across(starts_with("pct_change"), ~ round(.x, 3))),
           lag_csv_path, row.names = FALSE)
 
 # ==============================================================================
-# CAPTION (results-free)
+# CAPTION (no estimates)
 # ==============================================================================
 caption <- paste0(
   "Supplementary Fig. X. Biome-specific exposure contrasts for the association ",

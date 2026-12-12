@@ -4,43 +4,34 @@
 # Title: Fig S - Age distribution of TB notifications, nationally and by biome
 # ---------------------------------------------------------------------------- #
 # Description:
-#   Descriptive companion to the age effect-modification analysis
-#   (FigS_age_microregion_effect_modification.R). Summarises how TB
-#   notifications are distributed across the three analysis age groups
+#   Descriptive companion to FigS_age_microregion_effect_modification.R.
+#   Shows how TB notifications split across the three analysis age groups
 #   (Pediatric 0-14, Working-age 15-59, Elderly 60+), nationally and within
-#   each of Brazil's six biomes.
+#   each of the six biomes.
 #
-#   Panels (mapped to content in the caption; no in-plot titles):
-#     (A) National age composition by year of diagnosis (stacked shares;
-#         each year sums to 100% of age-known notifications) -- shows the
-#         national split and its stability over the study period.
-#     (B) Age composition within each biome (stacked shares; each biome bar
-#         sums to 100%), pooled over the study period.
+#     (A) National age composition by year of diagnosis (shares of
+#         notifications with a known age).
+#     (B) Age composition within each biome, pooled over the study period.
 #
-#   Counts come from the analysis-ready age-stratified municipality-month panel
-#   (the same notification counts feeding the age-stratified model). Age is
-#   year of diagnosis minus birth year (ANO_NASC); implausible ages (< 0 or
-#   > 120) are treated as missing, so each bar's denominator is notifications
-#   with a valid recorded age. Biome is assigned at the municipality level.
+#   Counts come from the age-stratified municipality-month panel used in the
+#   age-stratified model. Age = year of diagnosis minus birth year (ANO_NASC).
+#   Ages < 0 or > 120 are treated as missing. Biome is assigned per
+#   municipality.
 #
 # Inputs:
-#   Pinned to the GFED4.1s primary-exposure age-stratified panel (this is a
-#   descriptive figure for the primary analytic sample, like Table 1). The
-#   PM25_SOURCE env var is set to "GFED_fire" before init.R, matching
-#   Table1_descriptive_by_biome.R and the age-stratified panel build.
+#   GFED4.1s age-stratified panel (PM25_SOURCE = "GFED_fire", as in
+#   Table1_descriptive_by_biome.R).
 # Outputs (OUTPUT_DIR; default {FIGURES}/manuscript/Supplementary/
 #          FigS_age_distribution_by_biome/):
 #   FigS_age_distribution_by_biome.pdf
 #   FigS_age_distribution_by_biome.png
 #   FigS_age_distribution_by_biome_composition.csv
-#   FigS_age_distribution_by_biome_caption.txt          (results-free)
-#   FigS_age_distribution_by_biome_accompanying_text.txt (w/ numbers)
+#   FigS_age_distribution_by_biome_caption.txt          (no estimates)
+#   FigS_age_distribution_by_biome_accompanying_text.txt (with numbers)
 # ============================================================================ #
 
-# Pin to the GFED4.1s primary-exposure panel. init.R otherwise defaults
-# PM25_SOURCE to "wildfire", for which no age-stratified panel exists; set the
-# env var BEFORE sourcing so config.R resolves the GFED_fire panel paths
-# (matches Table1_descriptive_by_biome.R and the age-stratified panel build).
+# Use the GFED4.1s panel. Without this init.R uses PM25_SOURCE = "wildfire",
+# which has no age-stratified panel. Must be set before init.R.
 Sys.setenv(PM25_SOURCE = "GFED_fire")
 
 source(here::here("00_config/init.R"))
@@ -75,8 +66,8 @@ STUDY_PERIOD   <- "Jan 1, 2003 - Dec 31, 2023"
 BIOME_ORDER    <- c("Amazônia", "Cerrado", "Caatinga",
                     "Mata Atlântica", "Pampa", "Pantanal")
 
-# Age groups: keys match the panel's case columns; labels/colours match the
-# companion effect-modification figure (Okabe-Ito) for visual consistency.
+# Age groups: keys are the panel's case columns. Labels and colours
+# (Okabe-Ito) match the effect-modification figure.
 AGE_CASE_COLS <- c("cases_pediatric_0_14",
                    "cases_working_age_15_59",
                    "cases_elderly_60_plus")
@@ -90,7 +81,7 @@ AGE_COLORS <- c("Pediatric (0-14)"    = "#E69F00",
 
 
 # ==============================================================================
-# LOAD DATA (large panel: keep only the columns we need, then drop the rest)
+# LOAD DATA (only the columns needed)
 # ==============================================================================
 
 message("Reading age-stratified panel (large file): ", PANEL_FILE)
@@ -115,11 +106,11 @@ biome_lookup <- readRDS(BIOME_LOOKUP) %>%
 
 
 # ==============================================================================
-# COMPOSITION TABLES (denominator = notifications with valid recorded age)
+# COMPOSITION TABLES (denominator = notifications with a valid age)
 # ==============================================================================
 
-# Helper: long age-composition (shares sum to 100% within each grouping unit;
-# group_cols = NULL collapses to a single national total).
+# Long age composition, shares summing to 100% within each group
+# (group_cols = NULL gives the national total).
 to_long_composition <- function(df, group_cols = NULL) {
   if (!is.null(group_cols)) df <- group_by(df, across(all_of(group_cols)))
   summ <- summarise(df, across(all_of(AGE_CASE_COLS), ~ sum(.x, na.rm = TRUE)),
@@ -135,16 +126,16 @@ to_long_composition <- function(df, group_cols = NULL) {
     mutate(age_group = factor(AGE_LABELS[age_col], levels = AGE_LEVELS))
 }
 
-# National overall split + share of notifications with a valid age.
+# National split and share of notifications with a valid age
 nat_overall <- to_long_composition(panel)
 age_known_total <- sum(nat_overall$cases)
 total_cases_all <- sum(panel$total_cases, na.rm = TRUE)
 pct_known_age   <- 100 * age_known_total / total_cases_all
 
-# National by year (panel A).
+# National by year (panel A)
 nat_year <- to_long_composition(panel, "year")
 
-# By biome (panel B); municipalities with no biome match are dropped here only.
+# By biome (panel B). Municipalities without a biome are dropped here only.
 panel_biome     <- left_join(panel, biome_lookup, by = "code_municip")
 n_rows_no_biome <- sum(is.na(panel_biome$biome))
 cases_no_biome  <- sum(
@@ -162,7 +153,7 @@ biome_long <- panel_biome %>%
 
 
 # ==============================================================================
-# SHARED THEME (project style: white bg, no grid, black panel border, plain)
+# SHARED THEME
 # ==============================================================================
 theme_fig <- theme_template() +
   theme(
@@ -195,7 +186,7 @@ pA <- ggplot(nat_year, aes(x = year, y = pct / 100, fill = age_group)) +
 
 
 # ==============================================================================
-# PANEL B: COMPOSITION BY BIOME (horizontal stacked shares with % labels)
+# PANEL B: COMPOSITION BY BIOME (stacked shares with % labels)
 # ==============================================================================
 
 pB <- ggplot(biome_long, aes(x = pct / 100, y = biome, fill = age_group)) +
@@ -211,7 +202,7 @@ pB <- ggplot(biome_long, aes(x = pct / 100, y = biome, fill = age_group)) +
 
 
 # ==============================================================================
-# COMPOSE + SAVE (plain non-bold panel tags; no in-plot titles)
+# COMPOSE + SAVE
 # ==============================================================================
 
 composite <- (pA / pB) +
@@ -234,7 +225,7 @@ message("Saved figure: ", pdf_path)
 
 
 # ==============================================================================
-# COMPOSITION CSV (national overall + per-biome; counts and shares)
+# COMPOSITION CSV (national and per biome, counts and shares)
 # ==============================================================================
 
 csv_df <- bind_rows(
@@ -256,7 +247,7 @@ message("Saved composition table: ", csv_path)
 
 
 # ==============================================================================
-# RESULTS-FREE CAPTION
+# CAPTION (no estimates)
 # ==============================================================================
 
 caption <- c(
@@ -288,8 +279,7 @@ message("Saved caption: ", caption_path)
 
 
 # ==============================================================================
-# ACCOMPANYING TEXT (descriptive + injected-number interpretation; unbroken
-# lines for clean docx paste). Mirrors the effect-modification FigS sibling.
+# ACCOMPANYING TEXT (with numbers, one paragraph per line)
 # ==============================================================================
 
 fmt_pct <- function(x) sprintf("%.1f%%", x)

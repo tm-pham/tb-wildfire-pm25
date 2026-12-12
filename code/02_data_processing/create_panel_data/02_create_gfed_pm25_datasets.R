@@ -5,40 +5,27 @@
 # Title: Create GFED fire PM2.5 datasets (state / municipality aggregates)
 # ---------------------------------------------------------------------------- #
 # Description:
-# Mirrors 02_create_wildfire_pm25_datasets.R but for GFED fire-attributable
-# PM2.5. Input is the municipality-monthly GFED file produced by
-# 02_extract_muni_gfed_fire_pm25.R. Outputs three RDS files with column
-# names aligned to the wildfire aggregates so downstream scripts (e.g.
-# 09d_GFED_composite_map_timeseries_exceedance.R) can swap sources with
-# minimal changes.
+# GFED version of 02_create_wildfire_pm25_datasets.R for wildfire-related
+# PM2.5. Reads the municipality files from 02_extract_muni_gfed_fire_pm25.R
+# and writes aggregates with the same column names as the wildfire versions,
+# so downstream scripts can switch source.
 #
 # Outputs (all in DATA_PROCESSED/GFED_pm25/):
-#   1. pm25_gfed_municip_daily.parquet
+#   1. pm25_gfed_municip_daily.parquet (parquet because it is large)
 #        Per municipality × day: date, abbrev_state, name_state,
 #        code_municip7, name_municip, mean_pm25, code_municip.
-#        Schema mirrors pm25_wildfire_municip_daily.rds. Stored as
-#        parquet (rather than RDS) since the daily table is large.
-#
 #   2. pm25_gfed_municip_monthly.rds
-#        Per municipality × month: abbrev_state, code_municip7, date_month,
-#        year, avg_pm25, q90_pm25, q95_pm25, min_pm25, max_pm25, sd_pm25,
-#        days_above_15, days_above_25, days_above_35.
-#
+#        Per municipality × month: abbrev_state, name_state, code_municip7,
+#        date_month, year, month, avg/q90/q95/min/max/sd_pm25,
+#        days_above_{15,25,35}, n_days, n_days_month.
 #   3. pm25_gfed_state_monthly.rds
-#        Per state × month: abbrev_state, name_state, date_month, year,
-#        month, min_pm25, avg_pm25, median_pm25, q90_pm25, q95_pm25,
-#        max_pm25, sd_pm25 — computed across all municipality-day daily
-#        means within the state-month.
-#
+#        Per state × month: min/avg/median/q90/q95/max/sd_pm25.
 #   4. pm25_gfed_state_yearly.rds
-#        Per state × year: abbrev_state, name_state, year, min_pm25,
-#        avg_pm25, median_pm25, q90_pm25, q95_pm25, max_pm25, sd_pm25 —
-#        computed across all municipality-day daily means within the
-#        state-year.
+#        Per state × year: the same statistics.
 #
-# State-level summaries match the wildfire pipeline's semantics: each
-# observation that enters the percentile is a daily area-weighted PM2.5
-# mean for one municipality on one day.
+# State statistics are taken over all municipality-day values (daily
+# area-weighted means) in the state-month or state-year, as in the wildfire
+# pipeline.
 # ============================================================================ #
 remove(list = ls())
 
@@ -60,11 +47,9 @@ input_path_daily <- file.path(GFED_DIR, "fire_pm25_daily_municipality.parquet")
 cat("Loading municipality-monthly GFED data...\n")
 gfed_raw <- as.data.table(readRDS(input_path))
 
-# Derive date_month (Date) and state code
 gfed_raw[, date_month := as.Date(paste0(year_month, "-01"))]
 gfed_raw[, code_state := as.integer(substr(as.character(code_muni), 1, 2))]
 
-# State abbrev / name lookup via geobr
 cat("Loading state lookup from geobr...\n")
 states_sf <- geobr::read_state(year = 2020, simplified = TRUE, showProgress = FALSE)
 state_lookup <- data.table(
@@ -74,7 +59,7 @@ state_lookup <- data.table(
 )
 gfed_raw <- merge(gfed_raw, state_lookup, by = "code_state", all.x = TRUE)
 
-# Municipality lookup (for name_municip in the daily output)
+# Municipality names for the daily output
 cat("Loading municipality lookup from geobr...\n")
 munis_sf <- geobr::read_municipality(
     year = 2020, simplified = TRUE, showProgress = FALSE
@@ -89,8 +74,7 @@ muni_lookup <- data.table(
 # ==============================================================================
 cat("Loading municipality-daily GFED data...\n")
 gfed_daily_raw <- as.data.table(arrow::read_parquet(input_path_daily))
-# Normalize code_muni to character so merges line up regardless of whether
-# the parquet column was stored as numeric or character.
+# code_muni may be stored as numeric or character
 gfed_daily_raw[, code_muni  := as.character(code_muni)]
 gfed_daily_raw[, code_state := as.integer(substr(code_muni, 1, 2))]
 gfed_daily_raw <- merge(gfed_daily_raw, state_lookup, by = "code_state", all.x = TRUE)
@@ -149,7 +133,6 @@ saveRDS(
 # ==============================================================================
 cat("Building pm25_gfed_state_monthly...\n")
 
-# Add year/month/date_month to the daily table before aggregating
 pm25_gfed_municip_daily[, `:=`(
     year       = year(date),
     month      = month(date),

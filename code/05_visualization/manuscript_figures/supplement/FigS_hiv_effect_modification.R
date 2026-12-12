@@ -4,39 +4,38 @@
 # Title: Fig S - PM2.5 -> TB lag-response by HIV status (pooled interaction model)
 # ---------------------------------------------------------------------------- #
 # Description:
-#   HIV-status effect modification of the wildfire-PM2.5 -> tuberculosis
-#   lag-response, from the single penalized-spline interaction model fitted by
+#   Effect modification of the wildfire-related PM2.5 -> TB lag-response by
+#   HIV status, from the penalized interaction model fitted by
 #   04_analysis/threshold/14_hiv_stratification/run_hiv_interaction.R (stacked
-#   panel, one HIV-specific penalized lag block per group, joint Conley HAC
-#   vcov over both blocks, omnibus Wald test of equal cumulative effects).
-#   Groups: HIV-positive vs HIV-negative or unknown status
-#   (cases_hiv_positive + cases_hiv_negative = total_cases by construction).
+#   panel, one penalized lag block per group, joint Conley HAC vcov over both
+#   blocks, omnibus Wald test of equal cumulative effects). Groups:
+#   HIV-positive vs HIV-negative or unknown status (cases_hiv_positive +
+#   cases_hiv_negative = total_cases).
 #
-#   Two separate figures (no in-plot titles; described in the captions):
+#   Two figures (no in-plot titles, panels described in the captions):
 #     Figure 1 (lag-response): (A) HIV-positive and (B) HIV-negative or
-#       unknown-status lag-response curves, stacked, y-axes free: % change in
-#       the TB notification rate per +SCALE_PER high-exposure days at each
+#       unknown-status lag-response curves, stacked with free y-axes: % change
+#       in the TB notification rate per +SCALE_PER high-exposure days at each
 #       monthly lag (points = lag-specific estimates, band = 95% Conley CI).
-#     Figure 2 (lag-averaged effect): average monthly effect (geometric mean
-#       over lags 1-24) per group, point + 80% (thick) and 95% (thin) Conley
-#       intervals, with the omnibus heterogeneity p-value annotated.
+#     Figure 2 (average effect): average monthly effect (geometric mean over
+#       lags 1-24) per group, with 80% (thick) and 95% (thin) Conley intervals
+#       and the heterogeneity p-value.
 #
 #   The lag-response .rds files label their vcov "bam default (Bayesian
-#   posterior)" only because the run script subsets the joint Conley matrix
-#   (dropping its vcov_type attribute) before passing it as vcov_override;
-#   the CIs ARE the joint Conley (300 km) ones, as is the heterogeneity test.
+#   posterior)" because the run script subsets the joint Conley matrix, which
+#   drops its vcov_type attribute. The CIs are the joint Conley (300 km) ones.
 #
 # Inputs (override before sourcing if needed):
 #   HIV_RUN_DIR - run directory of run_hiv_interaction.R (default: latest
 #                 *_hiv_interact_exceed25_penalized_k8_lag1_24_phaseFE run under
 #                 {PANEL_RESULTS}/hiv_stratified/)
-# Outputs (OUTPUT_DIR; default {FIGURES}/manuscript/Supplementary/
+# Outputs (OUTPUT_DIR, default {FIGURES}/manuscript/Supplementary/
 #          FigS_hiv_effect_modification/):
 #   FigS_hiv_effect_modification_lag_response.{pdf,png}
 #   FigS_hiv_effect_modification_average_effect.{pdf,png}
 #   FigS_hiv_effect_modification_effects.csv
-#   FigS_hiv_effect_modification_lag_response_caption.txt     (results-free)
-#   FigS_hiv_effect_modification_average_effect_caption.txt   (results-free)
+#   FigS_hiv_effect_modification_lag_response_caption.txt     (no results)
+#   FigS_hiv_effect_modification_average_effect_caption.txt   (no results)
 #   FigS_hiv_effect_modification_accompanying_text.txt        (with numbers)
 # ============================================================================ #
 
@@ -52,7 +51,7 @@ if (!exists("HIV_RUN_DIR")) {
   .cands <- list.dirs(.hiv_base, recursive = FALSE)
   .cands <- .cands[grepl("_hiv_interaction_hiv_interact_exceed25_penalized_k8_lag1_24_phaseFE$",
                          basename(.cands))]
-  # Only completed runs (interaction test written at the end of the run).
+  # Only completed runs (the interaction test is written last)
   .cands <- .cands[file.exists(file.path(.cands, "results", "interaction_test_pm25.rds"))]
   if (length(.cands) == 0) stop("No completed HIV interaction run under ", .hiv_base)
   # Timestamp-prefixed folder names: lexical sort = chronological.
@@ -71,14 +70,14 @@ HIV_LABELS <- c(hiv_pos = "HIV-positive", hiv_neg = "HIV-negative or unknown")
 HIV_COLORS <- c("HIV-positive" = "#7A0177", "HIV-negative or unknown" = "#377EB8")
 label_levels <- unname(HIV_LABELS[HIV_KEYS])
 
-# Peak-lag posterior settings (mirror the sex / threshold figures).
+# Peak-lag simulation settings (as in the sex and threshold figures)
 N_SIM                 <- 10000
 SEED                  <- 42
 PEAK_SEARCH_LAGS      <- c(3, 22)
 PEAK_PROMINENCE_RATIO <- 1.0
 
-# Canvas sizes match the frames the current Supplementary Figs 51-52 occupy
-# (7 x 5 in and 8 x 4 in), so the images swap in without changing aspect.
+# Canvas sizes (inches): 7 x 5 for the lag-response, 8 x 4 for the average
+# effect.
 LAG_FIG_W <- 7; LAG_FIG_H <- 5
 AVG_FIG_W <- 8; AVG_FIG_H <- 4
 
@@ -157,7 +156,7 @@ peak_df <- do.call(rbind, peak_rows)
 
 
 # ==============================================================================
-# SHARED THEME (project style: white bg, no grid, black panel border, plain text)
+# SHARED THEME
 # ==============================================================================
 theme_fig <- theme_template() +
   theme(
@@ -202,9 +201,8 @@ y_lab <- sprintf("%% change in TB notification rate\nper %d additional high-expo
 y_title <- wrap_elements(full = grid::textGrob(y_lab, rot = 90,
                                                gp = grid::gpar(fontsize = 11)))
 
-# One shared legend for both groups. Each panel holds one group only, so
-# patchwork's guide collection would give two half-legends; take the legend
-# from a plot of both groups instead and drop the per-panel legends.
+# One shared legend. Each panel holds one group, so patchwork would collect
+# two half-legends. Take the legend from a plot of both groups instead.
 p_both <- ggplot(lag_df, aes(x = lag, y = pct_change, color = group, fill = group)) +
   geom_ribbon(aes(ymin = pct_change_lower, ymax = pct_change_upper), alpha = 0.15, color = NA) +
   geom_line(linewidth = 0.9) + geom_point(size = 1.2) +
@@ -219,7 +217,7 @@ if (inherits(legend_grob, "zeroGrob") || is.null(legend_grob)) {
   legend_grob <- g_both$grobs[[which(vapply(g_both$grobs, function(x) grepl("guide-box", x$name) && !inherits(x, "zeroGrob"), logical(1)))[1]]]
 }
 
-# Tag only the two data panels (A, B), plain.
+# Tag only the two data panels (A, B)
 panels  <- ((p_pos + labs(tag = "A")) / (p_neg + labs(tag = "B"))) &
   theme(legend.position = "none", plot.tag = element_text(face = "plain", size = 12))
 fig_lag <- wrap_plots(
@@ -293,7 +291,7 @@ message("Saved effects table.")
 
 
 # ==============================================================================
-# RESULTS-FREE CAPTIONS
+# CAPTIONS (no results)
 # ==============================================================================
 
 FIT_PERIOD <- "Jan 1, 2005 – Dec 31, 2023"
@@ -335,7 +333,7 @@ writeLines(cap_avg, file.path(OUTPUT_DIR, paste0(avg_base, "_caption.txt")))
 
 
 # ==============================================================================
-# ACCOMPANYING TEXT (injected numbers; unbroken lines)
+# ACCOMPANYING TEXT (with numbers, unbroken lines)
 # ==============================================================================
 
 pos <- effects[effects$group == label_levels[1], ]

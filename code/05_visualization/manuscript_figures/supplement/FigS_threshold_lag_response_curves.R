@@ -6,20 +6,15 @@
 #        thresholds (stacked, one row per threshold)
 # ---------------------------------------------------------------------------- #
 # Description:
-#   Full lag-response curves (% change in TB notification rate vs lag, in
-#   months) for the three PM2.5 high-exposure thresholds (15 / 25 / 35 µg/m³),
-#   stacked as one facet row per threshold and sharing a common x- and y-axis so
-#   the curves are directly comparable. Each row is the point-estimate curve
-#   (line + points) with its pointwise 95% credible ribbon, drawn in the
-#   threshold colour scheme of the original Figure 3 / poster (primary 25 µg/m³
-#   in dark pink, sensitivities 15 / 35 µg/m³ in dark grey). This is the same
-#   lag-response object as the new Figure 3 panel B, shown here for all three
-#   thresholds rather than the primary only.
+#   Lag-response curves (% change in TB notification rate by lag month) for
+#   the 15, 25 and 35 µg/m³ thresholds, one row each with shared axes and
+#   pointwise 95% CIs. The primary threshold (25) is dark pink, the others
+#   dark grey. Figure 3B shows the primary curve only.
 #
 # Inputs:
 #   Three penalized-spline DLM threshold run folders (RUN_DIRS), each carrying
-#   lag_response_stageB.rds with columns lag / pct_change / pct_change_lower /
-#   pct_change_upper and a scale_per attribute (per-month exposure contrast).
+#   lag_response_stageB.rds (lag, pct_change, pct_change_lower,
+#   pct_change_upper, and a scale_per attribute).
 #
 # Outputs (FIGURES/manuscript/Supplementary/<base_name>/):
 #   <base_name>.{png,pdf}
@@ -43,12 +38,12 @@ if (!exists("RUN_DIRS")) {
 }
 if (!exists("RESPONSE_FILE")) RESPONSE_FILE <- "lag_response_stageB.rds"
 
-# Threshold colour scheme: primary (25) dark pink; sensitivities recede in grey.
+# Primary threshold dark pink, others grey
 if (!exists("MAIN_THRESHOLD")) MAIN_THRESHOLD <- "25"
 if (!exists("MAIN_COLOR"))     MAIN_COLOR     <- "#B5002B"
 if (!exists("OTHER_COLOR"))    OTHER_COLOR    <- "#404040"
 
-# Output canvas (inches). Three stacked rows over a 1-24 month lag axis.
+# Output size (inches)
 OUT_WIDTH  <- 7
 OUT_HEIGHT <- 9
 
@@ -77,9 +72,6 @@ OUTPUT_TAG <- if (!is.na(src_tag) && nzchar(src_tag)) {
 }
 
 # ==============================================================================
-# Helpers
-# ==============================================================================
-# ==============================================================================
 # Load lag-response curves and assemble a long data frame
 # ==============================================================================
 lag_curves <- setNames(lapply(threshold_levels, function(th) {
@@ -88,9 +80,8 @@ lag_curves <- setNames(lapply(threshold_levels, function(th) {
     readRDS(lp)
 }), threshold_levels)
 
-# Per-month exposure contrast (`scale_per`) used for the y-axis label. It is the
-# same across thresholds (the P25->P95 high-exposure-day contrast); warn and use
-# the primary threshold's value if a run ever disagrees.
+# scale_per for the y-axis label. If runs disagree, warn and use the primary
+# threshold's value.
 scale_pers    <- vapply(lag_curves, function(lc) attr(lc, "scale_per"), numeric(1))
 scale_per_val <- attr(lag_curves[[MAIN_THRESHOLD]], "scale_per")
 if (length(unique(scale_pers)) > 1) {
@@ -109,15 +100,14 @@ curve_df <- do.call(rbind, lapply(threshold_levels, function(th) {
 }))
 curve_df$threshold <- factor(curve_df$threshold, levels = threshold_levels)
 
-# X-axis breaks span the full lag window with the endpoints (1 and 24 months)
-# as the first and last labels, plus regular 4-month interior ticks.
+# x breaks: both endpoints plus every 4 months
 lag_rng    <- range(curve_df$lag)
 lag_breaks <- sort(unique(c(lag_rng[1],
                             seq(4, lag_rng[2] - 1, by = 4),
                             lag_rng[2])))
 
 # ==============================================================================
-# Shared theme (matches the original Figure 3 panels)
+# Shared theme (as in Figure 3)
 # ==============================================================================
 theme_comparison <- theme_template() +
     theme(

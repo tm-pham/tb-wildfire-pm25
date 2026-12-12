@@ -11,11 +11,10 @@
 #   Panel A: Brazil overall (population-weighted across municipalities).
 #   Panel B: One series per state (faceted, independent y-axes).
 #
-# Companion to FigS_NO2_timeseries.R. Both Brazil-overall and per-state
-# aggregates are population-weighted from the municipality-monthly O3 extract to
-# give an exposure-relevant mean. (Unlike NO2, there is no pre-built
-# area-weighted state-monthly O3 file, so the state panel is aggregated from
-# the municipality data here; see caption.)
+# Companion to FigS_NO2_timeseries.R. Both panels are population-weighted
+# means from the municipality-monthly O3 extract. Unlike NO2, there is no
+# area-weighted state-monthly O3 file, so the state series are aggregated
+# here (stated in the caption).
 # ============================================================================ #
 
 source(here::here("00_config/init.R"))
@@ -68,9 +67,9 @@ pop_municip <- readRDS(file.path(
 # ==============================================================================
 # 2. BUILD POPULATION-WEIGHTED AGGREGATES (BRAZIL + STATE)
 # ==============================================================================
-# Population-weighted: weights are annual IBGE municipality population estimates.
-# NA-population muni-years (~11 newly-created municipalities) are dropped before
-# weighting so a single NA never voids a whole month's denominator.
+# Weights are annual IBGE municipality population estimates. Municipality-years
+# with NA population (~11 newly created municipalities) are dropped first, so
+# one NA does not void a month's denominator.
 go3_muni_pop <- go3_municip_monthly %>%
     left_join(pop_municip, by = c("code_municip", "year")) %>%
     filter(!is.na(avg_go3), !is.na(population), population > 0)

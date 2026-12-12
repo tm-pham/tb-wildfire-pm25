@@ -3,18 +3,16 @@
 # Author: Thi Mui Pham
 # Title: Build SPEI drought-index lag sidecar for the drought sensitivity
 # Description:
-#   Produces a small sidecar keyed by (code_municip, date_month) carrying SPEI-03
-#   and SPEI-12 plus their 1-24 month distributed-lag columns, so the drought
-#   sensitivity run can left_join it onto the primary regression panel without
-#   rebuilding the ~1.5M-row panel or touching shared config.
+#   Writes a small table keyed by (code_municip, date_month) with SPEI-03 and
+#   SPEI-12 and their 1-24 month lag columns. The drought sensitivity run
+#   joins it onto the main regression panel, so the panel need not be rebuilt.
 #
-#   The lag columns are built with the SAME machinery and naming as the model's
-#   temperature/precipitation lags (add_dose_metrics_all + metric "mean"), so the
-#   downstream cross-basis helper consumes them with zero special-casing:
-#     avg_spei12_mean_lag{1..24}mo   (== rolling mean of SPEI-12 over lags 1..k)
+#   The lags use the same helper and naming as the temperature and
+#   precipitation lags in 02_prepare_panel_TB_pm25_data.R
+#   (add_dose_metrics_all, metric "mean"), so the cross-basis helper reads
+#   them unchanged:
+#     avg_spei12_mean_lag{1..24}mo   (rolling mean of SPEI-12 over lags 1..k)
 #     avg_spei03_mean_lag{1..24}mo
-#   This matches exactly how avg_temp_mean_lag{k}mo / avg_precip_mean_lag{k}mo
-#   are constructed in 02_prepare_panel_TB_pm25_data.R.
 #
 # Input:  data/processed/SPEI/spei_municip_monthly.rds  (from
 #         02_data_processing/climate_land_use/03_extract_muni_spei_drought.R)
@@ -25,10 +23,10 @@ remove(list = ls())
 # Setup ------------------------------------------------------------------------
 source(here::here("00_config/init.R"))
 
-MAX_SPEI_LAG <- 24                       # months; matches MAX_LAG in the DLM
+MAX_SPEI_LAG <- 24                       # months, as MAX_LAG in the DLM
 LAG_PERIODS  <- seq_len(MAX_SPEI_LAG)
-# Keep the sidecar to the regression window; lags need a 24-month warm-up, which
-# the extraction file provides back to 2000-01.
+# Restrict to the regression window. The extraction file starts in 2000-01,
+# which covers the 24-month lag warm-up.
 SIDECAR_START <- START_DATE              # 2003-01-01 (config.R)
 SIDECAR_END   <- END_DATE                # 2023-12-31 (config.R)
 
@@ -43,8 +41,8 @@ if (!file.exists(spei_path)) {
 }
 spei <- readRDS(spei_path)
 
-# add_dose_metrics_all() expects the source variable named like the model's
-# climate vars (avg_*). Rename SPEI columns accordingly.
+# add_dose_metrics_all() expects variables named like the model's climate
+# variables (avg_*).
 spei <- spei %>%
   rename(avg_spei03 = spei03, avg_spei12 = spei12) %>%
   arrange(code_municip, date_month)      # contiguity required by get_lag_matrix()
@@ -64,7 +62,7 @@ spei_dose_specs <- list(
   SPEI03 = list(var = "avg_spei03", lag_periods = LAG_PERIODS)
 )
 
-reset_lag_cache()                         # start clean (shared cache in lag_helpers)
+reset_lag_cache()                         # clear the shared lag cache in lag_helpers
 spei_lagged <- add_dose_metrics_all(
   spei,
   specs   = spei_dose_specs,
@@ -77,7 +75,7 @@ spei03_lag_cols <- sprintf("avg_spei03_mean_lag%dmo", LAG_PERIODS)
 stopifnot(all(c(spei12_lag_cols, spei03_lag_cols) %in% names(spei_lagged)))
 
 # ==============================================================================
-# 3. TRIM TO REGRESSION WINDOW + KEEP ONLY KEYS, CONTEMPORANEOUS, AND LAGS
+# 3. TRIM TO REGRESSION WINDOW, KEEP KEYS, CURRENT VALUES AND LAGS
 # ==============================================================================
 sidecar <- spei_lagged %>%
   filter(date_month >= SIDECAR_START & date_month <= SIDECAR_END) %>%
@@ -92,7 +90,7 @@ sidecar <- spei_lagged %>%
 # ==============================================================================
 cat("\n--- Quality checks ---\n")
 
-# (a) lag-1 rolling mean over a single month == previous month's SPEI value.
+# (a) A lag-1 rolling mean should equal the previous month's SPEI value.
 chk <- spei_lagged %>%
   group_by(code_municip) %>%
   arrange(date_month, .by_group = TRUE) %>%
@@ -106,12 +104,12 @@ if (max_abs_diff > 1e-8) {
   warning("lag-1 rolling mean does not equal previous-month value — check ordering/contiguity.")
 }
 
-# (b) key uniqueness (no fan-out on the downstream join).
+# (b) Unique keys, so the downstream join does not duplicate rows.
 n_dup <- sidecar %>% count(code_municip, date_month) %>% filter(n > 1) %>% nrow()
 cat(sprintf("(b) duplicate (code_municip, date_month) keys: %d (expect 0)\n", n_dup))
 stopifnot(n_dup == 0)
 
-# (c) NA accounting on contemporaneous SPEI (coastal/ocean munis).
+# (c) Share of missing current-month SPEI (coastal municipalities).
 cat(sprintf("(c) contemporaneous NA: spei03 %.2f%%, spei12 %.2f%%\n",
             100 * mean(is.na(sidecar$avg_spei03)),
             100 * mean(is.na(sidecar$avg_spei12))))

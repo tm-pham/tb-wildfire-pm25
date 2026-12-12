@@ -6,14 +6,13 @@
 #        + exceedance
 # ---------------------------------------------------------------------------- #
 # Description:
-# GFED counterpart of 09b_PM25_composite_map_timeseries_exceedance.R.
-# Expects the GFED state / municipality aggregates produced by
-# 02_create_gfed_pm25_datasets.R. Panel structure is identical:
-#   A (top)    — state-level q90 choropleth with per-state monthly
-#                time-series insets (metric configurable via TS_METRIC)
-#                connected by leader lines.
-#   B (bottom) — Municipality-level choropleth maps of average days per year
-#                exceeding PM2.5 thresholds 15/25/35 µg/m³.
+# GFED fire-PM2.5 composite, using the GFED state and municipality aggregates
+# from 02_create_gfed_pm25_datasets.R. The wildfire-related PM2.5 version is
+# FigS_wildfire_composite_map_timeseries_exceedance.R.
+#   A (top)    : state-level q90 choropleth with per-state monthly time-series
+#                insets (metric set by TS_METRIC) joined by leader lines.
+#   B (bottom) : municipality choropleths of average days per year above
+#                PM2.5 thresholds 15/25/35 µg/m³.
 # ============================================================================ #
 
 # Setup ------------------------------------------------------------------------
@@ -27,12 +26,12 @@ library(patchwork)
 YEAR_START <- 2003
 YEAR_END   <- 2023
 
-# States to show time-series insets for (top panel A)
+# States with time-series insets (panel A)
 SELECTED_STATES <- c("AM", "RO", "SP", "MT", "RJ")
 
-# Metric to plot in the per-state time-series insets (top panel A).
-# Must be one of names(TS_METRIC_OPTIONS) below: "mean", "median", "q90",
-# "q95", "max", "min". The state map (choropleth) remains q90.
+# Metric in the time-series insets (panel A): one of
+# names(TS_METRIC_OPTIONS) below ("mean", "median", "q90", "q95", "max",
+# "min"). The state map always shows q90.
 TS_METRIC <- "mean"
 
 TS_METRIC_OPTIONS <- list(
@@ -77,14 +76,13 @@ ts_metric_spec <- TS_METRIC_OPTIONS[[TS_METRIC]]
 OUT_WIDTH  <- 13
 OUT_HEIGHT <- 13
 
-# States whose fill is dark enough that the label should be light. RO, MT and
-# AC all sit at / above the colour-scale cap and render in the deep-red top
-# colour, so their labels are drawn in light grey for legibility.
+# States whose labels are drawn in light grey: RO, MT and AC are at or above
+# the colour-scale cap and get the darkest colour.
 DARK_FILL_STATES <- c("RO", "MT", "AC")
 
-# Canvas-coordinate layout for top panel A (canvas is [0,1] x [0,1]). Left
-# column (AM/RO/SP) and right column (MT/RJ) are inset just clear of the map so
-# a single shared y-axis title fits to the left of each column.
+# Layout of panel A on a [0,1] x [0,1] canvas. The left (AM/RO/SP) and right
+# (MT/RJ) inset columns sit just clear of the map, leaving room for one shared
+# y-axis title per column.
 STATE_LAYOUT <- list(
     AM = list(
         panel = c(0.07, 0.70, 0.22, 0.28),
@@ -108,13 +106,12 @@ STATE_LAYOUT <- list(
     )
 )
 
-# Shared y-axis title positions (canvas coords). The per-inset y-title is
-# suppressed in build_ts_plot; one rotated label is drawn per column, centered
-# over that column, matching the poster layout.
+# Shared y-axis title positions (canvas coordinates). build_ts_plot drops the
+# per-inset y-title, and one rotated label is drawn per column.
 SHARED_YLAB_LEFT  <- c(x = 0.03,  y = 0.50)  # over left column (AM/RO/SP)
 SHARED_YLAB_RIGHT <- c(x = 0.755, y = 0.66)  # over right column (MT/RJ)
 
-# Map placement on top-panel canvas
+# Map placement on the panel A canvas
 MAP_POS <- c(x = 0.28, y = 0.02, width = 0.44, height = 0.96)
 
 # Relative heights of the two stacked panels (A on top, B on bottom)
@@ -130,7 +127,7 @@ pm25_monthly <- readRDS(file.path(GFED_DIR, "pm25_gfed_state_monthly.rds"))
 pm25_municip <- readRDS(file.path(GFED_DIR, "pm25_gfed_municip_monthly.rds"))
 
 # ==============================================================================
-# 2. Data prep — state yearly (for map) and state monthly (for time series)
+# 2. Data prep: state yearly (map) and state monthly (time series)
 # ==============================================================================
 if (!is.null(YEAR_START)) {
     pm25_yearly  <- pm25_yearly  %>% filter(year >= YEAR_START)
@@ -154,7 +151,7 @@ if (!is.null(YEAR_END)) {
     pm25_monthly <- pm25_monthly %>% filter(year <= YEAR_END)
 }
 
-# Per-state q90 PM2.5 averaged across years (for the choropleth)
+# Per-state q90 PM2.5 averaged over years (choropleth)
 pm25_avg <- pm25_yearly %>%
     group_by(abbrev_state) %>%
     summarise(
@@ -167,7 +164,7 @@ pm25_selected <- pm25_monthly %>%
     mutate(abbrev_state = factor(abbrev_state, levels = SELECTED_STATES))
 
 # ==============================================================================
-# 3. Data prep — municipality exceedance (for panel B)
+# 3. Data prep: municipality exceedance (panel B)
 # ==============================================================================
 municip_year <- pm25_municip %>%
     group_by(abbrev_state, code_municip7, year) %>%
@@ -215,7 +212,7 @@ munis_sf <- cached_geobr_layer(
 munis_sf$code_municip7 <- as.numeric(munis_sf$code_muni)
 
 # ==============================================================================
-# 5. Panel A — choropleth (q90 PM2.5, GFED)
+# 5. Panel A: choropleth (q90 PM2.5, GFED)
 # ==============================================================================
 map_data <- states_sf %>% left_join(pm25_avg, by = "abbrev_state")
 
@@ -230,9 +227,9 @@ label_data <- map_data %>%
 dark_idx <- label_data$abbrev_state %in% DARK_FILL_STATES
 label_data$label_color <- ifelse(dark_idx, "grey90", "grey20")
 
-# Colour-blindness-friendly beige -> gold -> red sequential ramp (shared with
-# Fig2v2 panel A). Monotonically darkening, warm-only (no green), so luminance
-# carries the signal for deuteranopia / protanopia viewers.
+# Colour-blind-friendly sequential ramp, as in Fig 2 panel A. Warm colours only
+# and monotonically darker, so luminance carries the signal for deuteranopia
+# and protanopia.
 pm25_palette_cb <- c(
     "#F6E8C3",   # beige
     "#EFC97A",   # gold
@@ -242,19 +239,17 @@ pm25_palette_cb <- c(
     "#7F0000"    # deep red
 )
 
-# A handful of Amazonian / Cerrado states (RO, MT, AC) sit far above the rest
-# and, left uncapped, compress every other state into the lightest colours.
-# Cap the colour scale near the 90th percentile of state q90 values (rounded up
-# to a clean 5 µg/m³ tick); values above are squished into the top colour and
-# the top legend tick is annotated with "+". This spreads the ramp across the
-# bulk of states. Panel B uses the same cap-and-squish treatment.
+# A few Amazon / Cerrado states (RO, MT, AC) are far above the rest and would
+# compress all other states into the lightest colours. The scale is capped near
+# the 90th percentile of state q90 values (rounded up to 5 µg/m³). Higher
+# values are squished into the top colour, and the top legend tick gets a "+".
+# Panel B is capped the same way.
 map_upper    <- quantile(pm25_avg$q90_pm25, 0.90, na.rm = TRUE)
 map_upper    <- ceiling(map_upper / 5) * 5
 map_squished <- any(pm25_avg$q90_pm25 > map_upper, na.rm = TRUE)
 
-# Map a state's mean q90 value to its exact colour on the choropleth, so the
-# time-series insets (Section 6) can be drawn in their own state's map colour
-# (squished states share the top colour, matching the map).
+# Each state's colour on the choropleth, used for its time-series inset
+# (Section 6). Squished states share the top colour, as on the map.
 map_color_for_value <- scales::gradient_n_pal(pm25_palette_cb)
 state_map_color <- function(v) {
     map_color_for_value(scales::rescale(pmin(v, map_upper),
@@ -300,7 +295,7 @@ plot_map <- ggplot(map_data) +
     )
 
 # ==============================================================================
-# 6. Panel A — per-state time series insets
+# 6. Panel A: per-state time-series insets
 # ==============================================================================
 year_breaks <- seq(
     from = min(year(pm25_selected$date_month)),
@@ -310,15 +305,13 @@ year_breaks <- seq(
 
 build_ts_plot <- function(st) {
     st_name <- state_table$name_state[state_table$abbrev_state == st]
-    # Line colour = the state's own colour on the panel-A choropleth, so the
-    # insets read against the map by construction.
+    # Line colour = the state's colour on the panel A choropleth.
     st_col  <- state_map_color(
         pm25_avg$q90_pm25[pm25_avg$abbrev_state == st]
     )
     df_st   <- pm25_selected %>% filter(abbrev_state == st)
 
-    # The y-axis title is suppressed on every inset and drawn once per column
-    # as a shared rotated label (Section 7), matching the poster layout.
+    # The y-axis title is dropped here and drawn once per column (Section 7).
     ggplot(df_st, aes(x = date_month, y = .data[[ts_metric_spec$col]])) +
         geom_line(linewidth = 0.7, color = st_col) +
         scale_x_date(
@@ -351,7 +344,7 @@ plot_ts <- lapply(SELECTED_STATES, build_ts_plot)
 names(plot_ts) <- SELECTED_STATES
 
 # ==============================================================================
-# 7. Panel A — composite via cowplot
+# 7. Panel A: composite via cowplot
 # ==============================================================================
 panel_A <- cowplot::ggdraw() +
     cowplot::draw_plot(
@@ -378,7 +371,7 @@ for (st in SELECTED_STATES) {
         )
 }
 
-# Shared y-axis title per column (per-inset y-title suppressed in build_ts_plot)
+# Shared y-axis title per column
 panel_A <- panel_A +
     cowplot::draw_label(
         ts_metric_spec$ylab,
@@ -392,7 +385,7 @@ panel_A <- panel_A +
     )
 
 # ==============================================================================
-# 8. Panel B — municipality exceedance maps (3 thresholds)
+# 8. Panel B: municipality exceedance maps (3 thresholds)
 # ==============================================================================
 map_data_muni <- munis_sf %>% left_join(municip_avg, by = "code_municip7")
 
@@ -411,9 +404,8 @@ threshold_info <- list(
     )
 )
 
-# Upper limit = 99th percentile, rounded up to a clean tick (nearest 10).
-# Values above this are squished into the top color and the legend's top
-# tick is annotated with "+" to communicate the cap.
+# Upper limit = 99th percentile, rounded up to the nearest 10. Higher values
+# are squished into the top colour, and the top legend tick gets a "+".
 build_exceed_map <- function(info) {
     col_values  <- map_data_muni[[info$col]]
     upper       <- quantile(col_values, 0.99, na.rm = TRUE)
@@ -468,7 +460,7 @@ panel_B <- wrap_plots(map_list_muni, nrow = 1) +
     )
 
 # ==============================================================================
-# 9. Stack A + B into final composite
+# 9. Stack A and B
 # ==============================================================================
 composite <- cowplot::plot_grid(
     panel_A, panel_B,

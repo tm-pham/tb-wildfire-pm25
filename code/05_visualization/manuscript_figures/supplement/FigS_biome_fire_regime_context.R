@@ -5,41 +5,39 @@
 # Title: Fig S + Table S - biome ecology, fire regime and exposure context
 # ---------------------------------------------------------------------------- #
 # Description:
-#   Reviewer request: describe the ecology of the six biomes, the land types
-#   that burn, and the rationale for the a priori effect-modification strata
+#   Describes the ecology of the six biomes, the land types that burn, and
+#   the basis for the a priori effect-modification strata
 #   (Amazônia | Cerrado + Caatinga | Mata Atlântica + Pampa | Pantanal).
 #
-#   Supplement figure (4 panels, no in-plot titles, plain tags):
-#     (A) Burned area by land-cover class, % of each biome's burned area,
-#         with mean annual burned area as % of biome area (direct label).
-#     (B) Seasonality: monthly share of LOCAL burned area (bars) vs monthly
-#         share of high-exposure days (line), faceted by biome. A mismatch
-#         means the smoke is transported from fires burning elsewhere.
+#   Figure (4 panels):
+#     (A) Burned area by land-cover class (% of each biome's burned area),
+#         labelled with mean annual burned area as % of biome area.
+#     (B) Monthly share of local burned area (bars) vs monthly share of
+#         high-exposure days (line), by biome. A mismatch means the smoke is
+#         transported from fires elsewhere.
 #     (C) Share of exposed municipality-months (>= 1 day > 25 µg/m³) with no
-#         fire detected in the municipality, and none in the municipality or
-#         any neighbouring municipality.
+#         fire detected in the municipality, and none in it or any neighbour.
 #     (D) Within-municipality SD of annual high-exposure days (the variation
-#         that identifies the effect after municipality FEs), with % of
-#         municipalities never exposed.
+#         left after municipality FEs), with % of municipalities never exposed.
 #
-#   Supplement table (biomes as columns, matching Table 1): qualitative
-#   ecology / fire-regime rows (Pivello et al. 2021) + the quantitative
-#   fire-activity and exposure summaries behind the figure.
+#   Table (biomes as columns, as in Table 1): qualitative ecology and fire
+#   regime (Pivello et al. 2021) plus the fire-activity and exposure
+#   summaries behind the figure.
 #
 #   Exposure = GFED4.1s wildfire-related PM2.5 days > 25 µg/m³ per
-#   municipality-month (fire_pm25_monthly_municipality.rds, fire_exceed_25 -
-#   the Fig 2B / Fig 4 source). Fire activity = Global Fire Atlas
-#   (04_extract_muni_gfa_fire_activity.R): whole fire size attributed to the
-#   ignition municipality and start month; MODIS land cover at ignition;
-#   fires < ~0.21 km² (one MODIS pixel) undetected, so small agricultural
-#   burns - and hence "local fire" in panel C - are under-counted.
-#   Summaries cover all municipalities in the biome lookup (not only the
-#   analytic cohort of Table 1).
+#   municipality-month (fire_pm25_monthly_municipality.rds, fire_exceed_25,
+#   as in Fig 2B and Fig 4). Fire activity = Global Fire Atlas
+#   (04_extract_muni_gfa_fire_activity.R): each fire's full size is assigned
+#   to its ignition municipality and start month, with MODIS land cover at
+#   ignition. Fires smaller than one MODIS pixel (about 0.21 km²) are missed,
+#   so small agricultural burns, and hence "local fire" in panel C, are
+#   under-counted. Summaries cover all municipalities in the biome lookup,
+#   not only the Table 1 cohort.
 #
 # Outputs (OUTPUT_DIR; default FIGURES/manuscript/Supplementary/FigS_biome_fire_regime):
 #   FigS_biome_fire_regime_context.{pdf,png}
 #   FigS_biome_fire_regime_context_{landcover,seasonality,local_fire,within_sd}.csv
-#   FigS_biome_fire_regime_context_caption.txt            (results-free)
+#   FigS_biome_fire_regime_context_caption.txt            (no estimates)
 #   FigS_biome_fire_regime_context_accompanying_text.txt  (with numbers)
 #   TABLES/manuscript/TableS_biome_ecology/TableS_biome_ecology_fire_regime.{csv,docx}
 # ============================================================================ #
@@ -69,7 +67,7 @@ TABLE_DIR <- file.path(TABLES, "manuscript", "TableS_biome_ecology")
 dir.create(OUTPUT_DIR, recursive = TRUE, showWarnings = FALSE)
 dir.create(TABLE_DIR,  recursive = TRUE, showWarnings = FALSE)
 
-# A priori effect-modification strata (manuscript Methods).
+# A priori effect-modification strata (Methods)
 STRATUM <- c("Amazônia"       = "Amazônia",
              "Cerrado"        = "Cerrado + Caatinga",
              "Caatinga"       = "Cerrado + Caatinga",
@@ -77,9 +75,8 @@ STRATUM <- c("Amazônia"       = "Amazônia",
              "Pampa"          = "Mata Atlântica + Pampa",
              "Pantanal"       = "Pantanal")
 
-# Land-cover classes (GFA / MODIS IGBP groups). Categorical colours validated
-# with the dataviz validator (light surface: lightness, chroma, CVD pass);
-# "Other" is a neutral fold for the < 3% remainder.
+# Land-cover classes (GFA / MODIS IGBP groups). Colours checked for
+# colour-vision deficiency. "Other" groups the < 3% remainder.
 LC_LEVELS <- c("forest", "savanna_grass", "cropland", "other")
 LC_LABELS <- c(forest        = "Forest",
                savanna_grass = "Savanna, grassland, shrubland",
@@ -92,7 +89,7 @@ MONTH_ABB <- substr(month.abb, 1, 1)
 
 # Qualitative ecology and fire regime. Fire-sensitive vs fire-dependent
 # follows Pivello et al. 2021, Perspect Ecol Conserv 19:233-255,
-# https://doi.org/10.1016/j.pecon.2021.06.005; biome delimitation IBGE 2019.
+# https://doi.org/10.1016/j.pecon.2021.06.005. Biome limits: IBGE 2019.
 ECOLOGY <- data.table(
     biome = BIOME_LEVELS,
     vegetation = c(
@@ -168,8 +165,7 @@ season_exp <- exposure[, .(value = sum(exceed_days)), by = .(biome, month)]
 season_exp[, `:=`(share = 100 * value / sum(value), series = "exposure"), by = biome]
 seasonality <- rbind(season_fire, season_exp)
 
-# Contiguous (circular) 3-month window holding the largest share, e.g.
-# "Aug-Oct (78%)".
+# Circular 3-month window with the largest share, e.g. "Aug-Oct (78%)"
 peak_window <- function(month, share) {
     s <- share[order(month)]
     win <- sapply(1:12, function(m) sum(s[((m - 1):(m + 1)) %% 12 + 1]))   # months m..m+2
@@ -325,7 +321,7 @@ p_within <- ggplot(within_muni, aes(x = biome, y = sd_within)) +
     theme(axis.text.x = element_text(size = 11.5))
 
 # ==============================================================================
-# 4. COMPOSE + SAVE (plain non-bold panel tags; no in-plot titles)
+# 4. COMPOSE + SAVE
 # ==============================================================================
 composite <- (p_landcover | p_season) / (p_local | p_within) +
     plot_layout(heights = c(1, 1)) +
@@ -451,7 +447,7 @@ doc <- officer::read_docx() |>
 print(doc, target = file.path(TABLE_DIR, "TableS_biome_ecology_fire_regime.docx"))
 
 # ==============================================================================
-# 6. CAPTION (results-free) + ACCOMPANYING TEXT (with numbers)
+# 6. CAPTION (no estimates) + ACCOMPANYING TEXT (with numbers)
 # ==============================================================================
 caption <- paste0(
     "Figure S. Fire regime and wildfire-related PM2.5 exposure by biome, Brazil, ",

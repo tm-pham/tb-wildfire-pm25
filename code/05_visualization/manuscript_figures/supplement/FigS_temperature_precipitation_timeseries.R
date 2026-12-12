@@ -6,13 +6,13 @@
 #        study period (Brazil overall, by state, by IBGE biome)
 # ---------------------------------------------------------------------------- #
 # Description:
-# Monthly mean 2-m air temperature (°C) and precipitation as the monthly mean of the daily maximum hourly precipitation (mm/h; the model variable avg_precip) across
-# the analytic sample of Brazilian municipalities, 2003-2023. Three views:
-#   (A) Brazil overall: spatial mean across all sampled municipalities.
-#   (B) By state: small-multiple time series, one panel per state.
-#   (C) By IBGE biome: small-multiple time series, one panel per biome.
-# A 12-month centred rolling mean is overlaid on the raw monthly series in the
-# Brazil-overall panels to highlight the long-run trend.
+# Monthly mean 2-m air temperature (°C) and precipitation (monthly mean of
+# the daily maximum hourly precipitation, mm/h, the model variable
+# avg_precip) across the analytic sample, 2003-2023:
+#   (A) Brazil: mean over all sampled municipalities.
+#   (B) One panel per state.
+#   (C) One panel per IBGE biome.
+# The Brazil panels add a 12-month centred rolling mean.
 # ============================================================================ #
 
 source(here::here("00_config/init.R"))

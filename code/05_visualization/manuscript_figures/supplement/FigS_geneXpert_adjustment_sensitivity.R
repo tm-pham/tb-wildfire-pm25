@@ -4,37 +4,32 @@
 # Title: Fig S - GeneXpert-adjustment sensitivity
 # ---------------------------------------------------------------------------- #
 # Description:
-#   Supplement figure testing whether the headline penalized-DLM PM2.5 -> TB
-#   lag-response depends on adjusting for the rapid-molecular-test (GeneXpert /
-#   Xpert MTB/RIF) diagnostic scale-up. GeneXpert was rolled out across the
-#   Brazilian public TB network from 2014, raising case detection over time.
-#   The primary model includes the municipality-year proportion of notified
-#   cases with a rapid molecular result (prop_geneXpert) as a time-varying
-#   covariate; this sensitivity analysis re-fits the IDENTICAL model with that
-#   covariate DROPPED. Everything else -- penalized P-spline distributed lag
-#   (1-24 months), municipality + state x year + state x month fixed effects,
-#   log-population offset, pandemic-phase covariate, Conley spatial HAC standard
-#   errors (300 km) -- is unchanged; only the GeneXpert term differs.
+#   Tests whether the main penalized-DLM PM2.5 -> TB lag-response depends on
+#   adjusting for the scale-up of rapid molecular testing (GeneXpert / Xpert
+#   MTB/RIF), rolled out in the Brazilian public TB network from 2014. The main
+#   model includes the municipality-year proportion of notified cases with a
+#   rapid molecular result (prop_geneXpert). This analysis refits the same
+#   model without it. Lags 1-24 months, fixed effects, offset, pandemic-phase
+#   covariate and Conley SEs (300 km) are unchanged.
 #
 #     (A) Overlaid lag-response curves (GeneXpert-adjusted vs unadjusted), per
 #         +14 high-exposure days, with Conley 95% CIs.
 #     (B) Average monthly effect for each model (point + 80%/95% CI).
-#     (C) Posterior peak-lag month distribution for each model (half-boxplot +
-#         jitter beside it), showing the timing is unchanged.
+#     (C) Posterior peak-lag distribution for each model (half-boxplot +
+#         jitter).
 #
-#   A stable estimate across the two specifications shows the wildfire-PM2.5
-#   signal is not an artefact of the GeneXpert-driven diagnostic trend and does
-#   not depend on explicitly controlling for it (the state x year fixed effects
-#   already absorb state-level secular case-detection trends).
+#   Similar estimates indicate that the wildfire-related PM2.5 signal is not an
+#   artefact of the diagnostic trend. The state x year fixed effects already
+#   absorb state-level trends in case detection.
 #
 # Inputs (override before sourcing if needed):
-#   MAIN_RUN_DIR  -- headline run WITH prop_geneXpert (lag_response_stageB.rds)
-#   NOGX_RUN_DIR  -- sensitivity run with prop_geneXpert dropped
-# Outputs (OUTPUT_DIR; default FIGURES/manuscript/Supplementary/FigS_geneXpert_adjustment):
+#   MAIN_RUN_DIR  - main run with prop_geneXpert (lag_response_stageB.rds)
+#   NOGX_RUN_DIR  - sensitivity run without prop_geneXpert
+# Outputs (OUTPUT_DIR, default FIGURES/manuscript/Supplementary/FigS_geneXpert_adjustment):
 #   FigS_geneXpert_adjustment_sensitivity.{pdf,png}
 #   FigS_geneXpert_adjustment_sensitivity_effects.csv
 #   FigS_geneXpert_adjustment_sensitivity_peak_lag.csv
-#   FigS_geneXpert_adjustment_sensitivity_caption.txt          (results-free)
+#   FigS_geneXpert_adjustment_sensitivity_caption.txt          (no results)
 #   FigS_geneXpert_adjustment_sensitivity_accompanying_text.txt (with numbers)
 # ============================================================================ #
 
@@ -64,8 +59,8 @@ if (!exists("THRESHOLD"))     THRESHOLD     <- 25
 if (!exists("MIN_LAG"))       MIN_LAG       <- 1
 if (!exists("MAX_LAG"))       MAX_LAG       <- 24
 if (!exists("CONLEY_CUTOFF")) CONLEY_CUTOFF <- 300
-# Peak-lag posterior simulation (defaults match Fig3_threshold_comparison.R so
-# the main-analysis peak-lag distribution here is identical to Fig 3's).
+# Peak-lag simulation settings match Fig3_threshold_comparison.R, so the main
+# peak-lag distribution is the same as in Fig 3.
 if (!exists("N_SIM"))            N_SIM            <- 10000
 if (!exists("SEED"))             SEED             <- 42
 if (!exists("PEAK_SEARCH_LAGS")) PEAK_SEARCH_LAGS <- c(3, 22)   # interior argmax
@@ -88,8 +83,7 @@ dir.create(OUTPUT_DIR, recursive = TRUE, showWarnings = FALSE)
 lc_main <- readRDS(locate_in_run(MAIN_RUN_DIR, MAIN_RESPONSE))
 lc_nogx <- readRDS(locate_in_run(NOGX_RUN_DIR, NOGX_RESPONSE))
 
-# Both must be on the same per-month exposure contrast for the overlay to be
-# meaningful. scale_per is stored as an attribute by extract_lag_response_bam().
+# Both curves must use the same exposure contrast (scale_per attribute).
 sp_main <- attr(lc_main, "scale_per"); sp_nogx <- attr(lc_nogx, "scale_per")
 if (!is.null(sp_main) && !is.null(sp_nogx) && !isTRUE(all.equal(sp_main, sp_nogx))) {
   stop(sprintf("scale_per mismatch: main=%s, nogx=%s -- curves are not comparable.",
@@ -110,7 +104,7 @@ cat(sprintf("Unadjusted (noGX)  : cumulative %+.1f%% [%+.1f, %+.1f], peak lag %d
             cum_nogx$pct_change, cum_nogx$pct_change_lower, cum_nogx$pct_change_upper, pk_nogx))
 
 # ==============================================================================
-# SHARED THEME (project style: white bg, no grid, black panel border, plain text)
+# SHARED THEME
 # ==============================================================================
 theme_fig <- theme_template() +
   theme(
@@ -153,9 +147,8 @@ p_curve <- ggplot(curve_df, aes(x = lag, y = pct_change,
   ) +
   theme_fig +
   theme(
-    # ggplot2 >= 3.5/4.0: inside legends need the dedicated *.inside elements;
-    # a numeric legend.position no longer honours legend.justification, so the
-    # legend would center on (0.98, 0.98) and clip past the top/right edge.
+    # ggplot2 >= 3.5 needs the *.inside elements for inside legends. A numeric
+    # legend.position ignores legend.justification and would clip the legend.
     legend.position             = "inside",
     legend.position.inside      = c(0.98, 0.98),
     legend.justification.inside = c(1, 1),
@@ -163,15 +156,14 @@ p_curve <- ggplot(curve_df, aes(x = lag, y = pct_change,
     plot.margin                 = margin(t = 6, r = 10, b = 6, l = 8)
   )
 
-# short x labels so the two categories don't crowd the narrow panels
+# Short x labels for the narrow panels
 short_lab <- setNames(c("GeneXpert-\nadjusted", "Un-\nadjusted"), MODEL_LEVELS)
 
 # ==============================================================================
 # PANEL B - average monthly effect (point + 80%/95% CI), both models
 # ==============================================================================
-# avg_* is the geometric-mean per-month rate ratio over the 24-month lag window
-# (compute_avg, with 80% and 95% CIs), expressed as percent change -- same
-# quantity as Fig 3A.
+# Geometric-mean monthly rate ratio over the 24-month lag window
+# (compute_avg), as percent change. Same quantity as Fig 3A.
 avg_df <- rbind(
   data.frame(model = MAIN_LABEL, est = avg_main$pct_change,
              lo80 = avg_main$lo80, hi80 = avg_main$hi80,
@@ -195,7 +187,7 @@ p_avg <- ggplot(avg_df, aes(x = model, y = est, color = model)) +
 
 # ==============================================================================
 # PANEL C - peak-lag month distribution (posterior), both models
-# Half-boxplot with the jitter cloud BESIDE the box (Fig 3 panel B convention).
+# Half-boxplot with the jitter cloud beside it, as in Fig 3B.
 # ==============================================================================
 peak_main <- simulate_peaks(lc_main, N_SIM, SEED, PEAK_SEARCH_LAGS, PEAK_PROMINENCE_RATIO)
 peak_nogx <- simulate_peaks(lc_nogx, N_SIM, SEED, PEAK_SEARCH_LAGS, PEAK_PROMINENCE_RATIO)
@@ -213,8 +205,7 @@ peak_df <- peak_df[!peak_df$low_prominence, , drop = FALSE]
 peak_df$model <- factor(peak_df$model, levels = MODEL_LEVELS)
 peak_df$x_num <- as.numeric(peak_df$model)
 
-# Box stats: median + IQR box, whiskers at the 2.5/97.5 percentiles (matches
-# Fig 3's peak-lag boxplot convention rather than the default 1.5*IQR whiskers).
+# Box: median and IQR, whiskers at the 2.5/97.5 percentiles (as in Fig 3).
 BOX_MIN_HEIGHT <- 0.4
 box_stats <- do.call(rbind, lapply(split(peak_df, peak_df$model), function(d) {
   qs   <- quantile(d$peak_lag, c(0.025, 0.25, 0.5, 0.75, 0.975), names = FALSE)
@@ -233,7 +224,7 @@ jit_df <- do.call(rbind, lapply(split(peak_df, peak_df$model), function(d) {
   if (nrow(d) > JIT_N) d[sample.int(nrow(d), JIT_N), ] else d
 }))
 
-# Box sits left of each category centre; jitter cloud sits to its right.
+# Box left of each category centre, jitter cloud to its right
 BOX_HALF_WIDTH <- 0.10
 BOX_GAP        <- 0.03
 BOX_CENTER     <- -(BOX_HALF_WIDTH + BOX_GAP)
@@ -293,7 +284,7 @@ for (i in seq_len(nrow(peak_summary))) {
 }
 
 # ==============================================================================
-# COMPOSE + SAVE (plain non-bold panel tags; no in-plot titles)
+# COMPOSE + SAVE
 # ==============================================================================
 right_col <- (p_avg / p_peak) + plot_layout(heights = c(1, 1.15))
 composite <- (p_curve | right_col) +
@@ -337,7 +328,7 @@ csv_path <- file.path(OUTPUT_DIR, "FigS_geneXpert_adjustment_sensitivity_effects
 write.csv(effect_csv, csv_path, row.names = FALSE)
 
 # ==============================================================================
-# CAPTION (results-free: describes the figure, reports no effect estimates)
+# CAPTION (describes the figure, reports no estimates)
 # ==============================================================================
 caption <- c(
   paste0(
@@ -396,7 +387,7 @@ caption_path <- file.path(OUTPUT_DIR, "FigS_geneXpert_adjustment_sensitivity_cap
 writeLines(caption, caption_path)
 
 # ==============================================================================
-# ACCOMPANYING TEXT (brief; with numbers)
+# ACCOMPANYING TEXT (with numbers)
 # ==============================================================================
 fmt_ci <- function(est, lo, hi) sprintf("%+.1f%% (95%% CI %+.1f to %+.1f)", est, lo, hi)
 acc <- c(

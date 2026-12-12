@@ -14,19 +14,16 @@ library(dplyr)
 library(ggplot2)
 library(lubridate)
 
-# --- 1. Download & read ignition shapefiles ----------------------------------
-# The Global Fire Atlas ignition shapefiles are ~2 GB compressed.
-# Download SHP_ignitions.zip from Zenodo:
-#   https://zenodo.org/records/11400062
-# Unzip to a local directory and set the path below.
+# --- 1. Read ignition shapefiles ---------------------------------------------
+# Download SHP_ignitions.zip (~2 GB) from https://zenodo.org/records/11400062
+# and unzip it into data_dir.
 
 data_dir <- paste0(DATA_RAW, "/SHP_ignitions")   # <-- EDIT THIS
 
-# Each year has its own shapefile, e.g.
-#   GFA_v20240409_ignitions_2003.shp ... GFA_v20240409_ignitions_2023.shp
-# Attributes include: lat, lon, size, duration, start_date, end_date, etc.
+# One shapefile per year, GFA_v20240409_ignitions_<year>.shp, with attributes
+# including lat, lon, size, duration, start_date and end_date.
 
-years <- 2003:2022  # full fire seasons; 2023-2024 are incomplete
+years <- 2003:2022  # full fire seasons (2023-2024 are incomplete)
 
 fires <- lapply(years, function(yr) {
   shp_file <- file.path(data_dir,
@@ -40,15 +37,14 @@ fires <- lapply(years, function(yr) {
 }) |> bind_rows()
 
 # --- 2. Filter to Brazil ----------------------------------------------------
-# Brazil bounding box: lat ~ [-33.75, 5.27], lon ~ [-73.99, -34.79]
-# For a precise filter, use a Brazil boundary shapefile (e.g. from GADM or
-# rnaturalearth). Here we use the bounding box as a first approximation.
+# Bounding-box filter (lat -33.75 to 5.27, lon -73.99 to -34.79). This is an
+# approximation and keeps some fires in neighbouring countries.
 
 brazil <- fires |>
   filter(lat >= -33.75, lat <= 5.27,
          lon >= -73.99, lon <= -34.79)
 
-# More precise alternative using rnaturalearth:
+# Boundary-based alternative using rnaturalearth:
 # library(rnaturalearth)
 # br_boundary <- ne_countries(country = "Brazil", returnclass = "sf")
 # brazil <- fires |>

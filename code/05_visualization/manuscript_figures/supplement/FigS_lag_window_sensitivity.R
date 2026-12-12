@@ -4,26 +4,23 @@
 # Title: Fig S - lag-window length sensitivity (1-24 vs 1-32 months, from a 1-36 fit)
 # ---------------------------------------------------------------------------- #
 # Description:
-#   Supplement figure testing whether the primary 1-24 month distributed-lag
-#   window truncates a delayed effect. It compares the penalized-DLM PM2.5 -> TB
-#   lag-response over the primary 1-24 month window with the same model refit
-#   over an extended 1-36 month window (21_lag36/run_spline_threshold_penalized_
-#   lag36.R, municipality level, identical penalized P-spline lag basis k = 8;
-#   the two fits differ ONLY in the length of the lag window). The extended
-#   fit is displayed and summarised over lags 1-32 (EXT_SHOW_MAX): the last
-#   four lags sit at the boundary of the 36-month basis and are dropped from
-#   the plot, the average-effect summary and the peak-lag search.
+#   Checks whether the primary 1-24 month lag window truncates a delayed effect
+#   or hides residual seasonality. Compares the penalized-DLM lag-response over
+#   lags 1-24 with the same model refitted over lags 1-36
+#   (21_lag36/run_spline_threshold_penalized_lag36.R, municipality level, same
+#   P-spline lag basis, k = 8). The extended fit is shown and summarised over
+#   lags 1-32 (EXT_SHOW_MAX). The last four lags sit at the basis boundary and
+#   are left out of the plot, the average effect and the peak-lag search.
 #
-#     (A) Overlaid lag-response curves (1-24 vs 1-32), per +14 high-exposure
-#         days, with Conley 95% CIs.
-#     (B) Average monthly effect for each window (point + 80/95% CI).
-#     (C) Posterior peak-lag month distribution for each window (half-boxplot +
-#         jitter), showing the timing of the peak is unchanged by the extension.
+#     (A) Lag-response curves (1-24 vs 1-32) per +14 high-exposure days, with
+#         Conley 95% CIs.
+#     (B) Average monthly effect for each window, with 80% and 95% CIs.
+#     (C) Posterior peak-lag distribution for each window (half-boxplot + jitter).
 #
 # Inputs (override before sourcing if needed):
-#   REF_RUN_DIR  -- primary 1-24 month municipality run (lag_response_stageB.rds)
-#   EXT_RUN_DIR  -- extended 1-36 month municipality run (lag_response_stageB.rds)
-#   EXT_SHOW_MAX -- last lag of the extended fit that is displayed/summarised (32)
+#   REF_RUN_DIR  - primary 1-24 month municipality run (lag_response_stageB.rds)
+#   EXT_RUN_DIR  - extended 1-36 month municipality run (lag_response_stageB.rds)
+#   EXT_SHOW_MAX - last lag of the extended fit that is shown and summarised (32)
 # Outputs (OUTPUT_DIR; default FIGURES/manuscript/Supplementary/FigS_lag_window):
 #   FigS_lag_window_sensitivity.{pdf,png}
 #   FigS_lag_window_sensitivity_effects.csv
@@ -85,11 +82,9 @@ read_run_count <- function(run_dir, field) {
   as.integer(gsub(",", "", num))
 }
 
-# Keep lags <= max_lag of a lag-response curve, carrying the basis / gamma /
-# V_gamma attributes along so compute_avg() and simulate_peaks() work on the
-# truncated curve exactly as on a shorter fit. `[.data.frame` drops custom
-# attributes, hence the explicit re-attach. The fit itself is unchanged: the
-# per-lag effects at lags <= max_lag are those of the full 1-36 model.
+# Keep lags <= max_lag of a lag-response curve. Subsetting drops custom
+# attributes, so lag_basis, gamma and V_gamma are re-attached for compute_avg()
+# and simulate_peaks(). The per-lag effects are those of the full 1-36 fit.
 truncate_lag_curve <- function(lag_curve, max_lag) {
   keep <- lag_curve$lag <= max_lag
   if (all(keep)) return(lag_curve)
@@ -114,13 +109,12 @@ for (d in c(REF_RUN_DIR, EXT_RUN_DIR)) {
 
 lc_ref <- readRDS(locate_in_run(REF_RUN_DIR, RESPONSE_FILE))
 lc_ext <- readRDS(locate_in_run(EXT_RUN_DIR, RESPONSE_FILE))
-EXT_FIT_MAX <- max(lc_ext$lag)                 # 36: window the model was fitted on
+EXT_FIT_MAX <- max(lc_ext$lag)                 # 36: fitted window
 lc_ext <- truncate_lag_curve(lc_ext, EXT_SHOW_MAX)
 cat(sprintf("Extended fit: lags 1-%d fitted; lags 1-%d displayed/summarised.\n",
             EXT_FIT_MAX, max(lc_ext$lag)))
 
-# Both must be on the same per-month exposure contrast for the overlay to mean
-# anything. scale_per is stored as an attribute by extract_lag_response_bam().
+# Both curves must use the same exposure contrast (scale_per attribute).
 sp_ref <- attr(lc_ref, "scale_per"); sp_ext <- attr(lc_ext, "scale_per")
 if (!isTRUE(all.equal(sp_ref, sp_ext)) || !isTRUE(all.equal(sp_ref, SCALE_PER))) {
   stop(sprintf("scale_per mismatch: ref=%s, ext=%s, expected=%s -- not comparable.",
@@ -129,7 +123,7 @@ if (!isTRUE(all.equal(sp_ref, sp_ext)) || !isTRUE(all.equal(sp_ref, SCALE_PER)))
 
 REF_MAX <- max(lc_ref$lag)   # 24
 EXT_MAX <- max(lc_ext$lag)   # 32 (EXT_SHOW_MAX) of a 1-36 fit
-# Interior argmax window per model (3 .. MAX-2), matching the FigS_spei convention.
+# Peak search over interior lags 3 to MAX-2.
 REF_SEARCH <- c(3, REF_MAX - 2)
 EXT_SEARCH <- c(3, EXT_MAX - 2)
 
@@ -137,7 +131,7 @@ cum_ref <- attr(lc_ref, "cumulative")
 cum_ext <- attr(lc_ext, "cumulative")
 avg_ref <- compute_avg(lc_ref, ci_levels = c(0.80, 0.95))
 avg_ext <- compute_avg(lc_ext, ci_levels = c(0.80, 0.95))
-# Per-month effect over ONLY the extra lags 25-32 (does the tail carry signal?).
+# Average monthly effect over the extra lags 25-32 only.
 avg_tail <- compute_avg(lc_ext, ci_levels = c(0.95), lag_range = c(REF_MAX + 1, EXT_MAX))
 
 pk_ref <- lc_ref$lag[which.max(lc_ref$pct_change)]
@@ -153,7 +147,7 @@ cat(sprintf("Tail 25-32    : avg/mo %+.2f%% [%+.2f, %+.2f]\n",
             avg_tail$pct_change, avg_tail$lo95, avg_tail$hi95))
 
 # ==============================================================================
-# SHARED THEME (project style: white bg, no grid, black panel border, plain text)
+# SHARED THEME
 # ==============================================================================
 theme_fig <- theme_template() +
   theme(
@@ -204,7 +198,7 @@ p_curve <- ggplot(curve_df, aes(x = lag, y = pct_change,
     plot.margin          = margin(t = 6, r = 10, b = 6, l = 8)
   )
 
-# short x labels so the two categories don't crowd the narrow panels
+# Short x labels for the narrow panels.
 short_lab <- setNames(c("1-24", sprintf("1-%d", EXT_MAX)), MODEL_LEVELS)
 
 # ==============================================================================
@@ -222,9 +216,9 @@ avg_df$model <- factor(avg_df$model, levels = MODEL_LEVELS)
 
 p_avg <- ggplot(avg_df, aes(x = model, y = est, color = model)) +
   geom_hline(yintercept = 0, linetype = "dashed", color = "gray50") +
-  geom_errorbar(aes(ymin = lo95, ymax = hi95), width = 0.12, linewidth = 0.5) +  # 95% thin outer
-  geom_linerange(aes(ymin = lo80, ymax = hi80), linewidth = 1.8) +               # 80% thick inner
-  geom_point(shape = 21, size = 3.4, fill = "white", stroke = 1.0) +             # white-filled point
+  geom_errorbar(aes(ymin = lo95, ymax = hi95), width = 0.12, linewidth = 0.5) +  # 95%
+  geom_linerange(aes(ymin = lo80, ymax = hi80), linewidth = 1.8) +               # 80%
+  geom_point(shape = 21, size = 3.4, fill = "white", stroke = 1.0) +
   scale_color_manual(values = MODEL_COLORS, guide = "none") +
   scale_x_discrete(labels = short_lab) +
   labs(x = "Lag window (months)", y = "Avg monthly change in\nTB notification rate (%)") +
@@ -232,8 +226,8 @@ p_avg <- ggplot(avg_df, aes(x = model, y = est, color = model)) +
   theme(plot.margin = margin(t = 6, r = 8, b = 4, l = 6))
 
 # ==============================================================================
-# PANEL C - peak-lag month distribution (posterior), both windows
-# Half-boxplot with the jitter cloud BESIDE the box (Fig 3 panel B convention).
+# PANEL C - posterior peak-lag distribution, both windows
+# Half-boxplot with the jittered draws beside the box.
 # ==============================================================================
 peak_ref <- simulate_peaks(lc_ref, N_SIM, SEED, REF_SEARCH, PEAK_PROMINENCE_RATIO)
 peak_ext <- simulate_peaks(lc_ext, N_SIM, SEED, EXT_SEARCH, PEAK_PROMINENCE_RATIO)
@@ -269,7 +263,7 @@ jit_df <- do.call(rbind, lapply(split(peak_df, peak_df$model), function(d) {
   if (nrow(d) > JIT_N) d[sample.int(nrow(d), JIT_N), ] else d
 }))
 
-# Box sits left of each category centre; jitter cloud sits to its right.
+# Box left of each category centre, jittered draws to its right.
 BOX_HALF_WIDTH <- 0.10
 BOX_GAP        <- 0.03
 BOX_CENTER     <- -(BOX_HALF_WIDTH + BOX_GAP)
@@ -327,7 +321,7 @@ for (i in seq_len(nrow(peak_summary))) {
 }
 
 # ==============================================================================
-# COMPOSE + SAVE (plain non-bold panel tags; no in-plot titles)
+# COMPOSE + SAVE
 # ==============================================================================
 right_col <- (p_avg / p_peak) + plot_layout(heights = c(1, 1.15))
 composite <- (p_curve | right_col) +
@@ -354,8 +348,7 @@ peak_csv <- transform(peak_summary,
 peak_csv_path <- file.path(OUTPUT_DIR, paste0(BASE_NAME, "_peak_lag.csv"))
 write.csv(peak_csv, peak_csv_path, row.names = FALSE)
 
-# Average-monthly (per-month geometric-mean) effects only -- cumulative effects
-# are not reported (they inflate with window length and are hard to interpret).
+# Average monthly effects only. Cumulative effects grow with window length.
 effect_csv <- rbind(
   data.frame(window = REF_LABEL, metric = "Average monthly",
              pct_change = avg_ref$pct_change, ci95_lo = avg_ref$lo95, ci95_hi = avg_ref$hi95),
@@ -369,7 +362,7 @@ csv_path <- file.path(OUTPUT_DIR, paste0(BASE_NAME, "_effects.csv"))
 write.csv(effect_csv, csv_path, row.names = FALSE)
 
 # ==============================================================================
-# CAPTION (results-free: describes the figure, reports no effect estimates)
+# CAPTION (no effect estimates)
 # ==============================================================================
 caption <- c(
   paste0(
@@ -419,8 +412,7 @@ caption_path <- file.path(OUTPUT_DIR, paste0(BASE_NAME, "_caption.txt"))
 writeLines(caption, caption_path)
 
 # ==============================================================================
-# ACCOMPANYING TEXT (descriptive + injected-number interpretation; unbroken
-# lines for clean docx paste). Mirrors the SPEI / age-microregion FigS siblings.
+# ACCOMPANYING TEXT (with numbers, one paragraph per line)
 # ==============================================================================
 fmt_ci <- function(est, lo, hi) sprintf("%.1f%% (95%% CI %.1f to %.1f)", est, lo, hi)
 
@@ -428,12 +420,11 @@ pk_ref_s <- peak_summary[peak_summary$model == REF_LABEL, ]
 pk_ext_s <- peak_summary[peak_summary$model == EXT_LABEL, ]
 n_ext_units <- read_run_count(EXT_RUN_DIR, "Municipalities")
 
-# Derived clauses so the narrative cannot go stale if the run changes.
+# Clauses derived from the results.
 tail_null <- if (avg_tail$lo95 <= 0 && avg_tail$hi95 >= 0)
   "an interval that includes the null" else "an interval that excludes the null"
-# Does a second hump re-emerge near the annual harmonic (~24 mo)? A residual-
-# seasonality artefact would; a genuine latency should not. Compare the largest
-# response beyond 24 months with the main peak.
+# Residual seasonality would give a second hump near 24 months. Compare the
+# largest response from lag 24 on with the main peak.
 recur_pct <- max(lc_ext$pct_change[lc_ext$lag >= REF_MAX])
 no_recur  <- if (recur_pct < 0.5 * max(lc_ext$pct_change))
   "with no second hump near 24 months" else

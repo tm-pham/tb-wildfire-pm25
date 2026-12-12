@@ -1,14 +1,13 @@
 # ============================================================================ #
-# DLNM post-fit helpers shared across DLNM driver and plot scripts.
+# DLNM post-fit helpers shared by the DLNM driver and plot scripts.
 #
-# cp_lag_seq()           : lag values for the columns of cp$matRRfit, derived
-#                          from the crosspred object's stored lag range.
+# cp_lag_seq()           : lag values for the columns of cp$matRRfit.
 # extract_lag_rr()       : tidy lag-response data frame at a given exposure.
 # extract_er_slice()     : tidy exposure-response slice at a given lag.
 # plot_stage_comparison(): overlay two lag-response curves for stage A vs B/D.
 #
-# `plot_lag_response_multi()` is intentionally kept inline in driver scripts
-# because its plot title differs (DLNM vs Penalized DLNM, etc.).
+# plot_lag_response_multi() stays in the driver scripts because its title
+# differs between them.
 # ============================================================================ #
 
 cp_lag_seq <- function(cp) seq(cp$lag[1], cp$lag[2])

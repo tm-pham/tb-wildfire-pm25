@@ -5,142 +5,119 @@
 # Title: create_exceedance_lags() function
 # ============================================================================ #
 
-# ------------------------------------------------------------------------------
-# Exceedance lag feature creation function
-# ------------------------------------------------------------------------------
-#' Create exceedance lag features (collapsed, distributed, weighted distributed,
-#' or polynomial distributed lags)
+#' Create exceedance lag features (collapsed, distributed, weighted, polynomial
+#' distributed or lead terms)
 #'
 #' @description
-#' `create_exceedance_lags()` generates lagged exceedance features from monthly exceedance-count
-#' variables (e.g., number of days per month above a threshold). It supports five modes:
+#' `create_exceedance_lags()` builds lagged features from monthly exceedance
+#' counts (days per month above a threshold). Modes:
 #'
 #' \itemize{
-#'   \item \strong{collapsed}: create a rolling \emph{sum} of exceedance days over a lag window
-#'   (your original behavior).
-#'   \item \strong{weighted}: create a \emph{weighted sum} using custom weights over a lag window.
-#'   \item \strong{distributed}: create \emph{separate} lag terms for each lag month.
-#'   \item \strong{pdl}: create a \emph{polynomial distributed lag} (PDL) basis representation,
-#'   producing a small number of regressors that impose a polynomial structure over lag.
-#'   \item \strong{lead}: create a rolling \emph{sum} of \emph{future} exceedance days
-#'   (months t+1 through t+L). Used as a negative exposure sensitivity analysis:
-#'   if future exposure predicts current disease, it suggests confounding.
+#'   \item \strong{collapsed}: rolling \emph{sum} of exceedance days over a lag window.
+#'   \item \strong{weighted}: \emph{weighted sum} with user-supplied weights over a lag window.
+#'   \item \strong{distributed}: one lag term per lag month.
+#'   \item \strong{pdl}: \emph{polynomial distributed lag}, a weighted sum with
+#'   weights constrained to a polynomial over lag.
+#'   \item \strong{lead}: rolling \emph{sum} of \emph{future} exceedance days
+#'   (months t+1 to t+L), for a negative-control exposure check. Future exposure
+#'   should not predict current disease.
+#'   \item \strong{distributed_lead}: one lead term per future month.
 #' }
 #'
-#' The function assumes `data` are already ordered appropriately within each unit
-#' (e.g., municipality) and that `dplyr::lag()` is meaningful in the given row order. In panel
-#' data workflows, you should typically `arrange(unit_id, time)` and `group_by(unit_id)` before
-#' calling this function.
+#' Lags are taken within \code{code_municip} in row order (via
+#' \code{get_lag_matrix()}), so sort with `arrange(code_municip, date_month)`
+#' before calling.
 #'
 #' @details
 #' \strong{Input exceedance variables}
 #'
-#' For each threshold value in `thresholds`, the function looks for a column named
-#' `paste0(var_name, threshold)`. For example, with `var_name = "days_above"` and
-#' `threshold = 25`, the expected input column is \code{days_above25}.
-#' This column should represent the \emph{monthly count} of days exceeding that threshold.
+#' For each threshold in `thresholds`, the input column is
+#' `paste0(var_name, threshold)`, e.g. \code{days_above25} for
+#' `var_name = "days_above"` and `threshold = 25`. It holds the \emph{monthly
+#' count} of days above the threshold.
 #'
 #' \strong{Mode = "collapsed"} (rolling sum)
 #'
-#' For each lag window length \eqn{L} in `lag_months`, the function creates:
+#' For each window length \eqn{L} in `lag_months`:
 #' \deqn{X^{(L)}_t = \sum_{k=1}^{L} x_{t-k}}
-#' where \eqn{x_{t-k}} is the exceedance-days count in month \eqn{t-k}. This corresponds to the
-#' cumulative burden over the prior \eqn{L} months (excluding lag 0 by default).
+#' where \eqn{x_{t-k}} is the exceedance-day count in month \eqn{t-k}, i.e.
+#' the burden over the prior \eqn{L} months (lag 0 excluded).
 #'
-#' The output variable naming pattern is:
-#' \code{<type>_exceed<threshold>_lag<L>mo}, with `type` cleaned to alphanumeric and lower-case
-#' (e.g., \code{"PM2.5"} -> \code{"pm25"}).
+#' Output name: \code{<type>_exceed<threshold>_lag<L>mo}, with `type` reduced
+#' to lower-case alphanumerics (e.g. \code{"PM2.5"} -> \code{"pm25"}).
 #'
 #' \strong{Mode = "distributed"} (individual lags)
 #'
-#' For each lag \eqn{k} in \eqn{1,\dots,L} (or \eqn{0,\dots,L} if `include_lag0 = TRUE`), the
-#' function creates:
+#' For each lag \eqn{k} in \eqn{1,\dots,L} (or \eqn{0,\dots,L} if
+#' `include_lag0 = TRUE`):
 #' \deqn{X^{(k)}_t = x_{t-k}}
-#' yielding one column per lag month.
 #'
-#' The output naming pattern is:
-#' \code{<type>_exceed<threshold>_lag<k>mo}.
+#' Output name: \code{<type>_exceed<threshold>_dist_lag<k>mo}.
 #'
-#' Note: calling this function with multiple values in `lag_months` will (re)create
-#' lag columns up to the maximum \eqn{L}; duplicates will be overwritten with identical values.
+#' With several values in `lag_months`, shorter lags are rewritten with the
+#' same values.
 #'
 #' \strong{Mode = "weighted"} (custom weighted sum)
 #'
-#' Creates a weighted sum of lagged values using custom weights provided in the `weights` parameter.
-#' For each lag window length \eqn{L}, the function creates:
+#' For each window length \eqn{L}:
 #' \deqn{X^{(L)}_t = \sum_{k \in \mathcal{K}} w_k \cdot x_{t-k}}
-#' where \eqn{w_k} are user-supplied weights and \eqn{\mathcal{K} = \{1,\dots,L\}} (or includes 0 if `include_lag0 = TRUE`).
+#' with user-supplied \eqn{w_k} and \eqn{\mathcal{K} = \{1,\dots,L\}} (plus 0
+#' if `include_lag0 = TRUE`).
 #'
-#' The output naming pattern is:
-#' \code{<type>_exceed<threshold>_wDL<L>mo}.
+#' Output name: \code{<type>_exceed<threshold>_wDL<L>mo}.
 #'
 #' \strong{Mode = "pdl"} (polynomial distributed lag)
 #'
-#' PDL reduces collinearity by constraining lag weights to follow a polynomial pattern.
-#' Weights are computed using the `compute_pdl_weights()` helper function based on the specified
-#' polynomial degree and endpoint constraints. The function creates:
-#' \deqn{X^{(L)}_t = \sum_{k \in \mathcal{K}} w_k \cdot x_{t-k}}
-#' where \eqn{w_k} follow a polynomial pattern and \eqn{\mathcal{K} = \{1,\dots,L\}} (or includes 0 if `include_lag0 = TRUE`).
+#' Same weighted sum, with weights from `compute_pdl_weights()` that follow a
+#' polynomial of the given degree and endpoint constraint. This reduces
+#' collinearity across lags.
 #'
-#' The output naming pattern is:
-#' \code{<type>_exceed<threshold>_PDL<L>mo_d<degree>}.
+#' Output name: \code{<type>_exceed<threshold>_PDL<L>mo_d<degree>}.
 #'
-#' The function stores weight metadata as an attribute on the returned data frame to facilitate
-#' reconstruction of the implied lag-response curve.
+#' The weights are stored as an attribute on the returned data frame so the
+#' implied lag-response curve can be reconstructed.
 #'
 #' \strong{Missingness}
 #'
-#' - In \code{mode = "collapsed"}, rolling sums use \code{rowSums(..., na.rm = FALSE)}, so if any
-#'   required lagged month is missing, the result is \code{NA}. This avoids partially observed
-#'   exposure windows.
-#' - In \code{mode = "distributed"}, \code{"weighted"}, and \code{"pdl"}, missingness follows from \code{dplyr::lag()}.
-#'   Weighted sums will be \code{NA} if any of the underlying lagged values are \code{NA}.
+#' - Collapsed and lead sums use \code{rowSums(..., na.rm = FALSE)}, so a
+#'   window with any missing month is \code{NA}.
+#' - Other modes: a term is \code{NA} where the underlying lagged value is
+#'   missing, and weighted sums are \code{NA} if any lagged value is.
 #'
-#' @param data A data frame containing exceedance-count columns (e.g., \code{days_above25}).
-#'   Data should be pre-sorted (and typically grouped) so that \code{dplyr::lag()} corresponds
-#'   to the intended time ordering within units.
-#' @param type Character. Pollutant or exposure label used only for naming output variables
-#'   (e.g., \code{"PM2.5"}, \code{"NO2"}, \code{"CO"}). Non-alphanumeric characters are removed
-#'   and the result is lowercased.
-#' @param var_name Character. Base prefix for input exceedance-count variables. For each threshold
-#'   \code{thr}, the function expects an input column named \code{paste0(var_name, thr)}.
-#'   Example: \code{var_name = "days_above"} and \code{thr = 25} implies \code{days_above25}.
-#' @param thresholds Numeric vector of exceedance thresholds to process (e.g., \code{c(25, 35)}).
-#' @param lag_months Integer vector of lag window lengths (in months) to process (e.g., \code{c(6, 12, 18)}).
-#' @param mode Character. One of \code{"collapsed"}, \code{"distributed"}, \code{"weighted"}, \code{"pdl"}, \code{"lead"}.
-#'   See Details for definitions.
-#' @param weights Numeric vector of custom weights for \code{mode = "weighted"}. Must have length
-#'   equal to the lag window (max_lag + 1 if include_lag0 = TRUE, otherwise max_lag). Weights will be
-#'   normalized to sum to 1 if they don't already.
-#' @param pdl_degree Integer. Degree of the polynomial used in \code{mode = "pdl"}.
-#'   Typical values are 2 or 3.
-#' @param pdl_far_end Character. Endpoint constraint for PDL: \code{"left"}, \code{"right"}, \code{"both"}, or \code{"none"}.
-#'   Default \code{"right"} forces weight at max_lag to be 0.
-#' @param include_lag0 Logical. If \code{TRUE}, include lag 0 (current month) in distributed, weighted, or PDL
-#'   constructions. Default \code{FALSE} matches the original collapsed-lag convention of summing
-#'   over past months only (\eqn{t-1}...\eqn{t-L}).
-#' @param raw_poly Logical. (DEPRECATED for PDL mode - now uses custom weight computation)
-#'   Previously passed to \code{stats::poly()} when \code{mode = "pdl"}.
-#' @param name_sep Character. Separator used when constructing new variable names (default \code{"_"}).
-#' @param verbose Logical. If \code{TRUE}, print progress messages.
+#' @param data Data frame with exceedance-count columns (e.g. \code{days_above25}),
+#'   sorted so that lags follow the time order within units.
+#' @param type Character. Exposure label used only in output names
+#'   (e.g. \code{"PM2.5"}, \code{"NO2"}). Lower-cased, non-alphanumerics removed.
+#' @param var_name Character. Prefix of the input count columns: the column
+#'   for threshold \code{thr} is \code{paste0(var_name, thr)}.
+#' @param thresholds Numeric vector of thresholds (e.g. \code{c(25, 35)}).
+#' @param lag_months Integer vector of lag window lengths in months (e.g. \code{c(6, 12, 18)}).
+#' @param mode Character. One of \code{"collapsed"}, \code{"distributed"},
+#'   \code{"weighted"}, \code{"pdl"}, \code{"lead"}, \code{"distributed_lead"}.
+#' @param weights Numeric weights for \code{mode = "weighted"}, one per lag in
+#'   the window (L + 1 if \code{include_lag0 = TRUE}, else L). Rescaled to sum to 1.
+#' @param pdl_degree Integer. Polynomial degree for \code{mode = "pdl"} (usually 2 or 3).
+#' @param pdl_far_end Character. PDL endpoint constraint: \code{"left"},
+#'   \code{"right"}, \code{"both"} or \code{"none"}. \code{"right"} (default)
+#'   sets the weight at the maximum lag to 0.
+#' @param include_lag0 Logical. Include lag 0 (current month) in distributed,
+#'   weighted and PDL terms. Default \code{FALSE}: past months only
+#'   (\eqn{t-1} to \eqn{t-L}).
+#' @param raw_poly Logical. Not used.
+#' @param name_sep Character. Separator in new variable names (default \code{"_"}).
+#' @param verbose Logical. Print progress messages.
 #'
-#' @return A data frame with newly added columns corresponding to the requested lag features.
-#'   In \code{mode = "pdl"}, additional weight metadata is stored as attributes on the returned
-#'   data frame for each (type, threshold, L) combination.
+#' @return The data frame with the new columns. In \code{mode = "pdl"}, the
+#'   weights for each (type, threshold, L) are stored as attributes.
 #'
-#' @note This function depends on helper functions from \code{lag_helpers.R}.
-#'   For weighted and PDL modes, the following functions must be available:
-#'   \itemize{
-#'     \item \code{compute_pdl_weights()} - Computes polynomial distributed lag weights
-#'     \item \code{apply_distributed_lag()} - Applies weights to create distributed lags (used internally in weighted mode)
-#'   }
-#'   Make sure to source \code{lag_helpers.R} before using this function with weighted or PDL modes.
+#' @note Requires \code{get_lag_matrix()}, \code{reset_lag_cache_for()} and,
+#'   for PDL mode, \code{compute_pdl_weights()} from \code{lag_helpers.R}.
 #'
 #' @examples
 #' \dontrun{
 #' library(dplyr)
 #'
-#' # Collapsed rolling sums (original behavior)
+#' # Collapsed rolling sums
 #' df2 <- df %>%
 #'   arrange(code_municip, date_month) %>%
 #'   group_by(code_municip) %>%
@@ -174,7 +151,7 @@
 #'   ) %>%
 #'   ungroup()
 #'
-#' # Polynomial distributed lags (quadratic with weights declining to 0 at far end)
+#' # Quadratic PDL with weights declining to 0 at the far end
 #' df5 <- df %>%
 #'   arrange(code_municip, date_month) %>%
 #'   group_by(code_municip) %>%
@@ -192,7 +169,6 @@ create_exceedance_lags <- function(data,
                                    var_name = "days_above",
                                    thresholds = TEST_PM25_THRESHOLDS,
                                    lag_months = PM25_LAG_MONTHS,
-                                   # NEW:
                                    mode = c("collapsed", "distributed", "weighted", "pdl", "lead", "distributed_lead"),
                                    weights = NULL,
                                    pdl_degree = PDL_DEGREE,
@@ -210,7 +186,7 @@ create_exceedance_lags <- function(data,
   dir_label <- if (is_lead) "lead" else "lag"
 
   for (threshold in thresholds) {
-    # Input variable in original data: e.g. days_above25
+    # Input column, e.g. days_above25
     days_var <- paste0(var_name, threshold)
 
     if (!days_var %in% names(data)) {
@@ -220,7 +196,7 @@ create_exceedance_lags <- function(data,
 
     if (verbose) cat("  Threshold", threshold, ":", lag_months, "months\n")
 
-    # Build a single cached shift matrix covering all lag_months at once.
+    # One cached shift matrix covering all lag_months.
     max_L <- max(lag_months)
     M <- get_lag_matrix(data, days_var, max_L, direction = dir_label)
 
@@ -320,7 +296,7 @@ create_exceedance_lags <- function(data,
       }
     }
 
-    # Done with this threshold's source variable — free its lag matrix.
+    # Free this variable's cached lag matrix.
     reset_lag_cache_for(days_var)
   }
 
@@ -329,31 +305,27 @@ create_exceedance_lags <- function(data,
 }
 
 # ------------------------------------------------------------------------------
-# Wrapper to add all exceedance lags based on specs
+# Wrapper: exceedance lags for several exposures
 # ------------------------------------------------------------------------------
 #' Add exceedance lag features for multiple exposure specifications
 #'
 #' @description
-#' `add_exceedance_lags_all()` applies `create_exceedance_lags()` repeatedly using a list of
-#' specification objects (one per exposure/pollutant). This provides a convenient way to generate
-#' exceedance lag features for multiple pollutants (e.g., PM2.5, NO2, CO) with different input
-#' column prefixes, thresholds, and lag windows.
+#' `add_exceedance_lags_all()` calls `create_exceedance_lags()` once per
+#' specification (one per exposure), e.g. PM2.5, NO2 and CO with different
+#' input prefixes, thresholds and lag windows. Extra arguments (`...`), such
+#' as \code{mode}, apply to all specs.
 #'
-#' This wrapper forwards any additional arguments (`...`) to `create_exceedance_lags()`, which
-#' allows you to switch between \code{mode = "collapsed"}, \code{mode = "distributed"}, and
-#' \code{mode = "pdl"} globally across all specs.
-#'
-#' @param .df A data frame containing the exceedance-count columns needed by each spec.
-#'   Typically pre-sorted and grouped prior to calling the wrapper (if lags are computed within units).
-#' @param specs A list of lists. Each element must contain at least:
+#' @param .df Data frame with the exceedance-count columns for each spec,
+#'   sorted (and grouped) by unit and time.
+#' @param specs List of lists. Each element contains at least:
 #'   \itemize{
 #'     \item \code{type}: character label used for naming (e.g., "PM2.5")
-#'     \item \code{var_name}: base prefix for input exceedance-count variables (e.g., "days_above")
+#'     \item \code{var_name}: prefix of the input count columns (e.g. "days_above")
 #'     \item \code{thresholds}: numeric vector of thresholds
 #'     \item \code{lag_months}: integer vector of lag window lengths
 #'   }
-#' @param ... Additional arguments forwarded to `create_exceedance_lags()`, such as
-#'   \code{mode}, \code{pdl_degree}, \code{include_lag0}, \code{raw_poly}, \code{verbose}, etc.
+#' @param ... Further arguments passed to `create_exceedance_lags()`
+#'   (\code{mode}, \code{pdl_degree}, \code{include_lag0}, \code{verbose}, ...).
 #'
 #' @return A data frame with exceedance lag features added for all specs.
 #'

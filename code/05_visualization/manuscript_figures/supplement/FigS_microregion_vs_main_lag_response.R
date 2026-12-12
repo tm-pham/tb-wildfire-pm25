@@ -4,34 +4,24 @@
 # Title: Fig S - microregion (spatial-aggregation) sensitivity vs main analysis
 # ---------------------------------------------------------------------------- #
 # Description:
-#   Supplement figure comparing the headline MUNICIPALITY-level penalized-DLM
-#   PM2.5 -> TB lag-response with the MICROREGION-level sensitivity analysis,
-#   in which muni-month observations are collapsed to IBGE micro-region-months
-#   and the within-microregion fixed-effect model is refit. The microregion
-#   spec is a coarser spatial unit (~557 microregions vs ~5,440 municipalities)
-#   and tests whether the association is robust to the choice of spatial
-#   aggregation rather than driven by small-area noise.
+#   Compares the main municipality-level PM2.5 -> TB lag-response with the
+#   microregion sensitivity analysis, where municipality-months are collapsed
+#   to IBGE microregion-months (about 557 vs 5,440 units) and the model is
+#   refitted. Tests whether the association depends on the spatial unit.
 #
-#   The figure overlays the two spatial units at each PM2.5 high-exposure
-#   threshold (>15 / >25 / >35 ug/m3), one panel per threshold:
-#     (A) >15 ug/m3   (B) >25 ug/m3 (primary)   (C) >35 ug/m3
-#   Each panel shows both lag-response curves (per +SCALE_PER high-exposure
-#   days) with their Conley 95% CIs. Quantitative comparison (cumulative,
-#   average-monthly, and posterior peak-lag) is written to the effects CSV and
-#   the caption.
+#   One panel per threshold: (A) >15, (B) >25 (primary), (C) >35 ug/m3, each
+#   with both curves (per +SCALE_PER high-exposure days) and Conley 95% CIs.
+#   Effects and posterior peak lags go to the CSV and caption.
 #
-#   CAVEAT (k mismatch): the available microregion runs use a k=8 lag basis
-#   while the municipality runs use k=6. Both bases are penalized, so the
-#   EFFECTIVE degrees of freedom (not k) govern curve flexibility (k is only an
-#   upper bound); the comparison is therefore valid, but is noted in the
-#   caption. To compare at matched k, refit one side and repoint the RUN_DIRS
-#   below.
+#   The caption reports the lag-basis k of both sets of runs (k = 8 for the
+#   default runs). Both bases are penalized, so the effective df rather than
+#   k sets curve flexibility.
 #
 # Inputs (override before sourcing if needed):
-#   MAIN_RUN_DIRS  -- named char vector (by threshold) of municipality runs
-#   MICRO_RUN_DIRS -- named char vector (by threshold) of microregion runs
-#   RESPONSE_FILE  -- lag-response rds within each run (default stage B)
-# Outputs (OUTPUT_DIR; default FIGURES/manuscript/FigS_microregion):
+#   MAIN_RUN_DIRS  : named vector (by threshold) of municipality runs
+#   MICRO_RUN_DIRS : named vector (by threshold) of microregion runs
+#   RESPONSE_FILE  : lag-response rds within each run (default Stage B)
+# Outputs (OUTPUT_DIR; default FIGURES/manuscript/Supplementary/FigS_microregion_vs_main):
 #   FigS_microregion_vs_main_lag_response.{pdf,png}
 #   FigS_microregion_vs_main_effects.csv
 #   FigS_microregion_vs_main_caption.txt
@@ -66,8 +56,7 @@ if (!exists("MICRO_RUN_DIRS")) {
 
 if (!exists("RESPONSE_FILE")) RESPONSE_FILE <- "lag_response_stageB.rds"
 if (!exists("SCALE_PER"))     SCALE_PER     <- 14
-# Peak-lag posterior simulation (defaults match Fig3_threshold_comparison.R /
-# FigS_spei so the main-analysis peak-lag distribution is identical to Fig 3's).
+# Peak-lag simulation settings, as in Fig3_threshold_comparison.R
 if (!exists("N_SIM"))                  N_SIM                  <- 10000
 if (!exists("SEED"))                   SEED                   <- 42
 if (!exists("PEAK_SEARCH_LAGS"))       PEAK_SEARCH_LAGS       <- c(3, 22)  # interior argmax
@@ -89,8 +78,8 @@ stopifnot(all(THRESHOLDS %in% names(MAIN_RUN_DIRS)),
 # ------------------------------------------------------------------------------
 # Helpers
 # ------------------------------------------------------------------------------
-# Pull the first integer following `field` in a run's README.txt (e.g.
-# "Observations : 1371888" -> 1371888). NA if the field/README is absent.
+# First integer after `field` in a run's README.txt, e.g.
+# "Observations : 1371888" -> 1371888. NA if absent.
 read_run_count <- function(run_dir, field) {
   rp <- file.path(run_dir, "README.txt")
   if (!file.exists(rp)) return(NA_integer_)
@@ -101,7 +90,7 @@ read_run_count <- function(run_dir, field) {
   as.integer(num)
 }
 
-# k (lag-basis dimension) parsed from the run-folder name, for the k-mismatch note.
+# Lag-basis k from the run-folder name
 extract_k <- function(path) {
   m <- regmatches(basename(path), regexpr("_k[0-9]+_", basename(path)))
   if (length(m) == 0) return(NA_integer_)
@@ -124,7 +113,7 @@ peak_summary_one <- function(lag_curve) {
 }
 
 # ------------------------------------------------------------------------------
-# Validate run directories up front (informative error)
+# Check run directories
 # ------------------------------------------------------------------------------
 all_runs <- c(MAIN_RUN_DIRS[THRESHOLDS], MICRO_RUN_DIRS[THRESHOLDS])
 missing  <- all_runs[!dir.exists(all_runs)]
@@ -153,8 +142,7 @@ for (thr in THRESHOLDS) {
   lc_main  <- readRDS(locate_in_run(MAIN_RUN_DIRS[[thr]],  RESPONSE_FILE))
   lc_micro <- readRDS(locate_in_run(MICRO_RUN_DIRS[[thr]], RESPONSE_FILE))
 
-  # Both curves must be on the same per-month contrast for the overlay to mean
-  # anything. scale_per is stored as an attribute by extract_lag_response_bam().
+  # Both curves must use the same scale_per
   sp_main  <- attr(lc_main,  "scale_per")
   sp_micro <- attr(lc_micro, "scale_per")
   if (!isTRUE(all.equal(sp_main, sp_micro)) || !isTRUE(all.equal(sp_main, SCALE_PER))) {
@@ -209,7 +197,7 @@ for (i in seq_len(nrow(effects_df))) {
 }
 
 # ==============================================================================
-# SHARED THEME (project style: white bg, no grid, black panel border, plain text)
+# SHARED THEME
 # ==============================================================================
 theme_fig <- theme_template() +
   theme(
@@ -228,7 +216,7 @@ theme_fig <- theme_template() +
 # ==============================================================================
 # OVERLAY PANELS (one per threshold; municipality vs microregion)
 # ==============================================================================
-# Shared y range so the three panels are directly comparable.
+# Shared y range across panels
 y_lo <- min(curve_df$pct_change_lower)
 y_hi <- max(curve_df$pct_change_upper)
 y_pad     <- 0.04 * (y_hi - y_lo)
@@ -236,7 +224,6 @@ y_limits  <- c(y_lo - y_pad, y_hi + y_pad)
 y_breaks  <- pretty(c(y_lo, y_hi), n = 6)
 lag_breaks <- seq(min(curve_df$lag), max(curve_df$lag), by = 3)
 
-# Threshold label drawn on top of each panel (primary threshold flagged).
 threshold_titles <- setNames(
   ifelse(THRESHOLDS == MAIN_THRESHOLD,
          sprintf(">%s µg/m³ (primary)", THRESHOLDS),
@@ -310,9 +297,8 @@ write.csv(effects_csv, csv_path, row.names = FALSE)
 # ==============================================================================
 # CAPTION
 # ==============================================================================
-# Report unit counts from the PRIMARY-threshold run so the N quoted in the
-# caption matches the >25 effect sizes it cites (the municipality analytic
-# sample differs marginally across the main runs).
+# Unit counts from the primary-threshold runs, to match the effects quoted
+# (the municipality sample differs slightly across thresholds).
 prim    <- effects_df[effects_df$threshold == MAIN_THRESHOLD, ]
 e_muni  <- prim[prim$unit == MUNI_LABEL,  ]
 e_micro <- prim[prim$unit == MICRO_LABEL, ]

@@ -1,10 +1,10 @@
 #!/bin/bash
 # ==============================================================================
-# Extract Brazil-extent fire-attributed PM2.5 from GFED global NetCDF files
+# Extract Brazil-extent fire-sourced PM2.5 from GFED global NetCDF files
 #
-# These files have a "generic" grid type because the time variable is stored
-# as string. We fix this by writing a proper grid description file and using
-# CDO's -setgrid operator, OR by using index-based selection.
+# The files have a "generic" grid type because the time variable is stored as
+# a string, so the script crops by grid index with ncks instead of by
+# coordinates.
 #
 # Input:  {YEAR}gfedfirepm25.nc.tar.gz (global, ~1.3 GB each)
 # Output: brazil_firepm25_{YEAR}.nc (Brazil bounding box only)
@@ -58,10 +58,8 @@ if [[ $MISSING -eq 1 ]]; then
 fi
 
 # --- Compute index ranges for Brazil -----------------------------------------
-# Convert lon/lat bounds to 0-based grid indices
-# lon index = (lon - lon_first) / lon_step
-# lat index = (lat - lat_first) / lat_step
-# ncks uses 0-based indices; we need min and max index for each dimension
+# 0-based grid indices of the bounding box for ncks:
+#   index = (coordinate - first) / step
 
 LON_IDX_MIN=$(echo "($LON_MIN - ($LON_FIRST)) / $LON_STEP" | bc)
 LON_IDX_MAX=$(echo "($LON_MAX - ($LON_FIRST)) / $LON_STEP" | bc)
@@ -122,9 +120,7 @@ for YEAR in $(seq $START_YEAR $END_YEAR); do
 
     echo -n "cropping to Brazil... "
 
-    # Use ncks (from NCO) for index-based hyperslab extraction
-    # ncks -d dim,min,max selects a range along a dimension
-    # This works regardless of grid type since it operates on raw indices
+    # ncks -d dim,min,max selects an index range, which works for any grid type
     ncks -O \
         -d lon,${LON_IDX_MIN},${LON_IDX_MAX} \
         -d lat,${LAT_IDX_MIN},${LAT_IDX_MAX} \

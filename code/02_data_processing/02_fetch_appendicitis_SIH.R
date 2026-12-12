@@ -5,18 +5,18 @@
 #        negative-control-outcome (NCO) sensitivity analysis
 # ---------------------------------------------------------------------------- #
 # Description:
-# Pulls SIH-RD admissions from DataSUS via the microdatasus R package, filters
-# the primary diagnosis (DIAG_PRINC) to acute appendicitis (ICD-10 K35,
-# stored without the decimal so the filter is on strings starting with "K35"),
-# and aggregates to municipality-of-residence x month for 2003-2023, all 27 UFs.
+# Pulls SIH-RD admissions from DataSUS with microdatasus, keeps primary
+# diagnosis (DIAG_PRINC) acute appendicitis (ICD-10 K35, stored without the
+# decimal), and aggregates to municipality of residence x month for 2003-2023,
+# all 27 UFs.
 #
-# Fetching is per UF x MONTH on the RAW fetch (process_sih() is skipped on
-# purpose -- see section 2). Resumable: each UF x month is cached as parquet at
+# Fetches one UF x month at a time from the raw files (process_sih() is
+# skipped, see section 3). Each UF x month is cached as parquet at
 #   data/raw/SIH_RD/{uf}_{year}_{mm}.parquet
-# Re-running skips shards already on disk; failed/empty fetches are left
-# UNWRITTEN so a re-run retries them (never cached as a bogus zero).
+# A re-run skips cached shards. Failed or empty fetches are not written, so a
+# re-run retries them.
 #
-# Final processed monthly file (used by the NCO analysis script):
+# Output (used by the NCO analysis script):
 #   data/processed/SIH_RD/appendicitis_municip_monthly.rds
 # Schema: code_municip (integer, 6-digit IBGE) | date_month (Date) |
 #         appendicitis_cases (integer)
@@ -36,9 +36,8 @@ ufs <- c("AC","AL","AM","AP","BA","CE","DF","ES","GO","MA","MG",
          "MS","MT","PA","PB","PE","PI","PR","RJ","RN","RO","RR",
          "RS","SC","SE","SP","TO")
 
-# 2024 is fetched only to backfill late-2023 admissions: SIH-RD is keyed by
-# admission date, so the 2024 processing files still carry 2023 admissions. The
-# combine clips the output to <= 2023-12, so 2024-dated rows are dropped.
+# 2024 files are fetched only for late-2023 admissions processed in 2024.
+# Output is clipped to <= 2023-12.
 YEARS <- 2003:2024
 
 raw_dir       <- file.path(DATA_RAW, "SIH_RD")
@@ -48,25 +47,20 @@ fail_log      <- file.path(raw_dir, "fetch_failures.txt")
 dir.create(raw_dir,       recursive = TRUE, showWarnings = FALSE)
 dir.create(processed_dir, recursive = TRUE, showWarnings = FALSE)
 
-# The DataSUS FTP drops/truncates downloads under sustained load; retry each
-# fetch a few times with linear backoff before giving up on it.
+# The DataSUS FTP drops or truncates downloads under load, so each fetch is
+# retried with linear backoff.
 MAX_TRIES   <- 3
 RETRY_SLEEP <- 30   # base seconds, multiplied by the attempt number
-FETCH_SLEEP <- 1    # pause between month fetches (seconds) -- be kind to the FTP
+FETCH_SLEEP <- 1    # pause between month fetches (seconds)
 
-# Default R download timeout is 60s, which a slow weekend FTP can exceed on the
-# largest state files (SP already ~47s) or right after a laptop wakes; raise it
-# so a slow-but-live download isn't aborted as a spurious failure.
+# The default 60 s timeout is too short for the largest state files on a slow FTP.
 options(timeout = max(300, getOption("timeout")))
 
-# Drop any *.tmp left behind by a write interrupted in a previous run (e.g. the
-# script was killed mid-write). Atomic writes below keep partial files out of
-# the cache.
+# Remove *.tmp files left by an interrupted write.
 invisible(file.remove(list.files(raw_dir, pattern = "\\.parquet\\.tmp$",
                                  full.names = TRUE)))
 
-# Resume feedback. Safe to stop (Ctrl-C / kill) and re-run at any time:
-# completed months are skipped and an interrupted in-flight month is re-fetched.
+# The script can be stopped and re-run at any time. Completed months are skipped.
 n_have <- length(list.files(raw_dir, pattern = "\\.parquet$"))
 if (n_have > 0) {
     message(sprintf("Resuming: %d of %d UF-month shards already on disk.",
@@ -78,8 +72,7 @@ if (n_have > 0) {
 # 2. ROBUSTNESS HELPERS
 # ---------------------------------------------------------------------------- #
 
-# Retry a thunk with linear backoff. Returns the value on success; re-raises the
-# last error after MAX_TRIES so the caller's tryCatch can log it and move on.
+# Retry a thunk with linear backoff. Re-raises the last error after MAX_TRIES.
 with_retries <- function(thunk, label) {
     for (attempt in seq_len(MAX_TRIES)) {
         res <- tryCatch(thunk(), error = function(e) e)
@@ -95,8 +88,7 @@ with_retries <- function(thunk, label) {
     }
 }
 
-# Write to a temp file then rename, so an interrupted write never leaves a
-# half-written shard that a resume would treat as complete.
+# Write to a temp file then rename, so an interrupted write leaves no partial shard.
 write_parquet_atomic <- function(x, path) {
     tmp <- paste0(path, ".tmp")
     write_parquet(x, tmp)
@@ -106,28 +98,22 @@ write_parquet_atomic <- function(x, path) {
     }
 }
 
-# Distinct sentinel returned by the loop's tryCatch on a caught fetch error, so
-# a failed shard is never written -- a re-run retries it.
+# Sentinel for a failed fetch. Failed shards are not written.
 FETCH_FAILED <- structure(list(), class = "fetch_failed")
 
 
 # ---------------------------------------------------------------------------- #
 # 3. FETCH ONE UF x MONTH -> (code_municip, date_month, appendicitis_cases)
 # ---------------------------------------------------------------------------- #
-# Two deliberate choices, both learned the hard way on this dataset:
-#   * Fetch ONE month per call. A full-year fetch makes microdatasus bind 12
-#     monthly files internally, and SIH-RD column types drift across months in
-#     some years (INSC_PN char/double in 2004/2006, NUM_PROC in 2009) -> a vctrs
-#     "Can't combine" error that kills the whole year. One month never binds.
-#   * Skip process_sih(). It coerces GESTOR_CPF with as.numeric(), which dies on
-#     an invalid multibyte string in some files (e.g. ES 2003). We only need
-#     three raw .dbf fields, so we read them straight off the raw fetch.
+#   * One month per call. A full-year fetch binds 12 monthly files, and SIH-RD
+#     column types change between months in some years (INSC_PN in 2004/2006,
+#     NUM_PROC in 2009), which gives a vctrs "Can't combine" error.
+#   * process_sih() is skipped. It fails on an invalid multibyte string in
+#     GESTOR_CPF in some files (e.g. ES 2003). Only three raw fields are needed.
 #
-# Validity signal = the RAW row count. A real SIH-RD UF-month holds tens of
-# thousands of admissions, so an empty fetch is a dropped/truncated download,
-# never a real result -- we stop() so with_retries() re-downloads instead of
-# caching a zero. A valid fetch with no K35 returns an empty (0-row) table,
-# which IS legitimate and safe to cache.
+# A real UF-month has tens of thousands of admissions, so an empty raw fetch is
+# a dropped download and triggers a retry. A valid fetch with no K35 cases
+# returns a 0-row table, which is cached.
 
 pull_appendicitis_uf_month <- function(uf, year, mo) {
     raw <- fetch_datasus(
@@ -141,7 +127,7 @@ pull_appendicitis_uf_month <- function(uf, year, mo) {
     }
     dt <- as.data.table(raw)
 
-    # Coerce to character so factor levels can never leak into the parse.
+    # Coerce to character in case fields come back as factors.
     diag  <- as.character(dt$DIAG_PRINC)   # ICD-10, decimal stripped
     inter <- as.character(dt$DT_INTER)     # admission date, YYYYMMDD
     munic <- as.character(dt$MUNIC_RES)    # 6-digit IBGE residence code; matches
@@ -149,7 +135,7 @@ pull_appendicitis_uf_month <- function(uf, year, mo) {
 
     keep <- grepl("^K35", diag)            # ICD-10 K35.x = acute appendicitis
 
-    # SIH stores admission date as YYYYMMDD; collapse to first-of-month.
+    # Collapse admission date to first of month.
     out <- data.table(
         code_municip = suppressWarnings(as.integer(munic[keep])),
         date_month   = as.IDate(paste0(substr(inter[keep], 1, 6), "01"),
@@ -163,7 +149,7 @@ pull_appendicitis_uf_month <- function(uf, year, mo) {
 
 
 # ---------------------------------------------------------------------------- #
-# 4. LOOP — CACHE PER UF x MONTH TO PARQUET (RESUMABLE)
+# 4. LOOP: CACHE PER UF x MONTH TO PARQUET (RESUMABLE)
 # ---------------------------------------------------------------------------- #
 
 failures <- character()
@@ -187,13 +173,10 @@ for (uf in ufs) {
                 }
             )
 
-            # Failure (caught error or exhausted retries): leave the shard
-            # UNWRITTEN so a re-run retries it -- never cache a failed fetch.
+            # Failed fetches are not cached, so a re-run retries them.
             if (inherits(res, "fetch_failed")) next
 
-            # res is a valid month (possibly an empty appendicitis-free table).
-            # Guard the write too: a disk error on one shard must not halt the
-            # remaining thousands.
+            # A write error on one shard is logged and does not stop the loop.
             tryCatch(
                 write_parquet_atomic(res, shard),
                 error = function(e) {
@@ -217,14 +200,12 @@ if (length(failures) > 0) {
 # ---------------------------------------------------------------------------- #
 # 5. COMBINE SHARDS → MUNI-MONTH PANEL
 # ---------------------------------------------------------------------------- #
-# Each shard is one processing-month file but is keyed by ADMISSION month
-# (DT_INTER), which can pre-date the processing month -- so a given admission
-# month receives contributions from several shards. Summing by
-# (code_municip, date_month) collapses them correctly; each AIH appears once.
+# Each shard is one processing-month file, but rows are keyed by admission
+# month (DT_INTER), so one admission month can appear in several shards.
+# Summing by (code_municip, date_month) combines them. Each AIH appears once.
 #
-# Read shard-by-shard rather than open_dataset(raw_dir): a single corrupt /
-# partial parquet must not fail the whole combine after a long pull, and
-# globbing *.parquet skips the fetch_failures.txt log sitting in the same dir.
+# Shards are read one by one rather than with open_dataset(), so a corrupt
+# shard is skipped instead of failing the whole combine.
 
 shard_files <- list.files(raw_dir, pattern = "\\.parquet$", full.names = TRUE)
 
@@ -265,12 +246,10 @@ appendicitis_municip_monthly <- appendicitis_municip_monthly[
 
 appendicitis_municip_monthly[, date_month := as.Date(date_month)]
 
-# Clip to the intended analysis window. Shards are keyed by ADMISSION month
-# (DT_INTER), so the 2003 processing files carry a tail of pre-2003 admissions
-# (~4.6k cases dated 2000-2002) that are incomplete by construction; drop them.
-# Upper bound is defensive (an admission never post-dates its processing file).
-# NOTE: late-2023 admissions processed in 2024+ files (not fetched) are absent,
-# so the right edge is mildly right-truncated -- fetch 2024 to complete it.
+# Clip to 2003-01 to 2023-12. The 2003 processing files include some earlier
+# admissions (~4.6k cases dated 2000-2002), which are incomplete and dropped.
+# The upper bound drops 2024 admissions from the 2024 files. Late-2023
+# admissions processed after 2024 are not fetched.
 appendicitis_municip_monthly <- appendicitis_municip_monthly[
     date_month >= as.Date("2003-01-01") & date_month <= as.Date("2023-12-01")
 ]

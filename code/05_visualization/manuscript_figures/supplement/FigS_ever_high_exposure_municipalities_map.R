@@ -2,15 +2,14 @@
 # Project: TB air pollution
 # Author: Thi Mui Pham
 # Created: 2026-05-19
-# Title: Supplementary Figure S2 - Municipalities ever exposed to a high-
-#        exposure day, by PM2.5 threshold
+# Title: Supplementary Figure: municipalities ever exposed to a high-exposure
+#        day, by PM2.5 threshold
 # ---------------------------------------------------------------------------- #
 # Description:
 # Three-panel map of Brazil. For each PM2.5 threshold (15, 25, 35 µg/m³),
 # municipalities are coloured if they had at least one day with wildfire-
-# related PM2.5 above the threshold during the study period (2003-2023).
-# The in-panel threshold label is kept (the caption refers to "the indicated
-# threshold"); it is plain, not bold.
+# related PM2.5 above the threshold during 2003-2023. Each panel keeps a plain
+# threshold label because the caption refers to "the indicated threshold".
 # State boundaries are drawn slightly thicker than municipality boundaries.
 # ============================================================================ #
 
@@ -28,8 +27,7 @@ suppressPackageStartupMessages({
 YEAR_START <- 2003
 YEAR_END   <- 2023
 
-# Threshold fills match the per-threshold palette used in Fig3
-# (Fig3_threshold_comparison.R: threshold_colors).
+# Threshold fills match the per-threshold palette of Figure 3.
 THRESHOLDS <- list(
     list(col = "days_above_15", value = 15, fill = "#F4B6C2"),
     list(col = "days_above_25", value = 25, fill = "#D4546A"),
@@ -46,7 +44,7 @@ pm25_municip <- readRDS(file.path(
 )) %>%
     filter(year >= YEAR_START, year <= YEAR_END)
 
-# Flag any municipality with at least one exceedance day across the study period
+# Flag municipalities with at least one exceedance day in the study period
 ever_flags <- pm25_municip %>%
     group_by(code_municip7) %>%
     summarise(
@@ -151,7 +149,7 @@ panels <- lapply(THRESHOLDS, build_threshold_map)
 composite <- wrap_plots(panels, nrow = 1)
 
 # ==============================================================================
-# 4. SAVE FIGURE + CAPTION + UNDERLYING DATA
+# 4. SAVE FIGURE, CAPTION AND UNDERLYING DATA
 # ==============================================================================
 base_name <- "FigS_ever_high_exposure_municipalities_map"
 

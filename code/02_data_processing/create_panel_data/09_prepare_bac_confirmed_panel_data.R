@@ -4,54 +4,36 @@
 # Title: Create bacteriologically-confirmed-cases panel regression data
 # ------------------------------------------------------------------------------
 # Description:
-# Loads the raw SINAN TB data, flags each case as bacteriologically confirmed
-# or not, and creates a municipality-month case count restricted to
-# bacteriologically-confirmed cases. This count is merged onto the existing
-# panel regression dataset (which already contains exposure lags, climate
-# covariates, and fixed-effect variables), producing an analysis-ready panel
-# for the bacteriologically-confirmed-only sensitivity analysis.
+# Counts bacteriologically confirmed TB cases per municipality-month from the
+# raw SINAN data and joins them onto the main panel, for the
+# laboratory-confirmed-only sensitivity analysis. Clinically diagnosed cases
+# may depend more on health-system factors than on true incidence, so this
+# tests the PM2.5 -> TB association under a more specific case definition.
 #
-# Bacteriological confirmation rule (CONFIGURABLE):
-#   The rule is set by the BAC_INCLUDE_FIELDS vector at the top of the
-#   USER CONFIGURATION section below. A case is "bacteriologically
-#   confirmed" if ANY listed field is positive at diagnosis (== 1, except
-#   TEST_MOLEC which uses %in% c(1, 2) for "detectable" results).
+# Confirmation rule:
+#   A case is confirmed if any included field is positive at diagnosis
+#   (code 1, or codes 1 or 2 for TEST_MOLEC). NA counts as not confirmed.
+#   Two rules, chosen with the BAC_RULE environment variable:
+#     culture_xpert   (default) CULTURA_ES, CULTURA_OU, TEST_MOLEC
+#     smear_inclusive also BACILOSC_E and BACILOSC_O (WHO definition). Saved
+#                     with a "_smear_inclusive" file suffix.
 #
-#   Supported fields:
+#   Fields:
 #     BACILOSC_E   sputum smear, 1st sample (at diagnosis)
-#     BACILOS_E2   sputum smear, 2nd sample (at diagnosis; v4-only field)
+#     BACILOS_E2   sputum smear, 2nd sample (at diagnosis, SINAN v4 only)
 #     BACILOSC_O   smear of other material (extra-pulmonary)
 #     CULTURA_ES   sputum culture
 #     CULTURA_OU   culture of other material (extra-pulmonary)
-#     TEST_MOLEC   rapid molecular (Xpert MTB/RIF)
+#     TEST_MOLEC   rapid molecular test (Xpert MTB/RIF)
 #
-#   Default excludes BACILOS_E2: it is a v4-only SINAN field that drops
-#   to ~0 from 2015 onward and creates a 2007-2014 inflation artefact
-#   (~+1.7 pp during those years only), undermining time-consistency of
-#   the outcome. Re-include it by adding "BACILOS_E2" to BAC_INCLUDE_FIELDS.
+#   BACILOS_E2 is not used. It exists only in SINAN v4, drops to about 0 from
+#   2015 and inflates 2007-2014 counts by about 1.7 percentage points.
+#   Follow-up smears (BACILOSC_1..6) and histopathology are not used.
 #
-#   Follow-up smears (BACILOSC_1..6, during treatment) and HISTOPATOL
-#   (histopathology) are excluded by design and not exposed as options.
-#   NA on the indicator is treated as "not confirmed" (conservative).
+#   The fields used are stored as attr(., "bac_rule_fields") on the panel.
 #
-#   The chosen rule is attached to the saved panel as attr(., "bac_rule_fields")
-#   so the analysis script can echo it into the run README automatically.
-#
-#   Two named rules, picked with the BAC_RULE env var:
-#     culture_xpert   (default) culture or rapid molecular test
-#     smear_inclusive adds BACILOSC_E / BACILOSC_O smear (WHO definition, R2-3);
-#                     saved with a "_smear_inclusive" file suffix so both
-#                     panels coexist.
-#
-# Case definition: new and relapse only (TB_ENTRY_TYPES, config.R), matching
-# the main panel outcome.
-#
-# Rationale:
-# Total notified cases include clinically diagnosed cases (radiographic /
-# clinical / contact-tracing criteria) that may be more sensitive to
-# health-system factors than to true incidence. Restricting to laboratory-
-# confirmed cases tests whether the PM2.5 -> TB association persists under a
-# more specific case definition.
+# Case definition: new and relapse cases (TB_ENTRY_TYPES, config.R), as in
+# the main panel.
 #
 # Output:
 #   {DATA_PROCESSED}/panel_regression_data/
@@ -75,9 +57,9 @@ Sys.setenv(PM25_SOURCE = PM25_SOURCE)
 source(here::here("00_config/init.R"))
 
 # ==============================================================================
-# USER CONFIGURATION — bacteriological confirmation rule
+# USER CONFIGURATION: bacteriological confirmation rule
 # ==============================================================================
-# BACILOS_E2 excluded from both rules (see docstring above for rationale).
+# BAC_RULE selects the rule (see header). BACILOS_E2 is in neither.
 BAC_RULE <- Sys.getenv("BAC_RULE", unset = "culture_xpert")
 BAC_INCLUDE_FIELDS <- switch(BAC_RULE,
     culture_xpert = c(
@@ -96,7 +78,6 @@ BAC_INCLUDE_FIELDS <- switch(BAC_RULE,
 )
 BAC_FILE_SUFFIX <- if (BAC_RULE == "culture_xpert") "" else paste0("_", BAC_RULE)
 
-# Catch typos / unsupported field names early.
 BAC_SUPPORTED <- c("BACILOSC_E", "BACILOS_E2", "BACILOSC_O",
                    "CULTURA_ES", "CULTURA_OU", "TEST_MOLEC")
 stopifnot(all(BAC_INCLUDE_FIELDS %in% BAC_SUPPORTED))
@@ -126,7 +107,7 @@ tb_raw <- tb_raw %>%
         year         = as.integer(format(diag_date, "%Y")),
         date_month   = as.Date(format(diag_date, "%Y-%m-01")),
         # Residence at notification (ID_MN_RESI), else current residence
-        # (ID_MUNIC_2), else notification municipality (ID_MUNICIP); see
+        # (ID_MUNIC_2), else notification municipality (ID_MUNICIP). See
         # coalesce_municip.R.
         code_municip = coalesce_municip(ID_MN_RESI, ID_MUNIC_2, ID_MUNICIP)
     ) %>%
@@ -134,7 +115,7 @@ tb_raw <- tb_raw %>%
 
 cat(sprintf("  Raw TB records: %s\n", format(nrow(tb_raw), big.mark = ",")))
 
-# Bacteriological confirmation flag (built from BAC_INCLUDE_FIELDS)
+# Confirmed if any included field is positive
 pos_per_field <- lapply(BAC_INCLUDE_FIELDS, function(f) {
     if (f == "TEST_MOLEC") tb_raw[[f]] %in% c(1, 2)
     else                   (tb_raw[[f]] == 1) %in% TRUE  # NA -> FALSE
@@ -150,7 +131,7 @@ cat(sprintf(
     format(n_bac, big.mark = ","), format(n_total, big.mark = ","), pct_bac
 ))
 
-# Per-method positivity for the configured rule (helps audit the choice)
+# Positives per included field, for checking the rule
 cat("  Positives per included field (NA treated as not positive):\n")
 for (f in BAC_INCLUDE_FIELDS) {
     n_f <- if (f == "TEST_MOLEC") sum(tb_raw[[f]] %in% c(1, 2))
@@ -158,7 +139,6 @@ for (f in BAC_INCLUDE_FIELDS) {
     cat(sprintf("    %-12s : %s\n", f, format(n_f, big.mark = ",")))
 }
 
-# Aggregate to municipality-month, restricted to bac-confirmed cases
 bac_counts <- tb_raw %>%
     filter(bac_confirmed == 1L) %>%
     group_by(code_municip, date_month) %>%
@@ -187,10 +167,10 @@ cat(sprintf("  Panel: %s rows x %d cols\n",
 panel_data <- panel_data %>%
     left_join(bac_counts, by = c("code_municip", "date_month"))
 
-# Fill NAs with 0 (no bac-confirmed case in that municipality-month)
+# No confirmed case in that municipality-month -> 0
 panel_data$cases_bac_confirmed[is.na(panel_data$cases_bac_confirmed)] <- 0L
 
-# Sanity check: bac-confirmed must never exceed total notified
+# Check: confirmed cases never exceed total notified cases
 if ("total_cases" %in% names(panel_data)) {
     over_idx <- which(
         !is.na(panel_data$total_cases) &
@@ -260,7 +240,7 @@ output_file <- file.path(
             PM25_SOURCE, BAC_FILE_SUFFIX)
 )
 
-# Record the chosen rule on the panel so downstream scripts can echo it.
+# Store the rule on the panel so the analysis can report it.
 attr(panel_data, "bac_rule_fields") <- BAC_INCLUDE_FIELDS
 
 cat(sprintf("\nSaving: %s\n", basename(output_file)))

@@ -1,31 +1,31 @@
 # ==============================================================================
 # Project: TB air pollution
 # Author: Thi Mui Pham
-# Title: RUN: Drought (SPEI-12) sensitivity for the penalized threshold DLM
+# Title: Drought (SPEI-12) sensitivity for the penalized threshold DLM
 # ------------------------------------------------------------------------------
 # Description:
-# Drought-adjusted sensitivity of the headline penalized P-spline threshold DLM
-# (PM2.5 > 25 exceedance -> TB). Fits a SINGLE model that mirrors the headline
-# Stage B (PM2.5 + temperature + precipitation) and ADDS the SPEI-12 drought
-# index as a 1-24 month natural-spline distributed-lag cross-basis (df=3) -- the
-# same form temperature/precipitation already take.
+# Drought-adjusted version of the main penalized P-spline threshold DLM
+# (PM2.5 > 25 exceedance -> TB). Fits one model equal to the main Stage B
+# (PM2.5 + temperature + precipitation) plus the SPEI-12 drought index as a
+# 1-24 month natural-spline lag cross-basis (df = 3), the same form as
+# temperature and precipitation.
 #
 #   Model: total_cases ~ PM2.5 exceedance (penalized P-spline over lag)
 #                        + temp (ns df=3) + precip (ns df=3)
-#                        + SPEI-12 (ns df=3)            <-- the drought adjustment
+#                        + SPEI-12 (ns df=3)            <-- drought adjustment
 #                        + prop_geneXpert + pandemic phase
 #                        + muni + state×year + state×month FE
 #                        + offset(log(population)),  Poisson log-link
 #
-# This script does NOT refit the non-SPEI baseline -- compare the PM2.5
-# lag-response saved here to your EXISTING main-analysis output
+# The model without SPEI is not refitted here. The PM2.5 lag-response is saved
+# in the same structure as the main analysis output
 # (run_spline_threshold_penalized.R Stage B: results/lag_response_stageB.rds)
-# in a separate step. The PM2.5 lag-response is saved in the identical structure.
+# for comparison in a separate step.
 #
-# CAVEAT (written into the README): drought is partly UPSTREAM of the exposure
-# (drought -> fire -> smoke PM2.5 -> TB). Adjusting for SPEI partly blocks the
-# causal channel, so the SPEI-adjusted PM2.5 effect is a CONSERVATIVE LOWER
-# BOUND, not the preferred estimate -- the same logic as the LULC/farming spec.
+# Caveat (also written into the README): drought is partly upstream of the
+# exposure (drought -> fire -> smoke PM2.5 -> TB). Adjusting for SPEI partly
+# blocks this pathway, so the SPEI-adjusted PM2.5 effect is a conservative
+# lower bound, not the preferred estimate.
 #
 # Prereqs:
 #   1. data/processed/SPEI/spei_municip_monthly.rds
@@ -42,11 +42,8 @@
 # 0. SETUP
 # ==============================================================================
 
-# PM2.5 source. Set to match the manuscript HEADLINE threshold run so this
-# SPEI-adjusted model is comparable to it. Per settled decisions GFED4.1s
-# ("GFED_fire") is the primary exposure; note that
-# run_spline_threshold_penalized.R currently sets "wildfire" -- reconcile this
-# single knob to whatever the main-analysis output you will compare against used.
+# PM2.5 source: GFED4.1s, as in the main analysis. Must match the main run
+# used for comparison.
 Sys.setenv(PM25_SOURCE = "GFED_fire")
 PM25_SOURCE <- Sys.getenv("PM25_SOURCE")
 
@@ -54,7 +51,7 @@ source(here::here("00_config/init.R"))
 
 
 # ==============================================================================
-# USER CONFIGURATION  (held at headline-model primary settings)
+# USER CONFIGURATION (main-model settings)
 # ==============================================================================
 
 THRESHOLD      <- 25         # PM2.5 exceedance threshold
@@ -62,14 +59,14 @@ POLLUTANT_TYPE <- "PM2.5"
 TYPE_CLEAN     <- "pm25"
 MAX_LAG        <- 24
 MIN_LAG        <- 1
-LAG_K          <- 8          # PM2.5 penalized P-spline basis dim (headline k=8)
+LAG_K          <- 8          # PM2.5 penalized P-spline basis dimension
 LAG_RANGE      <- c(MIN_LAG, MAX_LAG)
 SCALE_PER      <- 14         # report PM2.5 effect per +14 high-exposure days
 TEMP_LAG_DF    <- 3          # unpenalized ns df for climate / SPEI cross-bases
 PRECIP_LAG_DF  <- 3
 SPEI_LAG_DF    <- 3
 SCALE_PER_SPEI <- 1          # report SPEI effect per +1 SPEI unit (wetter)
-CONLEY_CUTOFF  <- 300        # km; primary spatial-HAC cutoff
+CONLEY_CUTOFF  <- 300        # km, Conley spatial-HAC cutoff
 NTHREADS       <- 1
 INCLUDE_PANDEMIC_PHASE <- TRUE
 ADDITIONAL_COVARS <- c(
@@ -80,9 +77,9 @@ FE_TERMS   <- c("code_municip", "state_year", "state_month")
 FE_LABEL   <- "muni+state×year+state×month"
 family_obj <- poisson(link = "log")
 
-# Wiring smoke-test knob: comma-separated state abbreviations restrict the panel
-# to those states (e.g. "MT,PA,RO") to validate the pipeline cheaply before the
-# national run. "" (default) = full national sample.
+# Test option: comma-separated state abbreviations (e.g. "MT,PA,RO") restrict
+# the panel to those states for a quick pipeline check. "" (default) = all
+# states.
 SUBSET_STATES <- Sys.getenv("SPEI_SUBSET_STATES", "")
 
 RUN_SUFFIX <- sprintf("spei12_addon_exceed%d_k%d_lag%d_%d", THRESHOLD, LAG_K, MIN_LAG, MAX_LAG)
@@ -132,9 +129,8 @@ if (nzchar(SUBSET_STATES)) {
                   format(nrow(analysis_data), big.mark = ",")))
 }
 
-# Headline cleaning (identical settings to run_spline_threshold_penalized.R) so
-# the analytic sample matches the main analysis as closely as the SPEI-complete
-# requirement allows.
+# Same cleaning settings as run_spline_threshold_penalized.R, so the sample
+# matches the main analysis as far as SPEI completeness allows.
 log_msg("Applying clean_panel_data() — full sample restrictions (headline settings).")
 cleaned_result <- clean_panel_data(
   data = analysis_data,
@@ -168,11 +164,11 @@ log_msg(sprintf("Joined SPEI-12 lags: +%d columns, rows unchanged (%s)",
 ACTUAL_START_DATE <- as.Date(min(analysis_df$date_month))
 ACTUAL_END_DATE   <- as.Date(max(analysis_df$date_month))
 
-# Factors for FEs + pandemic phase (same as headline).
+# Factors for FEs and pandemic phase (as in the main model).
 analysis_df <- prepare_bam_factors(analysis_df)
 if (INCLUDE_PANDEMIC_PHASE) analysis_df <- add_pandemic_phase(analysis_df)
 
-# Derived PM2.5 / climate distributed-lag columns (same as headline Stage B).
+# PM2.5 and climate lag columns (as in the main Stage B).
 EXCEED_LAG_VARS <- paste0(TYPE_CLEAN, "_exceed", THRESHOLD, "_dist_lag", 1:MAX_LAG, "mo")
 TEMP_LAG_VARS   <- paste0("avg_temp_mean_lag",   1:MAX_LAG, "mo")
 PRECIP_LAG_VARS <- paste0("avg_precip_mean_lag", 1:MAX_LAG, "mo")
@@ -220,8 +216,8 @@ append_run_readme_section(run_dirs$run_dir, "Data extent (observed)",
 # ==============================================================================
 # 3. BUILD CROSS-BASIS BLOCKS
 # ==============================================================================
-# Only the PM2.5 block is penalized (paraPen); temp/precip/SPEI are unpenalized
-# natural-spline cross-bases.
+# Only the PM2.5 block is penalized (paraPen). Temperature, precipitation and
+# SPEI are unpenalized natural-spline cross-bases.
 
 log_msg("\nBuilding cross-basis blocks (PM2.5 penalized + temp/precip/SPEI-12 ns)...")
 
@@ -243,7 +239,7 @@ cb_spei12 <- create_spline_crossbasis(
 )
 model_data <- cb_spei12$data
 
-# --- Complete-case sample: headline cleaning + SPEI-12 completeness -----------
+# --- Complete-case sample: main cleaning + SPEI-12 completeness ---------------
 needed <- c(OUTCOME_VAR, "population", "lat", "lon",
             cb_temp$cb_names, cb_precip$cb_names, cb_spei12$cb_names,
             ADDITIONAL_COVARS)
@@ -283,10 +279,10 @@ log_msg(sprintf("  fit done in %.1f min",
 
 
 # ==============================================================================
-# 5. LAG-RESPONSES (PM2.5 with Conley; SPEI-12 with Bayesian posterior)
+# 5. LAG-RESPONSES (PM2.5 with Conley, SPEI-12 with Bayesian posterior)
 # ==============================================================================
 
-# PM2.5 lag-response -- Conley spatial-HAC vcov on the dl_mat block.
+# PM2.5 lag-response with the Conley vcov on the dl_mat block.
 conley <- vcov_conley_bam(model = model, data = model_data,
                           cutoff = CONLEY_CUTOFF, dl_prefix = "dl_mat",
                           lat = "lat", lon = "lon", verbose = FALSE)
@@ -298,9 +294,8 @@ lag_curve_pm <- extract_lag_response_bam(
 cum_pm <- attr(lag_curve_pm, "cumulative")
 avg_pm <- avg_from_cumulative(cum_pm, nrow(lag_curve_pm))
 
-# SPEI-12 lag-response -- adjustment term, default Bayesian posterior vcov (the
-# Conley vcov is built for the PM2.5 block only), matching the climate-covariate
-# treatment in extract_and_plot_climate_lag_response().
+# SPEI-12 lag-response with the Bayesian posterior vcov, as for the climate
+# covariates. The Conley vcov covers only the PM2.5 block.
 lag_curve_spei <- extract_lag_response_bam(
   model = model, lag_basis = cb_spei12$lag_basis, cb_names = cb_spei12$cb_names,
   dl_prefix = "dl_mat", lag_positions = cb_spei12$lag_positions,
@@ -308,8 +303,8 @@ lag_curve_spei <- extract_lag_response_bam(
 )
 cum_spei <- attr(lag_curve_spei, "cumulative")
 
-# Persist (PM2.5 curve in the SAME structure as the main analysis Stage B output,
-# so a later comparison script can load both and overlay them).
+# Save the PM2.5 curve in the same structure as the main Stage B output so the
+# two can be overlaid later.
 attr(model, "train_start_date") <- ACTUAL_START_DATE
 attr(model, "train_end_date")   <- ACTUAL_END_DATE
 saveRDS(slim_bam_model(model), file.path(run_dirs$models_dir, "model_spei12_addon.rds"))

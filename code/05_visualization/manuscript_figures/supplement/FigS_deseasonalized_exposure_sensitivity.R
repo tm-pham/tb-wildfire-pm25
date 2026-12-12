@@ -4,33 +4,23 @@
 # Title: Fig S - de-seasonalised exposure sensitivity
 # ---------------------------------------------------------------------------- #
 # Description:
-#   Supplement figure testing whether the headline penalized-DLM PM2.5 -> TB
-#   lag-response (and its ~12-month peak) reflects residual seasonality rather
-#   than a genuine lagged effect. The sensitivity model is the IDENTICAL Stage B
-#   specification (temperature + precipitation natural-spline distributed-lag
-#   cross-bases, penalized P-spline PM2.5 lag basis over 1-24 months, k=8,
-#   municipality + state x year + state x month fixed effects, log-population
-#   offset, GeneXpert proportion, pandemic-phase covariate, Conley spatial HAC
-#   standard errors at 300 km) with each exposure lag replaced by its
-#   de-seasonalised value: the monthly count of high-exposure days minus the
-#   municipality's 2003-2023 mean for that calendar month.
+#   Tests whether the main PM2.5 -> TB lag-response and its peak near 12
+#   months reflect residual seasonality. The sensitivity model is the main
+#   Stage B model (lags 1-24, k = 8, Conley 300 km) with each exposure lag
+#   de-seasonalised: the monthly count of high-exposure days minus the
+#   municipality's 2003-2023 mean for that calendar month. Both fits use the
+#   same panel and sample.
 #
-#     (A) Overlaid lag-response curves (main vs de-seasonalised), per +14
-#         high-exposure days, with Conley 95% CIs.
-#     (B) Average monthly effect for each model (point + 80%/95% CI).
-#     (C) Posterior peak-lag month distribution for each model (half-boxplot +
-#         jitter beside it).
-#
-#   Baseline = the 2026-10-25 k=8 Stage B run (panel version 2, see
-#   02_data_processing/create_panel_data/PANEL_BUILD_LOG.md), fitted on the same
-#   panel and sample as the de-seasonalised run, so the two fits differ only by
-#   the exposure transformation.
+#     (A) Lag-response curves of both models per +14 high-exposure days,
+#         with Conley 95% CIs.
+#     (B) Average monthly effect (point, 80% and 95% CI).
+#     (C) Posterior distribution of the peak lag (half-boxplot with jitter).
 #
 # Inputs (override before sourcing if needed):
-#   MAIN_RUN_DIR   -- headline Stage B run (lag_response_stageB.rds)
-#   DESEAS_RUN_DIR -- de-seasonalised run (lag_response_pm25_deseasonalized.rds);
-#                     defaults to the most recent run under
-#                     spline_dlm_threshold_penalized_deseasonalized
+#   MAIN_RUN_DIR   : main Stage B run (lag_response_stageB.rds)
+#   DESEAS_RUN_DIR : de-seasonalised run (lag_response_pm25_deseasonalized.rds),
+#                    by default the most recent run under
+#                    spline_dlm_threshold_penalized_deseasonalized
 # Outputs (OUTPUT_DIR; default FIGURES/manuscript/Supplementary/FigS_deseasonalized):
 #   FigS_deseasonalized_exposure_sensitivity.{pdf,png}
 #   FigS_deseasonalized_exposure_sensitivity_effects.csv
@@ -66,8 +56,7 @@ if (!exists("THRESHOLD"))     THRESHOLD     <- 25
 if (!exists("MIN_LAG"))       MIN_LAG       <- 1
 if (!exists("MAX_LAG"))       MAX_LAG       <- 24
 if (!exists("CONLEY_CUTOFF")) CONLEY_CUTOFF <- 300
-# Peak-lag posterior simulation (defaults match Fig3_threshold_comparison.R so
-# the main-analysis peak-lag distribution here is identical to Fig 3's).
+# Peak-lag simulation settings, as in Fig3_threshold_comparison.R
 if (!exists("N_SIM"))            N_SIM            <- 10000
 if (!exists("SEED"))             SEED             <- 42
 if (!exists("PEAK_SEARCH_LAGS")) PEAK_SEARCH_LAGS <- c(3, 22)   # interior argmax
@@ -90,8 +79,7 @@ dir.create(OUTPUT_DIR, recursive = TRUE, showWarnings = FALSE)
 lc_main   <- readRDS(locate_in_run(MAIN_RUN_DIR, MAIN_RESPONSE))
 lc_deseas <- readRDS(locate_in_run(DESEAS_RUN_DIR, DESEAS_RESPONSE))
 
-# Both must be on the same per-month exposure contrast for the overlay to be
-# meaningful. scale_per is stored as an attribute by extract_lag_response_bam().
+# Both curves must use the same scale_per
 sp_main <- attr(lc_main, "scale_per"); sp_deseas <- attr(lc_deseas, "scale_per")
 if (!is.null(sp_main) && !is.null(sp_deseas) && !isTRUE(all.equal(sp_main, sp_deseas))) {
   stop(sprintf("scale_per mismatch: main=%s, de-seasonalised=%s -- curves are not comparable.",
@@ -110,7 +98,7 @@ cat(sprintf("De-seasonalised : avg monthly %+.2f%% [%+.2f, %+.2f], peak lag %d\n
             avg_deseas$pct_change, avg_deseas$lo95, avg_deseas$hi95, pk_deseas))
 
 # ==============================================================================
-# SHARED THEME (project style: white bg, no grid, black panel border, plain text)
+# SHARED THEME
 # ==============================================================================
 theme_fig <- theme_template() +
   theme(
@@ -153,9 +141,8 @@ p_curve <- ggplot(curve_df, aes(x = lag, y = pct_change,
   ) +
   theme_fig +
   theme(
-    # ggplot2 >= 3.5/4.0: inside legends need the dedicated *.inside elements;
-    # a numeric legend.position no longer honours legend.justification, so the
-    # legend would center on (0.98, 0.98) and clip past the top/right edge.
+    # ggplot2 >= 3.5 needs the *.inside elements, otherwise the legend is
+    # centred on the position and clipped.
     legend.position             = "inside",
     legend.position.inside      = c(0.98, 0.98),
     legend.justification.inside = c(1, 1),
@@ -163,15 +150,13 @@ p_curve <- ggplot(curve_df, aes(x = lag, y = pct_change,
     plot.margin                 = margin(t = 6, r = 10, b = 6, l = 8)
   )
 
-# short x labels so the two categories don't crowd the narrow panels
 short_lab <- setNames(c("Main", "De-\nseasonalised"), MODEL_LEVELS)
 
 # ==============================================================================
 # PANEL B - average monthly effect (point + 80%/95% CI), both models
 # ==============================================================================
-# avg_* is the geometric-mean per-month rate ratio over the 24-month lag window
-# (compute_avg, with 80% and 95% CIs), expressed as percent change -- same
-# quantity as Fig 3A.
+# Geometric-mean monthly rate ratio over the lag window, as percent change
+# (same quantity as Fig 3A).
 avg_df <- rbind(
   data.frame(model = MAIN_LABEL, est = avg_main$pct_change,
              lo80 = avg_main$lo80, hi80 = avg_main$hi80,
@@ -195,7 +180,6 @@ p_avg <- ggplot(avg_df, aes(x = model, y = est, color = model)) +
 
 # ==============================================================================
 # PANEL C - peak-lag month distribution (posterior), both models
-# Half-boxplot with the jitter cloud BESIDE the box (Fig 3 panel B convention).
 # ==============================================================================
 peak_main   <- simulate_peaks(lc_main, N_SIM, SEED, PEAK_SEARCH_LAGS, PEAK_PROMINENCE_RATIO)
 peak_deseas <- simulate_peaks(lc_deseas, N_SIM, SEED, PEAK_SEARCH_LAGS, PEAK_PROMINENCE_RATIO)
@@ -213,8 +197,7 @@ peak_df <- peak_df[!peak_df$low_prominence, , drop = FALSE]
 peak_df$model <- factor(peak_df$model, levels = MODEL_LEVELS)
 peak_df$x_num <- as.numeric(peak_df$model)
 
-# Box stats: median + IQR box, whiskers at the 2.5/97.5 percentiles (matches
-# Fig 3's peak-lag boxplot convention rather than the default 1.5*IQR whiskers).
+# Median and IQR box, whiskers at the 2.5/97.5 percentiles (as in Fig 3)
 BOX_MIN_HEIGHT <- 0.4
 box_stats <- do.call(rbind, lapply(split(peak_df, peak_df$model), function(d) {
   qs   <- quantile(d$peak_lag, c(0.025, 0.25, 0.5, 0.75, 0.975), names = FALSE)
@@ -233,7 +216,7 @@ jit_df <- do.call(rbind, lapply(split(peak_df, peak_df$model), function(d) {
   if (nrow(d) > JIT_N) d[sample.int(nrow(d), JIT_N), ] else d
 }))
 
-# Box sits left of each category centre; jitter cloud sits to its right.
+# Box left of the category centre, jitter to the right
 BOX_HALF_WIDTH <- 0.10
 BOX_GAP        <- 0.03
 BOX_CENTER     <- -(BOX_HALF_WIDTH + BOX_GAP)
@@ -279,8 +262,8 @@ p_peak <- ggplot() +
   theme_fig +
   theme(plot.margin = margin(t = 4, r = 8, b = 6, l = 6))
 
-# Peak-lag summary (median, IQR, 95% interval, and share of draws peaking at
-# exactly 12 months -- the lag a residual annual cycle would favour) for the CSV.
+# Peak-lag summary for the CSV, including the share of draws peaking at 12
+# months, the lag a residual annual cycle would favour.
 peak_summary <- do.call(rbind, lapply(split(peak_df, peak_df$model), function(d) {
   qs <- quantile(d$peak_lag, c(0.025, 0.25, 0.5, 0.75, 0.975), names = FALSE)
   data.frame(model = as.character(d$model[1]), n_draws = nrow(d),
@@ -297,7 +280,7 @@ for (i in seq_len(nrow(peak_summary))) {
 }
 
 # ==============================================================================
-# COMPOSE + SAVE (plain non-bold panel tags; no in-plot titles)
+# COMPOSE + SAVE
 # ==============================================================================
 right_col <- (p_avg / p_peak) + plot_layout(heights = c(1, 1.15))
 composite <- (p_curve | right_col) +
@@ -339,7 +322,7 @@ csv_path <- file.path(OUTPUT_DIR, "FigS_deseasonalized_exposure_sensitivity_effe
 write.csv(effect_csv, csv_path, row.names = FALSE)
 
 # ==============================================================================
-# CAPTION (results-free: describes the figure, reports no effect estimates)
+# CAPTION (no results)
 # ==============================================================================
 caption <- c(
   paste0(
@@ -399,7 +382,7 @@ caption_path <- file.path(OUTPUT_DIR, "FigS_deseasonalized_exposure_sensitivity_
 writeLines(caption, caption_path)
 
 # ==============================================================================
-# ACCOMPANYING TEXT (brief, past tense; with numbers)
+# ACCOMPANYING TEXT (with numbers)
 # ==============================================================================
 deseas_effect <- read.csv(file.path(DESEAS_RUN_DIR, "results", "pm25_effect_deseasonalized.csv"))
 

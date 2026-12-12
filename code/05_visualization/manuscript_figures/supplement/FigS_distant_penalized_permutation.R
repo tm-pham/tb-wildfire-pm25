@@ -5,15 +5,13 @@
 # Description:
 #   Permutation version of the penalized distant-exposure negative control
 #   (11_distant_PM25/penalized/run_distant_penalized_nce.R). Each run replaces
-#   every municipality's exposure by that of a random donor >= 1,500 km away
-#   (one donor assignment per seed) and refits the headline penalized lag
-#   model on the donor exposure alone. This script collects every FINISHED
-#   pairing and compares the real lag-response with the placebo distribution.
-#   It supersedes FigS_distant_substitution_nce.R (which showed seed 1 only).
+#   every municipality's exposure with that of a random donor >= 1,500 km away
+#   (one donor assignment per seed) and refits the main penalized lag model on
+#   the donor exposure alone. This script collects the finished pairings and
+#   compares the real lag-response with the placebo distribution.
 #
-#   It can be run at any time: it uses whatever pairings have finished (a run
-#   counts once results/lag_response_pm25_donor_placebo.rds exists; the latest
-#   run per seed is used) and labels the outputs with the number available.
+#   A run counts as finished once results/lag_response_pm25_donor_placebo.rds
+#   exists. The latest run per seed is used.
 #   Permutation p = (1 + #{placebo statistic >= real statistic}) / (B + 1),
 #   so with B pairings the smallest possible p is 1 / (B + 1).
 #
@@ -27,17 +25,17 @@
 #       PERM_RUN_DIR is set to an existing run.
 #
 # Inputs (override before sourcing if needed):
-#   MAIN_RUN_DIR   headline penalized run (results/lag_response_stageB.rds)
+#   MAIN_RUN_DIR   main penalized run (results/lag_response_stageB.rds)
 #   PLACEBO_BASE   folder holding the placebo runs (spline_dlm_distant)
 #   PERM_RUN_DIR   optional collapsed-lag permutation run for panel C
-#                  (run_distant_substitution_perm.R); default NULL = no panel C
-#   MIN_RUN_DATE   ignore placebo runs older than this (pre-Conley-fix fits)
+#                  (run_distant_substitution_perm.R). NULL = no panel C
+#   MIN_RUN_DATE   ignore placebo runs dated before this (YYYYMMDD)
 #   N_PLANNED      planned number of pairings (for the progress note only)
-#   EXCLUDE_SEEDS  finished pairings to leave out of the figure (author's
-#                  choice, 2026-11-29: seed 2, whose CI overlapped the local
-#                  CI; seeds 8 and 27, whose curves oscillate or rise at long
-#                  lags). Any exclusion is disclosed in
-#                  the caption and accompanying text; integer(0) = all pairings
+#   EXCLUDE_SEEDS  finished pairings left out of the figure by the authors:
+#                  seed 2, whose CI overlapped the local CI, and seeds 8 and
+#                  27, whose curves oscillate or rise at long lags. Exclusions
+#                  are stated in the caption and accompanying text.
+#                  integer(0) = all pairings
 #                  (wrapper: FigS_distant_penalized_permutation_all_pairings.R)
 #   CALIBRATE_CI   TRUE = also draw CIs widened to nominal coverage under the
 #                  placebo null (wrapper: FigS_distant_penalized_permutation_calibrated_ci.R)
@@ -53,8 +51,7 @@ source(here::here("00_config/init.R"))
 library(patchwork)
 
 # CALIBRATE_CI = TRUE widens the Conley CIs by the factor at which the placebo
-# z-scores have root-mean-square 1 (see section 2); CI_INFLATION picks the
-# factor: "rms" (point estimate), "upper" (upper 95% bound) or a number.
+# z-scores have root-mean-square 1 (see section 2).
 if (!exists("CALIBRATE_CI")) CALIBRATE_CI <- FALSE
 if (!exists("CI_INFLATION")) CI_INFLATION <- "rms"
 if (!exists("BASE_NAME")) {
@@ -68,9 +65,8 @@ if (!exists("MAIN_RUN_DIR")) {
   )
 }
 if (!exists("PLACEBO_BASE")) PLACEBO_BASE <- file.path(PANEL_RESULTS, "spline_dlm_distant")
-# Panel C (collapsed-lag permutation null) is off by default since 2026-11-29:
-# it is a different model (fixest, 12-month collapsed lag) and read as
-# misleading next to A/B. To restore it, set before sourcing e.g.
+# Panel C (collapsed-lag permutation null) is off by default because it uses a
+# different model (fixest, 12-month collapsed lag). To draw it, set e.g.
 #   PERM_RUN_DIR <- file.path(PLACEBO_BASE,
 #     "20261123_184829_GFED_fire_subst_perm_exceed25_lag12mo_mind1500_B500")
 if (!exists("PERM_RUN_DIR")) PERM_RUN_DIR <- NULL
@@ -155,11 +151,10 @@ band <- do.call(rbind, lapply(lags, function(l) {
 }))
 band$real_outside_placebo_range <- band$real_pct > band$placebo_max | band$real_pct < band$placebo_min
 
-# Calibration of the Conley CIs against the placebo null (log scale; the CIs
-# are symmetric there). Under a true null with calibrated SEs the placebo
-# z-scores have root-mean-square 1; RMS > 1 means the CIs are too narrow. The
-# empirical-null z for the local estimate uses the spread of the placebo
-# estimates only, so it does not depend on the Conley SE.
+# Calibration of the Conley CIs against the placebo null, on the log scale
+# where the CIs are symmetric. With calibrated SEs the placebo z-scores have
+# root-mean-square 1. RMS > 1 means the CIs are too narrow. The empirical-null
+# z for the local estimate uses only the spread of the placebo estimates.
 Z95    <- qnorm(0.975)
 to_log <- function(p) log1p(p / 100)
 log_se <- function(lo, hi) (to_log(hi) - to_log(lo)) / (2 * Z95)
@@ -182,8 +177,7 @@ pair_df$avg_lo95_cal <- w$lo; pair_df$avg_hi95_cal <- w$hi
 avg_real_cal <- widen(avg_real$pct_change, avg_real$lo95, avg_real$hi95, infl)
 lag_real_cal <- widen(lc_real$pct_change, lc_real$pct_change_lower, lc_real$pct_change_upper, infl)
 band$real_lo95_cal <- lag_real_cal$lo; band$real_hi95_cal <- lag_real_cal$hi
-# 80% CI reconstructed from the Conley 95% CI (log-symmetric), shown as the
-# thick inner bar in panel B of the uncalibrated figure.
+# 80% CI from the Conley 95% CI, for the thick bar in panel B.
 w80 <- widen(pair_df$avg_pct, pair_df$avg_lo95, pair_df$avg_hi95, qnorm(0.90) / Z95)
 pair_df$avg_lo80 <- w80$lo; pair_df$avg_hi80 <- w80$hi
 avg_real_80 <- widen(avg_real$pct_change, avg_real$lo95, avg_real$hi95, qnorm(0.90) / Z95)

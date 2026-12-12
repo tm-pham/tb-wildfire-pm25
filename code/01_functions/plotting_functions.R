@@ -11,7 +11,9 @@
 # ------------------------------------------------------------------------------
 #'
 #' @param comparison_df Output from compare_models()
-#' @param highlight_primary Highlight primary pre-specified lag
+#' @param exposure_var,exposure_threshold,exposure_unit Used in the subtitle
+#' @param highlight_primary Highlight the primary lag (PRIMARY_LAG_MONTHS)
+#' @param show_contrast Add the days contrast to the x-axis labels
 plot_lag_sensitivity <- function(comparison_df,
                                  exposure_var = "PM2.5", 
                                  exposure_threshold = PRIMARY_PM25_THRESHOLD,
@@ -19,7 +21,7 @@ plot_lag_sensitivity <- function(comparison_df,
                                  highlight_primary = TRUE, 
                                  show_contrast = TRUE) {
   
-  # Create custom x-axis labels with days_contrast
+  # x-axis labels with the days contrast
   if (show_contrast && "days_contrast" %in% names(comparison_df)) {
     x_labels <- comparison_df %>%
       arrange(lag_months) %>%
@@ -27,10 +29,9 @@ plot_lag_sensitivity <- function(comparison_df,
       pull(label)
     x_breaks <- sort(comparison_df$lag_months)
   }
-  # Build subtitle text
   subtitle_text <- paste0("Effect scaled to ", comparison_df$days_contrast, " day(s) with average ", exposure_var, " levels > ", exposure_threshold, " ", exposure_unit)
   
-  # Build subtitle
+  # Quantile-based contrast
   if ("quantile" %in% names(comparison_df)) {
     contrast_range <- range(comparison_df$days_contrast)
     subtitle_text <- paste0(
@@ -58,7 +59,6 @@ plot_lag_sensitivity <- function(comparison_df,
     geom_point(size = 4, color = COLOR_SECONDARY) + 
     theme_template()
   
-  # Highlight primary specification
   if (highlight_primary) {
     primary_data <- comparison_df %>% 
       filter(lag_months == PRIMARY_LAG_MONTHS)
@@ -89,7 +89,6 @@ plot_lag_sensitivity <- function(comparison_df,
       )
   }
   
-  # Apply custom x-axis labels
   if (show_contrast && "days_contrast" %in% names(comparison_df)) {
     p <- p + scale_x_continuous(breaks = x_breaks, labels = x_labels)
   } else {
@@ -167,7 +166,6 @@ save_plot <- function(plot,
   
   path <- file.path(FIGURES, subfolder, filename)
   
-  # Create directory if doesn't exist
   dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
   
   ggsave(

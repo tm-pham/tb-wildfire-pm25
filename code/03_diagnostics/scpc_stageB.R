@@ -3,16 +3,14 @@
 # ==============================================================================
 #
 # Spatial-correlation-robust inference of Mueller & Watson (SCPC, Econometrica
-# 2022, https://doi.org/10.3982/ECTA19465; C-SCPC, JBES 2023,
-# https://doi.org/10.1080/07350015.2022.2127737), applied post hoc to a
-# finished Stage B run (no refit) through per-municipality influence values
-# (01_functions/scpc.R). Unlike Conley, the critical value guarantees size for
+# 2022, https://doi.org/10.3982/ECTA19465. C-SCPC, JBES 2023,
+# https://doi.org/10.1080/07350015.2022.2127737), applied to a finished
+# Stage B run without refitting, via per-municipality influence values
+# (01_functions/scpc.R). Unlike Conley, the critical value controls size for
 # any exponential spatial correlation with average pairwise correlation up to
-# rho_max; C-SCPC also conditions on the (spatially concentrated) exposure.
-# OPTIONAL diagnostic: not part of the batch or the main reporting (Conley
-# 300 km stays primary); at most one supplement figure. Plain SCPC is shown
-# for reference only: it under-covers on this concentrated design
-# (sim_scpc_real_design.R), so report C-SCPC.
+# rho_max. C-SCPC also conditions on the spatially concentrated exposure.
+# Optional diagnostic. Conley 300 km remains the main inference. Plain SCPC
+# under-covers on this design (sim_scpc_real_design.R), so report C-SCPC.
 #
 # Launch with cwd inside code/. Env: STAGE_B_RUN, NS_INTERCEPT, RHO_MAX
 # (comma list), SCPC_QMAX.

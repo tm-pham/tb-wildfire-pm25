@@ -1,29 +1,22 @@
 # ==============================================================================
 # Project: TB air pollution
-# Title: Penalized DLNM — PM2.5 + NO2 Linear DLM
+# Title: Penalized DLNM for PM2.5, with optional NO2 linear DLM
 # Description:
-#   Fits a Distributed Lag Nonlinear Model with penalized spline smoothing.
-#   Uses cbPen() from dlnm to construct penalty matrices, supplied to gam()
-#   via paraPen. Smoothness is selected data-adaptively by REML.
+#   Distributed lag nonlinear model with penalized splines. dlnm::cbPen()
+#   builds the penalty matrices, which are passed to mgcv via paraPen.
+#   Smoothness is selected by REML.
 #
-#   NOTE: We use gam() instead of bam() because mgcv's bam() (including
-#   bam(discrete=TRUE)) fails with multi-penalty paraPen entries — the
-#   internal Sl.setup() function cannot handle the multiple penalty matrices
-#   that cbPen() returns when both argvar and arglag are penalized.
-#   gam(REML) handles this correctly.
-#
-#   Each dimension of the PM2.5 crossbasis can independently be:
-#     - Penalized P-spline (fun="ps"): data-adaptive smoothing via cbPen
-#     - Fixed natural spline (fun="ns"): fixed degrees of freedom
-#   Controlled by PM25_VAR_PENALIZED and PM25_LAG_PENALIZED.
-#
-#   When BOTH dimensions are penalized, cbPen() returns 2 penalty matrices,
-#   which requires gam() (slower). When only one or neither is penalized,
-#   bam() can be used (faster).
+#   Each dimension of the PM2.5 cross-basis is either a penalized P-spline
+#   (fun = "ps", smoothed via cbPen) or a fixed natural spline (fun = "ns"),
+#   set by PM25_VAR_PENALIZED and PM25_LAG_PENALIZED. When both are
+#   penalized, cbPen() returns two penalty matrices. bam() (also with
+#   discrete = TRUE) fails on such multi-penalty paraPen entries in
+#   Sl.setup(), so the model is fitted with gam(REML), which is slower. With
+#   one or no penalized dimension, bam(fREML) is used.
 #
 #   Stage A: PM2.5 DLNM + climate
 #   Stage B: PM2.5 DLNM + NO2 penalized linear DLM + climate
-#     (Stage B is fit only when INCLUDE_NO2 = TRUE; otherwise Stage A is the
+#     (fitted only when INCLUDE_NO2 = TRUE. Otherwise Stage A is the
 #      primary model.)
 #
 # Author: Thi Mui Pham
@@ -42,7 +35,7 @@ source(here::here("00_config/init.R"))
 
 
 # ==============================================================================
-# USER CONFIGURATION — edit these before each run
+# USER CONFIGURATION
 # ==============================================================================
 
 # --- Model parameters ---
@@ -50,7 +43,7 @@ MAX_LAG <- 24
 MIN_LAG <- 1
 
 # PM2.5 monthly summary metric ------------------------------------------------
-PM25_METRIC  <- "q90_pm25"   # <<< CHANGE HERE to switch metric
+PM25_METRIC  <- "q90_pm25"   # monthly summary metric (options in the labels below)
 
 PM25_METRIC_LABELS <- c(
     avg_pm25 = "monthly mean",
@@ -62,41 +55,39 @@ PM25_METRIC_LABEL <- PM25_METRIC_LABELS[PM25_METRIC]
 if (is.na(PM25_METRIC_LABEL)) PM25_METRIC_LABEL <- PM25_METRIC   # fallback
 
 # PM2.5 crossbasis configuration -----------------------------------------------
-# Each dimension can independently be penalized (ps) or fixed (ns):
-#   TRUE  -> P-spline (fun="ps"), penalty via cbPen, df = max basis dimension
-#   FALSE -> natural spline (fun="ns"), fixed degrees of freedom
-# When BOTH are penalized, cbPen returns 2 penalties -> requires gam() [slower].
-# Otherwise bam() can be used [faster].
+# Each dimension is penalized (ps) or fixed (ns):
+#   TRUE  -> P-spline (fun="ps"), penalty via cbPen, df = basis dimension
+#   FALSE -> natural spline (fun="ns"), fixed df
 PM25_VAR_PENALIZED <- T
 PM25_LAG_PENALIZED <- F
-PM25_VAR_DF     <- 8   # exposure-response df (fixed ns) or max basis dim (penalized ps)
-PM25_LAG_DF     <- 4   # lag-response df (fixed ns) or max basis dim (penalized ps)
+PM25_VAR_DF     <- 8   # exposure-response df (ns) or basis dimension (ps)
+PM25_LAG_DF     <- 4   # lag-response df (ns) or basis dimension (ps)
 SCALE_PER_PM25  <- 10
 
 # NO2 penalized linear DLM configuration
 # INCLUDE_NO2 = TRUE  -> fit Stage A (PM2.5) and Stage B (PM2.5 + NO2)
-# INCLUDE_NO2 = FALSE -> fit Stage A only; Stage A becomes primary_model.rds
+# INCLUDE_NO2 = FALSE -> fit Stage A only, saved as primary_model.rds
 INCLUDE_NO2    <- F
-NO2_LAG_MAXDF  <- 6   # max df for lag-response (arglag ps)
+NO2_LAG_MAXDF  <- 6   # basis dimension for the NO2 lag-response (ps)
 SCALE_PER_NO2  <- 6
 
 # Prediction range for PM2.5 exposure-response plots
-PM25_PRED_MAX <- 50   # Upper limit for PM2.5 prediction grid (µg/m³)
+PM25_PRED_MAX <- 50   # upper limit of the PM2.5 prediction grid (µg/m³)
 
-# Climate formulation (unpenalized cross-basis, unchanged)
+# Climate: unpenalized cross-bases
 TEMP_LAG_DF   <- 3
 PRECIP_LAG_DF <- 3
 SCALE_PER_TEMP   <- 5   # Display scale for temperature lag-response (per +5 C)
 SCALE_PER_PRECIP <- 10  # Display scale for precipitation lag-response (per +10 mm)
 
-# Standard Errors
+# Standard errors
 CONLEY_CUTOFF <- 300  # Conley spatial SE cutoff in km (NULL = bam default)
 # Posterior covariance for the cb block:
-#   FALSE = mgcv default Vp (conditional on smoothing parameters)
-#   TRUE  = Vc (Marra & Wood 2012 correction; adds smoothing-parameter
-#           uncertainty). Used as Conley sandwich bread AND for the non-cb
-#           block of the hybrid vcov passed to crosspred().
-VCOV_UNCONDITIONAL <- FALSE  # FALSE since 2026-11-23: Vc is not a valid Conley bread (paneldlm 4ea78af)
+#   FALSE = mgcv Vp (conditional on the smoothing parameters)
+#   TRUE  = Vc (Marra & Wood 2012 correction for smoothing-parameter
+#           uncertainty). Used as the Conley sandwich bread and for the
+#           non-cb block of the hybrid vcov passed to crosspred_vcov().
+VCOV_UNCONDITIONAL <- FALSE  # keep FALSE: Vc is not a valid Conley bread
 LAG_RANGE <- c(MIN_LAG, MAX_LAG)
 
 # --- Computation ---
@@ -104,14 +95,13 @@ NTHREADS <- 1
 
 # --- Sample restrictions ---
 # "full" : apply all clean_panel_data() filters.
-# "none" : drop first MAX_LAG months per muni + NA lat/lon only.
+# "none" : drop only the first MAX_LAG months per municipality and NA lat/lon.
 CLEAN_MODE <- "full"
 
 # --- Covariates ---
-# INCLUDE_PANDEMIC_PHASE = TRUE adds a state x pandemic-phase interaction
-# factor as a covariate (state-specific mean shifts for each of the 5 phases).
-# This is the primary spec: state_year FEs cannot fully absorb pandemic-era
-# shocks because pandemic phases cross calendar years.
+# INCLUDE_PANDEMIC_PHASE = TRUE adds a state x pandemic-phase factor (a
+# state-specific shift for each of the 5 phases). state_year FEs cannot
+# absorb pandemic shocks fully because the phases cross calendar years.
 INCLUDE_PANDEMIC_PHASE <- TRUE
 ADDITIONAL_COVARS <- c(
     "prop_geneXpert",
@@ -143,9 +133,7 @@ RUN_DESCRIPTION <- if (INCLUDE_NO2) {
   )
 }
 
-# Determine fitting engine based on penalty structure
-# Multi-penalty paraPen (both argvar + arglag penalized) requires gam();
-# 0 or 1 penalty can use faster bam()
+# Fitting engine: gam() if both PM2.5 dimensions are penalized, else bam()
 USE_GAM <- PM25_VAR_PENALIZED && PM25_LAG_PENALIZED
 n_pm25_penalties <- PM25_VAR_PENALIZED + PM25_LAG_PENALIZED
 
@@ -273,10 +261,9 @@ append_run_readme_section(run_dirs$run_dir, "Data extent (observed)",
 log_msg(sprintf("Data: %d rows x %d cols", nrow(analysis_df), ncol(analysis_df)))
 log_msg(sprintf("Municipalities: %d", n_distinct(analysis_df$code_municip)))
 
-# Ensure factor columns for fixed effects
 analysis_df <- prepare_bam_factors(analysis_df)
 
-# Optional pandemic-phase factor covariate (controlled by INCLUDE_PANDEMIC_PHASE)
+# Optional pandemic-phase covariate
 if (INCLUDE_PANDEMIC_PHASE) {
     analysis_df <- add_pandemic_phase(analysis_df)
 }
@@ -293,9 +280,9 @@ log_msg(sprintf(
 # 3. DERIVED CONFIGURATION
 # ==============================================================================
 
-# PM2.5 and NO2: MIN_LAG:MAX_LAG because crossbasis() uses lag = c(MIN_LAG, MAX_LAG)
+# PM2.5 and NO2 use lags MIN_LAG:MAX_LAG, as crossbasis() takes lag = c(MIN_LAG, MAX_LAG)
 PM25_LAG_VARS   <- paste0(PM25_METRIC, "_mean_lag", MIN_LAG:MAX_LAG, "mo")
-# Climate: full 1:MAX_LAG range — create_spline_crossbasis() subsets via lag_range internally
+# Climate uses 1:MAX_LAG. create_spline_crossbasis() subsets via lag_range.
 TEMP_LAG_VARS   <- paste0("avg_temp_mean_lag", 1:MAX_LAG, "mo")
 PRECIP_LAG_VARS <- paste0("avg_precip_mean_lag", 1:MAX_LAG, "mo")
 
@@ -324,7 +311,7 @@ log_msg("\n============================================================")
 log_msg("CONSTRUCTING PENALIZED CROSS-BASES")
 log_msg("============================================================")
 
-# --- PM2.5: DLNM crossbasis (each dimension independently penalized or fixed) ---
+# --- PM2.5: DLNM cross-basis ---
 pm25_lag_mat <- as.matrix(analysis_df[, PM25_LAG_VARS])
 
 # Exposure-response basis
@@ -352,7 +339,7 @@ cb_pm25 <- crossbasis(
   arglag = pm25_arglag
 )
 
-# Construct penalty matrices via cbPen() (only if at least one dimension is penalized)
+# Penalty matrices via cbPen() (if any dimension is penalized)
 if (n_pm25_penalties > 0) {
   pen_pm25 <- cbPen(cb_pm25)
   log_msg(sprintf(
@@ -371,7 +358,7 @@ if (n_pm25_penalties > 0) {
 PM25_CENVALUE <- median(pm25_lag_mat[, 1], na.rm = TRUE)
 log_msg(sprintf("PM2.5 centering value (median): %.2f µg/m³", PM25_CENVALUE))
 
-# --- NO2: penalized linear DLM crossbasis (linear exposure + penalized lag) ---
+# --- NO2: linear in exposure, penalized over lag ---
 if (INCLUDE_NO2) {
   no2_lag_mat <- as.matrix(analysis_df[, NO2_LAG_VARS])
 
@@ -392,7 +379,7 @@ if (INCLUDE_NO2) {
   log_msg("NO2 disabled (INCLUDE_NO2 = FALSE) — skipping NO2 crossbasis construction")
 }
 
-# --- Temperature: unpenalized cross-basis (unchanged) ---
+# --- Temperature: unpenalized cross-basis ---
 cb_temp <- create_spline_crossbasis(
   data         = analysis_df,
   lag_varnames = TEMP_LAG_VARS,
@@ -403,7 +390,7 @@ cb_temp <- create_spline_crossbasis(
 )
 analysis_df <- cb_temp$data
 
-# --- Precipitation: unpenalized cross-basis (unchanged) ---
+# --- Precipitation: unpenalized cross-basis ---
 cb_precip <- create_spline_crossbasis(
   data         = analysis_df,
   lag_varnames = PRECIP_LAG_VARS,
@@ -414,26 +401,24 @@ cb_precip <- create_spline_crossbasis(
 )
 analysis_df <- cb_precip$data
 
-# --- Add DLNM crossbasis matrices to data frame ---
+# --- Add DLNM cross-basis matrices to the data frame ---
 analysis_df$cb_pm25 <- I(cb_pm25)
 if (INCLUDE_NO2) {
   analysis_df$cb_no2 <- I(cb_no2)
 }
 
 
-# build_hybrid_vcov() lives in 01_functions/run_helpers.R
 
 
 # ==============================================================================
 # Helper: fit model via gam() or bam()
 # ==============================================================================
-# When cbPen() returns multiple penalty matrices (both argvar + arglag penalized),
-# mgcv's bam() fails in Sl.setup(). gam(REML) handles this correctly.
-# When 0 or 1 dimension is penalized, bam(fREML) can be used (faster).
+# gam(REML) when both PM2.5 dimensions are penalized (bam fails in Sl.setup,
+# see header), otherwise bam(fREML).
 
 fit_penalized_model <- function(formula, data, paraPen, use_gam = USE_GAM,
                                 nthreads = NTHREADS) {
-  # Drop NULL entries from paraPen list (unpenalized crossbases)
+  # Drop NULL paraPen entries (unpenalized cross-bases)
   paraPen <- Filter(Negate(is.null), paraPen)
   if (length(paraPen) == 0) paraPen <- NULL
 
@@ -469,7 +454,7 @@ log_msg("\n============================================================")
 log_msg("STAGE A: PM2.5 Penalized DLNM + Climate (no NO2)")
 log_msg("============================================================")
 
-# Build formula
+# Formula
 climate_terms <- c(cb_temp$cb_names, cb_precip$cb_names)
 cov_terms_A <- c(climate_terms, ADDITIONAL_COVARS)
 fe_terms <- c("code_municip", "state_year", "state_month")
@@ -490,7 +475,7 @@ modelA <- fit_penalized_model(
 elapsed_A <- as.numeric(difftime(Sys.time(), t0_A, units = "mins"))
 log_msg(sprintf("Stage A fitted in %.1f minutes", elapsed_A))
 
-# Log effective degrees of freedom for penalized terms
+# Effective degrees of freedom of the penalized terms
 edf_pm25_A <- sum(modelA$edf[grep("^cb_pm25", names(coef(modelA)))])
 log_msg(sprintf("  PM2.5 effective df (sum of edf): %.1f / %d basis dim", edf_pm25_A, ncol(cb_pm25)))
 
@@ -517,7 +502,7 @@ if (!is.null(CONLEY_CUTOFF)) {
     if (VCOV_UNCONDITIONAL) "Vc" else "Vp"
   )
 
-  # Build hybrid vcov for crosspred
+  # Hybrid vcov for crosspred_vcov()
   vcov_A <- build_hybrid_vcov(modelA, conley_A, "cb_pm25",
                               unconditional = VCOV_UNCONDITIONAL)
 } else {
@@ -550,7 +535,7 @@ cp_pm25_A <- crosspred_vcov(
   vcov  = vcov_A
 )
 
-# Cumulative effect at cenvalue + SCALE_PER
+# Cumulative effect at cenvalue + SCALE_PER_PM25
 pred_values <- as.numeric(names(cp_pm25_A$allRRfit))
 nearest_idx_A <- which.min(abs(pred_values - target_exposure))
 
@@ -570,7 +555,7 @@ log_msg(sprintf(
   cum_pct_A, cum_pct_lo_A, cum_pct_hi_A
 ))
 
-# Build lag-response data frame
+# Lag-response data frame
 lag_curve_A <- data.frame(
   lag              = MIN_LAG:MAX_LAG,
   rr               = unname(cp_pm25_A$matRRfit[nearest_idx_A, ]),
@@ -585,7 +570,7 @@ lag_curve_A <- data.frame(
 modelA_slim <- slim_bam_model(modelA)
 saveRDS(modelA_slim, file.path(run_dirs$models_dir, "stageA_pm25_penalized_dlnm.rds"))
 if (!INCLUDE_NO2) {
-  # No Stage B will run — Stage A is the primary model.
+  # No Stage B, so Stage A is the primary model.
   saveRDS(modelA_slim, file.path(run_dirs$models_dir, "primary_model.rds"))
 }
 rm(modelA_slim)
@@ -610,7 +595,7 @@ extract_and_plot_climate_lag_response(
 
 # ==============================================================================
 # 6. STAGE B: PM2.5 PENALIZED DLNM + NO2 PENALIZED LINEAR DLM
-# (only fit when INCLUDE_NO2 = TRUE)
+# (fitted only when INCLUDE_NO2 = TRUE)
 # ==============================================================================
 
 if (INCLUDE_NO2) {
@@ -619,7 +604,7 @@ log_msg("\n============================================================")
 log_msg("STAGE B: PM2.5 Penalized DLNM + NO2 Penalized Linear DLM + Climate")
 log_msg("============================================================")
 
-# Build formula (add cb_no2)
+# Formula (adds cb_no2)
 rhs_B <- paste(c("0 + cb_pm25 + cb_no2", cov_terms_A, fe_terms), collapse = " + ")
 fml_B <- as.formula(sprintf("%s ~ %s + offset(log(population))", OUTCOME_VAR, rhs_B))
 
@@ -636,7 +621,7 @@ modelB <- fit_penalized_model(
 elapsed_B <- as.numeric(difftime(Sys.time(), t0_B, units = "mins"))
 log_msg(sprintf("Stage B fitted in %.1f minutes", elapsed_B))
 
-# Log effective degrees of freedom
+# Effective degrees of freedom
 edf_pm25_B <- sum(modelB$edf[grep("^cb_pm25", names(coef(modelB)))])
 edf_no2_B  <- sum(modelB$edf[grep("^cb_no2",  names(coef(modelB)))])
 log_msg(sprintf("  PM2.5 effective df: %.1f / %d basis dim", edf_pm25_B, ncol(cb_pm25)))
@@ -782,7 +767,7 @@ extract_and_plot_climate_lag_response(
   file_suffix      = "stageB"
 )
 
-}  # end if (INCLUDE_NO2) — Stage B
+}  # end if (INCLUDE_NO2): Stage B
 
 
 # ==============================================================================
@@ -871,9 +856,8 @@ exposure_increments <- c(10, 20, 30)
 exposure_levels <- PM25_CENVALUE + exposure_increments
 selected_lags <- c(3, 6, 9, 12, 15, 18)
 
-# --- Reuse helper functions from fixed-df script ---
 
-# extract_lag_rr() lives in 01_functions/DLNM_postfit_helpers.R
+# extract_lag_rr() and extract_er_slice() are in 01_functions/DLNM_postfit_helpers.R
 
 plot_lag_response_multi <- function(lag_data_multi, cenvalue, stage_label,
                                     title_suffix = "", y_scale = "pct_change",
@@ -910,7 +894,6 @@ plot_lag_response_multi <- function(lag_data_multi, cenvalue, stage_label,
     )
 }
 
-# extract_er_slice() lives in 01_functions/DLNM_postfit_helpers.R
 
 # -------------------------------------------------------------------------
 # 9a. Stage A: PM2.5 penalized DLNM plots
@@ -1107,7 +1090,7 @@ p_AvsB <- ggplot(overlay, aes(x = lag, color = stage, fill = stage)) +
 ggsave(file.path(run_dirs$plots_dir, "lag_response_stageA_vs_B.pdf"),
   p_AvsB, width = 9, height = 5.5, dpi = 300)
 
-}  # end if (INCLUDE_NO2) — Stage B plots, NO2 lag-response, A-vs-B overlay
+}  # end if (INCLUDE_NO2): Stage B plots, NO2 lag-response, A vs B overlay
 
 
 # ==============================================================================

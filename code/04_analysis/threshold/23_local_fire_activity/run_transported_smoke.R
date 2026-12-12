@@ -4,22 +4,21 @@
 # Title: RUN: Transported-smoke (smoke without local fire) split-exposure DLM
 # ------------------------------------------------------------------------------
 # Description:
-# Reviewer 3 (comments 1 and 4) / Editor: is the TB association driven by smoke
-# or by the non-smoke consequences of LOCAL fire (lost livelihoods, crops, food
-# supply)? Those pathways need a fire in or near the municipality; smoke
-# transported from elsewhere does not destroy local crops. This script SPLITS
-# the headline exposure by whether the municipality itself burned in the
-# exposure month:
+# Is the TB association driven by smoke or by the non-smoke consequences of
+# local fire (lost livelihoods, crops, food supply)? Those pathways need a fire
+# in or near the municipality, whereas smoke transported from elsewhere does
+# not destroy local crops. This script splits the main exposure by whether the
+# municipality itself burned in the exposure month:
 #
 #   X[t, l] = exceedance days in month t-l
 #           = X[t, l] * 1[no local burned area in t-l]   -> "smoke, no local fire"
 #           + X[t, l] * 1[local burned area > 0 in t-l]  -> "smoke with local fire"
 #
-# and fits ONE model with a separate penalized P-spline lag block for each
-# part (same basis, same penalty). Everything else is the headline Stage B
-# model. The headline is nested (both blocks equal), so each lag-response is
-# directly comparable to it. An effect of smoke-without-local-fire similar to
-# the headline argues against the livelihood/food-system explanation.
+# and fits one model with a separate penalized P-spline lag block for each
+# part (same basis and penalty). Everything else is as in the main Stage B
+# model, which is nested (both blocks equal), so each lag-response compares
+# directly with it. An effect of smoke without local fire similar to the main
+# estimate argues against the livelihood/food-system explanation.
 #
 #   Model: total_cases ~ dl_nofire + dl_fire   (penalized P-splines, k=8)
 #                        + temp (ns df=3) + precip (ns df=3)
@@ -29,16 +28,16 @@
 #
 # "Local fire" = any Global Fire Atlas burned area in the month (burned_km2 > 0).
 # LOCAL_FIRE_SCALE (env var, default "muni"):
-#   "muni"  = burned area in the municipality itself (primary)
+#   "muni"  = burned area in the municipality itself (main)
 #   "micro" = burned area anywhere in the municipality's IBGE microregion
-#             (stricter: neighbouring fires also count as local, addressing
-#              livelihood spill-over from fires just across the border)
+#             (stricter: fires just across the municipal border also count
+#             as local)
 #
-# Caveats for the write-up: the exposure product (Hu et al. 2025, GEOS-Chem)
-# does not separate smoke by origin, so "no local fire" means smoke from
-# outside the municipality (or microregion), not strictly transboundary; GFA
-# misses small fires, so some "no fire" months contain small burns (biases the
-# two blocks toward each other).
+# Caveats: the exposure product (Hu et al. 2025, GEOS-Chem) does not separate
+# smoke by origin, so "no local fire" means smoke from outside the
+# municipality (or microregion), not strictly transboundary. GFA misses small
+# fires, so some "no fire" months contain small burns, which biases the two
+# blocks toward each other.
 #
 # Prereqs:
 #   data/processed/fire_activity/gfa_fire_municip_monthly.rds
@@ -61,7 +60,7 @@ source(here::here("00_config/init.R"))
 
 
 # ==============================================================================
-# USER CONFIGURATION  (held at headline-model primary settings)
+# USER CONFIGURATION  (same settings as the main model)
 # ==============================================================================
 
 THRESHOLD      <- 25
@@ -91,7 +90,7 @@ SCALE_LABEL <- c(muni = "municipality", micro = "microregion")[[LOCAL_FIRE_SCALE
 BLOCKS <- c("Smoke, no local fire" = "dl_nofire", "Smoke with local fire" = "dl_withfire")
 BLOCK_COLOURS <- setNames(c(COLOR_HIGHLIGHT, COLOR_PRIMARY), names(BLOCKS))
 
-# Smoke-test knob: comma-separated state abbreviations (e.g. "MT,PA,RO").
+# For quick pipeline tests: comma-separated state abbreviations (e.g. "MT,PA,RO").
 SUBSET_STATES <- Sys.getenv("FIRE_SUBSET_STATES", "")
 
 RUN_SUFFIX <- sprintf("split_%s_exceed%d_k%d_lag%d_%d", LOCAL_FIRE_SCALE, THRESHOLD, LAG_K, MIN_LAG, MAX_LAG)
@@ -128,7 +127,7 @@ log_lines <- character()
 
 
 # ==============================================================================
-# 2. LOAD AND CLEAN (headline settings)
+# 2. LOAD AND CLEAN (main-model settings)
 # ==============================================================================
 
 log_msg("Loading analysis data...")
@@ -218,7 +217,7 @@ row_m <- month_index(as.Date(analysis_df$date_month))
 fire_ind <- vapply(seq_len(MAX_LAG), function(l) {
   as.numeric(gfa$burned[match(row_unit * 1e5 + (row_m - l), fire_key)])
 }, numeric(nrow(analysis_df)))
-# Split part A = no local fire -> indicator 1 when NOT burned.
+# Part A = no local fire: indicator is 1 when the unit did not burn.
 nofire_ind <- 1 - fire_ind
 
 share <- split_exposure_share(analysis_df, EXCEED_LAG_VARS, nofire_ind)

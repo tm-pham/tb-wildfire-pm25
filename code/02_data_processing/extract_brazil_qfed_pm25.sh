@@ -1,20 +1,18 @@
 #!/bin/bash
 # ==============================================================================
-# Extract Brazil-extent fire-attributed PM2.5 from QFED NetCDF files
+# Extract Brazil-extent fire-sourced PM2.5 from QFED NetCDF files
 #
-# Mirrors extract_brazil_firepm25.sh (GFED). The QFED bundle is distributed as
-# a single zip archive. Once unzipped, the layout is assumed to be yearly
-# global NetCDFs (same shape as GFED's Global/ folder) — one .nc or .tar.gz
-# per year, containing a global 0.25° daily PM2.5 grid. If the zip already
-# contains Brazil-cropped files, nothing needs to be done; this script is a
-# no-op in that case.
+# QFED version of extract_brazil_firepm25.sh (GFED). The QFED bundle is a
+# single zip archive. Once unzipped, it is assumed to hold yearly global
+# NetCDFs (like GFED's Global/ folder), one .nc or .tar.gz per year with a
+# global 0.25° daily PM2.5 grid. If the zip already contains Brazil-cropped
+# files, this script is not needed.
 #
-# NOTE on assumptions (verify after unzipping):
+# Assumptions to check after unzipping:
 #   - Input files are named like qfed_firepm25_{YEAR}.nc (or .nc.tar.gz).
-#     Adjust INPUT_PATTERN below if the actual names differ.
-#   - Grid is global 0.25° lon/lat (identical to GFED). If QFED uses a
-#     different resolution, update LON_FIRST/LON_STEP/LAT_FIRST/LAT_STEP.
-#
+#     Adjust the patterns below if the names differ.
+#   - The grid is global 0.25° lon/lat, as for GFED. Otherwise update
+#     LON_FIRST/LON_STEP/LAT_FIRST/LAT_STEP.
 # Input:  {YEAR}qfedfirepm25.nc.tar.gz OR qfed_firepm25_{YEAR}.nc (Global)
 # Output: brazil_qfed_firepm25_{YEAR}.nc (Brazil bounding box only)
 #
@@ -31,8 +29,8 @@ INPUT_DIR="${QFED_ROOT}/Global"
 OUTPUT_DIR="${QFED_ROOT}/Brazil"
 TEMP_DIR="${OUTPUT_DIR}/tmp"
 
-# Adjust if filename pattern differs (e.g. "qfed_firepm25_YEAR.nc" vs
-# "YEARqfedfirepm25.nc.tar.gz"). The loop below tries both.
+# Filename patterns. The loop tries both, then any file with the year in its
+# name.
 TAR_PATTERN="YEARqfedfirepm25.nc.tar.gz"
 NC_PATTERN="qfed_firepm25_YEAR.nc"
 
@@ -45,7 +43,7 @@ LON_MAX=-34
 LAT_MIN=-34
 LAT_MAX=6
 
-# Grid parameters (ASSUMED same as GFED — verify with `ncdump -h` on a QFED file)
+# Grid parameters, assumed the same as GFED (check with `ncdump -h`)
 # lon: -179.75 to 180.00, step 0.25, nlon=1440
 # lat: -90.00 to 90.00,   step 0.25, nlat=721
 LON_FIRST=-179.75
@@ -120,7 +118,7 @@ for YEAR in $(seq $START_YEAR $END_YEAR); do
         continue
     fi
 
-    # Find input file: try tar.gz first, then plain .nc, then anything containing the year.
+    # Input file: tar.gz first, then plain .nc, then anything with the year
     TAR_CANDIDATE="${INPUT_DIR}/${TAR_PATTERN/YEAR/$YEAR}"
     NC_CANDIDATE="${INPUT_DIR}/${NC_PATTERN/YEAR/$YEAR}"
 

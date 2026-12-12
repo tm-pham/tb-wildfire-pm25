@@ -1,22 +1,22 @@
 # =============================================================================
 # Supplementary Figure: Distribution of wildfire smoke-event duration by year
-# Data source: GFED4.1s wildfire-related PM2.5 (PRIMARY exposure)
+# Data source: GFED4.1s wildfire-related PM2.5 (primary exposure)
 #   - Hu et al. 2025, ESSD: https://doi.org/10.5194/essd-17-3741-2025
 #   - Zenodo: https://doi.org/10.5281/zenodo.15493914
 #
-# Analog of code/05_visualization/exploratory/brazil_fire_duration.R, which
-# plots Global Fire Atlas fire-event duration. GFED4.1s provides a gridded
-# PM2.5 surface rather than discrete fire objects, so a "duration" is derived
-# per municipality as a SMOKE EVENT: a run of consecutive days on which daily
-# wildfire-related PM2.5 exceeds the exposure threshold (see
-# identify_smoke_events() in code/01_functions/identify_smoke_events.R).
+# Counterpart of code/05_visualization/exploratory/brazil_fire_duration.R,
+# which plots Global Fire Atlas fire durations. GFED4.1s is a gridded PM2.5
+# surface without discrete fires, so duration is defined per municipality as
+# a smoke event: a run of consecutive days with daily wildfire-related PM2.5
+# above the threshold (identify_smoke_events() in
+# code/01_functions/identify_smoke_events.R).
 # =============================================================================
 
 # Setup ------------------------------------------------------------------------
 source(here::here("00_config/init.R"))
 
-# Figures carry no in-plot title / subtitle / footnote (described in the
-# caption, project style). The supplement figure is the _cumulative plot.
+# No in-plot titles (described in the caption). The supplement figure is
+# the _cumulative plot.
 
 # --- 0. Libraries ------------------------------------------------------------
 library(arrow)
@@ -26,10 +26,9 @@ library(ggplot2)
 library(lubridate)
 
 # --- 1. Parameters -----------------------------------------------------------
-# THRESHOLD defaults to the project's primary exposure cutoff (25 ug/m3).
-# MIN_DURATION / GAP_TOL match identify_smoke_events() conventions used in
-# code/04_analysis/03_PM25_wildfire_duration.R.
-THRESHOLD    <- 25   # ug/m3; primary exposure cutoff (settled decision)
+# THRESHOLD is the primary exposure cutoff (25 ug/m3). MIN_DURATION and
+# GAP_TOL follow identify_smoke_events().
+THRESHOLD    <- 25   # ug/m3, primary exposure cutoff
 MIN_DURATION <- 2    # days; shortest run counted as an event
 GAP_TOL      <- 1    # days below threshold bridged within an event
 
@@ -41,8 +40,7 @@ file_suffix <- paste0("thr", THRESHOLD, "_mindur", MIN_DURATION,
 base_name   <- paste0("FigS_GFED_smoke_duration_by_year_", file_suffix)
 
 # --- 2. Load GFED4.1s daily municipality PM2.5 -------------------------------
-# Only the three columns needed for event detection are pulled into memory
-# (the full daily file is ~49M rows).
+# Only the three columns needed are read (the daily file has ~49M rows).
 gfed_path <- file.path(DATA_PROCESSED, "GFED_pm25",
                        "pm25_gfed_municip_daily.parquet")
 
@@ -66,7 +64,7 @@ smoke_events <- identify_smoke_events(
 
 smoke_events[, start_year := lubridate::year(start_date)]
 
-# Full fire seasons only (mirrors brazil_fire_duration.R convention).
+# Full fire seasons only (as in brazil_fire_duration.R)
 years <- 2003:2023
 smoke_events <- smoke_events[start_year %in% years]
 
@@ -116,9 +114,8 @@ write.csv(
 )
 
 # Summary of the per-year statistics, evaluated across years ------------------
-# For each per-year metric (yearly mean, median, p95, ...), describe its
-# distribution across the 21 years: typical level + interannual variability
-# (SD and CV) + range with the years attaining the extremes.
+# For each per-year metric (mean, median, p95, ...), its distribution over
+# the 21 years: typical level, SD and CV, and range with the extreme years.
 metric_cols <- setdiff(names(summary_stats_by_year), "year")
 summary_across_years <- rbindlist(lapply(metric_cols, function(m) {
   v  <- summary_stats_by_year[[m]]
@@ -175,8 +172,7 @@ ggsave(file.path(output_dir, paste0(base_name, ".png")), p,
        width = 12, height = 6, dpi = 300, bg = "white")
 
 # --- 6b. Overall (pooled) duration distribution ------------------------------
-# Pooled across all years and municipalities, with p10 / p25 / median / p75
-# marked. This is the overall distribution summarised in the CSV above.
+# Pooled over years and municipalities, with p10 / p25 / median / p75 marked
 qs <- quantile(smoke_events$duration_days,
                probs = c(0.10, 0.25, 0.50, 0.75))
 q_lab <- c("p10", "p25", "median", "p75")
@@ -210,12 +206,9 @@ ggsave(file.path(output_dir, paste0(base_name, "_overall.png")), p_overall,
        width = 10, height = 6, dpi = 300, bg = "white")
 
 # --- 6c. Survival-type curve of smoke-event duration -------------------------
-# Survival function S(d) = P(duration > d) = 1 - ECDF(d). Durations are fully
-# observed (no censoring), so this is exact. Mirrors the stat_ecdf(geom="step")
-# idiom in 05_visualization/exploratory/26_PM25_exceedance_distribution_
-# diagnostics.R. Bold grey line = overall (pooled) survival; thin lines = one
-# survival curve per year, coloured by year to expose interannual shifts in the
-# tail (i.e. whether long-lasting events became more/less common over time).
+# S(d) = P(duration > d) = 1 - ECDF(d). Durations are fully observed (no
+# censoring). Thick grey line = pooled curve. Thin lines = one curve per
+# year, to show changes in the tail over time.
 ref_days <- c(3, 7, 14)
 ref_lab  <- c("3d", "1wk", "2wk")
 
@@ -254,9 +247,7 @@ ggsave(file.path(output_dir, paste0(base_name, "_survival.png")), p_surv,
        width = 10, height = 6, dpi = 300, bg = "white")
 
 # --- 6d. Cumulative distribution (the complement of the survival curve) -------
-# Same data, plotted the other way around: F(d) = P(duration <= d) = ECDF(d),
-# which rises from 0 to 100% as d increases (all events accumulate to 1). This
-# is exactly 1 minus the survival curve above.
+# F(d) = P(duration <= d) = ECDF(d), i.e. 1 minus the survival curve above.
 p_cdf <- ggplot(smoke_events, aes(x = duration_days)) +
   stat_ecdf(aes(colour = start_year, group = start_year),
             geom = "step", linewidth = 0.3, alpha = 0.5, pad = FALSE) +
@@ -284,7 +275,7 @@ p_cdf <- ggplot(smoke_events, aes(x = duration_days)) +
   )
 print(p_cdf)
 
-# The supplement figure (empirical CDF). 10 x 6 in, as the embedded image.
+# Supplement figure (empirical CDF), 10 x 6 in
 ggsave(file.path(output_dir, paste0(base_name, "_cumulative.pdf")), p_cdf,
        width = 10, height = 6, device = cairo_pdf)
 ggsave(file.path(output_dir, paste0(base_name, "_cumulative.png")), p_cdf,

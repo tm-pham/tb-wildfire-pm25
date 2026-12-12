@@ -1,61 +1,33 @@
 # ==============================================================================
-# Project: TB air pollution — NEGATIVE CONTROL OUTCOME sensitivity analysis
+# Project: TB air pollution
 # Author: Thi Mui Pham
-# Title: Create appendicitis panel regression data (negative control outcome)
-#        — CSV / TabNet route
+# Title: Create appendicitis panel regression data (negative control outcome),
+#        from a TabNet CSV export
 # ------------------------------------------------------------------------------
 # Description:
-# Builds the analysis-ready panel for the appendicitis NEGATIVE CONTROL OUTCOME
-# (NCO) check on the wildfire-PM2.5 -> TB notification study, FROM A DATASUS
-# TabNet CSV export (municipality x month wide table of appendicitis
-# hospitalizations). This is the manual alternative to the programmatic
-# microdatasus pull in code/02_data_processing/02_fetch_appendicitis_SIH.R;
-# both write the SAME canonical monthly file the NCO analysis consumes:
+# Builds the panel for the appendicitis negative control outcome (NCO) from a
+# DataSUS TabNet CSV export (municipality x month table of SIH-RD appendicitis
+# hospitalizations). It is the manual alternative to
+# 02_data_processing/02_fetch_appendicitis_SIH.R. Both write the same file:
 #   data/processed/SIH_RD/appendicitis_municip_monthly.rds
-#     Schema: code_municip (integer, 6-digit IBGE) | date_month (Date) |
-#             appendicitis_cases (integer)
+#     code_municip (integer, 6-digit IBGE) | date_month (Date) |
+#     appendicitis_cases (integer)
 #
-# Two stages (mirrors 11_prepare_dengue_nco_panel_data.R):
+# Stage 1 parses the wide CSV (";"-separated, Latin-1, "-" = zero) into a long
+# monthly series of positive counts, and records the first and last month
+# covered by the export (coverage_start, coverage_end).
 #
-#   STAGE 1 (parse the wide CSV -> long monthly series)
-#     Reads data/raw/Appendicitis_SUS/appendicitis_SUS.csv: a ";"-separated,
-#     Latin-1, municipality (rows) x "YYYY/Mon" (columns) count table where the
-#     TabNet zero marker "-" denotes a true zero. Melts to long, harmonises the
-#     municipality label to the 6-digit IBGE code, parses the month headers, and
-#     keeps the positive (muni, month) counts (absence == 0 is restored at the
-#     join, matching the dengue/leprosy NCO convention).
-#     Records coverage_start / coverage_end attributes (the first/last month the
-#     export actually covers) so the join can fill NA -> 0 ONLY within coverage.
+# Stage 2 joins the counts onto the GFED-fire panel. Absent municipality-months
+# are zero within the coverage window and NA outside it. The export starts in
+# 2007-07, so filling zeros back to 2003 would add years of false zero months.
+#   Output: data/processed/panel_regression_data/
+#             brazil_appendicitis_pm25_GFED_fire_collapsed_analysis_data.rds
 #
-#   STAGE 2 (panel merge, coverage-aware)
-#     Left-joins the counts onto the GFED-fire panel
-#     (brazil_tb_pm25_GFED_fire_collapsed_analysis_data.rds), which already
-#     carries every exposure lag, climate covariate, fixed-effect, offset and
-#     lat/lon column. Within the SIH coverage window an absent (muni, month) is
-#     a true zero (NA -> 0); BEFORE coverage the outcome is genuinely unknown
-#     (NA, NOT zero — see COVERAGE NOTE below).
-#     Output: data/processed/panel_regression_data/
-#               brazil_appendicitis_pm25_GFED_fire_collapsed_analysis_data.rds
-#
-# COVERAGE NOTE (the appendicitis-specific gotcha; differs from dengue/leprosy):
-#   SINAN dengue/leprosy cover the full 2003-2023 study window, so NA -> 0 after
-#   the join is correct everywhere. SIH-RD appendicitis counts in this export
-#   begin in 2007-07. Filling NA -> 0 across 2003-01 .. 2007-06 would invent
-#   ~4.5 years of spurious "zero hospitalization" months for every municipality
-#   and bias the NCO. The fill is therefore bounded below by coverage_start; the
-#   analysis script restricts the outcome window to the coverage period.
-#
-# DATA-QUALITY GATE (why this script may refuse your CSV):
-#   A clean TabNet CSV download is a strict rectangle: one header row of month
-#   columns + one row per municipality, "-" for zero. If the file was instead
-#   produced by COPYING the rendered TabNet results page (or a translated
-#   browser view), it arrives word-wrapped and truncated: long rows are elided
-#   with a literal "..." marker, numbers get split by spaces ("7 286" = 7286),
-#   and rows have inconsistent column counts. Such a file CANNOT be parsed into
-#   reliable monthly counts, so read_appendicitis_tabnet() validates structure
-#   up front and STOPS with guidance rather than silently producing garbage.
-#   Fix: re-export with TabNet's "Copia como .CSV" / file-download link (keep
-#   the page in Portuguese; do not copy the on-screen table).
+# Data-quality checks: a clean TabNet download is a strict rectangle. A copy of
+# the rendered results page is word-wrapped and truncated (literal "..."
+# markers, numbers split by spaces such as "7 286", ragged rows). The script
+# stops on these signs. Re-export with TabNet's "Copia como .CSV" link, with
+# the page in Portuguese.
 # ==============================================================================
 
 remove(list = ls())
@@ -75,12 +47,10 @@ library(data.table)
 # USER CONFIGURATION
 # ==============================================================================
 
-# Wide TabNet export (municipality x month counts of appendicitis admissions).
 RAW_CSV <- file.path(DATA_RAW, "Appendicitis_SUS", "appendicitis_SUS.csv")
 
-# Maximum tolerated fraction of municipalities whose monthly values do not sum
-# to the export's own "Total" column. A clean export is internally consistent
-# (fraction ~ 0); a larger fraction signals corruption and aborts the build.
+# Maximum fraction of municipalities whose monthly values may differ from the
+# export's "Total" column before the build stops.
 MAX_TOTAL_MISMATCH_FRAC <- 0.005
 
 processed_dir <- file.path(DATA_PROCESSED, "SIH_RD")
@@ -98,9 +68,8 @@ cat("==============================================================\n\n")
 # 1. HELPERS
 # ==============================================================================
 
-# Portuguese (TabNet default) + English month abbreviations -> month number.
-# Keyed on the lower-cased first three letters of the month token, so both
-# "2007/Jul" and a translated "2007/Jul"/"2010/Mai"/"2010/May" resolve.
+# Portuguese (TabNet default) and English month abbreviations, keyed on the
+# lower-cased first three letters.
 .MONTH_LUT <- c(
     jan = 1L, fev = 2L, mar = 3L, abr = 4L, mai = 5L, jun = 6L,
     jul = 7L, ago = 8L, set = 9L, out = 10L, nov = 11L, dez = 12L,  # Portuguese
@@ -117,16 +86,15 @@ parse_year_month <- function(tok) {
     as.Date(sprintf("%04d-%02d-01", yr, mo[[1]]))
 }
 
-# Read a DataSUS TabNet appendicitis CSV into a clean rectangular data.table of
-# character cells (header + municipality rows only; the column-totals row and
-# any source-note footer lines are dropped). Aborts on the corruption signatures
-# of a copied rendered page (see DATA-QUALITY GATE above).
+# Read the TabNet CSV into a data.table of character cells (header and
+# municipality rows only, totals row and footer dropped). Stops if the file
+# looks like a copied results page (see header).
 read_appendicitis_tabnet <- function(path) {
     if (!file.exists(path)) stop(sprintf("Appendicitis CSV not found: %s", path))
     lines <- readLines(path, encoding = "latin1", warn = FALSE)
-    lines <- lines[nzchar(trimws(lines))]             # drop blank lines
+    lines <- lines[nzchar(trimws(lines))]
 
-    # GATE 1 — literal "..." == a copied/truncated rendered page, not a download.
+    # Check 1: a literal "..." marks a truncated copy of the results page.
     ell <- grep("...", lines, fixed = TRUE)
     if (length(ell) > 0L) {
         stop(sprintf(paste0(
@@ -139,8 +107,8 @@ read_appendicitis_tabnet <- function(path) {
             length(ell), ell[1]))
     }
 
-    # Locate the header (first line carrying YYYY/Mon month columns) and the
-    # municipality data rows (lines whose first field is a 6+ digit code).
+    # Header: first line with YYYY/Mon columns. Data rows: lines starting with
+    # a 6-digit code.
     hdr_idx <- which(grepl("[0-9]{4}/[A-Za-z]", lines))[1]
     if (is.na(hdr_idx)) stop("No header row with 'YYYY/Mon' month columns found in the CSV.")
     is_data    <- grepl('^"?\\s*[0-9]{6}', lines) & (seq_along(lines) > hdr_idx)
@@ -148,7 +116,7 @@ read_appendicitis_tabnet <- function(path) {
     if (length(data_lines) == 0L)
         stop("No municipality data rows (lines starting with a 6-digit code) found in the CSV.")
 
-    # GATE 2 — strict rectangle: every data row must match the header field count.
+    # Check 2: every data row has the header's field count.
     semis     <- function(s) lengths(gregexpr(";", s, fixed = TRUE))
     hdr_semis <- semis(lines[hdr_idx])
     bad       <- which(semis(data_lines) != hdr_semis)
@@ -162,7 +130,6 @@ read_appendicitis_tabnet <- function(path) {
             substr(trimws(data_lines[bad[1]]), 1, 60)))
     }
 
-    # Safe to parse the reconstructed clean rectangle.
     data.table::fread(
         text = c(lines[hdr_idx], data_lines),
         sep = ";", header = TRUE, colClasses = "character",
@@ -172,16 +139,16 @@ read_appendicitis_tabnet <- function(path) {
 
 
 # ==============================================================================
-# 2. STAGE 1 — PARSE THE WIDE CSV INTO A LONG MONTHLY SERIES
+# 2. STAGE 1: PARSE THE WIDE CSV INTO A LONG MONTHLY SERIES
 # ==============================================================================
 
 cat("Reading and validating the TabNet CSV...\n")
 wide <- read_appendicitis_tabnet(RAW_CSV)
 
 # --- Municipality code from the first (label) column ------------------------ #
-# Cells look like "110001 ALTA FLORESTA D'OESTE"; take the leading digit run and
-# its first 6 characters (= 7-digit IBGE code minus its check digit). Drops any
-# non-municipality label row (e.g. an "Ignorado"/blank summary line).
+# Cells look like "110001 ALTA FLORESTA D'OESTE". The first 6 digits are the
+# IBGE code without its check digit. Rows without a code (e.g. "Ignorado")
+# are dropped.
 label_col <- names(wide)[1]
 code_raw  <- sub('^\\D*([0-9]+).*$', "\\1", wide[[label_col]])
 wide[, code_municip := suppressWarnings(as.integer(substr(code_raw, 1, 6)))]
@@ -209,14 +176,14 @@ coverage_end   <- max(month_dates)
 cat(sprintf("  Parsed %d month columns spanning %s .. %s.\n",
             length(month_cols), coverage_start, coverage_end))
 
-# --- Cell parser: "-"/"" -> 0; integers -> integer; else -> NA (flagged) ---- #
+# --- Cell parser: "-" or "" -> 0, integers kept, anything else -> NA ------- #
 parse_count <- function(x) {
     v <- trimws(x)
     v[v %in% c("-", "")] <- "0"
     suppressWarnings(as.integer(v))
 }
 
-# --- Optional internal-consistency check against the export's Total column -- #
+# --- Check monthly sums against the export's Total column, if present ------ #
 total_col <- grep("^total$", names(wide), ignore.case = TRUE, value = TRUE)
 if (length(total_col) >= 1L) {
     total_col <- total_col[1]
@@ -248,7 +215,7 @@ long <- data.table::melt(
 )
 long[, appendicitis_cases := parse_count(raw_val)]
 
-# Any cell that is neither "-"/"" nor a clean integer is corruption.
+# A cell that is neither "-", "" nor an integer indicates a corrupted export.
 n_bad_cell <- sum(is.na(long$appendicitis_cases))
 if (n_bad_cell > 0L) {
     examples <- unique(long$raw_val[is.na(long$appendicitis_cases)])
@@ -260,8 +227,7 @@ if (n_bad_cell > 0L) {
 
 long[, date_month := month_dates[month_col]]
 
-# Collapse to (code_municip, date_month) and keep positive counts only; absence
-# is restored as 0 at the join (coverage-bounded), matching dengue/leprosy.
+# Keep positive counts only. Zeros are restored at the join, within coverage.
 appendicitis_municip_monthly <- long[
     , .(appendicitis_cases = sum(appendicitis_cases, na.rm = TRUE)),
     by = .(code_municip, date_month)
@@ -286,7 +252,7 @@ cat(sprintf("  Saved:            %s\n", monthly_file))
 
 
 # ==============================================================================
-# 3. STAGE 2 — MERGE ONTO THE GFED-FIRE PANEL (coverage-aware)
+# 3. STAGE 2: MERGE ONTO THE GFED-FIRE PANEL
 # ==============================================================================
 
 panel_file <- file.path(DATA_PROCESSED, "panel_regression_data", REGRESSION_DATA)
@@ -306,13 +272,13 @@ panel_data <- readRDS(panel_file)
 cat(sprintf("  Panel: %s rows x %d cols\n",
             format(nrow(panel_data), big.mark = ","), ncol(panel_data)))
 
-# Match join-key types (6-digit integer code_municip, Date month).
+# Integer code_municip on both sides of the join.
 panel_data$code_municip <- as.integer(as.character(panel_data$code_municip))
 appx_join <- copy(appendicitis_municip_monthly)
 appx_join[, code_municip := as.integer(code_municip)]
 
-# Coverage-aware fill: NA -> 0 only within [coverage_start, coverage_end];
-# outside coverage the outcome is unknown (NA), never an invented zero.
+# NA -> 0 only within [coverage_start, coverage_end]. Outside, the outcome
+# stays NA.
 panel_data <- panel_data |>
     dplyr::left_join(appx_join, by = c("code_municip", "date_month")) |>
     dplyr::mutate(appendicitis_cases = dplyr::if_else(

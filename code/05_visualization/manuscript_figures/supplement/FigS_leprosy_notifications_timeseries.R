@@ -6,24 +6,22 @@
 #        notification rate, Brazil overall and by state
 # ---------------------------------------------------------------------------- #
 # Description:
-# Descriptive supplementary figures for the negative-control-outcome (leprosy)
-# sensitivity analysis. Built from the SINAN-HANS municipality-monthly extract.
-# Two two-panel figures are produced:
+# Descriptive figures for the leprosy negative-control outcome, from the
+# SINAN-HANS municipality-monthly extract. Two two-panel figures:
 #   1. Counts    (FigS_leprosy_notifications_timeseries):
 #        Panel A: Brazil overall monthly notification count.
 #        Panel B: One series per federation unit (faceted, independent y-axes).
 #   2. Incidence (FigS_leprosy_incidence_timeseries):
-#        Same A/B structure, but monthly notifications per 100,000 population.
+#        Same A/B structure, monthly notifications per 100,000 population.
 #
-# Incidence is a MONTHLY rate (not annualized): monthly notification count
-# divided by that year's population, x 100,000. Denominators are annual IBGE
-# municipality population estimates summed to the state / national level, so the
-# national total equals the sum of states by construction.
+# Incidence is a monthly rate (not annualized): monthly count divided by that
+# year's population, x 100,000. Denominators are annual IBGE municipality
+# population estimates summed to state and national level, so the national
+# total equals the sum of states.
 #
-# The source file is the full SINAN-HANS municipality-monthly extract (every
-# municipality with >=1 notification in a month), not restricted to the TB
-# analytic sample. Municipality -> state is the first two digits of the 6-digit
-# IBGE code (project convention).
+# The extract covers every municipality with >=1 notification in a month, not
+# only the TB analytic sample. The state is the first two digits of the
+# 6-digit IBGE municipality code.
 # ============================================================================ #
 
 source(here::here("00_config/init.R"))
@@ -41,7 +39,7 @@ YEAR_END   <- 2023 # Last year to include  (NULL = no upper bound)
 BRAZIL_COLOR <- "grey15"
 STATE_COLOR  <- "#D95F02" # leprosy accent (distinct from TB/NO2 figures)
 
-# Figure size (inches). Widened for the per-state facet grid.
+# Figure size (inches), wide for the per-state facet grid
 FIG_WIDTH  <- 15
 FIG_HEIGHT <- 11
 
@@ -70,7 +68,7 @@ lep <- readRDS(lep_file) %>%
 if (!is.null(YEAR_START)) lep <- lep %>% filter(year >= YEAR_START)
 if (!is.null(YEAR_END))   lep <- lep %>% filter(year <= YEAR_END)
 
-# Attach state names; flag any municipality codes that fail to map to a state
+# Attach state names and flag municipality codes that do not map to a state
 lep <- lep %>% left_join(state_table, by = "code_state")
 n_unmapped <- sum(is.na(lep$name_state))
 if (n_unmapped > 0) {
@@ -89,9 +87,9 @@ pop_municip <- readRDS(file.path(
     mutate(year = as.integer(year)) %>%
     select(abbrev_state, year, population)
 
-# na.rm: a handful of (mostly newly-created) municipalities lack a population
-# estimate in some years; without na.rm a single NA voids the whole state/national
-# denominator for that year.
+# na.rm: a few (mostly newly created) municipalities lack a population
+# estimate in some years. Without na.rm one NA voids the whole state or
+# national denominator for that year.
 pop_state_year  <- pop_municip %>%
     group_by(abbrev_state, year) %>%
     summarise(population = sum(population, na.rm = TRUE), .groups = "drop")

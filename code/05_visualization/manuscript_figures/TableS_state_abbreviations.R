@@ -2,15 +2,13 @@
 # Project: TB air pollution
 # Author: Thi Mui Pham
 # Created: 2026-06-14
-# Title: Supplementary table — Brazilian state abbreviations and full names
+# Title: Supplementary table - Brazilian state abbreviations and full names
 # ---------------------------------------------------------------------------- #
 # Description:
-# Reference supplementary table mapping the two-letter state abbreviations used
-# throughout the figures and tables to the full state names. Built from the
-# canonical `state_table` (code/00_config/georeference.R), which is ordered
-# North -> South (West -> East) and blocked into the five IBGE macro-regions.
-# States are grouped by macro-region with bolded section-header rows, mirroring
-# the layout of TableS1_PM25_summary_by_state.R.
+# Maps the two-letter state abbreviations used in the figures and tables to
+# the full state names. Built from `state_table` (code/00_config/georeference.R,
+# ordered North -> South, West -> East) and grouped by IBGE macro-region with
+# bold header rows, as in TableS1_PM25_summary_by_state.R.
 #
 # Output (TABLES/manuscript/TableS_states/):
 #   TableS_state_abbreviations.{csv,rds,docx}
@@ -22,9 +20,8 @@ source(here::here("00_config/init.R"))
 # ==============================================================================
 # 1. Assign each state to its IBGE macro-region
 # ==============================================================================
-# These blocks reproduce the blank-line groupings in georeference.R, i.e. the
-# five official IBGE macro-regions. Within each region the canonical
-# North->South ordering of `state_table` is preserved.
+# The five IBGE macro-regions, as grouped in georeference.R. The
+# North->South order of `state_table` is kept within each region.
 region_members <- list(
     "North"        = c("AC", "AM", "RR", "RO", "PA", "AP", "TO"),
     "Northeast"    = c("MA", "PI", "CE", "RN", "PB", "PE", "AL", "SE", "BA"),
@@ -48,7 +45,7 @@ states <- state_table %>%
 # ==============================================================================
 # 2. Build the formatted table (region section-header rows + state rows)
 # ==============================================================================
-# Section-header row: region name in the abbreviation column, empty state cell.
+# Header row: region name in the abbreviation column, empty state cell.
 header_row <- function(label) {
     tibble::tibble(abbreviation = label, state = "")
 }
@@ -78,7 +75,6 @@ out_rds <- file.path(out_dir, "TableS_state_abbreviations.rds")
 saveRDS(table_states, out_rds)
 
 # ---- DOCX (flextable + officer) ----
-# Section-header rows are those with an empty state cell.
 header_rows <- which(table_states$state == "")
 
 ft <- flextable::flextable(table_states) |>

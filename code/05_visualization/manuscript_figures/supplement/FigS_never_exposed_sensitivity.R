@@ -1,17 +1,15 @@
 # ============================================================================ #
 # Project: TB air pollution
 # Author: Thi Mui Pham
-# Title: Fig S - never-exposed municipalities sensitivity
+# Title: Fig S: never-exposed municipalities sensitivity
 # ---------------------------------------------------------------------------- #
 # Description:
-#   Supplement figure testing whether the headline penalized-DLM PM2.5 -> TB
-#   lag-response depends on the municipalities that were never exposed
-#   (Reviewer 4, comment 4). The sensitivity model is the IDENTICAL Stage B
-#   specification re-fitted without municipalities whose PM2.5 > 25 ug/m3
+#   Compares the main penalized-DLM PM2.5 -> TB lag-response with the same
+#   Stage B model refitted without municipalities whose PM2.5 > 25 ug/m3
 #   exceedance lags are zero in every fitted month (EXCLUDE_NEVER_EXPOSED in
-#   run_spline_threshold_penalized.R). Never-exposed municipalities contribute
-#   no exposure contrast but do inform the state x year / state x month fixed
-#   effects and climate terms.
+#   run_spline_threshold_penalized.R). These municipalities add no exposure
+#   contrast but inform the state x year / state x month fixed effects and
+#   the climate terms.
 #
 #     (A) Overlaid lag-response curves (all vs ever-exposed municipalities),
 #         per +14 high-exposure days, with Conley 95% CIs.
@@ -20,9 +18,9 @@
 #         jitter beside it).
 #
 # Inputs (override before sourcing if needed):
-#   MAIN_RUN_DIR  -- headline Stage B run (lag_response_stageB.rds)
+#   MAIN_RUN_DIR  -- main Stage B run (lag_response_stageB.rds)
 #   EXCL_RUN_DIR  -- never-exposed-excluded Stage B run (lag_response_stageB.rds)
-# Outputs (OUTPUT_DIR; default FIGURES/manuscript/Supplementary/FigS_never_exposed):
+# Outputs (OUTPUT_DIR, default FIGURES/manuscript/Supplementary/FigS_never_exposed):
 #   FigS_never_exposed_sensitivity.{pdf,png}
 #   FigS_never_exposed_sensitivity_effects.csv
 #   FigS_never_exposed_sensitivity_peak_lag.csv
@@ -56,8 +54,8 @@ if (!exists("THRESHOLD"))     THRESHOLD     <- 25
 if (!exists("MIN_LAG"))       MIN_LAG       <- 1
 if (!exists("MAX_LAG"))       MAX_LAG       <- 24
 if (!exists("CONLEY_CUTOFF")) CONLEY_CUTOFF <- 300
-# Peak-lag posterior simulation (defaults match Fig3_threshold_comparison.R so
-# the main-analysis peak-lag distribution here is identical to Fig 3's).
+# Peak-lag posterior simulation, with the settings used for the Figure 3
+# peak-lag panel so the main-analysis distribution is the same.
 if (!exists("N_SIM"))            N_SIM            <- 10000
 if (!exists("SEED"))             SEED             <- 42
 if (!exists("PEAK_SEARCH_LAGS")) PEAK_SEARCH_LAGS <- c(3, 22)   # interior argmax
@@ -80,8 +78,8 @@ dir.create(OUTPUT_DIR, recursive = TRUE, showWarnings = FALSE)
 lc_main <- readRDS(locate_in_run(MAIN_RUN_DIR, MAIN_RESPONSE))
 lc_excl <- readRDS(locate_in_run(EXCL_RUN_DIR, EXCL_RESPONSE))
 
-# Both must be on the same per-month exposure contrast for the overlay to be
-# meaningful. scale_per is stored as an attribute by extract_lag_response_bam().
+# The overlay needs both curves on the same exposure contrast. scale_per is
+# stored as an attribute by extract_lag_response_bam().
 sp_main <- attr(lc_main, "scale_per"); sp_excl <- attr(lc_excl, "scale_per")
 if (!is.null(sp_main) && !is.null(sp_excl) && !isTRUE(all.equal(sp_main, sp_excl))) {
   stop(sprintf("scale_per mismatch: main=%s, excl=%s -- curves are not comparable.",
@@ -102,7 +100,7 @@ cat(sprintf("Excluded   : cumulative %+.1f%% [%+.1f, %+.1f], peak lag %d\n",
             cum_excl$pct_change, cum_excl$pct_change_lower, cum_excl$pct_change_upper, pk_excl))
 
 # ==============================================================================
-# SHARED THEME (project style: white bg, no grid, black panel border, plain text)
+# SHARED THEME (white background, no grid, black panel border, plain text)
 # ==============================================================================
 theme_fig <- theme_template() +
   theme(
@@ -145,9 +143,9 @@ p_curve <- ggplot(curve_df, aes(x = lag, y = pct_change,
   ) +
   theme_fig +
   theme(
-    # ggplot2 >= 3.5/4.0: inside legends need the dedicated *.inside elements;
-    # a numeric legend.position no longer honours legend.justification, so the
-    # legend would center on (0.98, 0.98) and clip past the top/right edge.
+    # ggplot2 >= 3.5 needs the *.inside elements for inside legends. A numeric
+    # legend.position ignores legend.justification and the legend would clip
+    # past the top-right edge.
     legend.position             = "inside",
     legend.position.inside      = c(0.98, 0.98),
     legend.justification.inside = c(1, 1),
@@ -155,15 +153,15 @@ p_curve <- ggplot(curve_df, aes(x = lag, y = pct_change,
     plot.margin                 = margin(t = 6, r = 10, b = 6, l = 8)
   )
 
-# short x labels so the two categories don't crowd the narrow panels
+# Short x labels so the two categories fit the narrow panels
 short_lab <- setNames(c("Main", "Never-exposed\nexcluded"), MODEL_LEVELS)
 
 # ==============================================================================
 # PANEL B - average monthly effect (point + 80%/95% CI), both models
 # ==============================================================================
-# avg_* is the geometric-mean per-month rate ratio over the 24-month lag window
-# (compute_avg, with 80% and 95% CIs), expressed as percent change -- same
-# quantity as Fig 3A.
+# avg_* is the geometric-mean monthly rate ratio over the 24-month lag window
+# (compute_avg, 80% and 95% CIs) as percent change, the same quantity as
+# Fig 3A.
 avg_df <- rbind(
   data.frame(model = MAIN_LABEL, est = avg_main$pct_change,
              lo80 = avg_main$lo80, hi80 = avg_main$hi80,
@@ -187,7 +185,7 @@ p_avg <- ggplot(avg_df, aes(x = model, y = est, color = model)) +
 
 # ==============================================================================
 # PANEL C - peak-lag month distribution (posterior), both models
-# Half-boxplot with the jitter cloud BESIDE the box (Fig 3 panel B convention).
+# Half-boxplot with the jitter cloud beside the box, as in Fig 3.
 # ==============================================================================
 peak_main <- simulate_peaks(lc_main, N_SIM, SEED, PEAK_SEARCH_LAGS, PEAK_PROMINENCE_RATIO)
 peak_excl <- simulate_peaks(lc_excl, N_SIM, SEED, PEAK_SEARCH_LAGS, PEAK_PROMINENCE_RATIO)
@@ -205,8 +203,8 @@ peak_df <- peak_df[!peak_df$low_prominence, , drop = FALSE]
 peak_df$model <- factor(peak_df$model, levels = MODEL_LEVELS)
 peak_df$x_num <- as.numeric(peak_df$model)
 
-# Box stats: median + IQR box, whiskers at the 2.5/97.5 percentiles (matches
-# Fig 3's peak-lag boxplot convention rather than the default 1.5*IQR whiskers).
+# Box: median and IQR. Whiskers at the 2.5/97.5 percentiles (as in Fig 3),
+# not the default 1.5*IQR.
 BOX_MIN_HEIGHT <- 0.4
 box_stats <- do.call(rbind, lapply(split(peak_df, peak_df$model), function(d) {
   qs   <- quantile(d$peak_lag, c(0.025, 0.25, 0.5, 0.75, 0.975), names = FALSE)
@@ -225,7 +223,7 @@ jit_df <- do.call(rbind, lapply(split(peak_df, peak_df$model), function(d) {
   if (nrow(d) > JIT_N) d[sample.int(nrow(d), JIT_N), ] else d
 }))
 
-# Box sits left of each category centre; jitter cloud sits to its right.
+# Box left of each category centre, jitter cloud to its right.
 BOX_HALF_WIDTH <- 0.10
 BOX_GAP        <- 0.03
 BOX_CENTER     <- -(BOX_HALF_WIDTH + BOX_GAP)
@@ -285,7 +283,7 @@ for (i in seq_len(nrow(peak_summary))) {
 }
 
 # ==============================================================================
-# COMPOSE + SAVE (plain non-bold panel tags; no in-plot titles)
+# COMPOSE AND SAVE
 # ==============================================================================
 right_col <- (p_avg / p_peak) + plot_layout(heights = c(1, 1.15))
 composite <- (p_curve | right_col) +
@@ -304,7 +302,7 @@ ggsave(pdf_path, composite, width = 13, height = 6.2, device = cairo_pdf, bg = "
 ggsave(png_path, composite, width = 13, height = 6.2, dpi = 300, bg = "white")
 
 # ==============================================================================
-# CSV OUTPUTS (average monthly effect + peak lag; no cumulative)
+# CSV OUTPUTS (average monthly effect and peak lag, no cumulative)
 # ==============================================================================
 # (i) Peak-lag distribution summary (panel C).
 peak_csv <- transform(peak_summary,
@@ -325,7 +323,7 @@ csv_path <- file.path(OUTPUT_DIR, "FigS_never_exposed_sensitivity_effects.csv")
 write.csv(effect_csv, csv_path, row.names = FALSE)
 
 # ==============================================================================
-# CAPTION (results-free: describes the figure, reports no effect estimates)
+# CAPTION (describes the figure, reports no estimates)
 # ==============================================================================
 caption <- c(
   paste0(
@@ -382,7 +380,7 @@ caption_path <- file.path(OUTPUT_DIR, "FigS_never_exposed_sensitivity_caption.tx
 writeLines(caption, caption_path)
 
 # ==============================================================================
-# ACCOMPANYING TEXT (brief, past tense; with numbers)
+# ACCOMPANYING TEXT (brief, past tense, with numbers)
 # ==============================================================================
 # Sample sizes come from the two fit logs.
 read_run_log <- function(run_dir) {

@@ -6,15 +6,14 @@
 # Description:
 # Loads the biome interaction model fitted by 01_fit_biome.R and computes the
 # population attributable fraction (PAF) of TB incidence due to PM2.5
-# exceedance days. Adapts the G-computation framework of Gasparrini & Leone
-# (2014, BMC Med Res Methodol 14:55) to a model with separate PM2.5 lag
-# blocks per biome (`dl_pm_<biome>`).
+# exceedance days, following the g-computation approach of Gasparrini &
+# Leone (2014, BMC Med Res Methodol 14:55), adapted to a model with one PM2.5
+# lag block per biome (`dl_pm_<biome>`).
 #
-# Per-biome PAF is computed by restricting data to rows in that biome and
-# calling attributable_paf_bam() with dl_prefix = "dl_pm_<biome_clean>" and
-# the shared P-spline basis B_pm. National PAF is aggregated by summing per-
-# biome AN draws (this matches the per-block Conley variance setup, which
-# already assumes between-block independence).
+# Per-biome PAF restricts the data to that biome and calls
+# attributable_paf_bam() with dl_prefix = "dl_pm_<biome_clean>" and the
+# shared basis B_pm. National PAF sums the per-biome AN draws, consistent with
+# the per-block Conley vcovs, which treat blocks as independent.
 #
 # Run order:
 #   1. 01_fit_biome.R        (produces interaction_model.rds + fit_metadata.rds)
@@ -23,19 +22,16 @@
 # Outputs (saved alongside the model run):
 #   {RUN_DIR}/results/
 #     paf_by_biome.rds / .csv          - one row per fitted (possibly merged) group
-#     paf_by_biome_original.rds / .csv - one row per ORIGINAL (un-merged) biome,
-#                                        applying the merged group's coefficient
-#                                        block. sum AN_orig within group == AN_group.
+#     paf_by_biome_original.rds / .csv - one row per original biome, using the
+#                                        merged group's coefficients. AN sums
+#                                        to the group AN.
 #     paf_global.rds   / .csv
-#   {RUN_DIR}/plots/   (PNG only to save disk)
+#   {RUN_DIR}/plots/
 #     paf_by_biome.png             - forest plot (fitted groups)
-#     paf_by_biome_an.png          - attributable cases bar chart (fitted groups)
-#     paf_biome_map_{paf,paf_exposed,an}.png - biome choropleths at the original-
-#                                              biome level (caption notes merging)
-#     paf_by_biome_rate_per_100k.png - attributable cases per 100k person-years,
-#                                      pseudo-log x-axis (one row per original biome)
-#     paf_convergence_<biome>.png  - per-biome MC convergence
-#     paf_convergence_national.png - national MC convergence
+#     paf_by_biome_an.png          - attributable cases (fitted groups)
+#     paf_biome_map_{paf,paf_exposed,an}.png - maps by original biome
+#     paf_by_biome_rate_per_100k.png - attributable cases per 100k person-years
+#     paf_convergence_<biome>.png, paf_convergence_national.png - MC convergence
 # ==============================================================================
 
 
@@ -43,8 +39,8 @@
 # USER CONFIGURATION
 # ==============================================================================
 
-# --- Point to a previous 01_fit_biome.R output ---
-# Set RUN_DIR to the full path. Leave "" to auto-detect the most recent run.
+# --- 01_fit_biome.R output to use ---
+# Full path to the run directory. "" picks the most recent run.
 FOLDER <- file.path(normalizePath(file.path(here::here(), "..")), "output/models/panel_regression/biome_stratified/")
 RUN_DIR <- paste0(FOLDER, 
                   "20261123_183230_GFED_fire_biome_biome_exceed25_penalized_k8_lag1_24_merged3_nono2_phaseFE")  # <-- SET THIS to the full path of the run directory
@@ -73,12 +69,10 @@ cat("==============================================================\n\n")
 # ==============================================================================
 # 0. RESOLVE PM25_SOURCE BEFORE SOURCING init.R
 # ==============================================================================
-# REGRESSION_DATA in 00_config/config.R is set conditionally on PM25_SOURCE,
-# so the source must be resolved (from the saved fit metadata, or parsed from
-# the run-dir name) before init.R runs. We do a minimal manual lookup here.
+# REGRESSION_DATA in config.R depends on PM25_SOURCE, so the source is
+# resolved from the fit metadata or the run-dir name before init.R runs.
 
-# Resolve PROJECT_ROOT and PANEL_RESULTS without sourcing the full config.
-# (config.R defines: PROJECT_ROOT <- here::here(".."); PANEL_RESULTS <- ...)
+# PROJECT_ROOT and PANEL_RESULTS as in config.R
 .PROJECT_ROOT_TMP   <- here::here("..")
 .PANEL_RESULTS_TMP  <- file.path(.PROJECT_ROOT_TMP,
                                   "output/models/panel_regression")
@@ -93,7 +87,7 @@ if (RUN_DIR == "") {
     cat("Auto-detected most recent run:", basename(RUN_DIR), "\n")
 }
 
-# Try fit_metadata first (newer runs)
+# Read it from fit_metadata if present
 .meta_path <- file.path(RUN_DIR, "results", "fit_metadata.rds")
 .pm_source_resolved <- NULL
 if (file.exists(.meta_path)) {
@@ -101,7 +95,7 @@ if (file.exists(.meta_path)) {
     .pm_source_resolved <- .meta_tmp$PM25_SOURCE
     rm(.meta_tmp)
 }
-# Fallback: parse from run dir basename (e.g. "..._GFED_fire_biome_...")
+# Otherwise parse it from the run-dir name (e.g. "..._GFED_fire_biome_...")
 if (is.null(.pm_source_resolved)) {
     .b <- basename(RUN_DIR)
     if (grepl("GFED_fire", .b))      .pm_source_resolved <- "GFED_fire"
@@ -156,10 +150,8 @@ TYPE_CLEAN    <- fit_meta$TYPE_CLEAN  %||% "pm25"
 POLLUTANT_TYPE <- fit_meta$POLLUTANT_TYPE %||% "PM2.5"
 conley_vcovs  <- fit_meta$conley_vcovs
 
-# Defensive fallbacks for downstream sprintf() labels. THRESHOLD and
-# SCALE_PER must be defined before any plot title/subtitle uses them; if
-# fit_metadata is missing them (older runs) or this section was skipped
-# (e.g., partial re-run from RStudio), parse from the run-dir basename.
+# THRESHOLD and SCALE_PER are needed for plot labels. If fit_metadata lacks
+# them, parse THRESHOLD from the run-dir name and default SCALE_PER to 14.
 if (is.null(THRESHOLD)) {
     thr_match <- regmatches(basename(RUN_DIR),
         regexpr("exceed(\\d+)", basename(RUN_DIR)))
@@ -177,8 +169,8 @@ if (is.null(SCALE_PER)) {
             "high-exposure days.")
 }
 
-# Recover the biome merge mapping. Older runs may not have BIOME_MERGE in
-# fit_metadata; derive it from GROUP_LEVELS by parsing " + "-joined labels.
+# Biome merge mapping. If BIOME_MERGE is not in fit_metadata, derive it
+# from GROUP_LEVELS by splitting " + "-joined labels.
 BIOME_MERGE <- fit_meta$BIOME_MERGE
 if (is.null(BIOME_MERGE)) {
     derived <- character()
@@ -275,7 +267,7 @@ cat(sprintf("  %s rows, %d municipalities\n",
 
 
 # ==============================================================================
-# 4. ATTACH BIOME (must mirror 01_fit_biome.R exactly)
+# 4. ATTACH BIOME (must match 01_fit_biome.R)
 # ==============================================================================
 
 biome_lookup_path <- file.path(DATA_PROCESSED, "biomes",
@@ -287,8 +279,7 @@ if (!file.exists(biome_lookup_path)) {
 biome_lookup <- readRDS(biome_lookup_path)
 analysis_df  <- merge(analysis_df, biome_lookup, by = "code_municip", all.x = TRUE)
 
-# Preserve the original (un-merged) biome label for downstream per-biome
-# disaggregation (used for choropleth maps when BIOME_MERGE is non-NULL).
+# Keep the original biome label for the per-biome maps
 analysis_df$biome_orig <- analysis_df$biome
 
 if (!is.null(BIOME_MERGE)) {
@@ -306,11 +297,11 @@ if (n_na_biome > 0) {
     analysis_df <- analysis_df[!is.na(analysis_df$biome), ]
 }
 
-# Original-biome levels (one row per geobr biome polygon for the map)
+# Original-biome levels (one per geobr biome polygon)
 ORIGINAL_BIOMES <- sort(unique(as.character(analysis_df$biome_orig)))
 
-# Map each original biome -> merged group label (identity if not merged) and
-# -> the dl_pm_<reg_clean> prefix used in the model.
+# Original biome -> merged group label (identity if not merged) and its
+# dl_pm_<reg_clean> prefix.
 group_for_orig <- setNames(as.character(ORIGINAL_BIOMES), ORIGINAL_BIOMES)
 if (!is.null(BIOME_MERGE)) {
     for (orig in names(BIOME_MERGE)) {
@@ -339,10 +330,10 @@ cat(sprintf("Lag variables: %s ... %s (%d cols)\n",
     lag_varnames[1], lag_varnames[length(lag_varnames)],
     length(lag_varnames)))
 
-# Restrict to the fitted sample. bam() silently drops rows with NA in any model
-# input (NA population of newly created municipalities, NA prop_geneXpert), but
-# the PAF uses only the exposure terms, so those rows would otherwise enter the
-# denominators (22 Nov runs: 1,504,361 cases vs 1,504,346 fitted = Table 1).
+# Restrict to the fitted sample. bam() drops rows with NA in any model input
+# (e.g. NA population of new municipalities, NA prop_geneXpert). The PAF uses
+# only the exposure terms, so those rows would otherwise enter the
+# denominators.
 .fit_inputs <- intersect(
     c("population", lag_varnames,
       if ("prop_geneXpert" %in% names(coef(model))) "prop_geneXpert",
@@ -354,11 +345,8 @@ analysis_df <- analysis_df[stats::complete.cases(as.data.frame(analysis_df)[, .f
 cat(sprintf("Fitted-sample filter (complete model inputs): %s -> %s rows\n",
     format(.n_cc, big.mark = ","), format(nrow(analysis_df), big.mark = ",")))
 
-# Restrict to the municipalities the model was fitted on. The fit applied
-# clean_panel_data() (CLEAN_MODE = "full"), which drops municipalities with
-# fewer than 1,000 inhabitants or < 50% PM2.5 coverage; this script loads the
-# panel without those restrictions (22 Nov run: 5,547 vs 5,544 municipalities,
-# 1,504,361 vs 1,504,346 cases).
+# Restrict to the municipalities in the fit. The fit may have applied
+# clean_panel_data(), which this script does not.
 .fit_munis <- model$xlevels$code_municip
 if (!is.null(.fit_munis)) {
     .n_m <- dplyr::n_distinct(analysis_df$code_municip)
@@ -369,7 +357,7 @@ if (!is.null(.fit_munis)) {
 
 
 # ==============================================================================
-# 6. COMPUTE PAF PER BIOME (calls attributable_paf_bam once per biome)
+# 6. PAF PER BIOME
 # ==============================================================================
 
 cat("\n--- Computing PAF per biome ---\n")
@@ -390,7 +378,6 @@ for (i in seq_along(GROUP_LEVELS)) {
         next
     }
 
-    # Verify the model has a block for this biome
     gamma_match <- grep(paste0("^", pm_prefix, "\\d+$"),
                         names(coef(model)), value = TRUE)
     if (length(gamma_match) != ncol(B_pm)) {
@@ -426,7 +413,7 @@ for (i in seq_along(GROUP_LEVELS)) {
         format(paf_b$n_obs, big.mark = ",")
     ))
 
-    # Per-biome MC convergence diagnostic
+    # MC convergence diagnostic
     plot_paf_convergence(
         paf_b,
         path = file.path(plots_dir,
@@ -445,17 +432,13 @@ write.csv(paf_biome, file.path(results_dir, "paf_by_biome.csv"),
 
 
 # ==============================================================================
-# 6b. PAF DISAGGREGATED TO ORIGINAL (UN-MERGED) BIOMES
+# 6b. PAF FOR ORIGINAL (UN-MERGED) BIOMES
 # ==============================================================================
-# When biomes were merged for fitting, each original biome shares the merged
-# group's coefficient block. We still want per-original-biome AN/PAF for the
-# choropleth map so each geobr polygon gets a number. We obtain these by
-# restricting data to one original biome at a time and calling
-# attributable_paf_bam() with the merged group's dl_pm_<reg_clean> prefix.
-#
-# By construction: sum_{b in g} AN_b == AN_g (linearity in Y) so the
-# disaggregation is consistent with the merged-group totals. PAF differs
-# across original biomes within a merged group because Y_obs differs.
+# Merged biomes share one coefficient block. For the map, AN and PAF are
+# also computed per original biome by restricting the data to that biome and
+# using the merged group's dl_pm_<reg_clean> prefix. AN is linear in Y, so the
+# original-biome AN values sum to the group AN. PAF differs within a group
+# because observed cases differ.
 # ==============================================================================
 
 cat("\n--- Computing PAF per ORIGINAL biome (for maps) ---\n")
@@ -478,7 +461,6 @@ for (orig in ORIGINAL_BIOMES) {
         next
     }
 
-    # Sanity check the merged-group's coefficient block exists
     gamma_match <- grep(paste0("^", pm_prefix, "\\d+$"),
                         names(coef(model)), value = TRUE)
     if (length(gamma_match) != ncol(B_pm)) {
@@ -518,11 +500,9 @@ for (orig in ORIGINAL_BIOMES) {
 paf_biome_orig <- dplyr::bind_rows(per_orig_results) %>%
     dplyr::select(group, merged_group, is_merged, dplyr::everything())
 
-# Person-years per original biome: each row is a muni-month, so
-# sum(population) is person-months and /12 converts to person-years.
-# Approximation: uses all rows in analysis_df rather than just the rows
-# that survived NA filtering inside attributable_paf_bam(); for typical
-# panels the discrepancy is <1%.
+# Person-years per original biome: sum(population) over muni-months / 12.
+# Uses all rows of analysis_df, not only those kept inside
+# attributable_paf_bam() (difference usually < 1%).
 py_by_biome <- analysis_df %>%
     dplyr::group_by(biome_orig) %>%
     dplyr::summarise(person_years = sum(population, na.rm = TRUE) / 12,
@@ -537,7 +517,7 @@ paf_biome_orig <- paf_biome_orig %>%
         rate_per_100k_hi = attributable_cases_hi / person_years * 1e5
     )
 
-# 80% inner CI for the rate, when attributable_paf_bam() returned _inner cols.
+# 80% inner CI for the rate, if available
 if (all(c("attributable_cases_lo_inner", "attributable_cases_hi_inner") %in%
         names(paf_biome_orig))) {
     paf_biome_orig <- paf_biome_orig %>%
@@ -554,13 +534,10 @@ write.csv(paf_biome_orig, file.path(results_dir, "paf_by_biome_original.csv"),
 
 
 # ==============================================================================
-# 7. NATIONAL PAF — sum AN draws across biomes
+# 7. NATIONAL PAF: sum AN draws across biomes
 # ==============================================================================
-# Each per-biome MC uses its own block of vcov(model), drawn independently
-# (the same SEED gives a deterministic coupling but the marginals are
-# independent). Per-biome conley vcovs already assume between-block
-# independence, so summing AN draws is consistent with the existing
-# variance setup.
+# Each biome's draws come from its own vcov block. The per-biome Conley vcovs
+# already treat blocks as independent, so summing AN draws is consistent.
 
 cat("\n--- Aggregating national PAF ---\n")
 
@@ -644,7 +621,6 @@ saveRDS(paf_global, file.path(results_dir, "paf_global.rds"))
 write.csv(paf_global, file.path(results_dir, "paf_global.csv"),
     row.names = FALSE)
 
-# National convergence diagnostic
 plot_paf_convergence(
     paf_global,
     path = file.path(plots_dir, "paf_convergence_national.png"),
@@ -653,14 +629,13 @@ plot_paf_convergence(
 
 
 # ==============================================================================
-# 8. PLOTS — forest plot + AN bar chart
+# 8. PLOTS: forest plot and AN bar chart
 # ==============================================================================
 
 cat("\nGenerating per-biome PAF plots...\n")
 
-# Default biome colors when applicable; otherwise generate a palette.
-# default_colors_6 is loaded from 00_config/biome_palette.R via init.R
-# (BIOME_COLORS_6).
+# Biome colours from BIOME_COLORS_6 (00_config/biome_palette.R) when all
+# groups are covered, otherwise a generated palette.
 default_colors_6 <- BIOME_COLORS_6
 if (all(GROUP_LEVELS %in% names(default_colors_6))) {
     BIOME_COLORS <- default_colors_6[GROUP_LEVELS]
@@ -674,7 +649,7 @@ if (all(GROUP_LEVELS %in% names(default_colors_6))) {
 paf_biome_plot <- paf_biome %>%
     dplyr::mutate(group = factor(group, levels = rev(GROUP_LEVELS)))
 
-# Forest plot — PAF (95% thin outer + 80% thick inner)
+# Forest plot: PAF (95% thin outer, 80% thick inner)
 p_forest <- ggplot(paf_biome_plot,
         aes(x = paf, y = group, color = group)) +
     geom_vline(xintercept = 0, linetype = "dashed", color = "grey50") +
@@ -707,8 +682,8 @@ p_forest <- p_forest +
 ggsave(file.path(plots_dir, "paf_by_biome.png"),
     p_forest, width = 8, height = 5, dpi = 300, bg = "white")
 
-# Forest plot — exposed muni-months only (denominator = cases in rows whose
-# 24-month lag window has any nonzero exceedance day; row-level definition)
+# Forest plot: exposed muni-months only (denominator = cases in rows whose
+# 24-month lag window has any exceedance day)
 p_forest_exp <- ggplot(paf_biome_plot,
         aes(x = paf_exposed, y = group, color = group)) +
     geom_vline(xintercept = 0, linetype = "dashed", color = "grey50") +
@@ -742,9 +717,8 @@ p_forest_exp <- p_forest_exp +
 ggsave(file.path(plots_dir, "paf_by_biome_exposed.png"),
     p_forest_exp, width = 8, height = 5, dpi = 300, bg = "white")
 
-# Forest plot — among ever-exposed municipalities
-# (denominator = cases in all rows from any muni with >=1 exposed row in the
-# panel; broader muni-level definition)
+# Forest plot: among ever-exposed municipalities (denominator = all cases
+# in municipalities with at least one exposed row)
 p_forest_exp_muni <- ggplot(paf_biome_plot,
         aes(x = paf_exposed_muni_ever, y = group, color = group)) +
     geom_vline(xintercept = 0, linetype = "dashed", color = "grey50") +
@@ -782,7 +756,7 @@ p_forest_exp_muni <- p_forest_exp_muni +
 ggsave(file.path(plots_dir, "paf_by_biome_exposed_muni_ever.png"),
     p_forest_exp_muni, width = 8, height = 5, dpi = 300, bg = "white")
 
-# Attributable cases bar chart with dual-CI overlay
+# Attributable cases bar chart (95% and 80% CIs)
 p_an <- ggplot(paf_biome_plot,
         aes(x = attributable_cases, y = group, fill = group)) +
     geom_col(alpha = 0.85, width = 0.6) +
@@ -821,10 +795,8 @@ ggsave(file.path(plots_dir, "paf_by_biome_an.png"),
 # ==============================================================================
 # 9. CHOROPLETH MAPS
 # ==============================================================================
-# Maps are always drawn at the original (un-merged) biome level so each
-# geobr polygon gets a value. When biomes were merged for fitting, the
-# constituent original biomes share the merged-group's coefficient block;
-# this is documented in the plot caption.
+# Maps are drawn at the original biome level. Merged biomes share their
+# group's coefficient block, as stated in the caption.
 
 cat("\nGenerating biome choropleth maps...\n")
 
@@ -853,19 +825,15 @@ plot_paf_biome_map(
 
 
 # ==============================================================================
-# 10. ATTRIBUTABLE RATE PER 100,000 PERSON-YEARS (PSEUDO-LOG)
+# 10. ATTRIBUTABLE RATE PER 100,000 PERSON-YEARS
 # ==============================================================================
-# Horizontal pointrange plot of attributable TB cases per 100k person-years
-# per original biome. Pseudo-log x-axis (scales::pseudo_log_trans) is used
-# because rates span orders of magnitude across biomes and CIs may include
-# zero or slightly negative values; pseudo-log keeps a near-linear region
-# around zero so error bars never get silently dropped.
+# Attributable TB cases per 100k person-years per original biome. The
+# pseudo-log x-axis handles rates spanning orders of magnitude and keeps
+# intervals that reach zero or below.
 
 cat("\nGenerating per-biome attributable-rate plot...\n")
 
-# Color palette keyed on ORIGINAL biomes (not merged groups). Reuses
-# default_colors_6 defined in section 8; falls back to hue_pal() if any
-# original biome is missing from that palette.
+# Colours keyed on the original biomes, falling back to hue_pal().
 if (all(ORIGINAL_BIOMES %in% names(default_colors_6))) {
     BIOME_COLORS_ORIG <- default_colors_6[ORIGINAL_BIOMES]
 } else {
@@ -878,7 +846,7 @@ if (all(ORIGINAL_BIOMES %in% names(default_colors_6))) {
 paf_rate_plot <- paf_biome_orig %>%
     dplyr::mutate(group = factor(group, levels = rev(ORIGINAL_BIOMES)))
 
-# Choose pseudo-log breaks bracketing the data range.
+# Pseudo-log breaks covering the data range
 .rate_breaks <- c(-10, -1, -0.1, 0, 0.1, 1, 10, 100, 1000, 10000)
 .rate_range  <- range(c(paf_rate_plot$rate_per_100k_lo,
                          paf_rate_plot$rate_per_100k_hi), na.rm = TRUE)

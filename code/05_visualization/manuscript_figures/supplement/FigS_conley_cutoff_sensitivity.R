@@ -4,31 +4,26 @@
 # Title: Fig S - Conley spatial-HAC cutoff sensitivity (300 vs 500 km)
 # ---------------------------------------------------------------------------- #
 # Description:
-#   Supplement figure for the headline penalized-DLM PM2.5 -> TB analysis
-#   comparing the inference under the PRIMARY Conley spatial-HAC cutoff
-#   (300 km) with a wider cutoff (500 km). The Conley cutoff enters only the
-#   variance estimator (the distance over which spatially correlated scores are
-#   accumulated), NOT the model coefficients -- so the point estimates (the
-#   lag-response curve and the average-monthly effect) are IDENTICAL across
-#   cutoffs and only the confidence intervals change.
+#   Compares Conley spatial-HAC confidence intervals for the main penalized
+#   DLM at the primary cutoff (300 km) and a wider one (500 km). The cutoff
+#   affects only the variance, so point estimates are the same and only the
+#   intervals differ.
 #
-#     (A) Lag-response curve (single shared estimate) with the 95% Conley CI
-#         band at 300 km and at 500 km overlaid.
-#     (B) Average monthly effect (geometric mean per-month rate ratio over the
-#         24-month window) at each cutoff: point + 80% / 95% Conley intervals.
+#     (A) Lag-response curve with the 95% bands at 300 km and 500 km.
+#     (B) Average monthly effect (geometric mean rate ratio over the 24-month
+#         window) at each cutoff, with 80% and 95% intervals.
 #
-#   All quantities are read from the headline run's pre-computed cutoff sweep
-#   (conley_cutoff_sweep_stageB.{rds,csv}), which re-kernels the SAME fitted
-#   model at each cutoff -- no refit and no model reload required.
+#   Reads the cutoff sweep saved with the main run, so no refit is needed.
 #
 # Inputs (override before sourcing if needed):
-#   MAIN_RUN_DIR -- headline threshold run; must contain
+#   MAIN_RUN_DIR: main threshold run, containing
 #                   results/conley_cutoff_sweep_stageB.rds  (per-lag curves)
 #                   results/conley_cutoff_sweep_stageB.csv  (avg + cumulative)
-# Outputs (OUTPUT_DIR; default FIGURES/manuscript/Supplementary/FigS_conley_cutoff):
+# Outputs (OUTPUT_DIR, default FIGURES/manuscript/Supplementary/FigS_conley_cutoff):
 #   FigS_conley_cutoff_sensitivity.{pdf,png}
 #   FigS_conley_cutoff_sensitivity_effects.csv
 #   FigS_conley_cutoff_sensitivity_caption.txt
+#   FigS_conley_cutoff_sensitivity_supplement_text.txt
 # ============================================================================ #
 
 source(here::here("00_config/init.R"))
@@ -62,13 +57,10 @@ CUT_COLORS    <- setNames(c(COLOR_PRIMARY, COLOR_HIGHLIGHT), CUT_LEVELS)
 
 dir.create(OUTPUT_DIR, recursive = TRUE, showWarnings = FALSE)
 
-# Recover the 80% interval from the reported point estimate and 95% bounds.
-# The Conley CI is a symmetric normal interval on the log (rate-ratio) scale,
-# back-transformed to percent change [pct = (exp(b) - 1) * 100]; this holds for
-# both the average-monthly and the cumulative effect (the average is a 1/n_lags
-# linear rescaling of the cumulative log effect, see avg_from_cumulative()). So
-# the log-scale midpoint and SE are recovered exactly from the 95% bounds and
-# any other interval level follows.
+# Recover the 80% interval from the estimate and 95% bounds. The Conley CI is
+# symmetric on the log rate-ratio scale, so the log-scale SE follows exactly
+# from the 95% bounds. This also holds for the average monthly effect, which is
+# a linear rescaling of the cumulative log effect.
 ci_levels_from_95 <- function(pct, lo95, hi95) {
   z95 <- stats::qnorm(0.975); z80 <- stats::qnorm(0.90)
   b   <- log1p(pct  / 100)
@@ -103,8 +95,8 @@ curve_df$cut_label <- factor(
   ifelse(curve_df$cutoff_km == PRIMARY_CUTOFF, PRIMARY_LABEL, WIDE_LABEL),
   levels = CUT_LEVELS)
 
-# The point estimate must be identical across cutoffs (cutoff changes variance
-# only). Verify before drawing a single shared line.
+# The cutoff changes only the variance, so one shared curve is drawn. Check
+# that the estimates agree first.
 est_by_cut <- split(curve_df$pct_change, curve_df$cutoff_km)
 if (!isTRUE(all.equal(est_by_cut[[1]], est_by_cut[[2]], tolerance = 1e-6))) {
   warning("Point estimates differ across cutoffs -- they should be identical. ",
@@ -113,7 +105,6 @@ if (!isTRUE(all.equal(est_by_cut[[1]], est_by_cut[[2]], tolerance = 1e-6))) {
 shared_curve <- curve_df[curve_df$cutoff_km == PRIMARY_CUTOFF,
                          c("lag", "pct_change")]
 
-# Average-monthly effect with reconstructed 80% / 95% intervals.
 mk_effect <- function(cut) {
   row <- sweep_table[sweep_table$cutoff_km == cut, ]
   ci  <- ci_levels_from_95(row$avg_pct, row$avg_pct_lower, row$avg_pct_upper)
@@ -130,7 +121,7 @@ cat(sprintf("Average monthly effect  | %3d km: %+.2f%% [%+.2f, %+.2f] (95%%)\n",
             WIDE_CUTOFF, avg_df$est[2], avg_df$lo95[2], avg_df$hi95[2]))
 
 # ==============================================================================
-# SHARED THEME (project style: white bg, no grid, black panel border, plain text)
+# SHARED THEME
 # ==============================================================================
 theme_fig <- theme_template() +
   theme(
@@ -152,7 +143,7 @@ short_lab <- setNames(c(sub(" \\(primary\\)", "\n(primary)", PRIMARY_LABEL), WID
 # ==============================================================================
 # PANEL A - lag-response curve, shared estimate + 300 / 500 km 95% CI bands
 # ==============================================================================
-# Wider band (500 km) drawn first so the narrower primary band sits on top.
+# Draw the wider 500 km band first so the primary band sits on top.
 ribbon_df <- curve_df[order(-curve_df$cutoff_km), ]
 ribbon_df$cut_label <- factor(ribbon_df$cut_label, levels = CUT_LEVELS)
 
@@ -197,7 +188,7 @@ p_avg <- ggplot(avg_df, aes(x = cut_label, y = est, color = cut_label)) +
   theme(plot.margin = margin(t = 6, r = 8, b = 4, l = 6))
 
 # ==============================================================================
-# COMPOSE + SAVE (plain non-bold panel tags; no in-plot titles)
+# COMPOSE + SAVE
 # ==============================================================================
 composite <- (p_curve | p_avg) +
   plot_layout(widths = c(2.1, 1)) +
@@ -215,7 +206,7 @@ ggsave(pdf_path, composite, width = 11, height = 4.6, device = cairo_pdf, bg = "
 ggsave(png_path, composite, width = 11, height = 4.6, dpi = 300, bg = "white")
 
 # ==============================================================================
-# CSV OUTPUT (effect-size summary at each cutoff, with reconstructed 80% CI)
+# CSV OUTPUT (effect at each cutoff, with the reconstructed 80% CI)
 # ==============================================================================
 effect_csv <- data.frame(
   metric = "Average monthly", cutoff_km = avg_df$cutoff_km,
@@ -226,7 +217,7 @@ csv_path <- file.path(OUTPUT_DIR, "FigS_conley_cutoff_sensitivity_effects.csv")
 write.csv(effect_csv, csv_path, row.names = FALSE)
 
 # ==============================================================================
-# CAPTION (no results / numbers in the caption text; panels as (A), (B))
+# CAPTION (no numbers in the caption)
 # ==============================================================================
 caption <- c(
   paste0(
@@ -271,15 +262,13 @@ caption_path <- file.path(OUTPUT_DIR, "FigS_conley_cutoff_sensitivity_caption.tx
 writeLines(caption, caption_path)
 
 # ==============================================================================
-# ACCOMPANYING SUPPLEMENT TEXT (Problem / Approach / Results prose).
-# Unlike the results-free caption, this text carries the numbers and the
-# interpretation; all figures are injected from the loaded sweep so the prose
-# stays in sync with the run. "wildfire-related" PM2.5 per project terminology.
-# Paragraphs are written as unbroken lines for clean reflow when pasted.
+# ACCOMPANYING SUPPLEMENT TEXT
+# Carries the numbers and interpretation, filled in from the sweep. Paragraphs
+# are single lines so they reflow when pasted.
 # ==============================================================================
 peak_lag <- shared_curve$lag[which.max(shared_curve$pct_change)]
 
-avg_est  <- avg_df$est[1]                                   # identical across cutoffs
+avg_est  <- avg_df$est[1]                                   # same at both cutoffs
 avg_p_lo <- avg_df$lo95[avg_df$cutoff_km == PRIMARY_CUTOFF]
 avg_p_hi <- avg_df$hi95[avg_df$cutoff_km == PRIMARY_CUTOFF]
 avg_w_lo <- avg_df$lo95[avg_df$cutoff_km == WIDE_CUTOFF]

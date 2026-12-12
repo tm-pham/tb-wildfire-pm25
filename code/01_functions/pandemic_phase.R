@@ -1,8 +1,7 @@
 # ==============================================================================
 # add_pandemic_phase()
 # ------------------------------------------------------------------------------
-# Tags each observation in a panel data frame with a SARS-CoV-2 pandemic-phase
-# factor, defined (for Brazil) as:
+# Adds a SARS-CoV-2 pandemic-phase factor for Brazil:
 #
 #   pre_pandemic     < 2020-03-01
 #   wave1_ancestral  2020-03-01 -- 2020-10-31
@@ -10,12 +9,11 @@
 #   wave3_omicron    2021-11-01 -- 2022-04-30
 #   post_acute       >= 2022-05-01
 #
-# Intended use in DLM / panel-regression scripts: pass the augmented data
-# frame to bam() / fit_dlm() and include "state_pandemic_phase" among the
-# covariates / fixed effects (e.g. via ADDITIONAL_COVARS). The bare
-# "pandemic_phase" column is retained for descriptive use; the state-by-phase
-# interaction is the modelling default since pandemic phases cross calendar
-# years and state_year FEs cannot fully absorb state-specific pandemic shocks.
+# Include "state_pandemic_phase" among the covariates (e.g. via
+# ADDITIONAL_COVARS). The plain "pandemic_phase" column is for description.
+# The state-by-phase interaction is used in models because phases cross
+# calendar years, so state_year FEs cannot absorb state-specific pandemic
+# shocks.
 # ==============================================================================
 
 #' Add pandemic_phase and state_pandemic_phase factor columns to a panel.

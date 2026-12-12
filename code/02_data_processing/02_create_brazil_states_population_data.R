@@ -8,7 +8,7 @@
 # ============================================================================ #
 remove(list = ls())
 
-# Intial setup -----------------------------------------------------------------
+# Initial setup ----------------------------------------------------------------
 source(here::here("00_config/init.R"))
 
 # Load population data ---------------------------------------------------------
@@ -25,7 +25,7 @@ pop_states[[as.character(2023)]] <- NA
 
 for (yr in c(2007, 2010, 2022, 2023)) {
   for (i in 1:nrow(pop_states)) {
-    # Find previous and next available years
+    # Nearest available years before and after
     prev_year <- yr - 1
     next_year <- yr + 1
     while (is.na(pop_states[[as.character(prev_year)]][i]) && prev_year>= 2001) {
@@ -34,7 +34,6 @@ for (yr in c(2007, 2010, 2022, 2023)) {
     while (is.na(pop_states[[as.character(next_year)]][i]) && next_year <= 2025) {
       next_year <- next_year + 1
     }
-    # Linear interpolation
     if (prev_year >= 2001 && next_year <= 2025) {
       pop_prev <- pop_states[[as.character(prev_year)]][i]
       pop_next <- pop_states[[as.character(next_year)]][i]  

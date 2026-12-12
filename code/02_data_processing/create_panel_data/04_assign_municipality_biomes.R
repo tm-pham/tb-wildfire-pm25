@@ -4,10 +4,8 @@
 # Title: Assign each municipality to its majority-overlap biome
 # ------------------------------------------------------------------------------
 # Description:
-# Uses geobr::read_biomes() and geobr::read_municipality() to compute the
-# area overlap between every municipality polygon and every biome polygon.
-# Each municipality is assigned to the biome covering the largest share of
-# its area. "Sistema Costeiro" is dropped before the intersection so coastal
+# Intersects geobr municipality and biome polygons and assigns each
+# municipality to the biome covering the largest share of its area. "Sistema Costeiro" is dropped before the intersection so coastal
 # municipalities fall into their adjacent terrestrial biome.
 #
 # Output:
@@ -35,7 +33,6 @@ out_dir <- file.path(DATA_PROCESSED, "biomes")
 if (!dir.exists(out_dir)) dir.create(out_dir, recursive = TRUE)
 out_file <- file.path(out_dir, "municipality_biome_lookup.rds")
 
-# Skip if already exists
 if (file.exists(out_file)) {
     cat(sprintf("Output already exists: %s\nDelete it to regenerate. Exiting.\n",
         out_file))
@@ -62,15 +59,13 @@ cat("Loading municipality polygons (geobr, 2020)...\n")
 munis <- geobr::read_municipality(year = 2020, showProgress = FALSE)
 cat(sprintf("  %d municipality polygons\n", nrow(munis)))
 
-# Ensure matching CRS
 biomes <- st_transform(biomes, st_crs(munis))
 
-# Disable s2 spherical geometry — the biome polygons have degenerate edges
-# (duplicate vertices) that cause s2 to reject them. Planar GEOS operations
-# handle these fine. Re-enable after the intersection.
+# s2 rejects the biome polygons (duplicate vertices), so use planar GEOS.
+# s2 stays off for the rest of the script.
 sf::sf_use_s2(FALSE)
 
-# Repair any invalid geometries (self-intersections, ring issues)
+# Repair invalid geometries
 biomes <- st_make_valid(biomes)
 munis  <- st_make_valid(munis)
 
@@ -83,7 +78,7 @@ cat("\nComputing municipality x biome polygon intersections...\n")
 cat("  (this takes 2-5 minutes)\n")
 t0 <- Sys.time()
 
-# st_intersection produces one row per (muni, biome) fragment
+# One row per (municipality, biome) fragment
 overlap <- st_intersection(munis, biomes)
 overlap$overlap_area <- as.numeric(st_area(overlap))
 
@@ -91,8 +86,8 @@ cat(sprintf("  done in %.1f min (%d intersection fragments)\n",
     as.numeric(difftime(Sys.time(), t0, units = "mins")),
     nrow(overlap)))
 
-# Per municipality, pick the biome with the largest overlap area.
-# code_muni from geobr is 7-digit; the analysis panel uses 6-digit.
+# Biome with the largest overlap. geobr code_muni is 7-digit, the panel uses
+# 6-digit codes.
 lookup <- overlap %>%
     st_drop_geometry() %>%
     group_by(code_muni) %>%
@@ -125,7 +120,7 @@ for (i in seq_len(nrow(biome_counts))) {
         100 * biome_counts$n[i] / nrow(lookup))
 }
 
-# Check for munis in the panel that have no biome
+# Panel municipalities without a biome
 panel_munis <- unique(readRDS(file.path(DATA_PROCESSED, "panel_regression_data",
     REGRESSION_DATA))$code_municip)
 missing <- setdiff(panel_munis, lookup$code_municip)
@@ -146,9 +141,7 @@ writeLines(diag_lines, file.path(out_dir, "biome_assignment_diagnostics.txt"))
 
 cat("\nDrawing biome assignment map...\n")
 
-# BIOME_COLORS is loaded from 00_config/biome_palette.R via init.R.
-
-# Join biome back onto muni geometries for plotting
+# BIOME_COLORS comes from 00_config/biome_palette.R via init.R.
 munis_biome <- munis %>%
     mutate(code_municip = as.numeric(floor(code_muni / 10))) %>%
     left_join(lookup, by = "code_municip")

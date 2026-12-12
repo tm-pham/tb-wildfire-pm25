@@ -4,19 +4,17 @@
 # Title: Fetch sex-stratified municipal populations from the Brazilian census
 # ------------------------------------------------------------------------------
 # Description:
-# Queries SIDRA for the 2010 and 2022 Brazilian censuses at the municipality
-# level, broken down by sex (Homens / Mulheres). Output is a small long-format
-# table keyed by (code_municip, census_year, sex), used by
-# run_sex_stratified_penalized.R as a per-group population offset (linearly
-# interpolated between 2010 and 2022 at runtime — no on-disk yearly expansion,
-# to save space).
+# Queries SIDRA for municipal populations by sex (Homens / Mulheres) from the
+# 2010 and 2022 censuses. Writes a small long-format table keyed by
+# (code_municip, census_year, sex). run_sex_stratified_penalized.R uses it as
+# a per-group population offset, interpolating linearly between 2010 and 2022
+# at run time.
 #
 # Output:
 #   {DATA_PROCESSED}/sex_populations/sex_populations_census2010_2022.rds
 #
-# Disk footprint: ~5,570 municipalities x 2 sexes x 2 census years
-#                 ~ 22k rows (<1 MB). One-shot script — exits early if the
-#                 cached file already exists. Delete to regenerate.
+# About 22k rows (<1 MB). Exits early if the output file already exists.
+# Delete it to regenerate.
 # ==============================================================================
 
 
@@ -44,12 +42,12 @@ cat("==============================================================\n\n")
 CENSUS_YEARS <- c(2010, 2022)
 
 # IBGE classification "c2" (Sexo) category codes:
-#   0 = Total   (we don't need this, it's already in the panel as `population`)
+#   0 = Total   (not needed, the panel already has `population`)
 #   4 = Homens  (Male)
 #   5 = Mulheres (Female)
 SEX_CATEGORY_CODES <- c(4, 5)
 
-# Map SIDRA Portuguese labels back to our analysis labels.
+# Map SIDRA Portuguese labels to analysis labels.
 sex_label_to_group <- function(label) {
     dplyr::case_when(
         grepl("^Homens?$",   label, ignore.case = TRUE) ~ "male",
@@ -58,15 +56,15 @@ sex_label_to_group <- function(label) {
     )
 }
 
-# Per-census table metadata. Tables and classifications match those used by
-# 01b_fetch_age_populations.R for consistency (both use c2 = Sexo).
+# Per-census table metadata. Same tables and classification (c2 = Sexo) as
+# 01b_fetch_age_populations.R.
 CENSUS_META <- list(
     `2010` = list(table = 200,  classific = "c2"),
     `2022` = list(table = 9514, classific = "c2")
 )
 
-# Brazil's 26 states + Federal District grouped into regional chunks to cut
-# SIDRA round-trips. Same chunking as 01b_fetch_age_populations.R.
+# States + Federal District grouped by region to reduce the number of SIDRA
+# requests. Same chunks as 01b_fetch_age_populations.R.
 STATE_CHUNKS <- list(
     North     = c(11, 12, 13, 14, 15, 16, 17),
     Northeast = c(21, 22, 23, 24, 25, 26, 27, 28, 29),
@@ -132,8 +130,7 @@ fetch_one_census <- function(year) {
         stop("No rows returned for census ", year, " - check API and codes.")
     }
 
-    # Locate the sex-label column. SIDRA names it "Sexo" for both tables we
-    # use, but be defensive against minor schema drift.
+    # Sex-label column. SIDRA names it "Sexo" in both tables.
     sex_col  <- intersect(c("Sexo"), names(raw))[1]
     val_col  <- "Valor"
     muni_col <- "Municipio (Codigo)"
@@ -151,7 +148,7 @@ fetch_one_census <- function(year) {
 
     df <- tibble(
         # SIDRA returns 7-digit IBGE codes (with check digit). The panel uses
-        # 6-digit codes (no check digit). Truncate by floor-dividing by 10.
+        # 6-digit codes, so drop the check digit.
         code_municip = floor(suppressWarnings(as.numeric(raw[[muni_col]])) / 10),
         sex_label    = raw[[sex_col]],
         population   = suppressWarnings(as.numeric(raw[[val_col]]))

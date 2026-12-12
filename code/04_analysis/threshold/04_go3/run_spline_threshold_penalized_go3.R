@@ -1,36 +1,25 @@
 # ==============================================================================
-# Project: TB air pollution — GASEOUS O3 CO-POLLUTANT sensitivity analysis
+# Project: TB air pollution, ozone (O3) co-pollutant sensitivity analysis
 # Author: Thi Mui Pham
 # Title: RUN: Penalized Spline DLM - Threshold Exceedance + gaseous O3 (bam, paraPen)
 # ------------------------------------------------------------------------------
 # Description:
-# Co-pollutant sensitivity check for the wildfire-PM2.5 -> TB notification
-# analysis: does the PM2.5 lag-response survive ADDITIONAL adjustment for
-# gaseous ground-level ozone (O3), on top of the climate (temperature +
-# precipitation) covariates?
-#
-# Identical to the main TB model in
+# Checks whether the wildfire-related PM2.5 lag-response holds after further
+# adjustment for ground-level O3. Same model as
 #   code/04_analysis/threshold/01_spline_DLM/run_spline_threshold_penalized.R
-# except the co-pollutant block is gaseous O3 exceedance instead of NO2. Same
-# MAX_LAG = 24, same primary PM2.5 threshold (25 ug/m3), same k=6 penalized
-# P-spline over lag, same FE structure (code_municip + state_year + state_month),
-# same log-population offset, same Conley HAC (300 km) hybrid vcov, same
-# multi-stage structure as the NO2 co-pollutant sensitivity.
+# (lags 1-24, 25 ug/m3 threshold, k = 8 P-spline over lag, municipality +
+# state x year + state x month FE, log-population offset, Conley 300 km),
+# with O3 exceedance days in place of NO2 as a second penalized lag block.
 #
-# O3 enters as threshold-exceedance days (count of days/month above the cutoff)
-# expanded into a distributed-lag penalized P-spline over lag, exactly as PM2.5
-# and (in the main run) NO2 do. NOTE on the O3 cutoff: in this panel, O3
-# exceedances are sparse and concentrate at the lowest available threshold
-# (mean ~0.5 days/month above 60 ug/m3; >=80 ug/m3 is near-absent), so the
-# default Stage C cutoff is 60 ug/m3 and Stage D (>=80) is off by default — its
-# exceedance term is essentially unidentified and is provided only for
-# completeness / parallelism with the main NO2 run.
+# O3 exceedances are sparse: about 0.5 days/month above 60 ug/m3 on average
+# and almost none at 80 ug/m3 or more. Stage C therefore uses 60 ug/m3, and
+# Stage D (80 ug/m3) is off by default because its term is barely identified.
 #
-# Multi-stage approach (mirrors the TB run):
-#   Stage A: PM2.5 exceedance only (no climate) — OPTIONAL, off by default
-#   Stage B: PM2.5 exceedance + temperature + precipitation (the reference spec)
-#   Stage C: Stage B + O3 exceedance > GO3_THRESHOLD_C (penalized P-spline) — ON
-#   Stage D: Stage B + O3 exceedance > GO3_THRESHOLD_D (penalized P-spline) — off
+# Stages:
+#   Stage A: PM2.5 exceedance only, no climate (off by default)
+#   Stage B: PM2.5 exceedance + temperature + precipitation (reference)
+#   Stage C: Stage B + O3 exceedance > GO3_THRESHOLD_C (on)
+#   Stage D: Stage B + O3 exceedance > GO3_THRESHOLD_D (off)
 #
 # Outputs (each run in its own timestamped folder):
 #   {PANEL_RESULTS}/spline_dlm_threshold_penalized_go3/
@@ -53,19 +42,16 @@ PM25_SOURCE <- Sys.getenv("PM25_SOURCE")
 source(here::here("00_config/init.R"))
 
 # ==============================================================================
-# USER CONFIGURATION — edit these before each run
+# USER CONFIGURATION
 # ==============================================================================
 
 # --- Stage toggles ---
-# Stage C (the O3-adjusted model) is ON by default — it is the whole point of
-# this sensitivity script. Stage B (climate-only) always runs as the reference
-# the O3-adjusted PM2.5 lag-response is compared against.
 RUN_STAGE_A <- FALSE # Stage A: PM2.5 exceedance only (no climate)
 RUN_STAGE_C <- TRUE  # Stage C: Stage B + O3 > GO3_THRESHOLD_C  (the sensitivity)
-# STAGE_B_REF_RUN: name of a finished main run folder (under
-#   spline_dlm_threshold_penalized/) whose Stage B lag-response is reused
-#   instead of refitting Stage B, so a O3 co-pollutant run only fits Stage C.
-#   It must share threshold, k, lag window, FE and sample. "" (default) = fit Stage B.
+# STAGE_B_REF_RUN: a finished main run folder (under
+#   spline_dlm_threshold_penalized/) whose Stage B lag-response is reused, so
+#   only Stage C is fitted. It must share threshold, k, lag window, FE and
+#   sample. "" (default) fits Stage B here.
 STAGE_B_REF_RUN <- Sys.getenv("STAGE_B_REF_RUN", "")
 FIT_STAGE_B <- STAGE_B_REF_RUN == ""
 RUN_STAGE_D <- FALSE # Stage D: Stage B + O3 > GO3_THRESHOLD_D  (sparse; see header)
@@ -76,33 +62,27 @@ THRESHOLD <- 25 # exceedance threshold (e.g., 15, 25, 35)
 TYPE_CLEAN <- tolower(gsub("[^A-Za-z0-9]", "", POLLUTANT_TYPE)) # -> "pm25"
 
 # --- O3 configuration ---
-# Gaseous ground-level ozone (O3) days/month above the cutoff (ug/m3), from
-# go3_days_above_{60,80,100,120} -> go3_exceed{thr}_dist_lag{1..24}mo.
-# Only the 60 ug/m3 cutoff carries usable variation in this panel (see header);
-# higher cutoffs are near-absent, so Stage D (>=80) is off by default.
+# O3 days/month above the cutoff (ug/m3): go3_exceed{thr}_dist_lag{1..24}mo,
+# built from go3_days_above_{60,80,100,120}.
 GO3_THRESHOLD_C <- 60 # O3 threshold for Stage C (primary; default cutoff)
 GO3_THRESHOLD_D <- 80 # O3 threshold for Stage D (off by default; near-zero exceedance)
 GO3_LAG_K <- 8 # Basis dimension for O3 penalized P-spline (matches NO2_LAG_K in main)
 
 # --- Response distribution ---
-# "poisson" : Poisson GLM with log link (original/default).
-# "nb"      : Negative binomial via mgcv::nb() — theta estimated by fREML.
-#             Use when DHARMa shows overdispersion / mild zero-inflation in
-#             the Poisson fit. NB forces discrete=FALSE in bam() because
-#             discrete estimation does not support iterative theta updates.
+# "poisson" : Poisson with log link (default).
+# "nb"      : negative binomial via mgcv::nb(), theta estimated by fREML.
 MODEL_FAMILY <- "poisson"
 
 # --- Model parameters ---
 MAX_LAG <- 24
 MIN_LAG <- 1 # First lag to include (set e.g. 7 to exclude lags 1-6)
-LAG_K <- 8 # Basis dimension for penalized P-spline over lag index (headline k=8)
+LAG_K <- 8 # Basis dimension for penalized P-spline over lag index
 SCALE_PER <- 14 # Per X additional high-exposure days
 NTHREADS <- 1
 TEMP_LAG_DF <- 3 # df for temperature cross-basis (unpenalized only)
 PRECIP_LAG_DF <- 3 # df for precipitation cross-basis (unpenalized only)
-# When TRUE, fit climate covariate as a penalized P-spline over the lag
-# index (paraPen, smoothness via fREML) using basis dimension *_LAG_K.
-# When FALSE, use the fixed-df natural-spline cross-basis (*_LAG_DF).
+# TRUE: climate lags as a penalized P-spline (basis dimension *_LAG_K).
+# FALSE: fixed-df natural-spline cross-basis (*_LAG_DF).
 TEMP_PENALIZED   <- F
 PRECIP_PENALIZED <- F
 TEMP_LAG_K       <- 8 # P-spline basis dim for temperature (penalized only)
@@ -110,44 +90,32 @@ PRECIP_LAG_K     <- 8 # P-spline basis dim for precipitation (penalized only)
 SCALE_PER_TEMP <- 5 # Display scale for temperature lag-response (per +5 C)
 SCALE_PER_PRECIP <- 10 # Display scale for precipitation lag-response (per +10 mm)
 CONLEY_CUTOFF <- 300 # Conley spatial SE cutoff in km (NULL = bam default)
-# Set to NULL to use bam's default Bayesian posterior
-# vcov (faster, but too narrow due to penalty shrinkage)
+# NULL uses the Bayesian posterior vcov, which is too narrow here.
 LAG_RANGE <- c(MIN_LAG, MAX_LAG)
 
 # --- Population weighting ---
 USE_POP_WEIGHTS <- FALSE # If TRUE, weight observations by normalized population
 
 # --- Fixed-effect structure (time dimension) ---
-# All options keep municipality FEs; they differ in how the time block controls
-# time-varying confounding:
-#   "additive"          : state×year + state×month (default; the settled spec).
-#   "region_year_month" : a single SATURATED region×year×month FE (5 macro-regions
-#                         × months, roughly 1,260 levels). Absorbs region-level
-#                         time-varying confounding and most of the common
-#                         residual temporal structure flagged by the ACF
-#                         diagnostic, at moderate cost. A middle ground.
-#   "state_year_month"  : a single SATURATED state×year×month FE (roughly 6,800
-#                         levels). Strongest control -- absorbs ALL state-level
-#                         time-varying confounding -- but substantially slower
-#                         and far more memory-hungry (bam does not absorb FEs),
-#                         and CIs widen the most.
-# The saturated options nest the additive FEs and narrow identification to
-# within-(region|state)-month variation across municipalities.
+# All options keep municipality FEs.
+#   "additive"          : state×year + state×month (default).
+#   "region_year_month" : saturated region×year×month FE (5 macro-regions,
+#                         about 1,260 levels).
+#   "state_year_month"  : saturated state×year×month FE (about 6,800 levels).
+#                         Absorbs all state-level time-varying confounding but
+#                         is slow and memory-hungry (bam does not absorb FEs).
 TIME_FE <- "additive"
 stopifnot(TIME_FE %in% c("additive", "region_year_month", "state_year_month"))
 
 # --- Sample restrictions ---
-# "full" : apply all clean_panel_data() filters (population, zero-frac,
-#          PM2.5 coverage, lag completeness, reporting consistency).
-# "none" : skip clean_panel_data(). Only drops the first MAX_LAG months per
-#          municipality (lag incompleteness) and rows with NA lat/lon
-#          (required for Conley SEs). Maximizes sample size.
+# "full" : apply all clean_panel_data() filters.
+# "none" : only drop the first MAX_LAG months per municipality and rows with
+#          missing lat/lon (needed for Conley SEs) or population.
 CLEAN_MODE <- "full"
 
 # --- Covariates ---
-# INCLUDE_PANDEMIC_PHASE = TRUE adds a 5-level pandemic-phase factor
-# (pre_pandemic, wave1_ancestral, wave2_gamma, wave3_omicron, post_acute)
-# as a covariate in the model. See add_pandemic_phase() for the date cutoffs.
+# INCLUDE_PANDEMIC_PHASE adds a 5-level pandemic-phase factor (dates in
+# add_pandemic_phase()).
 INCLUDE_PANDEMIC_PHASE <- TRUE
 ADDITIONAL_COVARS <- c(
     "prop_geneXpert",
@@ -160,14 +128,11 @@ family_obj <- switch(MODEL_FAMILY,
     poisson = poisson(link = "log"),
     nb      = mgcv::nb(link = "log")
 )
-# bam(discrete=TRUE) only works with Poisson here; nb() needs iterative theta.
+# discrete=TRUE only with Poisson. nb() needs iterative theta updates.
 USE_DISCRETE <- (MODEL_FAMILY == "poisson")
 
 # --- Per-run identification ---
-# suffix:      appended to folder name
-# description: free-text rationale saved as README.txt in the run folder
-# FE tag makes the output folder self-identifying so a saturated-FE sensitivity
-# run sits alongside the primary additive-FE run instead of overwriting it.
+# The FE tag in the folder name keeps runs with different FE structures apart.
 FE_TAG <- switch(TIME_FE,
     additive          = "feSY_SM",
     region_year_month = "feRYM",
@@ -219,9 +184,8 @@ log_lines <- character()
 # ==============================================================================
 # 2. LOAD AND PREPARE DATA
 # ==============================================================================
-# Done before write_run_readme() so the recorded START_DATE / END_DATE
-# reflect the *actual* date range bam will fit on (post warm-up slice and
-# any cleaning), not just the configured filter window.
+# Loaded before write_run_readme() so the README records the date range
+# actually fitted.
 
 log_msg("Loading analysis data...")
 
@@ -257,14 +221,10 @@ if (CLEAN_MODE == "full") {
         n_before, nrow(analysis_df), n_before - nrow(analysis_df)))
 }
 
-# Actual fit window: the rows bam will see after CLEAN_MODE processing.
 ACTUAL_START_DATE <- as.Date(min(analysis_df$date_month))
 ACTUAL_END_DATE   <- as.Date(max(analysis_df$date_month))
 
-# TB cases covered by the fitted panel = sum of the outcome over every
-# muni-month bam will see. Distinct from the muni-month ROW count (a balanced
-# panel pins rows to munis x months, so rows never reach the case total);
-# report and save it so the epidemiological N is unambiguous in the run record.
+# Number of TB cases in the fitted panel (not the number of rows).
 N_TB_CASES <- sum(analysis_df[[OUTCOME_VAR]], na.rm = TRUE)
 
 write_run_readme(
@@ -326,19 +286,12 @@ log_msg(sprintf("Municipalities: %d", n_distinct(analysis_df$code_municip)))
 log_msg(sprintf("TB cases covered (sum of %s): %s", OUTCOME_VAR,
     format(N_TB_CASES, big.mark = ",")))
 
-# Ensure factor columns for fixed effects
 analysis_df <- prepare_bam_factors(analysis_df)
 
-# --- Fixed-effect term set (selected by TIME_FE above) ---
-# Saturated time FEs are built by interacting guaranteed-present columns rather
-# than depending on raw year/month columns surviving the panel build:
-#   * state×year×month via interaction(state_year, state_month) -- both factors
-#     already carry the state, so their interaction uniquely identifies
-#     (state, year, month).
-#   * region×year×month via interaction(region, date_month), where region is the
-#     IBGE macro-region mapped from abbrev_state.
-# state_year / state_month are left on analysis_df either way so
-# save_bam_diagnostics() can still key the residual series on date_month.
+# --- Fixed-effect terms (TIME_FE) ---
+# state×year×month = interaction(state_year, state_month). Both carry the
+# state, so the interaction identifies (state, year, month).
+# region×year×month = interaction(region, date_month), region from abbrev_state.
 if (TIME_FE == "state_year_month") {
     analysis_df$state_year_month <- interaction(
         analysis_df$state_year, analysis_df$state_month, drop = TRUE
@@ -381,7 +334,6 @@ if (TIME_FE == "state_year_month") {
     log_msg("Fixed effects: municipality + state×year + state×month (additive)")
 }
 
-# Optional: pandemic-phase factor covariate (controlled by INCLUDE_PANDEMIC_PHASE)
 if (INCLUDE_PANDEMIC_PHASE) {
     analysis_df <- add_pandemic_phase(analysis_df)
     log_msg(sprintf(
@@ -391,7 +343,7 @@ if (INCLUDE_PANDEMIC_PHASE) {
     ))
 }
 
-# Population weights (normalized to avoid scale issues)
+# Population weights, normalised to mean 1
 pop_wts <- if (USE_POP_WEIGHTS) analysis_df$population / mean(analysis_df$population) else NULL
 if (USE_POP_WEIGHTS) log_msg("Population weighting: ENABLED")
 
@@ -407,13 +359,11 @@ log_msg(sprintf(
 # 3. DERIVED CONFIGURATION (from user parameters above)
 # ==============================================================================
 
-# Pre-existing lag variable names (full set — lag_range subsets internally)
-# Pattern: {type_clean}_exceed{threshold}_dist_lag{k}mo (from create_exceedance_lags distributed mode)
+# Full lag set. LAG_RANGE subsets it inside the basis functions.
 EXCEED_LAG_VARS <- paste0(TYPE_CLEAN, "_exceed", THRESHOLD, "_dist_lag", 1:MAX_LAG, "mo")
 TEMP_LAG_VARS <- paste0("avg_temp_mean_lag", 1:MAX_LAG, "mo")
 PRECIP_LAG_VARS <- paste0("avg_precip_mean_lag", 1:MAX_LAG, "mo")
 
-# O3 exceedance lag variable names
 GO3_EXCEED_LAG_VARS_C <- paste0("go3_exceed", GO3_THRESHOLD_C, "_dist_lag", 1:MAX_LAG, "mo")
 GO3_EXCEED_LAG_VARS_D <- paste0("go3_exceed", GO3_THRESHOLD_D, "_dist_lag", 1:MAX_LAG, "mo")
 
@@ -428,7 +378,6 @@ log_msg(sprintf(
     EXCEED_LAG_VARS[1], EXCEED_LAG_VARS[MAX_LAG], MIN_LAG, MAX_LAG
 ))
 
-# Stage B requires both temperature and precipitation lag variables
 run_stageB <- all(TEMP_LAG_VARS %in% names(analysis_df)) &&
     all(PRECIP_LAG_VARS %in% names(analysis_df))
 if (run_stageB) {
@@ -438,7 +387,6 @@ if (run_stageB) {
     log_msg("Temperature and/or precipitation lag variables missing — Stage B will be skipped")
 }
 
-# Stage C/D require O3 exceedance lag variables AND the user toggle to be on
 run_stageC <- RUN_STAGE_C && all(GO3_EXCEED_LAG_VARS_C %in% names(analysis_df)) && run_stageB
 run_stageD <- RUN_STAGE_D && all(GO3_EXCEED_LAG_VARS_D %in% names(analysis_df)) && run_stageB
 
@@ -460,7 +408,6 @@ if (run_stageD) {
 }
 
 
-# plot_stage_comparison() lives in 01_functions/DLNM_postfit_helpers.R
 
 
 # ==============================================================================
@@ -609,13 +556,8 @@ if (run_stageB) {
         )
     }
 
-    # Keep a reference to Stage B data for stages C/D.
-    # stageB_climate_covars holds the formula RHS terms for climate +
-    # adjustment covariates; when a climate variable is penalized it
-    # appears as the single matrix term ("temp_cb" / "precip_cb") rather
-    # than its expanded cb_b1...cb_bk columns.
-    # stageB_climate_paraPen holds the paraPen entries that Stage C/D must
-    # carry over so the climate penalties remain active.
+    # Climate and adjustment terms (and their paraPen entries) reused in
+    # Stages C/D. A penalized climate block is one matrix term.
     stageB_data <- cb_precip$data
     stageB_climate_covars <- c(
         if (TEMP_PENALIZED)   "temp_cb"   else cb_temp$cb_names,
@@ -627,10 +569,8 @@ if (run_stageB) {
     if (PRECIP_PENALIZED) stageB_climate_paraPen$precip_cb <- list(as.matrix(cb_precip$penalty_S))
 
     if (FIT_STAGE_B) {
-        # --- Build formula + paraPen dynamically ---
-        # Penalized blocks contribute a single matrix term to the RHS and a
-        # penalty matrix to paraPen; unpenalized cross-bases contribute their
-        # cb_b1...cb_bk scalar columns and no paraPen entry.
+        # Penalized blocks enter as one matrix term with a paraPen entry.
+        # Unpenalized cross-bases enter as their cb_b* columns.
         rhs_terms_B <- c(
             "0 + dl_mat",
             if (TEMP_PENALIZED)   "temp_cb"   else cb_temp$cb_names,
@@ -645,9 +585,8 @@ if (run_stageB) {
         if (TEMP_PENALIZED)   paraPen_B$temp_cb   <- list(as.matrix(cb_temp$penalty_S))
         if (PRECIP_PENALIZED) paraPen_B$precip_cb <- list(as.matrix(cb_precip$penalty_S))
 
-        # Pre-fit data sanity check. Catches the conditions that produce a
-        # non-finite deviance during bgam.fit: NA / non-positive population
-        # (offset blows up to -Inf / NaN), NA outcome, NA dl_mat rows, etc.
+        # Pre-fit check for inputs that give a non-finite deviance in
+        # bgam.fit (NA or non-positive population, NA outcome, NA dl_mat).
         {
             dat <- cb_precip$data
             dl_block <- if ("dl_mat" %in% names(dat)) dat$dl_mat else NULL
@@ -687,7 +626,7 @@ if (run_stageB) {
         elapsed_B <- as.numeric(difftime(Sys.time(), t0, units = "mins"))
         attr(modelB, "elapsed_min") <- elapsed_B
 
-        # Conley vcov for the PM2.5 block (the exposure of interest)
+        # Conley vcov for the PM2.5 block
         if (!is.null(CONLEY_CUTOFF)) {
             attr(modelB, "conley_vcov") <- vcov_conley_bam(
                 model = modelB, data = cb_precip$data,
@@ -699,7 +638,7 @@ if (run_stageB) {
             attr(modelB, "vcov_type") <- "bam default (Bayesian posterior)"
         }
 
-        # Attach metadata the rest of the pipeline expects (set by fit_dlm previously).
+        # Metadata used by the post-fit helpers
         attr(modelB, "model_type")    <- "bam_penalized_lag"
         attr(modelB, "fit_date")      <- Sys.Date()
         attr(modelB, "mode")          <- "penalized_ps"
@@ -730,9 +669,7 @@ if (run_stageB) {
             SCALE_PER, THRESHOLD, avgB$pct_change, avgB$pct_change_lower, avgB$pct_change_upper
         ))
 
-        # Cross-basis blocks to persist for the posterior-predictive ACF envelope.
-        # Penalized blocks are stored as matrix columns; unpenalized cross-bases
-        # appear as the scalar columns cb_temp$cb_names / cb_precip$cb_names.
+        # Blocks saved for the posterior-predictive ACF envelope
         stageB_env_prefixes <- c(
             "dl_mat",
             if (TEMP_PENALIZED) "temp_cb"   else cb_temp$cb_names,
@@ -775,12 +712,9 @@ if (run_stageB) {
         )
         log_msg("✓ Stage B lag-response plot saved")
 
-        # --- Conley cutoff sensitivity sweep (single fit, multiple kernels) ------
-        # The fitted coefficients are identical across cutoffs; only the Conley
-        # spatial-HAC vcov (hence the CIs) changes with the distance kernel. So we
-        # re-run vcov_conley_bam() at each cutoff on the SAME modelB and re-extract
-        # the lag-response -- no refit needed. The primary 300 km plot above is left
-        # untouched; this adds ONE extra faceted comparison plot plus a CSV table.
+        # --- Conley cutoff sweep ---
+        # The cutoff changes only the vcov, so the same modelB is reused at
+        # each cutoff. Adds a faceted plot and a CSV table.
         if (!is.null(CONLEY_CUTOFF)) {
             CONLEY_CUTOFF_LADDER <- sort(unique(c(150, 300, 500, CONLEY_CUTOFF)))
             log_msg(sprintf("\nConley cutoff sweep: %s km (single fit, re-kerneled)",
@@ -808,8 +742,6 @@ if (run_stageB) {
                      avg = avg_from_cumulative(cumc, nrow(lc)), cutoff = cut)
             })
 
-            # Faceted lag-response: point estimate is identical across facets; the
-            # ribbon (95% CI) is the only thing that changes with the cutoff.
             sweep_df <- do.call(rbind, lapply(sweep_curves, function(s) {
                 data.frame(
                     lag              = s$curve$lag,
@@ -849,7 +781,7 @@ if (run_stageB) {
                 file.path(run_dirs$results_dir, "conley_cutoff_sweep_stageB.rds"))
             log_msg("✓ Stage B Conley cutoff sweep (faceted) plot saved")
 
-            # Summary table: avg-monthly + cumulative effect and CI at each cutoff.
+            # Average monthly and cumulative effect at each cutoff
             sweep_table <- do.call(rbind, lapply(sweep_curves, function(s) {
                 data.frame(
                     cutoff_km            = s$cutoff,
@@ -895,8 +827,7 @@ if (run_stageB) {
             log_msg("✓ Stage A vs B comparison plot saved")
         }
     } else {
-        # Reuse Stage B from a finished main run: only its lag-response is
-        # needed (for the Stage B vs C comparison), so skip the refit.
+        # Reuse the Stage B lag-response from a finished main run
         stageB_ref_dir <- file.path(PANEL_RESULTS, "spline_dlm_threshold_penalized", STAGE_B_REF_RUN)
         stageB_ref_suffix <- sprintf("%s_exceed%d_k%d_lag%d_%d_%s",
             MODEL_FAMILY, THRESHOLD, LAG_K, MIN_LAG, MAX_LAG, FE_TAG)
@@ -942,7 +873,7 @@ if (run_stageB) {
 
 
 # ==============================================================================
-# 6. STAGE C: EXCEEDANCE + CLIMATE + O3 > GO3_THRESHOLD_C  (the sensitivity)
+# 6. STAGE C: EXCEEDANCE + CLIMATE + O3 > GO3_THRESHOLD_C
 # ==============================================================================
 
 if (run_stageC) {
@@ -1121,7 +1052,7 @@ if (run_stageC) {
 
 
 # ==============================================================================
-# 7. STAGE D: EXCEEDANCE + CLIMATE + O3 > GO3_THRESHOLD_D  (off by default; sparse)
+# 7. STAGE D: EXCEEDANCE + CLIMATE + O3 > GO3_THRESHOLD_D (off by default)
 # ==============================================================================
 
 if (run_stageD) {
@@ -1303,8 +1234,8 @@ if (run_stageD) {
 # 8. SAVE PRIMARY MODEL AND SUMMARIES
 # ==============================================================================
 
-# Primary model = Stage B (climate-adjusted PM2.5). Avoid duplicating the
-# (multi-GB) model file: write a small pointer to the canonical stage file.
+# Primary model = Stage B. Write a pointer to its file instead of a second
+# multi-GB copy.
 if (run_stageB && FIT_STAGE_B) {
     writeLines("stageB_exceedance_climate.rds",
         file.path(run_dirs$models_dir, "primary_model.txt"))
@@ -1367,8 +1298,7 @@ saveRDS(cumulative_summary, file.path(run_dirs$results_dir, "cumulative_effects.
 
 log_msg("\n--- Model diagnostics ---")
 
-# Negative-binomial dispersion theta. mgcv::nb() exposes the estimate via
-# family$getTheta(TRUE); returns NA when the fit is Poisson (no theta).
+# NB theta from family$getTheta(TRUE). NA for Poisson fits.
 get_nb_theta <- function(model) {
     fam <- model$family
     if (is.null(fam) || is.null(fam$getTheta)) return(NA_real_)
@@ -1510,9 +1440,8 @@ if (run_stageD) {
 # ==============================================================================
 # 10. BASIS CORRELATION DIAGNOSTIC
 # ==============================================================================
-# Pearson correlation matrix of the projected design columns Z = X %*% B for
-# the PM2.5 lag block. High off-diagonals indicate collinearity in the GAM
-# design — exactly what the paraPen smoothness penalty is shrinking against.
+# Correlation of the projected design columns Z = X %*% B for the PM2.5 lag
+# block. High off-diagonals indicate collinearity, which the penalty shrinks.
 
 if (RUN_STAGE_A) {
     pl_for_corr   <- pl
@@ -1598,7 +1527,6 @@ if (RUN_STAGE_A) {
 }
 
 if (run_stageB && FIT_STAGE_B) {
-    # Collect EDF lines for all penalized terms
     edf_parts_B <- sprintf("PM2.5 edf: %.2f/%d",
         sum(modelB$edf[grepl("dl_mat", names(coef(modelB)))]), LAG_K)
     if (TEMP_PENALIZED) {

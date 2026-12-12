@@ -4,34 +4,32 @@
 # Title: RUN: Burning-season split-exposure / effect-modification DLM
 # ------------------------------------------------------------------------------
 # Description:
-# Reviewer 4 (comment 5): burning recurs in specific months each year -- do the
-# effects differ, or are they more pronounced, when restricted to the burning
-# season? With a 24-month distributed lag every outcome month integrates the
-# preceding burning seasons, so "restricting" can mean two different things.
-# SEASON_SPLIT (env var) selects which:
+# Burning recurs in the same months each year. This script asks whether the
+# effect differs when restricted to the burning season. With a 24-month lag
+# every outcome month integrates earlier burning seasons, so "restricted" can
+# mean two things. SEASON_SPLIT (environment variable) selects which:
 #
-#   "exposure" (default) -- split the EXPOSURE by the calendar month in which
+#   "exposure" (default): split the exposure by the calendar month in which
 #       the exceedance days were recorded (month t-l):
 #         X[t, l] = X[t, l] * 1[t-l in burning season]  -> "Burning-season exposure"
 #                 + X[t, l] * 1[t-l off season]         -> "Off-season exposure"
-#       The burning-season block is the "exposure from burning-season months
-#       only" curve, adjusted for the off-season days.
-#   "outcome" -- effect modification by the calendar month of the OUTCOME:
-#       the full lag block interacted with 1[t in burning season] vs off season
-#       (state×month FE already absorb the seasonal TB baseline).
+#       The burning-season curve is adjusted for the off-season days.
+#   "outcome": effect modification by the calendar month of the outcome. The
+#       lag block is interacted with 1[t in burning season] vs off season
+#       (state×month FE absorb the seasonal TB baseline).
 #
-# Each part gets its own penalized P-spline lag block (same basis + penalty as
-# the headline, k=8); the headline is the nested case of equal blocks.
+# Each part gets its own penalized P-spline lag block (same basis and penalty
+# as the main model, k=8). The main model is the special case of equal blocks.
 #
-# Burning season: per state, the SEASON_LENGTH (default 4) consecutive calendar
-# months (wrapping Dec->Jan) holding the largest share of the state's
-# 2003-2023 exceedance days at THRESHOLD (GFED municipal monthly data). States
-# with fewer than MIN_STATE_DAYS exceedance days use the national window. With
-# the defaults this is Jul-Oct nationally and in most states, Jan-Apr in
-# Roraima (northern-hemisphere dry season). Nationally ~97% of exceedance days
-# fall in Jul-Oct, so the off-season exposure block is thinly identified --
-# report its curve with that caveat; the point of the "exposure" split is the
-# burning-season curve vs the headline.
+# Burning season: per state, the SEASON_LENGTH (default 4) consecutive months
+# (wrapping Dec->Jan) with the largest share of the state's 2003-2023
+# exceedance days at THRESHOLD (GFED municipal monthly data). States with
+# fewer than MIN_STATE_DAYS exceedance days use the national window. With the
+# defaults this is Jul-Oct nationally and in most states, and Jan-Apr in
+# Roraima (northern-hemisphere dry season). About 97% of exceedance days fall
+# in Jul-Oct, so the off-season exposure block is weakly identified. The
+# "exposure" split is mainly for comparing the burning-season curve with the
+# main one.
 #
 # Outputs: {PANEL_RESULTS}/spline_dlm_threshold_penalized_burning_season/{ts}_.../
 #          README.txt, models/, results/ (incl. burning_season_windows.csv), plots/, log/
@@ -49,7 +47,7 @@ source(here::here("00_config/init.R"))
 
 
 # ==============================================================================
-# USER CONFIGURATION  (held at headline-model primary settings)
+# USER CONFIGURATION (main-model settings)
 # ==============================================================================
 
 THRESHOLD      <- 25
@@ -175,7 +173,7 @@ rownames(in_season_mat) <- season_tbl$abbrev_state
 
 
 # ==============================================================================
-# 3. LOAD AND CLEAN (headline settings)
+# 3. LOAD AND CLEAN (main-run settings)
 # ==============================================================================
 
 log_msg("\nLoading analysis data...")

@@ -1,44 +1,30 @@
 # ============================================================================ #
 # Project: TB air pollution
 # Author: Thi Mui Pham
-# Title: Fig S - Model diagnostics for the headline penalized-DLM (supplement)
+# Title: Fig S - Model diagnostics for the main penalized DLM (supplement)
 # ---------------------------------------------------------------------------- #
 # Description:
-#   One script that renders, in manuscript style, the supplement model-
-#   diagnostic figures for the HEADLINE penalized-spline distributed-lag model
-#   (wildfire PM2.5 > 25 ug/m3 exceedance days -> TB notification rates), one
-#   figure per supplement subsection:
-#
-#     QQ and residual-vs-predicted diagnostics
-#       (A) QQ-uniform of randomized-quantile (scaled) residuals
-#       (B) scaled residual vs rank-transformed predicted value
-#     Basis adequacy and smoothing parameter
-#       (A) effective df relative to basis dimension k'
-#       (B) log10 smoothing parameter with pathological-boundary flags
-#     Residual temporal autocorrelation
-#       (A) full-window cross-municipality mean-residual ACF + envelope
-#       (B) pandemic-excluded (2020-2021) sensitivity
-#       (C) pooled within-municipality residual ACF + envelope
-#     Spatial correlation of residuals
-#       (A) choropleth (area view) of municipality-mean scaled residuals
-#       (B) population-weighted bubble map of the same quantity
-#       (C) Moran's I correlogram across distance bands
+#   Supplement model-diagnostic figures for the main penalized DLM
+#   (wildfire-related PM2.5 > 25 ug/m3 exceedance days -> TB notifications):
+#     QQ and residual-vs-predicted: (A) QQ-uniform of scaled residuals,
+#       (B) scaled residual vs rank-transformed prediction
+#     Basis adequacy: (A) EDF relative to k', (B) log10 smoothing parameter
+#     Temporal autocorrelation: (A) ACF of the cross-municipality mean
+#       residual, (B) same excluding 2020-2021, (C) pooled within-municipality
+#       ACF, each with its envelope
+#     Spatial correlation: (A) Moran's I correlogram, (B) cumulative Moran's I
+#       within distance d. Companion maps: (A) choropleth and (B)
+#       population-weighted bubble map of municipality-mean residuals
 #     Residual calibration against population (log-population offset check)
-#       per-municipality mean scaled residual vs population (log scale)
 #
-#   The expensive quantities (ACF posterior-predictive envelopes, Moran's I
-#   permutation correlogram, basis EDF / lambda) are READ from the diagnostics
-#   summary already produced by run_penalized_DLM_diagnostics.R; only the
-#   per-row scaled residuals (cheap) are recomputed from the saved fitted +
-#   response residuals. The 3.5 GB model object is never loaded.
-#
-#   The supplement text file carries, per subsection, a descriptive paragraph,
-#   a results interpretation paragraph (numbers injected from the live diagnostic
-#   objects so the text always matches the figures), and a results-free,
-#   number-free figure caption. Figure numbers are assigned at assembly.
+#   Envelopes, EDF and lambda are read from the summary written by
+#   run_penalized_DLM_diagnostics.R. Scaled residuals are recomputed from the
+#   saved fitted values and residuals, so the 3.5 GB model is not loaded.
+#   The text file has a description, an interpretation (numbers taken from
+#   the objects below) and a caption for each figure.
 #
 # Inputs (override before sourcing if needed):
-#   MAIN_RUN_DIR  -- headline penalized run directory; must contain
+#   MAIN_RUN_DIR: main penalized run directory, containing
 #                    results/diagnostics_stageB.rds      (per-row fitted+resid)
 #                    diagnostics/stageB_diag_summary.rds  (saved diagnostics)
 # Outputs (OUTPUT_DIR; default FIGURES/manuscript/Supplementary/FigS_model_diagnostics):
@@ -46,8 +32,9 @@
 #   FigS_basis_adequacy_smoothing.png
 #   FigS_temporal_autocorrelation.png
 #   FigS_spatial_correlation_residuals.png
+#   FigS_residual_map.png
 #   FigS_residual_calibration_vs_population.png
-#   FigS_model_diagnostics_supplement.txt   (descriptive + interpretation + captions)
+#   FigS_model_diagnostics_supplement.txt
 # ============================================================================ #
 
 source(here::here("00_config/init.R"))
@@ -70,11 +57,10 @@ if (!exists("MAIN_RUN_DIR")) {
 if (!exists("DIAG_FILENAME"))    DIAG_FILENAME    <- "diagnostics_stageB.rds"
 if (!exists("SUMMARY_FILENAME")) SUMMARY_FILENAME <- "stageB_diag_summary.rds"
 if (!exists("SEED"))             SEED             <- 42
-# Colour-scale clip for the residual maps: limits = 0.5 +/- the CLIP_Q quantile
-# of |mean residual - 0.5|. Lower => tighter limits => more colour contrast.
+# Residual map limits: 0.5 +/- the CLIP_Q quantile of |mean residual - 0.5|
 if (!exists("CLIP_Q"))           CLIP_Q           <- 0.90
 if (!exists("POP_YEARS"))        POP_YEARS        <- c(2003, 2023)
-# Spatial-autocorrelation recomputation (uniform bins + cumulative-within-d disc).
+# Moran's I settings
 if (!exists("MORAN_NSIM"))       MORAN_NSIM       <- 499    # annulus permutations
 if (!exists("MORAN_BIN_KM"))     MORAN_BIN_KM     <- 100    # uniform band width
 if (!exists("MORAN_DMAX_KM"))    MORAN_DMAX_KM    <- 1000   # farthest band / disc
@@ -85,8 +71,7 @@ if (!exists("OUTPUT_DIR")) OUTPUT_DIR <- file.path(FIGURES, "manuscript",
 
 date_range_cap  <- "Jan 1, 2003 – Dec 31, 2023"  # en-dash for caption text
 
-# Friendly label for each paraPen block (the model has a single var-penalized
-# lag basis by the settled single-penalty design).
+# Label for each paraPen block (the model has one penalized lag block)
 BLOCK_LABELS <- c(dl_mat = "PM2.5 distributed-lag basis")
 
 dir.create(OUTPUT_DIR, recursive = TRUE, showWarnings = FALSE)
@@ -99,7 +84,7 @@ stopifnot(
 )
 
 # ==============================================================================
-# SHARED THEME (project style: white bg, no grid, black panel border, plain text)
+# SHARED THEME
 # ==============================================================================
 theme_fig <- theme_template() +
   theme(
@@ -129,7 +114,6 @@ tag_theme <- theme(
   plot.background = element_rect(fill = "white", color = NA)
 )
 
-# PNG-only output.
 save_fig <- function(plot_obj, stem, width, height) {
   png_path <- file.path(OUTPUT_DIR, paste0(stem, ".png"))
   ggsave(png_path, plot_obj, width = width, height = height,
@@ -138,7 +122,7 @@ save_fig <- function(plot_obj, stem, width, height) {
 }
 
 # ==============================================================================
-# LOAD diagnostics summary (vetted) + per-row residuals; recompute scaled resid
+# LOAD diagnostics summary and per-row residuals
 # ==============================================================================
 cat("Loading diagnostics summary + per-row residuals...\n")
 diag_summary <- readRDS(summary_path)
@@ -146,14 +130,12 @@ diag_df      <- as.data.frame(readRDS(diag_path))
 
 stopifnot(all(c("code_municip", "fitted", "resid_response") %in% names(diag_df)))
 
-# Reconstruct observed Poisson counts and the fitted mean.
 mu  <- pmax(diag_df$fitted, 1e-10)
 y   <- as.integer(round(diag_df$fitted + diag_df$resid_response))
 n   <- length(y)
 
-# Randomized-quantile (PIT / DHARMa-style scaled) residuals for a Poisson fit:
-# uniform on (0,1) under correct specification. Same construction as the
-# posterior-predictive envelope in run_penalized_DLM_diagnostics.R.
+# Randomized-quantile (scaled) residuals, U(0,1) under correct specification,
+# as in run_penalized_DLM_diagnostics.R.
 set.seed(SEED)
 u <- ppois(y - 1, mu) + runif(n) * dpois(y, mu)
 u <- pmin(pmax(u, 0), 1)
@@ -162,8 +144,8 @@ cat(sprintf("  N = %s observations | %s municipalities\n",
             format(n, big.mark = ","),
             format(length(unique(diag_df$code_municip)), big.mark = ",")))
 
-# Per-municipality mean scaled residual (code_municip is a factor of 6-digit
-# codes -> coerce to numeric so it joins the geobr / population 6-digit key).
+# Per-municipality mean. code_municip is a factor, so convert to numeric for
+# the geobr and population joins.
 muni_mean <- data.table::data.table(
   code_municip = as.numeric(as.character(diag_df$code_municip)), u = u)[
   , .(mean_scaled = mean(u)), by = code_municip]
@@ -324,8 +306,8 @@ path_acf <- save_fig(fig_acf, "FigS_temporal_autocorrelation",
                      width = 9, height = 9.5)
 
 # ==============================================================================
-# Municipality population (mean over the study window) for the weighted map +
-# the offset calibration check. mean(., na.rm) per the NA-population gotcha.
+# Mean municipality population over the study window. A few new
+# municipalities have NA population in some years, hence na.rm.
 # ==============================================================================
 pop_path <- file.path(DATA_PROCESSED, "population_data", POPULATION_MUNICIP_DATA)
 pop_dt   <- data.table::as.data.table(readRDS(pop_path))
@@ -336,16 +318,15 @@ pop_muni <- pop_muni[is.finite(pop_mean) & pop_mean > 0]
 
 # ==============================================================================
 # FIGURE: Spatial correlation of residuals
-#   (A) area choropleth, (B) population-weighted bubble map,
-#   (C) Moran's I correlogram on uniform MORAN_BIN_KM-km annulus bands,
-#   (D) cumulative-within-d Moran's I (disc geometry, matching the Conley cutoff).
-# Moran's I is RECOMPUTED here (the saved summary uses non-uniform legacy bands):
-# municipality centroids from the geobr layer (no 3.5 GB regression-data load),
-# projected to CRS 5880, on the per-municipality mean scaled residual.
+#   Maps: choropleth and population-weighted bubble map.
+#   Moran's I: correlogram on MORAN_BIN_KM-wide annulus bands, and cumulative
+#   Moran's I within radius d (the geometry of the Conley cutoff).
+# Moran's I is recomputed on uniform bands (the saved summary uses other
+# bands), using geobr centroids projected to CRS 5880.
 # ==============================================================================
 cat("Building figure: spatial correlation...\n")
 
-# --- shared diverging fill scale for both maps (tightened limits) -------------
+# --- shared diverging fill scale for both maps --------------------------------
 BBOX <- list(xlim = c(-74.2, -34.0), ylim = c(-33.9, 5.4))
 r <- as.numeric(quantile(abs(muni_mean$mean_scaled - 0.5), CLIP_Q, na.rm = TRUE))
 fill_lim <- c(0.5 - r, 0.5 + r)
@@ -356,10 +337,8 @@ fill_scale <- scale_fill_gradient2(
   breaks = round(c(fill_lim[1], 0.5, fill_lim[2]), 2)
 )
 
-# Significance is family-wise (Holm) corrected within each panel's set of tests
-# (Holm controls the FWER under arbitrary dependence, so it is valid for the
-# disjoint annulus bands and the nested discs alike). Bars/points are coloured by
-# the Holm-adjusted p; the raw permutation p is still printed on the bars.
+# Colour by Holm-adjusted p within each panel (valid under any dependence).
+# The raw permutation p is printed on the bars.
 sig_fill <- c("Holm-adjusted p < 0.05" = COLOR_PRIMARY, "Not significant" = "grey70")
 sig_factor <- function(p_raw) factor(
   ifelse(!is.na(p_raw) & p.adjust(p_raw, method = "holm") < 0.05,
@@ -389,7 +368,6 @@ try({
 }, silent = TRUE)
 
 if (have_geo) {
-  # Municipality centroids carrying the residual + population (one row per muni).
   cent <- suppressWarnings(sf::st_centroid(munis_sf[, "code_municip"]))
   cent$mean_scaled <- muni_mean$mean_scaled[match(cent$code_municip,
                                                   muni_mean$code_municip)]
@@ -473,8 +451,8 @@ if (have_geo) {
           plot.margin     = margin(6, 8, 6, 6))
 
   # ---- (D) cumulative-within-d Moran's I (disc geometry) ---------------------
-  # All pairs within radius d (the geometry the Conley uniform kernel uses).
-  # Analytical randomization inference (moran.test) -- fast at the larger discs.
+  # All pairs within radius d. moran.test() randomisation inference is fast
+  # at the larger radii.
   radii <- seq(MORAN_BIN_KM, MORAN_DMAX_KM, by = MORAN_BIN_KM)
   cum_df <- do.call(rbind, lapply(radii, function(d) {
     tryCatch({
@@ -497,9 +475,8 @@ if (have_geo) {
              label = sprintf(" %d km Conley cutoff", CONLEY_REF_KM),
              hjust = 0, vjust = 1, size = 3.3, color = COLOR_NEUTRAL) +
     geom_line(color = "grey45", linewidth = 0.6) +
-    # Single neutral series (no significance colouring): every disc contains the
-    # short-range cluster, so the cumulative statistic is significant at all radii
-    # -- the magnitude (the declining curve), not significance, is the message.
+    # No significance colouring: every disc contains the short-range cluster,
+    # so all radii are significant. The decline in magnitude is what matters.
     geom_point(shape = 21, size = 3, stroke = 0.3, color = "black",
                fill = COLOR_PRIMARY) +
     scale_x_continuous(breaks = radii) +
@@ -510,7 +487,7 @@ if (have_geo) {
           plot.margin = margin(6, 8, 6, 6))
 
 } else {
-  # Fallback: no geobr -> reuse the saved (legacy-band) correlogram, no maps.
+  # Without geobr: use the saved correlogram and skip the maps
   warning("geobr layer/join unavailable; spatial figure falls back to the saved ",
           "legacy-band correlogram only (no maps, no cumulative curve).")
   moran_df <- diag_summary$moran_correlogram
@@ -534,13 +511,13 @@ if (have_geo) {
 }
 
 if (have_geo) {
-  # Primary figure -- Moran's I: correlogram (A) + cumulative-within-d disc (B).
+  # Moran's I: correlogram (A) and cumulative within d (B)
   fig_moran <- (p_moran / p_cum) +
     plot_layout(heights = c(1, 1)) +
     plot_annotation(tag_levels = "A", theme = tag_theme)
   path_spatial <- save_fig(fig_moran, "FigS_spatial_correlation_residuals",
                            width = 9.5, height = 9)
-  # Companion figure -- geographic distribution of the residual (two maps).
+  # Companion figure: residual maps
   fig_maps <- (p_map_area | p_map_pop) +
     plot_annotation(tag_levels = "A", theme = tag_theme)
   path_maps <- save_fig(fig_maps, "FigS_residual_map", width = 12, height = 6)
@@ -555,10 +532,8 @@ if (have_geo) {
 # ==============================================================================
 # FIGURE: Residual calibration against population (log-population offset check)
 # ==============================================================================
-# Tests whether per-municipality calibration varies with population size. The
-# model uses a fixed-coefficient log-population offset (rate proportional to
-# population); a flat relationship here is consistent with that assumption,
-# whereas a slope would indicate population-dependent miscalibration.
+# The log-population offset assumes rates proportional to population. A flat
+# relation between mean residual and population is consistent with that.
 cat("Building figure: residual calibration vs population...\n")
 
 chk <- merge(as.data.frame(muni_mean), as.data.frame(pop_muni),
@@ -605,15 +580,12 @@ path_offset <- save_fig(p_offset, "FigS_residual_calibration_vs_population",
                         width = 7.5, height = 5.6)
 
 # ==============================================================================
-# INTERPRETATION VALUES (injected into the supplement text from live objects so
-# the prose always matches the rendered figures)
+# INTERPRETATION VALUES (used in the supplement text)
 # ==============================================================================
 fmt_p <- function(p) if (!is.finite(p)) "p = NA" else
   if (p < 1e-3) "p < 0.001" else sprintf("p = %.3f", p)
 
-# Largest distance (upper band edge) at which a band stays significant after the
-# Holm family-wise correction -- the range within which residual autocorrelation
-# is detectable once multiplicity is accounted for.
+# Largest upper band edge still significant after Holm correction
 .band_hi   <- suppressWarnings(as.numeric(sub(".*-", "", as.character(moran_df$band))))
 .holm_sig  <- if (!is.null(moran_df$p_holm)) !is.na(moran_df$p_holm) &
   moran_df$p_holm < 0.05 else !is.na(moran_df$p_value) & moran_df$p_value < 0.05
@@ -648,9 +620,8 @@ iv <- list(
 )
 
 # ==============================================================================
-# SUPPLEMENTARY TEXT (per subsection: descriptive paragraph, results
-# interpretation, results-free number-free caption; paragraphs unbroken so the
-# .txt pastes into a .docx without stray mid-paragraph line breaks)
+# SUPPLEMENTARY TEXT
+# One line per paragraph so the text pastes into Word without line breaks.
 # ==============================================================================
 cat("Writing supplementary text + captions...\n")
 

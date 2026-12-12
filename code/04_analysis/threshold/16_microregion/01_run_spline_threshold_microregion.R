@@ -4,19 +4,16 @@
 # Title: RUN: Penalized Spline DLM - Threshold Exceedance (MICROREGION FE)
 # ------------------------------------------------------------------------------
 # Description:
-#   Sensitivity analysis: same model as
-#   04_analysis/threshold/01_spline_DLM/run_spline_threshold_penalized.R but
-#   using IBGE micro-regions (~558 units) as the spatial fixed effect instead
-#   of municipalities (~5,500). The micro-region panel is built by
+#   Sensitivity analysis: the model of
+#   04_analysis/threshold/01_spline_DLM/run_spline_threshold_penalized.R with
+#   IBGE microregions (~558 units) instead of municipalities (~5,500) as the
+#   spatial fixed effect. The panel is built by
 #   02_data_processing/create_panel_data/06_aggregate_to_microregion.R, which
-#   collapses muni-month observations to microregion-month using
-#   population-weighted means for exposure intensity and sums for cases /
-#   population, then rebuilds lag variables on the aggregated time series.
+#   collapses municipality-months to microregion-months (population-weighted
+#   means for exposure, sums for cases and population) and rebuilds the lags.
 #
-#   The aggregation script mirrors `code_micro` into `code_municip` so the
-#   existing helpers (prepare_bam_factors, vcov_conley_bam, ...) operate
-#   directly on the microregion identifier without modification. Read every
-#   reference to `code_municip` below as "microregion ID."
+#   The aggregation script copies `code_micro` into `code_municip`, so the
+#   shared helpers work unchanged. Below, `code_municip` is the microregion ID.
 #
 #   Outputs land in {PANEL_RESULTS}/spline_dlm_threshold_penalized_microregion/.
 # ==============================================================================
@@ -43,7 +40,7 @@ RUN_STAGE_D <- FALSE
 
 # --- Exposure definition ---
 POLLUTANT_TYPE <- "PM2.5"
-THRESHOLD <- as.integer(Sys.getenv("THRESHOLD", "25")) # 15 / 25 / 35; CHPC jobs set THRESHOLD
+THRESHOLD <- as.integer(Sys.getenv("THRESHOLD", "25")) # 15 / 25 / 35, batch jobs set THRESHOLD
 TYPE_CLEAN <- tolower(gsub("[^A-Za-z0-9]", "", POLLUTANT_TYPE))
 
 # --- NO2 configuration ---
@@ -72,9 +69,9 @@ LAG_RANGE <- c(MIN_LAG, MAX_LAG)
 USE_POP_WEIGHTS <- FALSE
 
 # --- Sample restrictions ---
-# At microregion level the panel is small (~558 x months) so the muni-level
-# clean_panel_data filters (population threshold, zero-case sparsity,
-# coverage) rarely bind. Default to "none".
+# The microregion panel is small (~558 x months), so the municipality-level
+# clean_panel_data() filters (population, zero-case share, coverage) rarely
+# bind. Default "none".
 CLEAN_MODE <- "none"
 
 # --- Covariates ---
@@ -229,8 +226,7 @@ append_run_readme_section(run_dirs$run_dir, "Data extent (observed)",
 log_msg(sprintf("Data: %d rows x %d cols", nrow(analysis_df), ncol(analysis_df)))
 log_msg(sprintf("Microregions: %d", dplyr::n_distinct(analysis_df$code_micro)))
 
-# Ensure factor columns. The aggregation script mirrors code_micro into
-# code_municip so prepare_bam_factors() finds the column it expects.
+# Factor columns (code_municip holds the microregion ID)
 analysis_df <- prepare_bam_factors(analysis_df)
 
 if (INCLUDE_PANDEMIC_PHASE) {

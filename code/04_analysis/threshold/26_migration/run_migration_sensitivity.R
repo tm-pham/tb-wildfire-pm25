@@ -4,21 +4,20 @@
 # Title: RUN: Migration sensitivity for the penalized threshold DLM
 # ------------------------------------------------------------------------------
 # Description:
-# Migration sensitivity of the headline penalized P-spline threshold DLM
-# (PM2.5 > 25 exceedance -> TB), in response to Reviewer 3 (comment 3):
-# immigrants from Venezuela / Bolivia may seek care in Brazil when already
-# symptomatic, and mobile populations may not have been present during the
-# exposure window. The model is the headline Stage B, unchanged; only the
-# outcome or the sample changes, set by MIGRATION_SPEC (env var):
+# Migration sensitivity analyses for the main penalized P-spline threshold DLM
+# (PM2.5 > 25 exceedance -> TB). Immigrants (e.g. from Venezuela or Bolivia)
+# may seek care in Brazil when already symptomatic, and mobile populations may
+# not have been present during the exposure window. The model is the main
+# Stage B. Only the outcome or the sample changes, set by the MIGRATION_SPEC
+# environment variable:
 #
 #   "no_immigrant_cases" : outcome = total_cases minus cases flagged as
-#                          immigrant in SINAN (POP_IMIG == 1; field filled from
-#                          ~2014, so the exclusion bites from 2014 on).
-#                          Population offset unchanged.
-#   "no_roraima"         : drop all Roraima municipalities (Venezuelan inflow;
+#                          immigrant in SINAN (POP_IMIG == 1, filled from about
+#                          2014). Population offset unchanged.
+#   "no_roraima"         : drop all Roraima municipalities (Venezuelan inflow,
 #                          18.6% of 2015-2023 cases are immigrants).
 #   "no_border_strip"    : drop the 590 IBGE border-strip municipalities
-#                          (150 km from the land border; includes Roraima).
+#                          (within 150 km of the land border, incl. Roraima).
 #   "no_twin_cities"     : drop the 33 IBGE twin cities (border crossings,
 #                          e.g. Pacaraima, Corumba, Guajara-Mirim).
 #
@@ -28,14 +27,11 @@
 #                    + muni + state×year + state×month FE
 #                    + offset(log(population)),  Poisson log-link
 #
-# Note: state×year FE absorb statewide annual shifts (e.g. Roraima as a whole)
-# but not surges confined to single municipalities (Boa Vista, Pacaraima);
-# these specs address the latter directly.
+# State×year FE absorb statewide annual shifts but not surges in single
+# municipalities (Boa Vista, Pacaraima), which these specs address.
 #
-# This script does NOT refit the baseline -- compare the PM2.5 lag-response
-# saved here to the EXISTING main-analysis output
-# (run_spline_threshold_penalized.R Stage B: results/lag_response_stageB.rds).
-# The PM2.5 lag-response is saved in the identical structure.
+# The baseline is not refitted. Compare with the main-analysis Stage B output
+# (run_spline_threshold_penalized.R: results/lag_response_stageB.rds).
 #
 # Prereqs:
 #   data/processed/panel_regression_data/brazil_tb_immigrant_cases_municip_monthly.rds
@@ -58,7 +54,7 @@ source(here::here("00_config/init.R"))
 
 
 # ==============================================================================
-# USER CONFIGURATION  (held at headline-model primary settings)
+# USER CONFIGURATION (main-model settings)
 # ==============================================================================
 
 THRESHOLD      <- 25         # PM2.5 exceedance threshold
@@ -66,12 +62,12 @@ POLLUTANT_TYPE <- "PM2.5"
 TYPE_CLEAN     <- "pm25"
 MAX_LAG        <- 24
 MIN_LAG        <- 1
-LAG_K          <- 8          # PM2.5 penalized P-spline basis dim (headline k=8)
+LAG_K          <- 8          # PM2.5 penalized P-spline basis dim
 LAG_RANGE      <- c(MIN_LAG, MAX_LAG)
 SCALE_PER      <- 14         # report PM2.5 effect per +14 high-exposure days
 TEMP_LAG_DF    <- 3          # unpenalized ns df for climate cross-bases
 PRECIP_LAG_DF  <- 3
-CONLEY_CUTOFF  <- 300        # km; primary spatial-HAC cutoff
+CONLEY_CUTOFF  <- 300        # km, Conley spatial-HAC cutoff
 NTHREADS       <- 1
 INCLUDE_PANDEMIC_PHASE <- TRUE
 ADDITIONAL_COVARS <- c(
@@ -93,9 +89,8 @@ stopifnot(MIGRATION_SPEC %in% names(SPEC_LABELS))
 SPEC_LABEL <- SPEC_LABELS[[MIGRATION_SPEC]]
 OUTCOME_FIT <- if (MIGRATION_SPEC == "no_immigrant_cases") "cases_non_immigrant" else OUTCOME_VAR
 
-# Wiring smoke-test knob: comma-separated state abbreviations restrict the panel
-# to those states (e.g. "RR,AM,RO") to validate the pipeline cheaply before the
-# national run. "" (default) = full national sample.
+# Test option: comma-separated state abbreviations (e.g. "RR,AM,RO") restrict
+# the panel to those states. "" (default) = national sample.
 SUBSET_STATES <- Sys.getenv("MIGRATION_SUBSET_STATES", "")
 
 RUN_SUFFIX <- sprintf("%s_exceed%d_k%d_lag%d_%d", MIGRATION_SPEC, THRESHOLD, LAG_K, MIN_LAG, MAX_LAG)
@@ -157,7 +152,7 @@ if (nzchar(SUBSET_STATES)) {
                   format(nrow(analysis_data), big.mark = ",")))
 }
 
-# Headline cleaning (identical settings to run_spline_threshold_penalized.R).
+# Same cleaning as run_spline_threshold_penalized.R
 log_msg("Applying clean_panel_data() — full sample restrictions (headline settings).")
 cleaned_result <- clean_panel_data(
   data = analysis_data,
@@ -171,7 +166,7 @@ cleaned_result <- clean_panel_data(
 analysis_df <- cleaned_result$data
 rm(analysis_data, cleaned_result); invisible(gc())
 
-# Headline sample before the spec is applied (for the drop accounting below).
+# Sample before the spec is applied, for the drop accounting below
 analysis_df$code_num <- as.numeric(as.character(analysis_df$code_municip))
 base_rows   <- nrow(analysis_df)
 base_munis  <- dplyr::n_distinct(analysis_df$code_num)
@@ -213,11 +208,11 @@ analysis_df$code_num <- NULL
 ACTUAL_START_DATE <- as.Date(min(analysis_df$date_month))
 ACTUAL_END_DATE   <- as.Date(max(analysis_df$date_month))
 
-# Factors for FEs + pandemic phase (same as headline).
+# Factors for FEs and pandemic phase (as in the main run)
 analysis_df <- prepare_bam_factors(analysis_df)
 if (INCLUDE_PANDEMIC_PHASE) analysis_df <- add_pandemic_phase(analysis_df)
 
-# Derived PM2.5 / climate distributed-lag columns (same as headline Stage B).
+# PM2.5 and climate distributed-lag columns (as in main Stage B)
 EXCEED_LAG_VARS <- paste0(TYPE_CLEAN, "_exceed", THRESHOLD, "_dist_lag", 1:MAX_LAG, "mo")
 TEMP_LAG_VARS   <- paste0("avg_temp_mean_lag",   1:MAX_LAG, "mo")
 PRECIP_LAG_VARS <- paste0("avg_precip_mean_lag", 1:MAX_LAG, "mo")
@@ -225,8 +220,8 @@ stopifnot(all(EXCEED_LAG_VARS %in% names(analysis_df)),
           all(TEMP_LAG_VARS   %in% names(analysis_df)),
           all(PRECIP_LAG_VARS %in% names(analysis_df)))
 
-# Keep only the columns the fit needs (the panel carries ~1,050; dropping the
-# rest frees most of the memory before the cross-bases are built).
+# Keep only the columns the fit needs (the panel has about 1,050), to free
+# memory before the cross-bases are built.
 analysis_df <- analysis_df %>%
   select(all_of(unique(c(OUTCOME_FIT, OUTCOME_VAR, "population", "lat", "lon", "date_month",
                          "abbrev_state", FE_TERMS, ADDITIONAL_COVARS,
@@ -269,8 +264,8 @@ append_run_readme_section(run_dirs$run_dir, "Data extent (observed)",
 # ==============================================================================
 # 3. BUILD CROSS-BASIS BLOCKS
 # ==============================================================================
-# Only the PM2.5 block is penalized (paraPen); temp/precip are unpenalized
-# natural-spline cross-bases.
+# Only the PM2.5 block is penalized (paraPen). Temperature and precipitation
+# use unpenalized natural-spline cross-bases.
 
 log_msg("\nBuilding cross-basis blocks (PM2.5 penalized + temp/precip ns)...")
 
@@ -290,7 +285,7 @@ model_data <- cb_precip$data
 rm(analysis_df); pl$data <- cb_temp$data <- cb_precip$data <- NULL
 invisible(gc())
 
-# --- Complete-case sample (headline cleaning) ---------------------------------
+# --- Complete-case sample ----------------------------------------------------
 needed <- c(OUTCOME_FIT, "population", "lat", "lon",
             cb_temp$cb_names, cb_precip$cb_names, ADDITIONAL_COVARS)
 ok <- stats::complete.cases(model_data[, needed]) &
@@ -344,13 +339,12 @@ cum_pm  <- attr(lag_curve_pm, "cumulative")
 avg_pm  <- avg_from_cumulative(cum_pm, nrow(lag_curve_pm))
 peak_lag <- lag_curve_pm$lag[which.max(lag_curve_pm$pct_change)]
 
-# Persist (PM2.5 curve in the SAME structure as the main analysis Stage B output).
+# Save the PM2.5 curve in the same structure as the main Stage B output
 attr(model, "train_start_date") <- ACTUAL_START_DATE
 attr(model, "train_end_date")   <- ACTUAL_END_DATE
 saveRDS(slim_bam_model(model), file.path(run_dirs$models_dir, sprintf("model_%s.rds", MIGRATION_SPEC)))
 saveRDS(lag_curve_pm, file.path(run_dirs$results_dir, sprintf("lag_response_pm25_%s.rds", MIGRATION_SPEC)))
 
-# One-row effect summary.
 effect_tbl <- data.frame(
   spec            = MIGRATION_SPEC,
   avg_monthly_pct = avg_pm$pct_change,

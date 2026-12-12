@@ -6,36 +6,25 @@
 # ============================================================================ #
 
 # ==============================================================================
-# Lag-matrix cache + builder
+# Lag-matrix cache and builder
 # ------------------------------------------------------------------------------
-# Per-row reductions (rowSums for collapsed, rowMeans for mean, rowMaxs for max,
-# rowQuantiles for q90, etc.) share an N x max_lag shift matrix per
-# (source variable, direction). Building that matrix once and slicing it for
-# every metric is the speedup over the original
-# lapply(1:p, dplyr::lag) %>% cbind() %>% apply() pattern.
+# The per-row summaries (sum, mean, max, quantiles) all use the same
+# N x max_lag shift matrix for a given variable and direction. It is built
+# once, cached and sliced for each metric.
 #
-# Backend: flat shift on the underlying vector with vectorised NA-stamping at
-# group boundaries. Faster than data.table::shift(..., by = group_var) when
-# group_var has many levels (per-group dispatch overhead dominates there);
-# produces identical output.
+# The shift is done on the flat vector, with NA inserted where a lag would
+# cross a municipality boundary. This matches
+# data.table::shift(..., by = group_var) and is faster when there are many
+# groups.
 #
-# Correctness note: the original helpers asserted grouped_df status but called
-# dplyr::lag on an extracted vector — which ignores grouping and silently leaks
-# values across municipality boundaries. This builder inserts NA at boundaries
-# instead. The downstream model slices the first MAX_LAG rows per muni so the
-# fit is unchanged, but interim lag columns will now have NA at muni boundaries
-# rather than leaked values from the previous muni.
-#
-# Requires: data sorted so rows for the same group_var are contiguous
-# (arrange(code_municip, date_month) before calling).
+# Requires rows of the same group_var to be contiguous
+# (arrange(code_municip, date_month) first).
 # ==============================================================================
 
 .lag_matrix_cache <- new.env(parent = emptyenv())
 
-# Compile row-quantile helper on first source of this file. Rcpp::sourceCpp has
-# its own caching: subsequent sessions skip compilation if the .cpp file hasn't
-# changed. ~85x faster than matrixStats::rowQuantiles on (1.4M x 24) panels —
-# see row_quantile_fast.cpp for the algorithm.
+# Compile the C++ row-quantile helper (about 85x faster than
+# matrixStats::rowQuantiles on 1.4M x 24 panels). Rcpp caches the build.
 if (!exists("row_quantile_fast", mode = "function")) {
   if (!requireNamespace("Rcpp", quietly = TRUE)) {
     stop("row_quantile_fast requires the Rcpp package. ",
@@ -63,19 +52,13 @@ reset_lag_cache_for <- function(var_name) {
   invisible(NULL)
 }
 
-#' Build (or fetch a cached) lag/lead matrix for a variable.
+#' Build (or fetch from cache) a lag/lead matrix for a variable.
 #'
-#' Returns an N x max_lag matrix where column k is lag-k (or lead-k) of
-#' data[[var_name]] within groups of group_var. Cached by (dataset fingerprint,
-#' variable, direction).
-#'
-#' Construction uses a flat shift on the underlying vector and then stamps NA
-#' at rows where the lag would cross a group boundary. This is materially
-#' faster than data.table::shift(..., by = group_var) when group_var has many
-#' levels (overhead per group dominates), while producing identical output.
-#'
-#' Dataset fingerprint = (nrow, first/last group key, first/last date) — stable
-#' across mutate-only pipelines, invalid once the row set changes.
+#' Returns an N x max_lag matrix whose column k is lag k (or lead k) of
+#' data[[var_name]] within groups of group_var, with NA where the shift
+#' crosses a group boundary. Cached by (dataset fingerprint, variable,
+#' direction). The fingerprint (nrow, first/last group, first/last date)
+#' survives mutate-only pipelines but not changes to the row set.
 #'
 #' @export
 get_lag_matrix <- function(data, var_name, max_lag,
@@ -108,7 +91,7 @@ get_lag_matrix <- function(data, var_name, max_lag,
     return(cached[, seq_len(max_lag), drop = FALSE])
   }
 
-  # Contiguity check — cheap; catches the common "forgot to arrange()" footgun.
+  # Fail early if the data are not sorted by group.
   runs <- rle(if (is.factor(grp)) as.integer(grp) else as.character(grp))
   if (anyDuplicated(runs$values)) {
     stop(
@@ -149,13 +132,12 @@ get_lag_matrix <- function(data, var_name, max_lag,
 #' Create rolling sum lags for multiple periods
 # ------------------------------------------------------------------------------
 #'
-#' @param data Grouped data frame (must be grouped by municipality!)
+#' @param data Data frame grouped by municipality
 #' @param var_name Name of variable to lag
 #' @param lag_months Vector of lag periods in months
 #' @param suffix Suffix for new variable names
 #' @return Data frame with new lagged columns
 create_rolling_sum_lags <- function(data, var_name, lag_months, suffix = "mo") {
-  # Check if data is grouped
   if (!inherits(data, "grouped_df")) {
     stop(
       "Data must be grouped by municipality before creating lags!\n",
@@ -166,12 +148,11 @@ create_rolling_sum_lags <- function(data, var_name, lag_months, suffix = "mo") {
   for (lag_period in lag_months) {
     new_var_name <- paste0(var_name, "_lag", lag_period, suffix)
 
-    # Calculate rolling sum: sum from t-lag_period to t-1
+    # Rolling sum from t-lag_period to t-1
     lag_values <- lapply(1:lag_period, function(i) {
       dplyr::lag(data[[var_name]], n = i)
     })
 
-    # Sum across all lags
     data[[new_var_name]] <- rowSums(do.call(cbind, lag_values), na.rm = FALSE)
   }
 
@@ -179,25 +160,11 @@ create_rolling_sum_lags <- function(data, var_name, lag_months, suffix = "mo") {
 }
 
 # ------------------------------------------------------------------------------
-#' Create individual lags (not rolling sums)
-# ------------------------------------------------------------------------------
-#'
-#' @param data Grouped data frame
-#' @param var_name Name of variable to lag
-#' @param lag_months Vector of individual lags
-#' @return Data frame with new lagged columns
-# ------------------------------------------------------------------------------
 #' Create all exceedance lags for testing
 # ------------------------------------------------------------------------------
-#' This function creates lagged cumulative exposure variables that summarize
-#' how often air pollution exceeded a given threshold over a past time window.
-#' It answers questions like:
-#' “In the last 6 months, how many days did PM2.5 exceed 25 µg/m³?”
-#' Before this function runs, your data must already contain variables like:
-#' - days_above_15
-#' - days_above_25
-#' - days_above_35
-#'
+#' Rolling sums of exceedance days over past windows, e.g. the number of days
+#' PM2.5 exceeded 25 µg/m³ in the last 6 months. Needs days_above_15,
+#' days_above_25, days_above_35 etc. in the data.
 #' @param data Grouped data frame
 #' @param type Type of variable (default "PM2.5")
 #' @param var_name Name of variable with exceedance days
@@ -273,14 +240,12 @@ add_dose_response_metrics <- function(.df, var_name, lag_periods,
                                       direction = c("lag", "lead")) {
   direction <- match.arg(direction)
 
-  # Parse metrics to separate standard metrics from quantiles
+  # Split quantile metrics (q## or p##) from the others
   standard_metrics <- c("mean", "max", "min")
 
-  # Extract quantile specifications (q## or p##)
   quantile_metrics <- grep("^[qp][0-9]{1,3}$", metrics, value = TRUE, ignore.case = TRUE)
   other_metrics <- setdiff(metrics, quantile_metrics)
 
-  # Validate standard metrics
   invalid_metrics <- setdiff(other_metrics, standard_metrics)
   if (length(invalid_metrics) > 0) {
     stop(
@@ -295,12 +260,10 @@ add_dose_response_metrics <- function(.df, var_name, lag_periods,
     .f = function(d, p) {
       d2 <- d
 
-      # Standard metrics
       if ("mean" %in% other_metrics) d2 <- d2 %>% create_mean_lag(var_name = var_name, lag_period = p, direction = direction)
       if ("max" %in% other_metrics) d2 <- d2 %>% create_max_lag(var_name = var_name, lag_period = p, direction = direction)
       if ("min" %in% other_metrics) d2 <- d2 %>% create_min_lag(var_name = var_name, lag_period = p, direction = direction)
 
-      # Quantile metrics
       for (qmetric in quantile_metrics) {
         # Extract quantile value (e.g., "q90" -> 90, "p75" -> 75)
         q_value <- as.numeric(sub("^[qp]", "", qmetric, ignore.case = TRUE))
@@ -329,7 +292,7 @@ add_dose_metrics_all <- function(.df, specs, metrics = c("mean", "max"),
         var_name = s$var, lag_periods = s$lag_periods,
         metrics = metrics, direction = direction
       )
-      # Free this spec's lag matrix; the next spec uses a different var.
+      # Free this spec's lag matrix. The next spec uses a different var.
       reset_lag_cache_for(s$var)
       result
     }
@@ -346,7 +309,6 @@ add_dose_metrics_all <- function(.df, specs, metrics = c("mean", "max"),
 #' @param far_end Constraint: "left" (lag 0), "right" (max_lag), "both", or "none"
 #' @return Vector of normalized weights summing to 1
 compute_pdl_weights <- function(max_lag, degree = 2, far_end = "right") {
-  # Create lags 0 to max_lag
   lags <- 0:max_lag
 
   # Build polynomial matrix (Vandermonde matrix)
@@ -376,7 +338,6 @@ compute_pdl_weights <- function(max_lag, degree = 2, far_end = "right") {
     weights_raw <- (max_lag - lags)^degree
   }
 
-  # Normalize to sum to 1
   weights <- as.numeric(weights_raw) / sum(weights_raw)
   return(weights)
 }
@@ -401,10 +362,8 @@ apply_distributed_lag <- function(data, var, weights) {
     }
   })
 
-  # Apply weights element-wise
   weighted_lags <- Map("*", lag_values, weights)
 
-  # Sum across all weighted lags
   result <- Reduce("+", weighted_lags)
 
   return(result)
@@ -418,14 +377,13 @@ apply_distributed_lag <- function(data, var, weights) {
 verify_lags <- function(data, municip_id = NULL) {
   cat("\n🔍 Verifying lag creation...\n")
 
-  # Select a municipality
+  # Random municipality if none given
   if (is.null(municip_id)) {
     municip_id <- sample(unique(data$code_municip), 1)
   }
 
   cat("Checking municipality:", municip_id, "\n\n")
 
-  # Get data for this municipality
   municip_data <- data %>%
     filter(code_municip == municip_id) %>%
     arrange(date_month) %>%
@@ -434,7 +392,7 @@ verify_lags <- function(data, municip_id = NULL) {
 
   print(municip_data)
 
-  # Manual check: calculate lag12 manually
+  # Check lag 12 by hand
   if ("pm25_exceed35_lag12mo" %in% names(municip_data)) {
     cat("\n📊 Manual verification for lag 12:\n")
 
@@ -567,16 +525,13 @@ create_quantile_lag <- function(data, var_name, lag_period, quantile = 0.9, suff
 #' data %>% create_collapsed_lag("max_pm25", 4, 6, "q90")
 create_collapsed_lag <- function(data, var_name, lag_start, lag_end,
                                  metric = "mean", suffix = "mo") {
-  # Validate inputs
   if (lag_start < 1 || lag_end < lag_start) {
     stop("Invalid lag range: lag_start must be >= 1 and lag_end must be >= lag_start")
   }
 
-  # Parse metric
   is_quantile <- grepl("^[qp][0-9]{1,3}$", metric, ignore.case = TRUE)
 
   if (is_quantile) {
-    # Extract quantile value
     q_value <- as.numeric(sub("^[qp]", "", metric, ignore.case = TRUE))
     q_pct <- round(q_value)
     metric_name <- paste0("q", q_pct)
@@ -639,12 +594,10 @@ add_collapsed_lags <- function(data, var_name, collapsed_specs) {
   result <- data
 
   for (spec in collapsed_specs) {
-    # Validate spec
     if (!all(c("lag_start", "lag_end", "metrics") %in% names(spec))) {
       stop("Each collapsed_spec must have: lag_start, lag_end, metrics")
     }
 
-    # Apply each metric for this lag range
     for (metric in spec$metrics) {
       result <- result %>%
         create_collapsed_lag(
@@ -692,19 +645,16 @@ add_collapsed_lags_all <- function(data, var_names, collapsed_specs) {
 
 
 # ==============================================================================
-# Ensure grouped-lag climate variables exist (create from monthly lags if not)
+# Grouped-lag climate variables
 # ==============================================================================
 
 #' Ensure grouped-lag climate variables exist in the panel.
 #'
-#' Checks whether the grouped-lag mean columns required by the model formula
-#' (e.g. `avg_temp_mean_lag19_24mo`) are present in the data. If any are
-#' missing, tries to build them on the fly by averaging the corresponding
-#' individual monthly-lag columns (e.g. `avg_temp_mean_lag19mo` through
-#' `avg_temp_mean_lag24mo`), which ARE present for months 1-24.
-#'
-#' This avoids having to re-run the full data pipeline just because a new
-#' grouped-lag window (like "19_24") was added to the model specs.
+#' Adds any grouped-lag mean columns required by the model formula
+#' (e.g. `avg_temp_mean_lag19_24mo`) that are missing from the panel, by
+#' averaging the monthly-lag columns (`avg_temp_mean_lag19mo` to
+#' `avg_temp_mean_lag24mo`). This avoids rebuilding the panel when a new lag
+#' window is added to the model.
 #'
 #' @param data Data frame (the analysis panel).
 #' @param climate_vars Character vector of climate variable base names
@@ -740,7 +690,6 @@ ensure_grouped_climate_lags <- function(data,
       lag_start <- parts[1]
       lag_end   <- parts[2]
 
-      # Check that the individual monthly-lag columns exist
       monthly_cols <- sprintf("%s_%s_lag%dmo", var, summary_metric, lag_start:lag_end)
       missing <- setdiff(monthly_cols, names(data))
       if (length(missing) > 0) {
@@ -751,7 +700,6 @@ ensure_grouped_climate_lags <- function(data,
         next
       }
 
-      # Build the grouped mean from the monthly columns
       M <- as.matrix(data[, monthly_cols, drop = FALSE])
       data[[target_col]] <- rowMeans(M, na.rm = FALSE)
       n_created <- n_created + 1L

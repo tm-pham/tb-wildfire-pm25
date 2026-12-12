@@ -1,15 +1,14 @@
 # ============================================================================ #
 # Project: TB air pollution
 # Author: Thi Mui Pham
-# Title: basis_correlation() — Pearson correlation of penalized DL basis design
+# Title: basis_correlation(): correlation of penalized DL basis columns
 # ---------------------------------------------------------------------------- #
 # Description:
-# Diagnostic for penalized P-spline distributed-lag blocks built via
-# create_penalized_lag_block(): computes the Pearson correlation matrix of the
-# *projected design columns* Z = X B (one column per basis function k), and
-# returns a heatmap plot. High off-diagonal magnitudes indicate collinearity
-# in the GAM design, which is precisely what the smoothness penalty shrinks
-# against; reporting this matrix makes that collinearity explicit.
+# Diagnostic for penalized P-spline distributed-lag blocks built with
+# create_penalized_lag_block(). Computes the Pearson correlation matrix of the
+# projected design columns Z = X B (one column per basis function) and plots
+# it as a heatmap. Large off-diagonal values show the collinearity that the
+# smoothness penalty shrinks against.
 #
 # Returns: list(cor_mat, plot, k, n_obs)
 # ============================================================================ #

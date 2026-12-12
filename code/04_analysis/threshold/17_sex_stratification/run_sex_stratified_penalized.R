@@ -4,37 +4,30 @@
 # Title: RUN: Penalized/Unpenalized Spline DLM - Threshold Exceedance, Sex-Stratified
 # ------------------------------------------------------------------------------
 # Description:
-# Loads the existing PM2.5/climate/FE panel data, joins on a slim sex-stratified
-# case-count table (created by
-# 02_data_processing/create_panel_data/07_prepare_sex_stratified_counts.R), and
-# fits the spline DLM separately for male and female TB cases.
+# Joins sex-stratified case counts
+# (02_data_processing/create_panel_data/07_prepare_sex_stratified_counts.R)
+# onto the main panel and fits the spline DLM separately for male and female
+# TB cases.
 #
-# Disk-saving note:
-# Unlike the age- and HIV-stratified pipelines, this script does NOT rely on a
-# duplicated panel-on-disk. The slim case-count file (~few MB) and the
-# (optional) slim sex-population file (<1 MB) are joined into the panel in
-# memory at runtime.
+# The case counts (a few MB) and the optional sex-specific population
+# (< 1 MB) are joined into the panel in memory, so no stratified copy of the
+# panel is written to disk.
 #
 # Sex groups:
 #   Male   : SINAN CS_SEXO == "M"
 #   Female : SINAN CS_SEXO == "F"
-#   (Cases with CS_SEXO == "I" / NA are excluded from sex-specific counts.)
+#   Cases with CS_SEXO "I" or NA are excluded.
 #
-# Stage B (PM2.5 exceedance + temperature + precipitation) is fitted per group.
+# Stage B (PM2.5 exceedance + temperature + precipitation) is fitted per sex.
 #
 # Prerequisites:
 #   1. 02_data_processing/create_panel_data/07_prepare_sex_stratified_counts.R
 #   2. (optional, only if USE_SEX_SPECIFIC_POP = TRUE)
 #      02_data_processing/create_panel_data/01c_fetch_sex_populations.R
 #
-# Outputs (each run in its own timestamped folder):
-#   {PANEL_RESULTS}/sex_stratified/
-#   +-- {YYYYMMDD_HHMMSS}_sex_{suffix}/
-#       +-- README.txt
-#       +-- models/
-#       +-- results/
-#       +-- plots/
-#       +-- log/
+# Outputs:
+#   {PANEL_RESULTS}/sex_stratified/{YYYYMMDD_HHMMSS}_sex_{suffix}/
+#       README.txt, models/, results/, plots/, log/
 # ==============================================================================
 
 
@@ -92,12 +85,10 @@ STUDY_START <- NULL   # e.g. as.Date("2008-01-01")
 STUDY_END   <- NULL   # e.g. as.Date("2019-12-31")
 
 # --- Population offset ---
-# TRUE  : load sex-specific muni population (linearly interpolated 2010<->2022)
-#         from 01c_fetch_sex_populations.R and use it as the per-group offset.
-# FALSE : use the existing total-municipal `population` column for both groups.
-#         Coefficients are essentially unchanged (FEs absorb the M/F split,
-#         which is roughly constant within muni); only the absolute baseline
-#         rate differs.
+# TRUE : sex-specific municipal population (interpolated between the 2010
+#        and 2022 censuses, 01c_fetch_sex_populations.R) as the offset.
+# FALSE: total population for both groups. Coefficients barely change
+#        because the fixed effects absorb the roughly constant M/F split.
 USE_SEX_SPECIFIC_POP <- TRUE
 
 # --- Covariates ---
@@ -113,9 +104,8 @@ SEX_GROUPS <- list(
     "female" = "Female"
 )
 
-# Order in which the two models are fitted (each is saved as soon as it
-# finishes). Env override: SEX_FIT_ORDER=female,male. Plot/legend order
-# still follows SEX_GROUPS.
+# Fitting order (each model is saved when it finishes). Set e.g.
+# SEX_FIT_ORDER=female,male to change it. Plot order follows SEX_GROUPS.
 SEX_FIT_ORDER <- trimws(strsplit(Sys.getenv("SEX_FIT_ORDER", "male,female"), ",")[[1]])
 # A single group (e.g. SEX_FIT_ORDER=female) fits only that group.
 stopifnot(length(SEX_FIT_ORDER) >= 1, all(SEX_FIT_ORDER %in% names(SEX_GROUPS)),
@@ -223,10 +213,9 @@ log_lines <- character()
 # 2. LOAD PANEL DATA AND ATTACH SEX-STRATIFIED COUNTS
 # ==============================================================================
 
-# --- 2a. Load existing (non-duplicated) panel regression data ---
-# Lags beyond 24 months: the full panel stops at lag 24, so read the lag-36
-# minimal panel (21_lag36/build_lag36_minimal_panel.R; same v3 panel, fit
-# columns only, exceedance + climate lags rebuilt to 36).
+# --- 2a. Load panel ---
+# The full panel stops at lag 24. For longer lags read the lag-36 minimal
+# panel (21_lag36/build_lag36_minimal_panel.R).
 PANEL_NAME <- if (MAX_LAG > 24) {
     "brazil_tb_pm25_GFED_fire_lag36_minimal_analysis_data.rds"
 } else REGRESSION_DATA
@@ -237,7 +226,7 @@ if (!file.exists(panel_file)) {
 log_msg(sprintf("Loading panel: %s", basename(panel_file)))
 analysis_data <- readRDS(panel_file)
 
-# --- 2b. Load slim sex-stratified case counts and join ---
+# --- 2b. Join sex-stratified case counts ---
 sex_counts_file <- file.path(
     DATA_PROCESSED, "panel_regression_data",
     "brazil_tb_sex_case_counts.rds"
@@ -254,13 +243,13 @@ sex_counts <- readRDS(sex_counts_file)
 analysis_data <- analysis_data %>%
     left_join(sex_counts, by = c("code_municip", "date_month"))
 
-# Cells with no matching slim row -> 0 cases of either sex.
+# Municipality-months without a row have 0 cases of either sex.
 analysis_data$cases_male  [is.na(analysis_data$cases_male)]   <- 0L
 analysis_data$cases_female[is.na(analysis_data$cases_female)] <- 0L
 
 rm(sex_counts)
 
-# --- 2c. Optional: attach sex-specific population columns (interpolated) ---
+# --- 2c. Optional: sex-specific population (interpolated) ---
 offset_col_map <- c(male = "population", female = "population")
 if (USE_SEX_SPECIFIC_POP) {
     sex_pop_file <- file.path(
@@ -276,7 +265,7 @@ if (USE_SEX_SPECIFIC_POP) {
     log_msg(sprintf("Attaching sex-specific population: %s", basename(sex_pop_file)))
     sex_pop <- readRDS(sex_pop_file)
 
-    # Wide format: rows = (muni, sex), cols = census years.
+    # Wide format: rows = (muni, sex), columns = census years
     sex_pop_wide <- sex_pop %>%
         tidyr::pivot_wider(
             id_cols      = c(code_municip, sex),
@@ -349,14 +338,11 @@ if (CLEAN_MODE == "full") {
     log_msg("Applying clean_panel_data() - full sample restrictions.")
     cleaned_result <- clean_panel_data(
         data                = analysis_data,
-        # Same restrictions as the headline run (01_spline_DLM): the earlier
-        # min_population = 500 / max_zero_frac = 0.3 / max_lag = 18 values
-        # dropped 4,951 of 5,544 municipalities on the 2026-10-29 panel
-        # (cluster run 20261102_143628 kept 593 munis / 149,436 rows).
+        # Same restrictions as the main run (01_spline_DLM)
         min_population      = 1000,
         max_zero_frac       = 1.0,
         min_pm25_coverage   = 0.5,
-        max_lag             = MAX_LAG,   # trims the MAX_LAG-month warm-up
+        max_lag             = MAX_LAG,   # municipalities need > MAX_LAG months
         require_full_panel  = TRUE,
         analysis_start_year = 2003
     )
@@ -409,7 +395,7 @@ for (s in names(SEX_GROUPS)) {
     ))
 }
 
-# Coverage of sex-specific cases vs total_cases (sex == 'I' / NA dropped).
+# Share of total_cases with a recorded sex (CS_SEXO "I"/NA dropped)
 cases_sex_sum <- sum(analysis_df$cases_male + analysis_df$cases_female, na.rm = TRUE)
 cases_total   <- sum(analysis_df$total_cases, na.rm = TRUE)
 log_msg(sprintf(
@@ -443,8 +429,8 @@ log_msg(sprintf(
 # ==============================================================================
 # 3b. BASIS CORRELATION DIAGNOSTIC (PM2.5 lag block)
 # ==============================================================================
-# Design X is identical across sex strata (only the outcome differs), so the
-# basis correlation matrix is computed once on analysis_df.
+# The design is the same for both sexes (only the outcome differs), so this
+# is computed once.
 if (USE_PENALIZED) {
     pl_diag <- create_penalized_lag_block(
         data         = analysis_df,
@@ -512,7 +498,7 @@ for (s in SEX_FIT_ORDER) {
         )
     }
 
-    # Climate penalization is only meaningful in the penalized_ps backend.
+    # Climate penalization applies only to the penalized backend.
     temp_penalized_eff   <- TEMP_PENALIZED   && USE_PENALIZED
     precip_penalized_eff <- PRECIP_PENALIZED && USE_PENALIZED
 
@@ -614,7 +600,7 @@ for (s in SEX_FIT_ORDER) {
         cum$pct_change_lower, cum$pct_change_upper
     ))
 
-    # --- Save per-group outputs ---
+    # --- Save outputs ---
     saveRDS(slim_bam_model(model),
         file.path(run_dirs$models_dir, sprintf("model_%s.rds", s)))
     saveRDS(lag_curve,
@@ -634,7 +620,7 @@ for (s in SEX_FIT_ORDER) {
         file_suffix      = s
     )
 
-    # --- Per-group lag-response plot ---
+    # --- Lag-response plot ---
     p <- plot_lag_response_bam(
         lag_curve,
         y_scale = "pct_change",
@@ -770,7 +756,7 @@ ggsave(file.path(run_dirs$plots_dir, "lag_response_sex_faceted.pdf"),
 )
 log_msg("Saved faceted sex group plot")
 
-# --- Forest plot (average monthly effect, geometric mean) ---
+# --- Forest plot (average monthly effect) ---
 n_lags_model <- MAX_LAG - MIN_LAG + 1
 cumulative_summary$sex_group <- factor(cumulative_summary$sex_group,
     levels = rev(unname(unlist(SEX_GROUPS)))

@@ -5,33 +5,22 @@
 #        confirmed cases only (sensitivity analysis)
 # ------------------------------------------------------------------------------
 # Description:
-# Re-fits the headline Stage B penalized P-spline DLM (PM2.5 exceedance +
-# temperature + precipitation) on the panel of bacteriologically-confirmed
-# TB notifications only. Restricting to laboratory-confirmed cases tightens
-# the case definition and tests robustness against case-detection effects
-# that may differentially affect clinically-diagnosed cases.
-#
-# This is a sensitivity analysis. The model structure, fixed effects, Conley
-# vcov, and lag basis are identical to the main analysis -- only the outcome
-# variable changes: cases_bac_confirmed instead of total_cases.
-#
-# Prerequisite:
-#   Run 02_data_processing/create_panel_data/09_prepare_bac_confirmed_panel_data.R
-#   first to create
-#   brazil_tb_pm25_{PM25_SOURCE}_collapsed_bac_confirmed_analysis_data.rds
+# Refits the main Stage B penalized P-spline DLM (PM2.5 exceedance +
+# temperature + precipitation) with bacteriologically confirmed TB
+# notifications as the outcome (cases_bac_confirmed instead of total_cases).
+# The stricter case definition tests robustness to case-detection effects
+# that may affect clinically diagnosed cases. Everything else is as in the
+# main analysis.
 #
 # Run order:
 #   1. code/02_data_processing/create_panel_data/09_prepare_bac_confirmed_panel_data.R
+#      (writes brazil_tb_pm25_{PM25_SOURCE}_collapsed_bac_confirmed_analysis_data.rds)
 #   2. This script
 #
-# Outputs (each run in its own timestamped folder):
+# Outputs:
 #   {PANEL_RESULTS}/bac_confirmed/
 #   +-- {YYYYMMDD_HHMMSS}_penalized_bac_confirmed[_{suffix}]/
-#       +-- README.txt
-#       +-- models/
-#       +-- results/
-#       +-- plots/
-#       +-- log/
+#       README.txt, models/, results/, plots/, log/
 # ==============================================================================
 
 
@@ -162,9 +151,8 @@ if (!file.exists(bac_data_file)) {
 log_msg("Loading bac-confirmed panel data...")
 analysis_data <- readRDS(bac_data_file)
 
-# Read the bac-confirmation rule from the panel-prep attribute (set by
-# 09_prepare_bac_confirmed_panel_data.R). Falls back to a sentinel if the
-# panel was produced before the attribute was added.
+# Confirmation rule stored on the panel by
+# 09_prepare_bac_confirmed_panel_data.R (a placeholder if absent).
 BAC_RULE_FIELDS <- attr(analysis_data, "bac_rule_fields")
 if (is.null(BAC_RULE_FIELDS)) {
     BAC_RULE_FIELDS <- "<rule not recorded in panel attr — re-run 09_prepare_bac_confirmed_panel_data.R>"
@@ -172,8 +160,7 @@ if (is.null(BAC_RULE_FIELDS)) {
 log_msg(sprintf("Bac-confirmation rule (from panel attr): %s",
     paste(BAC_RULE_FIELDS, collapse = ", ")))
 
-# dplyr filter() drops attributes, so capture them before the next pipe
-# (the attribute is for downstream documentation, not for filtering).
+# filter() drops attributes, so keep them before the next pipe
 bac_rule_for_readme <- BAC_RULE_FIELDS
 
 # Study period restriction
@@ -492,7 +479,7 @@ log_msg(sprintf(
     cum$pct_change_lower, cum$pct_change_upper
 ))
 
-# Average monthly effect (geometric mean across lags)
+# Average monthly effect (geometric mean over lags)
 n_lags_model <- MAX_LAG - MIN_LAG + 1
 avg_pct    <- (cum$rr      ^(1 / n_lags_model) - 1) * 100
 avg_pct_lo <- (cum$rr_lower^(1 / n_lags_model) - 1) * 100

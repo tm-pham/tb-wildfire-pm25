@@ -4,40 +4,27 @@
 # Title: RUN: Age Effect-Modification - Spline DLM (MICROREGION FE)
 # ------------------------------------------------------------------------------
 # Description:
-#   Microregion-level effect-modification analysis for PM2.5 x AGE GROUP.
-#   Single stacked interaction model (mirrors the biome interaction in
-#   02_fit_biome_microregion.R and the HIV interaction in
-#   04_run_hiv_interaction_microregion.R) but stratified by age group:
-#     Pediatric (0-14)    - recent transmission, rules out reactivation
-#     Working-age (15-59) - mixed recent + reactivation
+#   PM2.5 x age-group effect modification at microregion level. A single
+#   stacked interaction model with one lag block per age group:
+#     Pediatric (0-14)    - mainly recent transmission
+#     Working-age (15-59) - recent transmission and reactivation
 #     Elderly (60+)       - highest reactivation risk from latent TB
 #
-#   Aggregation is done INLINE here (no separate microregion prep file).
-#   The age-stratified MUNI panel built by
-#   02_data_processing/create_panel_data/02_prepare_age_stratified_panel_data.R
-#   is loaded; contemporaneous variables are collapsed to
-#   (code_micro, date_month) using the same rules as
-#   06_aggregate_to_microregion.R, lag variables are rebuilt on the aggregated
-#   time series, and code_micro is mirrored into code_municip so the downstream
-#   helpers operate on the microregion identifier without modification.
+#   The age-stratified municipality panel is aggregated here to
+#   (code_micro, date_month) with the same rules as
+#   06_aggregate_to_microregion.R. Lags are rebuilt on the aggregated series,
+#   and code_micro is copied into code_municip so the shared helpers work
+#   unchanged. Age-specific cases (cases_<group>) and populations (pop_<group>)
+#   are summed like total_cases. With USE_AGE_SPECIFIC_POP = TRUE each stratum
+#   uses its own age population as the offset, as in the municipality-level
+#   analysis (10_age_stratification/run_age_stratified_penalized.R).
 #
-#   Age-specific case counts (cases_<group>) AND age-specific population
-#   columns (pop_<group>) are summed within (code_micro, date_month) just like
-#   total_cases. With USE_AGE_SPECIFIC_POP = TRUE each stacked stratum uses its
-#   own microregion-level age population as the offset (matches the muni-level
-#   primary in 10_age_stratification/run_age_stratified_penalized.R).
+#   Inference uses one joint Conley spatial-HAC vcov (300 km) across the three
+#   age lag blocks. Per-group CIs and the heterogeneity test (Wald chi2 and
+#   DerSimonian-Laird Q / tau2 / I2) both use it. The model is fitted with
+#   bam(method = "fREML") without discretization.
 #
-#   Inference: ONE joint Conley spatial-HAC vcov across the three age lag
-#   blocks (cutoff 300 km); per-group CIs and the omnibus heterogeneity test
-#   (Wald chi2 + DerSimonian-Laird Q / tau2 / I2) both read from it.
-#
-# Engine note:
-#   bam(method = "fREML") WITHOUT discrete = TRUE, the project default
-#   engine for the DLM fits (the exact, non-binned estimator).
-#   The sibling 02/04 microregion scripts pass discrete = TRUE; at microregion
-#   scale (~420k stacked rows) discretization buys nothing, so it is omitted.
-#
-# Prerequisite:
+# Prerequisites:
 #   1. code/02_data_processing/create_panel_data/01b_fetch_age_populations.R
 #   2. code/02_data_processing/create_panel_data/02_prepare_age_stratified_panel_data.R
 #
@@ -92,9 +79,9 @@ LAG_RANGE     <- c(MIN_LAG, MAX_LAG)
 # --- Population weighting ---
 USE_POP_WEIGHTS <- FALSE
 
-# --- Offset: age-specific microregion population (matches muni-level primary) ---
+# --- Offset ---
 # TRUE  -> offset = log(pop_<age_group>)  (age-specific incidence rate)
-# FALSE -> offset = log(population)        (total pop for all groups; legacy)
+# FALSE -> offset = log(population)       (total population for all groups)
 USE_AGE_SPECIFIC_POP <- TRUE
 
 # --- Sample restrictions ---
@@ -105,8 +92,7 @@ STUDY_START <- NULL
 STUDY_END   <- NULL
 
 # --- Covariates ---
-# Match the muni-level age primary (run_age_stratified_penalized.R), which
-# includes the pandemic-phase factor.
+# Includes the pandemic-phase factor, as in the municipality-level analysis.
 INCLUDE_PANDEMIC_PHASE <- TRUE
 ADDITIONAL_COVARS <- c(
   "prop_geneXpert",
@@ -130,8 +116,8 @@ GROUP_COLORS <- c(
   "Working-age (15-59)" = "#0072B2",
   "Elderly (60+)"       = "#D55E00"
 )
-# Reference stratum for the omnibus Wald contrasts (the joint chi2 p-value is
-# invariant to this choice; it only labels the pairwise differences reported).
+# Reference stratum for the pairwise Wald contrasts. The joint chi2 p-value
+# does not depend on it.
 REFERENCE_GROUP <- "working_age_15_59"
 
 # --- Per-run identification ---
@@ -243,8 +229,8 @@ if (!file.exists(age_data_file)) {
 
 log_msg(sprintf("Loading age-stratified MUNI panel: %s", basename(age_data_file)))
 muni_panel <- readRDS(age_data_file)
-# The age-prep script drops `year` at the end; re-derive it (the aggregation
-# groups on it and downstream state_year is built from it).
+# The age panel has no `year` column. Re-derive it for the aggregation and
+# for state_year.
 if (!"year" %in% names(muni_panel)) {
   muni_panel$year <- as.integer(format(muni_panel$date_month, "%Y"))
 }
@@ -262,7 +248,7 @@ if (length(miss_age) > 0) {
 
 # --- 2a. Attach IBGE microregion code via cached geobr lookup ----------------
 # Cached copy of geobr::lookup_muni() (01_functions/cached_geobr_layer.R), so
-# CHPC compute nodes without internet don't need to reach geobr.
+# compute nodes without internet access can run the script.
 log_msg("Attaching IBGE microregion codes (cached geobr::lookup_muni())...")
 muni_lookup <- cached_muni_microregion_lookup()
 
@@ -334,7 +320,7 @@ aggregate_one_month <- function(df) {
     n_munis      = nrow(df)
   )
 
-  # Age-specific case counts and age-specific populations: sum within micro.
+  # Age-specific case counts and populations are summed within microregion.
   for (cc in age_case_cols) out[[cc]] <- sum(df[[cc]], na.rm = TRUE)
   for (pc in age_pop_cols)  out[[pc]] <- sum(df[[pc]], na.rm = TRUE)
 
@@ -362,7 +348,7 @@ log_msg(sprintf("  Microregion-month panel: %s rows, %d microregions, %d months"
   dplyr::n_distinct(micro_panel$code_micro),
   dplyr::n_distinct(micro_panel$date_month)))
 
-# Sanity check: case totals are invariant to spatial partition
+# Check: case totals do not depend on the spatial unit
 muni_total    <- sum(muni_panel$total_cases, na.rm = TRUE)
 mic_total     <- sum(micro_panel$total_cases, na.rm = TRUE)
 log_msg(sprintf("  Total-case check: muni=%s vs micro=%s",
@@ -378,10 +364,9 @@ if (mic_total != muni_total) {
 
 rm(muni_panel); gc()
 
-# --- 2d. Mirror code_micro into code_municip for helper compatibility -------
-# Must precede the lag rebuild: create_exceedance_lags()/get_lag_matrix() use a
-# hard-coded default group_var = "code_municip" (the grouped_df grouping is NOT
-# threaded through), so that column must physically exist before lags are built.
+# --- 2d. Copy code_micro into code_municip ----------------------------------
+# Must precede the lag rebuild: create_exceedance_lags()/get_lag_matrix() group
+# by a hard-coded group_var = "code_municip", not by the grouped_df grouping.
 micro_panel$code_municip <- micro_panel$code_micro
 
 # --- 2e. Rebuild lag variables on the aggregated panel ----------------------
@@ -461,8 +446,8 @@ strata <- lapply(GROUP_LEVELS, function(g) {
 })
 analysis_df <- dplyr::bind_rows(strata)
 analysis_df$age_group  <- factor(analysis_df$age_group, levels = GROUP_LEVELS)
-# Guard the offset: non-positive / NA age population -> NA so na.omit drops it
-# (log(0) = -Inf would otherwise break the fit). 0% NA expected for age pops.
+# Non-positive or NA age population -> NA offset, so na.omit drops the row
+# instead of log(0) = -Inf breaking the fit.
 analysis_df$offset_pop <- ifelse(is.finite(analysis_df$offset_pop) &
                                    analysis_df$offset_pop > 0,
                                  analysis_df$offset_pop, NA_real_)
@@ -561,7 +546,7 @@ log_msg(sprintf("  PM2.5 basis: %d lags x %d basis functions", nrow(B_pm), ncol(
 lag_mat_pm <- as.matrix(analysis_df[, lag_vars_pm, drop = FALSE])
 Z_pm <- lag_mat_pm %*% B_pm
 
-# Clean block-name stems (already underscore/lowercase; sanitize defensively).
+# Block-name stems (sanitized in case of unexpected characters)
 region_clean <- tolower(gsub("[^a-z0-9]+", "_", GROUP_LEVELS))
 region_clean <- gsub("_$", "", region_clean)
 stopifnot(!anyDuplicated(region_clean))
@@ -810,7 +795,7 @@ if (length(ref) != 1) ref <- 1
 n_contrasts <- length(GROUP_LEVELS) - 1
 comparators <- setdiff(seq_along(GROUP_LEVELS), ref)
 
-# Use the JOINT Conley HAC vcov for the cb block (biome-style), Bayesian for rest.
+# Joint Conley vcov for the PM2.5 blocks, Bayesian vcov for the rest
 V_full <- vcov(model, unconditional = VCOV_UNCONDITIONAL)
 if (!is.null(V_conley_pm)) {
   pm_coef_in_full <- attr(V_conley_pm, "dl_names")

@@ -3,19 +3,16 @@
 # Author: Thi Mui Pham
 # Title: Build relative-humidity lag sidecar for the humidity sensitivity
 # Description:
-#   Produces a small sidecar keyed by (code_municip, date_month) carrying monthly
-#   mean relative humidity and its 1-24 month distributed-lag columns, so the
-#   humidity sensitivity run can left_join it onto the primary regression panel
-#   without rebuilding the ~1.5M-row panel or touching shared config.
+#   Writes monthly mean relative humidity and its lag columns, keyed by
+#   (code_municip, date_month), for the humidity sensitivity run to join onto
+#   the main panel without rebuilding it.
 #
-#   Humidity is the CAMS municipality-daily RH (same product as temperature,
-#   02_brazil_climate_data_prep.R), so RH and temperature are internally
-#   consistent. The lag columns are built with the SAME machinery and naming as
-#   the model's temperature/precipitation lags (add_dose_metrics_all + metric
-#   "mean"):
-#     avg_hum_mean_lag{1..24}mo
-#   CAMS starts 2003-01, the same as temperature, so the 2003-2004 lag warm-up
-#   is NA on exactly the rows where the temperature lags are already NA.
+#   RH is the CAMS municipality-daily product also used for temperature
+#   (02_brazil_climate_data_prep.R). Lags use the same functions and naming
+#   as the temperature/precipitation lags (add_dose_metrics_all, "mean"):
+#     avg_hum_mean_lag{K}mo = mean RH over the previous K months, K = 1..24
+#   CAMS starts in 2003-01, so the 2003-2004 warm-up is NA on the same rows
+#   as the temperature lags.
 #
 # Input:  data/processed/relative_humidity/Brazil_hum_data_municip_monthly.rds
 #         (from 02_data_processing/climate_land_use/02_brazil_climate_data_prep.R)
@@ -36,9 +33,9 @@ SIDECAR_END   <- END_DATE                # 2023-12-31 (config.R)
 # ==============================================================================
 cat("Loading relative-humidity municipality-monthly data...\n")
 hum_path <- file.path(DATA_PROCESSED, "relative_humidity", "Brazil_hum_data_municip_monthly.rds")
-# CD_MUN 4300001/4300002 are the RS lagoon "Areas Operacionais" (Lagoa Mirim,
-# Lagoa dos Patos): water bodies, not municipalities, and both truncate to the
-# 6-digit code 430000. Not in the TB panel; drop to keep keys unique.
+# CD_MUN 4300001/4300002 are the RS lagoon "Areas Operacionais" (Lagoa
+# Mirim, Lagoa dos Patos), water bodies that both truncate to 430000. They
+# are not in the TB panel. Dropped to keep keys unique.
 hum <- readRDS(hum_path) %>%
   filter(code_municip != 430000) %>%
   select(code_municip, date_month, avg_hum) %>%
@@ -53,7 +50,7 @@ cat(sprintf("  %s muni-months, %s municipalities, %s to %s\n",
             as.character(min(hum$date_month)), as.character(max(hum$date_month))))
 
 # ==============================================================================
-# 2. BUILD 1-24 MONTH HUMIDITY LAGS (mirrors temp/precip dose-metric construction)
+# 2. BUILD 1-24 MONTH HUMIDITY LAGS (as for temperature/precipitation)
 # ==============================================================================
 cat("Building humidity distributed lags (avg_hum_mean_lag{1..24}mo)...\n")
 
@@ -80,7 +77,7 @@ sidecar <- hum_lagged %>%
 # ==============================================================================
 cat("\n--- Quality checks ---\n")
 
-# (a) lag-1 rolling mean over a single month == previous month's RH.
+# (a) lag-1 mean must equal the previous month's RH
 chk <- hum_lagged %>%
   group_by(code_municip) %>%
   arrange(date_month, .by_group = TRUE) %>%
@@ -93,7 +90,7 @@ if (max_abs_diff > 1e-8) {
   warning("lag-1 rolling mean does not equal previous-month value — check ordering/contiguity.")
 }
 
-# (b) key uniqueness (no fan-out on the downstream join).
+# (b) unique keys (no fan-out in the later join)
 n_dup <- sidecar %>% count(code_municip, date_month) %>% filter(n > 1) %>% nrow()
 cat(sprintf("(b) duplicate (code_municip, date_month) keys: %d (expect 0)\n", n_dup))
 stopifnot(n_dup == 0)

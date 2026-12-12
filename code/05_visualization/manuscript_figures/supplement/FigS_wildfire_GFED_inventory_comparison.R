@@ -6,27 +6,24 @@
 #        (lag-response curve, average effect, peak-lag distribution)
 # ---------------------------------------------------------------------------- #
 # Description:
-#   Three-panel supplementary figure comparing the penalized-spline DLM results
-#   for the two wildfire-related PM2.5 inventories at the primary
-#   specification (>25 ug/m3 high-exposure days, k=6, lag 1-24 months,
-#   muni + state x year + state x month FEs, log-population offset). The two
-#   runs are identical in every modelling choice and differ ONLY in the PM2.5
-#   input product, so they isolate exposure-measurement sensitivity:
-#     - "wildfire" run -> QFED2.5 wildfire-related PM2.5 (sensitivity).
-#     - "GFED"     run -> GFED4.1s wildfire-related PM2.5 (Hu et al. 2025,
-#                   ESSD, https://doi.org/10.5194/essd-17-3741-2025); primary.
+#   Compares the penalized-spline DLM results for two wildfire-related PM2.5
+#   inventories at the primary specification (>25 ug/m3 high-exposure days,
+#   k=8, lag 1-24 months, muni + state x year + state x month FEs,
+#   log-population offset). The two runs differ only in the PM2.5 product:
+#     - "wildfire" run: QFED2.5 (sensitivity).
+#     - "GFED" run: GFED4.1s (Hu et al. 2025, ESSD,
+#       https://doi.org/10.5194/essd-17-3741-2025), primary.
 #
-#   Panel A: lag-response curves overlaid, one per inventory, with pointwise 95%
-#            credible ribbons (the curves themselves, directly comparable).
-#   Panel B: the average per-lag-month effect (or cumulative, see EFFECT_METRIC)
-#            as a point estimate + 95% CI per inventory.
-#   Panel C: posterior distribution of the peak lag (argmax of the lag-response)
-#            per inventory, as a half-boxplot + jittered posterior draws.
+#   Panel A: lag-response curves with pointwise 95% credible ribbons.
+#   Panel B: average per-lag-month effect (or cumulative, see EFFECT_METRIC)
+#            with 80% and 95% intervals.
+#   Panel C: posterior distribution of the peak lag, as a half-boxplot plus
+#            jittered draws.
 #
 # Inputs (per run folder, under results/):
-#   lag_response_stageB.rds  - lag / pct_change(+CI) cols; lag_basis / gamma /
-#                              V_gamma / scale_per attributes (for the peak sim).
-#   cumulative_effects.rds   - 1-row summary with pct_change & avg_pct_change(+CI).
+#   lag_response_stageB.rds  - lag, pct_change and CI columns. Attributes
+#                              lag_basis, gamma, V_gamma, scale_per.
+#   cumulative_effects.rds   - 1-row summary with pct_change, avg_pct_change and CIs.
 #
 # Outputs (FIGURES/manuscript/Supplementary/<base_name>/):
 #   <base_name>.{png,pdf}
@@ -60,14 +57,12 @@ if (!exists("RESPONSE_FILE"))   RESPONSE_FILE   <- "lag_response_stageB.rds"
 if (!exists("CUMULATIVE_FILE")) CUMULATIVE_FILE <- "cumulative_effects.rds"
 
 # Effect summarised in panel B: "avg" = mean per-lag-month % change (the average
-# height of the curve); "cumulative" = summed % change across lags 1-24.
+# height of the curve). "cumulative" = summed % change across lags 1-24.
 if (!exists("EFFECT_METRIC")) EFFECT_METRIC <- "avg"
 stopifnot(EFFECT_METRIC %in% c("avg", "cumulative"))
 
-# Inventory display labels and colours. GFED is the manuscript primary and keeps
-# the project-wide primary dark pink (COLOR_PRIMARY, defined in config.R and used
-# across the Fig5 PAF / DLNM figures); QFED2.5 in teal-blue. The "wildfire" run
-# is QFED2.5.
+# Display labels and colours. GFED (primary) uses COLOR_PRIMARY from config.R.
+# The "wildfire" run is QFED2.5.
 INVENTORY_LEVELS <- names(RUN_DIRS)                  # c("wildfire", "GFED")
 INVENTORY_LABELS <- c(wildfire = "QFED2.5",
                       GFED     = "GFED4.1s (primary)")
@@ -98,9 +93,6 @@ if (length(missing_dirs) > 0) {
 }
 
 # ==============================================================================
-# Helpers
-# ==============================================================================
-# ==============================================================================
 # 1. LOAD lag-response curves + cumulative/average effects
 # ==============================================================================
 lag_curves <- setNames(lapply(INVENTORY_LEVELS, function(inv) {
@@ -115,8 +107,8 @@ cum_effects <- setNames(lapply(INVENTORY_LEVELS, function(inv) {
     readRDS(cp)
 }), INVENTORY_LEVELS)
 
-# Per-month exposure contrast (scale_per): identical across runs (P25->P95 high-
-# exposure-day contrast). Warn and use the first run's value if they ever differ.
+# Exposure contrast (scale_per, P25 -> P95 high-exposure days) should match
+# across runs. If not, warn and use the first run's value.
 scale_pers    <- vapply(lag_curves, function(lc) attr(lc, "scale_per"), numeric(1))
 scale_per_val <- attr(lag_curves[[1]], "scale_per")
 if (length(unique(scale_pers)) > 1) {
@@ -181,8 +173,8 @@ p_curves <- ggplot(curve_df, aes(x = lag, y = pct, group = inventory)) +
     theme(legend.position   = "top",
           legend.text       = element_text(size = 12),
           legend.key        = element_rect(fill = "white", color = NA),
-          # theme_template() draws a (clipped) black frame around the legend;
-          # drop it and give the top margin room so the keys are not cut off.
+          # theme_template() draws a clipped frame around the legend. Drop it
+          # and give the top margin room so the keys are not cut off.
           legend.background     = element_blank(),
           legend.box.background = element_blank(),
           legend.box.spacing    = unit(2, "pt"),
@@ -192,10 +184,8 @@ p_curves <- ggplot(curve_df, aes(x = lag, y = pct, group = inventory)) +
 # ==============================================================================
 # 4. PANEL B - average (or cumulative) effect, point + 95% CI per inventory
 # ==============================================================================
-# 80% and 95% credible bands. The stored 95% bounds are exactly log-symmetric
-# about the point estimate (built with qnorm(0.975) on the log-RR scale), so we
-# recover the posterior SE from them and form the 80% band the same way. Works
-# for both the average per-lag-month effect (avg_rr*) and the cumulative (rr*).
+# 80% and 95% bands. The stored 95% bounds are symmetric on the log-RR scale,
+# so the SE is recovered from them and used to build the 80% band.
 effect_band <- function(ce, metric) {
     if (metric == "avg") {
         rr <- ce$avg_rr; lo95 <- ce$avg_rr_lower; hi95 <- ce$avg_rr_upper
@@ -215,8 +205,7 @@ effect_band <- function(ce, metric) {
 effect_df <- do.call(rbind, lapply(INVENTORY_LEVELS, function(inv) {
     cbind(inventory = inv, effect_band(cum_effects[[inv]], EFFECT_METRIC))
 }))
-# Reverse the factor so the first inventory (QFED2.5) plots on TOP of the
-# horizontal forest (ggplot draws the first level at the bottom).
+# Reverse the levels so the first inventory plots at the top.
 effect_df$inventory <- factor(effect_df$inventory,
                               levels = rev(INVENTORY_LEVELS),
                               labels = INVENTORY_LABELS[rev(INVENTORY_LEVELS)])
@@ -227,8 +216,7 @@ x_lab_effect <- if (EFFECT_METRIC == "avg") {
     sprintf("Cumulative %% change (lags %d-%d)", lag_rng[1], lag_rng[2])
 }
 
-# Tiered interval: thin bar = 95% CI (with caps), thick bar = 80% CI, point =
-# estimate. Both bars share the inventory colour so each reads as one interval.
+# Thin bar = 95% CI, thick bar = 80% CI, point = estimate.
 p_effect <- ggplot(effect_df, aes(y = inventory, color = inventory)) +
     geom_vline(xintercept = 0, linetype = "dashed", color = "gray50") +
     geom_errorbar(aes(xmin = lo95, xmax = hi95), orientation = "y",
@@ -348,9 +336,8 @@ p_peak <- ggplot() +
 # ==============================================================================
 # 6. COMPOSITE  (A on top, B | C below)
 # ==============================================================================
-# free(type = "label") lets panel A's y-axis title hug its own axis text instead
-# of being pushed far left to align with panel B's long inventory labels (which
-# otherwise opens a large gap between the A title and its numeric axis labels).
+# free(type = "label") keeps panel A's y-axis title next to its own tick labels
+# instead of aligning it with panel B's long inventory labels.
 composite <- free(p_curves, type = "label", side = "l") /
     (p_effect | p_peak) +
     plot_layout(heights = c(1.05, 1)) +
@@ -375,8 +362,7 @@ ggsave(file.path(output_dir, paste0(base_name, ".pdf")), composite,
 write.csv(curve_df, file.path(output_dir, paste0(base_name, "_lag_curves.csv")),
           row.names = FALSE)
 
-# Effect summary: both metrics, both inventories, with 80% and 95% bands (panel
-# B uses EFFECT_METRIC).
+# Effect summary: both metrics and both inventories, with 80% and 95% bands.
 effect_summary <- do.call(rbind, lapply(INVENTORY_LEVELS, function(inv) {
     ce  <- cum_effects[[inv]]
     avg <- effect_band(ce, "avg")

@@ -2,22 +2,20 @@
 # Project: TB air pollution
 # Author: Thi Mui Pham
 # Created: 2026-06-10
-# Title: Supplementary - peak-lag (argmax) posterior distribution across PM2.5
-#        high-exposure thresholds
+# Title: Supplementary: posterior distribution of the peak lag (argmax) across
+#        PM2.5 high-exposure thresholds
 # ---------------------------------------------------------------------------- #
 # Description:
-#   Standalone supplementary version of the OLD Figure 3 panel B: the posterior
-#   distribution of the PEAK LAG (argmax of the lag-response curve) for each of
-#   the three PM2.5 high-exposure thresholds (15 / 25 / 35 µg/m³), drawn as a
-#   half-boxplot (2.5 / 25 / 50 / 75 / 97.5 quantiles) alongside jittered
+#   Posterior distribution of the peak lag (argmax of the lag-response curve)
+#   for each PM2.5 high-exposure threshold (15 / 25 / 35 µg/m³), drawn as a
+#   half-boxplot (2.5 / 25 / 50 / 75 / 97.5 quantiles) next to jittered
 #   posterior draws.
 #
-#   For each threshold's penalized-spline DLM fit, N_SIM gamma vectors are drawn
-#   from the Bayesian posterior (MASS::mvrnorm on gamma_hat / V_gamma), each
-#   mapped to a lag-response curve via the lag basis; the argmax lag of every
-#   draw (searched within PEAK_SEARCH_LAGS) is that draw's peak lag. The primary
-#   threshold (25 µg/m³) is highlighted in dark pink; the sensitivity thresholds
-#   (15 / 35) recede in dark grey, matching the original Figure 3 / poster.
+#   For each threshold's penalized-spline DLM fit, N_SIM gamma vectors are
+#   drawn from the Bayesian posterior (MASS::mvrnorm on gamma_hat / V_gamma)
+#   and mapped to lag-response curves via the lag basis. The argmax lag of each
+#   draw (searched within PEAK_SEARCH_LAGS) is its peak lag. The primary
+#   threshold (25 µg/m³) is dark pink, the others dark grey.
 #
 # Inputs:
 #   Three penalized-spline DLM threshold run folders (RUN_DIRS), each carrying
@@ -46,7 +44,7 @@ if (!exists("RUN_DIRS")) {
 }
 if (!exists("RESPONSE_FILE")) RESPONSE_FILE <- "lag_response_stageB.rds"
 
-# Posterior + peak settings (match the original Figure 3).
+# Posterior and peak-search settings (as for Figure 3).
 if (!exists("N_SIM"))                 N_SIM                 <- 10000
 if (!exists("PEAK_TYPE"))             PEAK_TYPE             <- "max"
 if (!exists("SEED"))                  SEED                  <- 42
@@ -54,7 +52,7 @@ if (!exists("PEAK_SEARCH_LAGS"))      PEAK_SEARCH_LAGS      <- c(3, 22)
 if (!exists("PEAK_PROMINENCE_RATIO")) PEAK_PROMINENCE_RATIO <- 1.0
 if (!exists("FILTER_POSITIVE_PEAKS")) FILTER_POSITIVE_PEAKS <- FALSE
 
-# Threshold colour scheme: primary (25) dark pink; sensitivities recede in grey.
+# Threshold colours: primary (25) dark pink, others dark grey.
 if (!exists("MAIN_THRESHOLD")) MAIN_THRESHOLD <- "25"
 if (!exists("MAIN_COLOR"))     MAIN_COLOR     <- "#B5002B"
 if (!exists("OTHER_COLOR"))    OTHER_COLOR    <- "#404040"
@@ -126,7 +124,7 @@ full_lag_min <- lag_range[1]
 full_lag_max <- lag_range[2]
 
 # ==============================================================================
-# Shared theme (matches the original Figure 3 panels)
+# Shared theme
 # ==============================================================================
 theme_comparison <- theme_template() +
     theme(
@@ -153,8 +151,7 @@ draws_jitter <- do.call(rbind, lapply(
 draws_df$x_num     <- as.numeric(draws_df$threshold)
 draws_jitter$x_num <- as.numeric(draws_jitter$threshold)
 
-# Y-axis spans the full lag range of the fit so the panel reads consistently
-# regardless of PEAK_SEARCH_LAGS.
+# The y-axis spans the full lag range of the fit, whatever PEAK_SEARCH_LAGS is.
 y_breaks <- pretty(c(full_lag_min, full_lag_max), n = 10)
 y_breaks <- y_breaks[y_breaks >= full_lag_min & y_breaks <= full_lag_max]
 x_breaks <- seq_along(threshold_levels)
@@ -232,7 +229,7 @@ p_peak <- ggplot() +
     labs(x = expression("PM"[2.5] * " threshold"), y = "Peak lag (months)") +
     theme_comparison +
     theme(
-        aspect.ratio = 1,   # square (quadratisch) plotting panel
+        aspect.ratio = 1,   # square plotting panel
         plot.margin  = margin(t = 6, r = 8, b = 6, l = 8),
         axis.title   = element_text(size = 13, face = "plain"),
         axis.text    = element_text(size = 12, face = "plain")
@@ -250,7 +247,7 @@ ggsave(file.path(output_dir, paste0(base_name, ".png")), p_peak,
 ggsave(file.path(output_dir, paste0(base_name, ".pdf")), p_peak,
        width = OUT_WIDTH, height = OUT_HEIGHT, device = cairo_pdf, bg = "white")
 
-# Peak-lag quantiles CSV (the quantitative backbone of the figure).
+# Peak-lag quantiles CSV.
 peak_q <- do.call(rbind, lapply(threshold_levels, function(th) {
     d  <- draws_df[draws_df$threshold == th, ]
     qs <- quantile(d$peak_lag, probs = c(0.025, 0.25, 0.5, 0.75, 0.975),

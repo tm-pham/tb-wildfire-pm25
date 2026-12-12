@@ -2,31 +2,25 @@
 # Project: TB air pollution
 # Author: Thi Mui Pham
 # Created: 2026-06-09
-# Title: Figure 2 v2 — GFED exceedance biome map (primary threshold 25) +
-#        biome exceedance-day share bars
+# Title: Figure 2: GFED exceedance biome map (threshold 25) and biome
+#        exceedance-day share bars
 # ---------------------------------------------------------------------------- #
 # Description:
-# Reworked Figure 2 combining two existing panels into a single 2-panel figure:
+# Two-panel figure:
 #
-#   A — Municipality-level choropleth of the mean number of days per YEAR with
-#       GFED fire-sourced PM2.5 above the PRIMARY threshold (25 µg/m³). This is
-#       the threshold-25 map from the current Figure 2 panel B
-#       (Fig2_GFED_composite_map_timeseries_exceedance.R), but with BIOME
-#       boundaries + labels overlaid (poster style) instead of state borders,
-#       and recoloured with a colour-blindness-friendly beige -> gold -> red
-#       sequential ramp (replaces the green -> red ramp).
+#   A: Municipality choropleth of the mean number of days per year with GFED
+#      fire-sourced PM2.5 above the primary threshold (25 µg/m³), with biome
+#      boundaries and labels, on a colour-blind-friendly beige -> gold -> red
+#      ramp. Same map data as the threshold-25 panel in
+#      supplement/FigS_GFED_composite_map_timeseries_exceedance.R.
 #
-#   B — Binned share of total exceedance days per municipality-month, faceted
-#       by biome. Identical to Figure 4 panel B
-#       (Fig4_biome_4panel_panel_results.R): bars are coloured by the canonical
-#       biome palette family (intensity = exceedance-day bin) and are NOT
-#       recoloured — only the map (panel A) uses the beige -> gold -> red ramp.
+#   B: Binned share of total exceedance days per municipality-month, faceted
+#      by biome. Bars use the biome palette (intensity = exceedance-day bin).
 #
-# Each panel keeps its own original data pipeline so it faithfully reproduces
-# the source figure:
-#   * Panel A: pm25_gfed_municip_monthly.rds  (days_above_25)  — as Fig 2.
+# Data:
+#   * Panel A: pm25_gfed_municip_monthly.rds (days_above_25)
 #   * Panel B: fire_pm25_monthly_municipality.rds (fire_exceed_25) + biome
-#              lookup — as Fig 4.
+#              lookup
 # ============================================================================ #
 
 # Setup ------------------------------------------------------------------------
@@ -48,18 +42,17 @@ YEAR_END   <- 2023
 THRESHOLD  <- 25                       # primary exposure cutoff (µg/m³)
 exceed_col <- paste0("days_above_", THRESHOLD)
 
-# Output canvas (inches). Map (A, ~square at Brazil's aspect) on the left,
-# biome bar facet (B, 2 rows x 3 cols) on the right.
+# Output canvas (inches). Map (A) on the left, biome bar facets (B, 2 rows x
+# 3 cols) on the right.
 OUT_WIDTH    <- 15
 OUT_HEIGHT   <- 7
 PANEL_WIDTHS <- c(1, 1.45)             # relative widths: map vs bars
 
-# Optional schematic "arc of deforestation" annotation on panel A (reviewer
-# R4-M1). Off by default; run with SHOW_ARC=1 to write a separate
-# "_arc_review" figure + caption without touching the canonical outputs.
-# The arc has no official boundary: the curve is an APPROXIMATE, hand-placed
-# guide through the agricultural-frontier belt along the eastern and southern
-# margin of the Amazon (lon, lat waypoints below), not a data-derived outline.
+# Optional schematic "arc of deforestation" on panel A. Off by default. With
+# SHOW_ARC=1 a separate "_arc_review" figure and caption are written and the
+# standard outputs are left alone. The arc has no official boundary: the curve
+# is an approximate, hand-placed guide through the agricultural-frontier belt
+# along the eastern and southern margin of the Amazon (waypoints below).
 SHOW_ARC <- identical(Sys.getenv("SHOW_ARC"), "1")
 ARC_WAYPOINTS <- data.frame(
     place = c("Paragominas (PA)", "Maraba (PA)", "Sao Felix do Xingu (PA)",
@@ -70,9 +63,8 @@ ARC_WAYPOINTS <- data.frame(
 )
 ARC_COLOR <- "#12355B"                 # dark blue: contrasts with warm ramp
 
-# Colour-blindness-friendly beige -> gold -> red sequential ramp. Monotonically
-# darkening, warm-only (no green), so luminance carries the signal for
-# deuteranopia / protanopia viewers. Replaces the old green -> red ramp.
+# Colour-blind-friendly sequential ramp. Warm colours only and monotonically
+# darker, so luminance carries the signal for deuteranopia and protanopia.
 pm25_palette_cb <- c(
     "#F6E8C3",   # beige
     "#EFC97A",   # gold
@@ -83,15 +75,15 @@ pm25_palette_cb <- c(
 )
 
 # ==============================================================================
-# 1. PANEL A DATA — mean days/year above threshold (GFED, as in Fig 2 panel B)
+# 1. PANEL A DATA: mean days/year above threshold (GFED)
 # ==============================================================================
 GFED_DIR <- file.path(DATA_PROCESSED, "GFED_pm25")
 
 pm25_municip_A <- readRDS(file.path(GFED_DIR, "pm25_gfed_municip_monthly.rds")) %>%
     filter(year >= YEAR_START, year <= YEAR_END)
 
-# Fig 2 convention: sum exceedance days within each year, then average across
-# years -> one value per municipality.
+# Sum exceedance days within each year, then average over years, giving one
+# value per municipality.
 municip_avg_A <- pm25_municip_A %>%
     group_by(code_municip7, year) %>%
     summarise(days_year = sum(.data[[exceed_col]], na.rm = TRUE),
@@ -101,16 +93,15 @@ municip_avg_A <- pm25_municip_A %>%
               .groups = "drop")
 
 # ==============================================================================
-# 2. PANEL B DATA — binned exceedance-day shares by biome (as in Fig 4 panel B)
+# 2. PANEL B DATA: binned exceedance-day shares by biome
 # ==============================================================================
 # Exceedance-day bins. The top bin is open-ended (>= 21 days) so that 30- and
-# 31-day months are treated alike (reviewer comment R3-7c; the former ">= 31"
-# bin could only contain 31-day months).
+# 31-day months are treated alike.
 bin_breaks <- c(1, 6, 11, 21, Inf)
 bin_labels <- c("1-5", "6-10", "11-20", "\u226521")
 
-# Per-biome sequential ramp: light -> base -> dark for the bin intensity. Keyed
-# by "<biome>|<bin>". BIOME_COLORS / BIOME_LEVELS come from biome_palette.R.
+# Per-biome sequential ramp (light -> base -> dark by bin), keyed by
+# "<biome>|<bin>". BIOME_COLORS / BIOME_LEVELS come from biome_palette.R.
 make_biome_seq <- function(base, n = length(bin_labels)) {
     colorRampPalette(c(
         colorspace::lighten(base, 0.78),
@@ -124,7 +115,7 @@ BIN_COLORS <- unlist(lapply(BIOME_LEVELS, function(b) {
              paste(b, bin_labels, sep = "|"))
 }))
 
-# GFED fire-PM2.5 monthly municipality file (Fig 4 source for panel B).
+# GFED fire-PM2.5 monthly municipality file (panel B).
 gfed_exceed <- paste0("fire_exceed_", THRESHOLD)
 pm25_municip_B <- readRDS(file.path(
     GFED_DIR, "fire_pm25_monthly_municipality.rds"
@@ -162,10 +153,10 @@ binned <- pm25_municip_B %>%
     ) %>%
     group_by(biome) %>%
     mutate(
-        # share       = of all high-exposure DAYS in the biome, the fraction that
-        #               fell in municipality-months of this bin (plotted, y-axis)
-        # share_months = of all municipality-months with >= 1 high-exposure day,
-        #               the fraction in this bin (reported in the data CSV)
+        # share        = fraction of all high-exposure days in the biome that
+        #                fell in municipality-months of this bin (y-axis)
+        # share_months = fraction of municipality-months with >= 1
+        #                high-exposure day that fall in this bin (data CSV)
         share        = total_days / sum(total_days),
         share_months = n_muni_months / sum(n_muni_months),
         biome_bin = paste(as.character(biome), as.character(bin), sep = "|")
@@ -173,7 +164,7 @@ binned <- pm25_municip_B %>%
     ungroup()
 
 # ==============================================================================
-# 3. SPATIAL DATA — municipalities, biomes, country outline
+# 3. SPATIAL DATA: municipalities, biomes, country outline
 # ==============================================================================
 cat("Loading municipality shapes (RDS cache / geobr / GitHub fallback)...\n")
 munis_sf <- cached_geobr_layer(
@@ -207,8 +198,8 @@ country_sf <- cached_geobr_layer(
     urls_fallback = paste0(GEOBR_RELEASE_BASE, "/country_2020.gpkg")
 )
 
-# Match CRS and repair geometry (biome polygons carry degenerate edges). Save /
-# restore the s2 flag so the toggle does not leak to later sf calls.
+# Match CRS and repair geometry (biome polygons have degenerate edges). The s2
+# flag is restored afterwards so later sf calls are unaffected.
 biomes_sf  <- sf::st_transform(biomes_sf,  sf::st_crs(munis_sf))
 country_sf <- sf::st_transform(country_sf, sf::st_crs(munis_sf))
 prev_s2 <- sf::sf_use_s2()
@@ -217,9 +208,9 @@ biomes_sf  <- sf::st_make_valid(biomes_sf)
 munis_sf   <- sf::st_make_valid(munis_sf)
 country_sf <- sf::st_make_valid(country_sf)
 
-# Biome label anchors: point_on_surface stays inside each polygon. The thin
+# Biome label anchors: point_on_surface stays inside each polygon. The narrow
 # Mata Atlantica coastal strip anchors near the east coast, so its long name
-# runs past the map crop — nudge it inland (west + down) so it fits.
+# runs past the map crop. It is nudged inland (west and down).
 biome_label_coords <- biomes_sf %>%
     sf::st_point_on_surface() %>%
     { cbind(data.frame(name_biome = as.character(.$name_biome)),
@@ -232,20 +223,20 @@ biome_label_coords <- biomes_sf %>%
 sf::sf_use_s2(prev_s2)
 
 # ==============================================================================
-# 4. PANEL A — municipality choropleth + biome boundaries + labels
+# 4. PANEL A: municipality choropleth + biome boundaries + labels
 # ==============================================================================
 map_data_muni <- munis_sf %>% left_join(municip_avg_A, by = "code_municip7")
 
-# Upper limit = 99th percentile rounded up to the nearest 10 (Fig 2 convention).
-# Values above are squished into the top colour; the top legend tick gets a "+".
+# Upper limit = 99th percentile rounded up to the nearest 10. Higher values
+# are squished into the top colour, and the top legend tick gets a "+".
 upper       <- quantile(map_data_muni$mean_days_year, 0.99, na.rm = TRUE)
 upper       <- ceiling(upper / 10) * 10
 is_squished <- any(map_data_muni$mean_days_year > upper, na.rm = TRUE)
 
 map_legend_lab <- bquote("Mean days/year > " * .(THRESHOLD) ~ "µg/m"^3)
 
-# White halo behind biome labels (8 white copies at small offsets + 1 dark copy
-# on top) so labels stay readable while the biome borders behind them show.
+# White halo behind biome labels (8 white copies at small offsets, 1 dark copy
+# on top) keeps labels readable over the biome borders.
 HALO_OFFSET <- 0.12
 halo_grid <- expand.grid(
     dx = c(-HALO_OFFSET, 0, HALO_OFFSET),
@@ -262,8 +253,8 @@ halo_layers <- lapply(seq_len(nrow(halo_grid)), function(i) {
 })
 
 # Schematic arc of deforestation (only when SHOW_ARC): smooth curve through
-# the waypoints (spline over cumulative chord length), dashed dark-blue line on
-# a white casing so it reads over both the fill and the black biome borders.
+# the waypoints (spline over cumulative chord length), drawn as a dashed dark
+# blue line on a white casing so it shows over the fill and the biome borders.
 arc_layers <- NULL
 if (SHOW_ARC) {
     arc_t <- c(0, cumsum(sqrt(diff(ARC_WAYPOINTS$x)^2 + diff(ARC_WAYPOINTS$y)^2)))
@@ -271,18 +262,17 @@ if (SHOW_ARC) {
         x = stats::spline(arc_t, ARC_WAYPOINTS$x, n = 200)$y,
         y = stats::spline(arc_t, ARC_WAYPOINTS$y, n = 200)$y
     )
-    # Label follows the curve: each character is placed on a copy of the curve
-    # offset to its Amazon (inner) side and rotated to the local tangent, so
-    # the text bends with the dashed line. Done by hand (no geomtextpath
-    # dependency). The text sits on the north-eastern arm + start of the bend,
-    # well away from the "Amazonia" biome label.
+    # Curved label: each character sits on a copy of the curve offset to the
+    # Amazon (inner) side and is rotated to the local tangent, so the text
+    # follows the line without the geomtextpath package. The text sits on the
+    # north-eastern arm, away from the "Amazonia" label.
     ARC_LABEL        <- "Arc of deforestation"
     ARC_LABEL_OFFSET <- 0.95           # degrees between line and text centre
     ARC_LABEL_LENGTH <- 10.6           # degrees of curve the text occupies
     ARC_LABEL_END    <- 0.6            # degrees short of the NE tip
     ARC_LABEL_SIZE   <- 3.6
 
-    # Curve reordered west -> east so the text reads left to right; the
+    # Curve ordered west -> east so the text reads left to right. The
     # left-hand normal then points to the Amazon side.
     cv  <- arc_curve[rev(seq_len(nrow(arc_curve))), ]
     tx  <- stats::splinefun(seq_len(nrow(cv)), cv$x)(seq_len(nrow(cv)), deriv = 1)
@@ -374,7 +364,7 @@ p_map_A <- ggplot() +
     )
 
 # ==============================================================================
-# 5. PANEL B — binned share of total exceedance days, faceted by biome
+# 5. PANEL B: binned share of total exceedance days, faceted by biome
 # ==============================================================================
 p_bars_B <- ggplot(binned, aes(x = bin, y = share, fill = biome_bin)) +
     geom_col(width = 0.7, color = "black") +
@@ -401,7 +391,7 @@ p_bars_B <- ggplot(binned, aes(x = bin, y = share, fill = biome_bin)) +
     )
 
 # ==============================================================================
-# 6. COMPOSE + SAVE
+# 6. COMPOSE AND SAVE
 # ==============================================================================
 composite <- p_map_A + p_bars_B +
     plot_layout(widths = PANEL_WIDTHS) +
@@ -426,9 +416,9 @@ ggsave(
     bg       = "white"
 )
 
-# Underlying numbers for panel B (both the plotted day share and the share of
-# exposed municipality-months, which is what the Results text should cite when
-# it speaks of municipality-months).
+# Numbers behind panel B: the plotted day share and the share of exposed
+# municipality-months (the measure to cite when the text refers to
+# municipality-months).
 write.csv(
     binned %>% dplyr::transmute(biome, bin = as.character(bin), total_days,
                                 n_muni_months,
@@ -438,8 +428,8 @@ write.csv(
     row.names = FALSE
 )
 
-# Underlying numbers for panel A (one row per municipality; uncapped value -
-# the map colour scale is capped at the 99th percentile, see caption).
+# Numbers behind panel A, one row per municipality. Values are uncapped (the
+# map colour scale is capped at the 99th percentile).
 write.csv(
     map_data_muni %>%
         sf::st_drop_geometry() %>%

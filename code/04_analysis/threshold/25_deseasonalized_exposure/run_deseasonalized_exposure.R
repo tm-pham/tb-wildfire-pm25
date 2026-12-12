@@ -5,29 +5,27 @@
 # ------------------------------------------------------------------------------
 # Description:
 # Tests whether the ~12-month peak of the PM2.5 -> TB lag-response reflects
-# residual co-seasonality (smoke and TB notifications sharing a municipality-
-# specific seasonal pattern that state x month FE do not absorb) rather than a
-# lagged effect. Lag 12 is the same calendar month one year earlier, so any
-# such shared seasonality loads there.
+# residual co-seasonality rather than a lagged effect: smoke and TB
+# notifications sharing a municipality-specific seasonal pattern that the
+# state x month FE do not absorb. Lag 12 is the same calendar month one year
+# earlier, so shared seasonality would show up there.
 #
-# The exposure is replaced by its municipality-specific seasonal ANOMALY:
+# The exposure is replaced by its municipality-specific seasonal anomaly:
 #   a_it = x_it - mean_{years}(x_i, calendar month of t)
 # where x_it = days per month with GFED4.1s fire PM2.5 > 25 ug/m3 and the mean
 # is taken over Jan 2003 - Dec 2023 for that municipality and calendar month.
-# Each lag column x_{i,t-k} becomes a_{i,t-k} (the mean subtracted is the one
-# for the calendar month of t-k). Every other part of the model is the
-# headline Stage B, unchanged:
+# Each lag column x_{i,t-k} becomes a_{i,t-k}, using the mean for the calendar
+# month of t-k. The rest of the model is the main Stage B:
 #
-#   Model: total_cases ~ PM2.5 exceedance ANOMALY (penalized P-spline over lag)
+#   Model: total_cases ~ PM2.5 exceedance anomaly (penalized P-spline over lag)
 #                        + temp (ns df=3) + precip (ns df=3)
 #                        + prop_geneXpert + pandemic phase
 #                        + muni + state×year + state×month FE
 #                        + offset(log(population)),  Poisson log-link
 #
-# Reading: municipality-specific seasonality is removed from the exposure by
-# construction. A lag-response that still peaks near 12 months argues against
-# residual co-seasonality; a peak that collapses or flattens supports it.
-# Compare with the headline run of the same k (lag_response_stageB.rds).
+# A lag-response that still peaks near 12 months argues against residual
+# co-seasonality. A peak that collapses or flattens supports it. Compare with
+# the main run of the same k (lag_response_stageB.rds).
 #
 # Outputs: {PANEL_RESULTS}/spline_dlm_threshold_penalized_deseasonalized/{ts}_.../
 #          README.txt, models/, results/, plots/, log/
@@ -45,7 +43,7 @@ source(here::here("00_config/init.R"))
 
 
 # ==============================================================================
-# USER CONFIGURATION  (held at headline-model primary settings)
+# USER CONFIGURATION (main-model settings)
 # ==============================================================================
 
 THRESHOLD      <- 25         # PM2.5 exceedance threshold
@@ -53,12 +51,12 @@ POLLUTANT_TYPE <- "PM2.5"
 TYPE_CLEAN     <- "pm25"
 MAX_LAG        <- 24
 MIN_LAG        <- 1
-LAG_K          <- 8          # PM2.5 penalized P-spline basis dim (matches k=8 headline)
+LAG_K          <- 8          # PM2.5 P-spline basis dimension, as in the main model
 LAG_RANGE      <- c(MIN_LAG, MAX_LAG)
 SCALE_PER      <- 14         # report PM2.5 effect per +14 high-exposure days
 TEMP_LAG_DF    <- 3          # unpenalized ns df for climate cross-bases
 PRECIP_LAG_DF  <- 3
-CONLEY_CUTOFF  <- 300        # km; primary spatial-HAC cutoff
+CONLEY_CUTOFF  <- 300        # km, primary spatial-HAC cutoff
 NTHREADS       <- 1
 INCLUDE_PANDEMIC_PHASE <- TRUE
 ADDITIONAL_COVARS <- c(
@@ -69,9 +67,8 @@ FE_TERMS   <- c("code_municip", "state_year", "state_month")
 FE_LABEL   <- "muni+state×year+state×month"
 family_obj <- poisson(link = "log")
 
-# Wiring smoke-test knob: comma-separated state abbreviations restrict the panel
-# to those states (e.g. "MT,PA,RO") to validate the pipeline cheaply before the
-# national run. "" (default) = full national sample.
+# For quick tests: comma-separated state abbreviations (e.g. "MT,PA,RO")
+# restrict the panel to those states. "" (default) = national sample.
 SUBSET_STATES <- Sys.getenv("DESEAS_SUBSET_STATES", "")
 
 RUN_SUFFIX <- sprintf("deseas_exceed%d_k%d_lag%d_%d", THRESHOLD, LAG_K, MIN_LAG, MAX_LAG)
@@ -123,8 +120,7 @@ if (nzchar(SUBSET_STATES)) {
 }
 
 # --- Municipality x calendar-month means of the monthly exceedance count ------
-# Computed over all observed months (Jan 2003 - Dec 2023) before cleaning, so
-# each lag column can be centred on the mean for its own calendar month.
+# Computed over all observed months (Jan 2003 - Dec 2023) before cleaning.
 EXCEED_VAR <- paste0("days_above_", THRESHOLD)
 stopifnot(EXCEED_VAR %in% names(analysis_data))
 analysis_data$cal_month <- as.integer(format(analysis_data$date_month, "%m"))
@@ -132,7 +128,7 @@ seas_mean <- analysis_data %>%
   group_by(code_municip, cal_month) %>%
   summarise(seas_mean = mean(.data[[EXCEED_VAR]], na.rm = TRUE), .groups = "drop")
 
-# Sanity check: the panel's lag-1 column is the previous month's count.
+# Check that the panel's lag-1 column is the previous month's count.
 chk <- analysis_data %>%
   arrange(code_municip, date_month) %>%
   group_by(code_municip) %>%
@@ -144,7 +140,7 @@ log_msg(sprintf("Lag-1 check passed: dist_lag1mo == previous month's %s (%s rows
                 EXCEED_VAR, format(nrow(chk), big.mark = ",")))
 rm(chk)
 
-# Headline cleaning (identical settings to run_spline_threshold_penalized.R).
+# Same cleaning as run_spline_threshold_penalized.R.
 log_msg("Applying clean_panel_data() — full sample restrictions (headline settings).")
 cleaned_result <- clean_panel_data(
   data = analysis_data,
@@ -159,8 +155,9 @@ analysis_df <- cleaned_result$data
 rm(analysis_data, cleaned_result); invisible(gc())
 
 # --- Replace each exposure lag column by its seasonal anomaly -----------------
-# Column k holds x_{i,t-k}; subtract the municipality's mean for the calendar
-# month of t-k. Raw columns are kept under a _raw suffix for the variance check.
+# Column k holds x_{i,t-k}. Subtract the municipality's mean for the calendar
+# month of t-k. Anomalies go into new _anom_ columns, and the raw columns are
+# kept for the variance check.
 RAW_EXCEED_LAG_VARS <- paste0(TYPE_CLEAN, "_exceed", THRESHOLD, "_dist_lag", 1:MAX_LAG, "mo")
 stopifnot(all(RAW_EXCEED_LAG_VARS %in% names(analysis_df)))
 analysis_df$cal_month <- as.integer(format(analysis_df$date_month, "%m"))
@@ -183,11 +180,11 @@ log_msg(sprintf("Corr(raw lag12, anomaly lag12) = %.3f",
 ACTUAL_START_DATE <- as.Date(min(analysis_df$date_month))
 ACTUAL_END_DATE   <- as.Date(max(analysis_df$date_month))
 
-# Factors for FEs + pandemic phase (same as headline).
+# FE factors and pandemic phase, as in the main model
 analysis_df <- prepare_bam_factors(analysis_df)
 if (INCLUDE_PANDEMIC_PHASE) analysis_df <- add_pandemic_phase(analysis_df)
 
-# Derived PM2.5 / climate distributed-lag columns (same as headline Stage B).
+# Distributed-lag columns, as in the main Stage B
 EXCEED_LAG_VARS <- ANOM_EXCEED_LAG_VARS   # the de-seasonalised exposure
 TEMP_LAG_VARS   <- paste0("avg_temp_mean_lag",   1:MAX_LAG, "mo")
 PRECIP_LAG_VARS <- paste0("avg_precip_mean_lag", 1:MAX_LAG, "mo")
@@ -195,8 +192,8 @@ stopifnot(all(EXCEED_LAG_VARS %in% names(analysis_df)),
           all(TEMP_LAG_VARS   %in% names(analysis_df)),
           all(PRECIP_LAG_VARS %in% names(analysis_df)))
 
-# Keep only the columns the fit needs (the panel carries ~1,050; dropping the
-# rest frees most of the memory before the cross-bases are built).
+# Keep only the columns the fit needs. The panel has ~1,050, so this frees
+# most of the memory before the cross-bases are built.
 analysis_df <- analysis_df %>%
   select(all_of(c(OUTCOME_VAR, "population", "lat", "lon", "date_month",
                   "abbrev_state", FE_TERMS, ADDITIONAL_COVARS,
@@ -237,8 +234,8 @@ append_run_readme_section(run_dirs$run_dir, "Data extent (observed)",
 # ==============================================================================
 # 3. BUILD CROSS-BASIS BLOCKS
 # ==============================================================================
-# Only the PM2.5 block is penalized (paraPen); temp/precip are unpenalized
-# natural-spline cross-bases.
+# Only the PM2.5 block is penalized (paraPen). Temperature and precipitation
+# are unpenalized natural-spline cross-bases.
 
 log_msg("\nBuilding cross-basis blocks (PM2.5 anomaly penalized + temp/precip ns)...")
 
@@ -258,7 +255,7 @@ model_data <- cb_precip$data
 rm(analysis_df); pl$data <- cb_temp$data <- cb_precip$data <- NULL
 invisible(gc())
 
-# --- Complete-case sample (as headline) ------------------------------------
+# --- Complete-case sample (as in the main model) ---------------------------
 needed <- c(OUTCOME_VAR, "population", "lat", "lon",
             cb_temp$cb_names, cb_precip$cb_names,
             ADDITIONAL_COVARS)
@@ -301,7 +298,7 @@ log_msg(sprintf("  fit done in %.1f min",
 # 5. LAG-RESPONSE (PM2.5 anomaly with Conley)
 # ==============================================================================
 
-# PM2.5 lag-response -- Conley spatial-HAC vcov on the dl_mat block.
+# Conley spatial-HAC vcov for the dl_mat block
 conley <- vcov_conley_bam(model = model, data = model_data,
                           cutoff = CONLEY_CUTOFF, dl_prefix = "dl_mat",
                           lat = "lat", lon = "lon", verbose = FALSE)
@@ -313,13 +310,12 @@ lag_curve_pm <- extract_lag_response_bam(
 cum_pm <- attr(lag_curve_pm, "cumulative")
 avg_pm <- avg_from_cumulative(cum_pm, nrow(lag_curve_pm))
 
-# Persist (PM2.5 curve in the SAME structure as the main analysis Stage B output).
+# The curve has the same structure as the main Stage B output.
 attr(model, "train_start_date") <- ACTUAL_START_DATE
 attr(model, "train_end_date")   <- ACTUAL_END_DATE
 saveRDS(slim_bam_model(model), file.path(run_dirs$models_dir, "model_deseasonalized.rds"))
 saveRDS(lag_curve_pm,  file.path(run_dirs$results_dir, "lag_response_pm25_deseasonalized.rds"))
 
-# One-row effect summary.
 effect_tbl <- data.frame(
   spec            = "deseasonalized",
   cumulative_pct  = cum_pm$pct_change,

@@ -4,34 +4,29 @@
 # Title: RUN: Sensitivity Analysis - Farming Proportion at Prespecified Lags
 # ------------------------------------------------------------------------------
 # Description:
-# Same baseline structure as run_farming_sensitivity_penalized.R, but the
-# farming proportion and its year-over-year change (delta) enter the model at
-# user-prespecified year-lags rather than at lag 0. The default lags align with
-# the PM2.5 distributed-lag window (1-24 months = year-lags 1 and 2); change
-# FARMING_LAG_YEARS to use other lags.
+# Sensitivity analysis adding the MapBiomas farming proportion and its
+# year-on-year change (delta) at prespecified year-lags. The default lags
+# (FARMING_LAG_YEARS = 1, 2) match the 1-24 month PM2.5 lag window.
 #
-# Baseline and sensitivity are fit on the IDENTICAL farming-restricted sample
-# (early muni-years lacking Farming_lag_{K+1} are dropped from both), so the
-# in-script comparison isolates the effect of adding farming. The saved PM2.5
-# lag-responses also support a separate comparison against the primary analysis
-# (run_penalized_DLNM_pm25.R), which runs on the full sample.
+# Baseline and sensitivity models are fitted on the same farming-restricted
+# sample (early municipality-years without Farming_lag_{K+1} are dropped from
+# both), so the comparison isolates the farming adjustment. The saved PM2.5
+# lag-responses can also be compared with the main analysis
+# (run_spline_threshold_penalized.R), which uses the full sample.
 #
 # Models:
-#   Baseline:    PM2.5 Exceedance + Climate + NO2 >25 (penalized P-spline)
+#   Baseline:    PM2.5 exceedance + climate (+ NO2 > 25 if INCLUDE_NO2)
 #   Sensitivity: Baseline + farming_prop_lagK + delta_farming_lagK
 #                (one pair per K in FARMING_LAG_YEARS)
 #
-# MapBiomas Collection 10 ships precomputed Farming_lag_K columns (annual,
-# K = 0..38). We pull Farming_lag_K directly for farming_prop_lagK and compute
-# delta_farming_lagK = Farming_lag_K - Farming_lag_{K+1} per municipality.
+# MapBiomas Collection 10 provides annual Farming_lag_K columns (K = 0..38).
+# farming_prop_lagK = Farming_lag_K and
+# delta_farming_lagK = Farming_lag_K - Farming_lag_{K+1}.
 #
 # Outputs:
 #   {PANEL_RESULTS}/farming_sensitivity_lagged/
 #   └── {YYYYMMDD_HHMMSS}_farming_sens_lagged/
-#       ├── models/
-#       ├── results/
-#       ├── plots/
-#       └── log/
+#       models/, results/, plots/, log/
 # ==============================================================================
 
 # ==============================================================================
@@ -51,8 +46,7 @@ POLLUTANT_TYPE <- "PM2.5"
 THRESHOLD <- 25
 TYPE_CLEAN <- tolower(gsub("[^A-Za-z0-9]", "", POLLUTANT_TYPE))
 
-# Set INCLUDE_NO2 = FALSE to drop the NO2 distributed-lag block from both the
-# baseline and sensitivity models (NO2 threshold/lag-K params then unused).
+# INCLUDE_NO2 = FALSE drops the NO2 lag block from both models.
 INCLUDE_NO2 <- FALSE
 NO2_THRESHOLD <- 25
 NO2_LAG_K <- 8
@@ -75,11 +69,9 @@ LAG_RANGE <- c(MIN_LAG, MAX_LAG)
 USE_POP_WEIGHTS <- FALSE
 
 # --- Farming lag configuration ---
-# Year-lags at which to include farming_prop and delta_farming. Integer vector;
-# may be a scalar. Default = c(1, 2) covers the PM2.5 1-24 month lag window at
-# annual resolution (MapBiomas farming proportion is annual). Change to e.g.
-# FARMING_LAG_YEARS <- 1 to use a single 12-month lag, or c(2, 3) to test
-# longer lags.
+# Year-lags for farming_prop and delta_farming (integer, scalar or vector).
+# The default c(1, 2) covers the 1-24 month PM2.5 window at annual resolution
+# (MapBiomas is annual). Use e.g. 1 for a single 12-month lag.
 FARMING_LAG_YEARS <- c(1, 2)
 stopifnot(
     is.numeric(FARMING_LAG_YEARS),
@@ -235,7 +227,7 @@ if (!file.exists(land_use_path)) {
 
 land_use_raw <- arrow::read_parquet(land_use_path)
 
-# Need Farming_lag_K and Farming_lag_{K+1} for each K to form the delta
+# Farming_lag_{K+1} is needed for each K to form the delta
 required_year_lags <- sort(unique(c(FARMING_LAG_YEARS, FARMING_LAG_YEARS + 1L)))
 required_cols <- paste0("Farming_lag_", required_year_lags)
 missing_cols <- setdiff(required_cols, names(land_use_raw))
@@ -254,7 +246,6 @@ farming_wide <- land_use_raw %>%
     mutate(code_municip = as.integer(substr(as.character(geocode), 1, 6))) %>%
     select(-geocode)
 
-# Build farming_prop_lagK and delta_farming_lagK columns for each K
 farming_lag_var_names <- character(0)
 delta_lag_var_names <- character(0)
 for (K in FARMING_LAG_YEARS) {
@@ -271,7 +262,6 @@ for (K in FARMING_LAG_YEARS) {
 farming_keep <- c("code_municip", "year", farming_lag_var_names, delta_lag_var_names)
 farming_wide <- farming_wide %>% select(all_of(farming_keep))
 
-# Merge into analysis_df
 analysis_df <- analysis_df %>%
     left_join(farming_wide, by = c("code_municip", "year"))
 
@@ -468,7 +458,7 @@ cum_farm <- attr(lag_curve_farm, "cumulative")
 log_msg(sprintf("Farming-Lagged Sensitivity PM2.5 cumulative: %.3f%% [%.3f, %.3f]",
     cum_farm$pct_change, cum_farm$pct_change_lower, cum_farm$pct_change_upper))
 
-# Per-term summary for each farming covariate (uses Conley SEs when available)
+# Per-term summary for each farming covariate (Conley SEs if available)
 vc_farm <- if (!is.null(conley_farm)) conley_farm else vcov(model_farm)
 farm_summary <- lapply(farming_terms, function(nm) {
     if (!nm %in% rownames(vc_farm)) return(NULL)

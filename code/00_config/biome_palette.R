@@ -1,11 +1,9 @@
 # ============================================================================ #
 # Project: TB air pollution
-# Title: Canonical biome palette
+# Title: Biome palette
 # ---------------------------------------------------------------------------- #
-# Single source of truth for biome colours and factor levels. Sourced from
-# 00_config/init.R so every analysis / figure script that calls init.R picks
-# up the same palette. Update colours here only — the change propagates to
-# all downstream scripts on next sourcing.
+# Biome colours and factor levels, sourced from 00_config/init.R so that all
+# scripts use the same palette.
 # ============================================================================ #
 
 BIOME_COLORS_6 <- c(

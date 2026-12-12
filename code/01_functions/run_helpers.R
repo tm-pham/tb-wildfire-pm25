@@ -1,14 +1,11 @@
 # ============================================================================ #
-# Run-script helpers shared across penalized/unpenalized DLM and DLNM drivers.
+# Helpers shared by the DLM and DLNM run scripts.
 #
-# log_msg()           : append a timestamped line to the script-local log_lines
-#                       vector and echo to console. Each calling script must
-#                       initialise `log_lines <- character()` at top-level.
-#
-# build_hybrid_vcov() : swap the cross-basis block of vcov(model) with a
-#                       Conley HAC block, returning a hybrid vcov suitable for
-#                       crosspred(..., vcov = ...). See spline_DLM_bam.R for
-#                       the partner vcov_conley_bam() that produces the block.
+# log_msg()           : append a timestamped line to `log_lines` and print it.
+#                       The calling script must create `log_lines <- character()`.
+# build_hybrid_vcov() : replace the cross-basis block of vcov(model) with a
+#                       Conley HAC block (from vcov_conley_bam() in
+#                       spline_DLM_bam.R).
 # ============================================================================ #
 
 log_msg <- function(msg) {
@@ -16,11 +13,10 @@ log_msg <- function(msg) {
   cat(msg, "\n")
 }
 
-# conley_vcov_label() -- describe a vcov_conley_bam() result for logs, README
-# and attributes. vcov_conley_bam() falls back to the legacy estimator (raw
-# dl columns, no partial-out) with only a warning when the partial-out fails,
-# and records that only as attr(V, "partial_out"). Writing the flag into the
-# run log, README and result CSVs makes a fallback visible after the run.
+# conley_vcov_label(): label a vcov_conley_bam() result for logs and README.
+# If the partial-out estimator fails, vcov_conley_bam() falls back to the raw
+# dl columns with only a warning and sets attr(V, "partial_out") to FALSE. The
+# label makes such a fallback visible in the run outputs.
 conley_vcov_label <- function(V, cutoff) {
   if (is.null(V)) return("bam default (Bayesian posterior)")
   po <- isTRUE(attr(V, "partial_out"))
@@ -31,13 +27,12 @@ conley_vcov_label <- function(V, cutoff) {
                       if (!is.null(err)) paste0(": ", err) else ""))
 }
 
-# check_stageB_reference() -- guard for reusing Stage B from a finished run
-# (STAGE_B_REF_RUN) in the NO2 / O3 co-pollutant scripts. Reads the reference
-# run's README.txt and stops unless every setting that changes the Stage B
-# fit matches this run: PM2.5 source, family, threshold, lags, k, scale_per,
-# FE, covariates (so sensitivity tags such as noGX / everExposed / fit windows
-# match), cleaning, weights, Conley cutoff, the code vintage marker in the
-# description, and the number of analysis rows.
+# check_stageB_reference(): before reusing Stage B from a finished run
+# (STAGE_B_REF_RUN) in the co-pollutant scripts, read that run's README.txt
+# and stop unless every setting that affects the Stage B fit matches (source,
+# family, threshold, lags, k, scale_per, FE, covariates, cleaning, weights,
+# Conley cutoff), the description contains `vintage_marker`, and the number
+# of rows is the same.
 check_stageB_reference <- function(ref_dir, expect, n_rows, vintage_marker) {
   readme <- file.path(ref_dir, "README.txt")
   if (!file.exists(readme)) stop("Stage B reference has no README.txt: ", ref_dir, call. = FALSE)
@@ -69,13 +64,11 @@ check_stageB_reference <- function(ref_dir, expect, n_rows, vintage_marker) {
   invisible(TRUE)
 }
 
-# crosspred_vcov() -- crosspred() with a user-supplied vcov. dlnm::crosspred()
-# (checked in 2.4.10) re-reads coef(model) and vcov(model) whenever `model` is
-# given and silently ignores a `vcov =` argument, so crosspred(cb, model,
-# vcov = V) returns the model's own (Bayesian) CIs, not the Conley ones. This
-# wrapper passes the cross-basis coefficients and the matching block of V via
-# the coef/vcov interface instead. V may be the full hybrid vcov from
-# build_hybrid_vcov() or NULL (then vcov(model) is used, as before).
+# crosspred_vcov(): crosspred() with a supplied vcov. When `model` is given,
+# dlnm::crosspred() (2.4.10) uses vcov(model) and ignores `vcov =`, so it would
+# return Bayesian rather than Conley CIs. This passes the cross-basis
+# coefficients and the matching block of V through coef/vcov instead. V may be
+# the full hybrid vcov or NULL (vcov(model)).
 crosspred_vcov <- function(basis, model, vcov = NULL, cb_prefix, ...) {
   b <- coef(model)
   idx <- grep(paste0("^", cb_prefix), names(b))

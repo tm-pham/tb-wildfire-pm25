@@ -4,22 +4,21 @@
 # Title: RUN: Distant PM2.5 NCE (substitution/placebo) - Penalized Spline DLM
 # ------------------------------------------------------------------------------
 # Description:
-# Negative-control-exposure (NCE) falsification for the headline penalized
-# spline DLM, SUBSTITUTION (placebo) design: the real PM2.5 exposure is REPLACED
-# by the exceedance history of a randomly chosen DISTANT donor municipality
-# (>= MIN_DIST_KM away). The headline model is refitted on this donor exposure
-# alone (no local term); the donor lag-response should be NULL.
+# Negative-control exposure for the main penalized DLM (substitution design).
+# The real PM2.5 exposure is replaced by the exceedance history of a randomly
+# chosen donor municipality at least MIN_DIST_KM away, and the model is
+# refitted on the donor exposure alone. The donor lag-response should be null.
 #
-# This is the per-lag complement to run_distant_random_nce.R run in substitution
-# mode (collapsed-lag fepois, 1,000-draw permutation null). Here a single seeded
-# donor assignment is used because each penalized fit is ~6-7 h.
+# Per-lag complement to the collapsed-lag permutation test in
+# run_distant_substitution_perm.R. Each penalized fit takes about 6-7 h, so
+# each run uses one seeded donor assignment (DISTANT_SEED).
 #
 # Model:
 #   total_cases ~ 0 + dl_exp (donor PM2.5 exceedance, penalized P-spline, lags
 #                             1-24mo)
 #     + temp_cb + precip_cb + prop_geneXpert [+ state_pandemic_phase]
 #     + code_municip + state_year + state_month + offset(log(population))
-# Engine: bam(fREML), NO discrete (project rule). Conley HAC SEs on dl_exp.
+# Fitted with bam(fREML), without discrete. Conley HAC SEs on dl_exp.
 #
 # Outputs:
 #   {PANEL_RESULTS}/spline_dlm_distant/
@@ -44,7 +43,7 @@ source(here::here("00_config/init.R"))
 
 # --- Exposure definition ---
 POLLUTANT_TYPE <- "PM2.5"
-THRESHOLD      <- 25      # primary exceedance threshold (settled decision)
+THRESHOLD      <- 25      # primary exceedance threshold
 TYPE_CLEAN     <- tolower(gsub("[^A-Za-z0-9]", "", POLLUTANT_TYPE))  # -> "pm25"
 
 # --- Lag dimensions ---
@@ -55,12 +54,11 @@ LAG_RANGE  <- c(MIN_LAG, MAX_LAG)
 
 # --- Random donor pairing ---
 MIN_DIST_KM       <- 1500  # minimum acceptable donor distance (km)
-SEED              <- as.integer(Sys.getenv("DISTANT_SEED", "1"))  # donor-assignment seed;
-                           # one run per seed (CHPC jobs distant_s02..s40 set
-                           # DISTANT_SEED; seed 1 = the original single pairing)
+SEED              <- as.integer(Sys.getenv("DISTANT_SEED", "1"))  # donor-assignment seed.
+                           # Batch jobs set DISTANT_SEED, one run per seed.
 stopifnot(!is.na(SEED), SEED >= 1L)
-MIN_COVERAGE_FRAC <- 0.9   # only munis with >= this fraction of monthly coverage
-                           # of the exposure are eligible as DONORS.
+MIN_COVERAGE_FRAC <- 0.9   # minimum share of months with exposure data for
+                           # a donor municipality
 
 # --- Model parameters ---
 SCALE_PER        <- 14     # report effects per +SCALE_PER high-exposure days
@@ -77,17 +75,15 @@ USE_POP_WEIGHTS <- FALSE
 # --- Sample restrictions ---
 CLEAN_MODE <- "full"
 
-# --- Covariates (match the headline penalized DLM) ---
+# --- Covariates (as in the main penalized DLM) ---
 INCLUDE_PANDEMIC_PHASE <- TRUE
 ADDITIONAL_COVARS <- c(
     "prop_geneXpert",
     if (INCLUDE_PANDEMIC_PHASE) "state_pandemic_phase"
 )
 
-# --- Optional overlay: the headline (real-exposure) lag-response curve, saved
-# by the main penalized run (e.g. lag_response_stageB.rds). If the file exists,
-# it is overlaid on the placebo curve for a real-vs-placebo comparison figure;
-# otherwise the placebo curve is plotted on its own. Set to NULL to skip.
+# --- Optional overlay: main-run lag-response (e.g. lag_response_stageB.rds),
+# drawn with the placebo curve if the file exists. NULL to skip.
 HEADLINE_LOCAL_CURVE_RDS <- NULL
 
 RUN_SUFFIX <- sprintf(
@@ -315,8 +311,8 @@ working_data <- attach_distant_lag_block(
 )
 working_data <- as.data.frame(working_data)
 
-# The data.table self-join coerces the factor join key (code_municip) back to
-# character; re-assert the FE factors so the fit matches the headline spec.
+# The data.table join turns code_municip back into character. Restore the
+# FE factors.
 working_data <- prepare_bam_factors(working_data)
 
 n_na_donor <- sum(!stats::complete.cases(working_data[, DONOR_LAG_VARS, drop = FALSE]))
@@ -377,13 +373,10 @@ log_msg(sprintf("PLACEBO (donor) cumulative (per %d days >%d): %.3f%% [%.3f, %.3
 
 
 # ==============================================================================
-# 7. SECURE THE RESULT  (cheap saves first, THEN disarm cleanup)
+# 7. SAVE THE RESULT, THEN DISARM CLEANUP
 # ==============================================================================
-# A single fit is ~6-7 h. arm_run_cleanup() installs a GLOBAL error handler that
-# DELETES the entire run directory on any uncaught error while armed
-# (disarm_run_cleanup only fires at script end). So the moment the fit exists we
-# persist the essentials, then disarm, so a plotting glitch below can never
-# throw away a 6-7 h fit.
+# While armed, arm_run_cleanup() deletes the run folder on any uncaught error.
+# Save the fit first and disarm, so a later plotting error cannot discard it.
 
 log_msg("\nSecuring scientific outputs before post-processing...")
 
@@ -415,7 +408,6 @@ append_run_readme_section(run_dirs$run_dir, "Result", c(
     sprintf("edf                        : %.1f", fit$edf)
 ))
 
-# Flush the log and DISARM: the expensive result is now on disk.
 writeLines(log_lines, log_path)
 disarm_run_cleanup(.cleanup_state)
 log_msg("[OK] Model + curve saved; cleanup DISARMED. Remaining steps are best-effort.")
@@ -475,7 +467,7 @@ try_step("placebo lag-response plot", function() {
         p, width = 8, height = 5, dpi = 300)
 })
 
-# --- Real-vs-placebo overlay (if the headline curve is available) ---
+# --- Real-vs-placebo overlay (if the main curve is available) ---
 try_step("real-vs-placebo overlay plot", function() {
     placebo_df <- fit$curve %>% mutate(source = "Placebo (distant donor)", time = lag)
     have_real <- !is.null(HEADLINE_LOCAL_CURVE_RDS) && file.exists(HEADLINE_LOCAL_CURVE_RDS)

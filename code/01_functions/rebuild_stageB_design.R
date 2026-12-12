@@ -2,21 +2,21 @@
 # Rebuild the Stage B design of a finished penalized-DLM run (no refit)
 # ==============================================================================
 #
-# Rebuilds the analysis data exactly as run_spline_threshold_penalized.R does
-# (same cleaning, same exceedance P-spline block, same climate ns cross-bases),
-# joins mu from the run's diagnostics_stageB.rds, and returns a bam-like object
-# (m2) carrying the pieces vcov_conley_bam() and its partial-out helpers read
-# (model frame, y, fitted, working / prior weights, family, terms). Aborts if
-# the rebuilt design x saved coefficients does not reproduce log(fitted).
+# Rebuilds the analysis data as run_spline_threshold_penalized.R does (same
+# cleaning, exceedance P-spline block and climate ns cross-bases), joins mu
+# from the run's diagnostics_stageB.rds, and returns a bam-like object (m2)
+# with the pieces that vcov_conley_bam() and its partial-out helpers read
+# (model frame, y, fitted, weights, family, terms). Stops if the rebuilt
+# design times the saved coefficients does not reproduce log(fitted).
 #
-# Used by the post-hoc inference scripts in 03_diagnostics/ (SCPC). The older
-# recompute_conley_partial_out.R and conley_cutoff_diagnostic.R carry inline
-# copies of the same code.
+# Used by the post-hoc inference scripts in 03_diagnostics/ (SCPC).
+# recompute_conley_partial_out.R and conley_cutoff_diagnostic.R contain
+# inline copies of the same code.
 # ==============================================================================
 
 #' @param run_dir Run folder (contains models/ and results/).
-#' @param ns_intercept Climate ns basis intercept the run was fitted with
-#'   (FALSE before 2026-11-22, TRUE after).
+#' @param ns_intercept Climate ns basis intercept used in the run (must match
+#'   the fit).
 #' @param threshold,min_lag,max_lag,lag_k,temp_lag_df,precip_lag_df Stage B spec.
 #' @param extra_cols Extra panel columns to keep in dat.
 #' @return list(dat, m2, model, pl_B, eta_dev)

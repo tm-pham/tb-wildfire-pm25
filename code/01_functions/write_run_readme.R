@@ -1,10 +1,9 @@
 # ==============================================================================
-# write_run_readme()  — Save run-specific parameter README
+# write_run_readme(): write a README.txt with the run parameters
 # ==============================================================================
 #
-# Writes a comprehensive README.txt into a run output directory, documenting
-# all user-configurable parameters for reproducibility. Called from each
-# analysis script after configuration is set.
+# Each analysis script calls this after its configuration block, so every run
+# folder records the settings that produced it.
 #
 # Usage:
 #   write_run_readme(
@@ -22,20 +21,18 @@
 #   )
 # ==============================================================================
 
-#' Write a Comprehensive Run README
+#' Write a run README
 #'
-#' Generates a README.txt inside an analysis run output directory, recording
-#' all relevant parameters, environment settings, and optional free-text notes.
+#' Writes README.txt into a run directory with the run parameters and
+#' optional free-text sections.
 #'
-#' @param run_dir     Character. Path to the run output directory (e.g.,
-#'                    `run_dirs$run_dir`).
-#' @param script_name Character. Name of the calling script (e.g.,
-#'                    `"run_spline_DLNM_pm25.R"`).
+#' @param run_dir     Character. Run output directory.
+#' @param script_name Character. Name of the calling script.
 #' @param description Character. One-line description of the run.
-#' @param params      Named list of parameter values to record. Names become
-#'                    the labels; values are coerced to character.
-#' @param sections    Optional named list of character vectors for additional
-#'                    sections (e.g., `list("Notes" = c("line1", "line2"))`).
+#' @param params      Named list of parameter values. Names become the labels
+#'                    and values are coerced to character.
+#' @param sections    Optional named list of character vectors, one per extra
+#'                    section.
 #'
 #' @return Invisible path to the written README file.
 #' @export
@@ -77,12 +74,10 @@ write_run_readme <- function(run_dir,
       strrep("-", 72)
     )
 
-    # Determine column width for alignment
     max_name_len <- max(nchar(names(params)))
 
     for (nm in names(params)) {
       val <- params[[nm]]
-      # Format the value
       if (is.null(val)) {
         val_str <- "NULL"
       } else if (is.logical(val)) {
@@ -92,7 +87,6 @@ write_run_readme <- function(run_dir,
       } else if (is.character(val) && length(val) == 1) {
         val_str <- val
       } else {
-        # Multi-element: paste with commas
         val_str <- paste(val, collapse = ", ")
       }
 
@@ -130,9 +124,8 @@ write_run_readme <- function(run_dir,
 
 #' Append a section to an existing run README.
 #'
-#' Useful for recording values that are only known AFTER the data is loaded
-#' (e.g. the actual date range / row count of the cleaned panel), without
-#' having to delay the initial write_run_readme() call.
+#' For values known only after the data are loaded, such as the date range and
+#' row count of the cleaned panel.
 #'
 #' @param run_dir Path to the run directory containing README.txt.
 #' @param section_name Section heading.
@@ -158,12 +151,10 @@ append_run_readme_section <- function(run_dir, section_name, lines) {
 
 #' Build a "Data extent" line block from a panel data frame.
 #'
-#' Returns a character vector summarizing the actual date range, number of
-#' observations, and number of unique municipalities found in `data`. Pass
-#' the result to `append_run_readme_section()`.
+#' Returns lines with the date range, number of observations and number of
+#' municipalities in `data`, for `append_run_readme_section()`.
 #'
-#' @param data Data frame containing at least `date_month` and (optionally)
-#'   `code_municip`.
+#' @param data Data frame with `date_month` and optionally `code_municip`.
 #' @export
 summarize_data_extent <- function(data) {
   stopifnot("date_month" %in% names(data))

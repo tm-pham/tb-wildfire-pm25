@@ -4,21 +4,15 @@
 # Title: Fetch age-stratified municipal populations from the Brazilian census
 # ------------------------------------------------------------------------------
 # Description:
-# Queries SIDRA (via healthbR::censo_populacao) for the 2010 and 2022
-# Brazilian censuses at the municipality level, breakdown by age, and
-# aggregates the 5-year bands into the three age groups used by the
-# age-stratified TB analysis:
+# Queries SIDRA (with sidrar) for municipal populations by age from the 2010
+# and 2022 censuses and sums the 5-year bands into the age groups of the
+# age-stratified TB analysis: pediatric (0-14), working age (15-59) and
+# elderly (60+).
 #
-#   Pediatric (0-14)
-#   Working-age (15-59)
-#   Elderly (60+)
-#
-# Output: a long-format RDS keyed by (code_municip, census_year, age_group):
+# Output: long-format RDS keyed by (code_municip, census_year, age_group):
 #   {DATA_PROCESSED}/age_populations/age_populations_census2010_2022.rds
-#
-# Run once. The downstream script
-# 02_prepare_age_stratified_panel_data.R reads this file and interpolates
-# yearly populations between the two censuses.
+# 02_prepare_age_stratified_panel_data.R interpolates yearly populations
+# between the two censuses.
 # ==============================================================================
 
 
@@ -29,9 +23,8 @@
 source(here::here("00_config/init.R"))
 
 suppressPackageStartupMessages({
-    library(sidrar)   # the underlying SIDRA client (healthbR wraps this,
-                       # but its censo_populacao() doesn't expose the
-                       # geo.filter syntax we need for per-state queries)
+    library(sidrar)   # SIDRA client. Used directly for the geo.filter
+                       # argument (per-state queries).
     library(dplyr)
 })
 
@@ -47,9 +40,8 @@ cat("==============================================================\n\n")
 
 CENSUS_YEARS <- c(2010, 2022)
 
-# Map IBGE 5-year band labels to our three analysis age groups. Bands not
-# listed here (e.g. "Total", "Menos de 1 ano", individual ages) are dropped
-# to avoid double-counting.
+# IBGE 5-year band labels per age group. Other labels ("Total", single
+# years) are dropped to avoid double counting.
 PEDIATRIC_BANDS <- c("0 a 4 anos", "5 a 9 anos", "10 a 14 anos")
 WORKING_BANDS <- c(
     "15 a 19 anos", "20 a 24 anos", "25 a 29 anos",
@@ -71,9 +63,8 @@ band_to_group <- function(band) {
     )
 }
 
-# IBGE category codes for the 5-year age bands. They differ between the
-# 2010 and 2022 census tables (different SIDRA classifications). Verified
-# via sidrar::info_sidra(200) and info_sidra(9514) on 2026-04-08.
+# IBGE category codes for the 5-year bands. The 2010 and 2022 tables use
+# different classifications (see sidrar::info_sidra(200) and info_sidra(9514)).
 AGE_BAND_CODES_2010 <- c(
     1140, 1141, 1142,                          # 0-14
     1143, 1144, 1145, 1146, 1147,              # 15-39
@@ -93,7 +84,6 @@ AGE_BAND_CODES_2022 <- c(
     6653                                       # 100+
 )
 
-# Per-census table & classification metadata
 CENSUS_META <- list(
     `2010` = list(
         table         = 200,
@@ -107,7 +97,7 @@ CENSUS_META <- list(
     )
 )
 
-# Brazil's 26 states + Federal District (IBGE 2-digit codes).
+# 26 states + Federal District (IBGE 2-digit codes)
 STATE_CODES <- c(
     11, 12, 13, 14, 15, 16, 17,                  # North
     21, 22, 23, 24, 25, 26, 27, 28, 29,          # Northeast
@@ -120,8 +110,7 @@ out_dir <- file.path(DATA_PROCESSED, "age_populations")
 if (!dir.exists(out_dir)) dir.create(out_dir, recursive = TRUE)
 out_file <- file.path(out_dir, "age_populations_census2010_2022.rds")
 
-# Skip the entire fetch if the output already exists (one-shot script).
-# Delete the file manually if you need to regenerate.
+# Skip if the output exists. Delete it to regenerate.
 if (file.exists(out_file)) {
     cat(sprintf("Output already exists: %s\nDelete it to regenerate. Exiting.\n",
         out_file))
@@ -133,10 +122,8 @@ if (file.exists(out_file)) {
 # 2. FETCH FROM SIDRA
 # ==============================================================================
 
-# SIDRA accepts multiple state codes in a single geo.filter call. Batching
-# states into regional chunks (5 calls instead of 27) cuts network round-
-# trips by ~5x. Each chunk is ~2000-5000 munis × 21 age bands ≈ ~40k-100k
-# rows, still well within the SIDRA response limit.
+# One query per macro-region (5 instead of 27). Each returns about
+# 40k-100k rows, within the SIDRA response limit.
 STATE_CHUNKS <- list(
     North     = c(11, 12, 13, 14, 15, 16, 17),
     Northeast = c(21, 22, 23, 24, 25, 26, 27, 28, 29),
@@ -186,8 +173,7 @@ fetch_one_census <- function(year) {
         stop("No rows returned for census ", year, " — check API and codes.")
     }
 
-    # sidrar::get_sidra() column names depend on the table; the age band
-    # label is in "Grupo de idade" (table 200) or "Idade" (table 9514).
+    # Age band column: "Grupo de idade" (table 200) or "Idade" (table 9514)
     age_col <- intersect(c("Grupo de idade", "Idade"), names(raw))[1]
     if (is.na(age_col)) {
         stop("Could not find age-band column in SIDRA response. Columns: ",
@@ -198,8 +184,7 @@ fetch_one_census <- function(year) {
     stopifnot(all(c(age_col, val_col, muni_col) %in% names(raw)))
 
     df <- tibble(
-        # SIDRA returns 7-digit IBGE codes (with check digit). The panel uses
-        # 6-digit codes (no check digit). Truncate by floor-dividing by 10.
+        # 7-digit IBGE code -> 6-digit panel code (drop check digit)
         code_municip = floor(suppressWarnings(as.numeric(raw[[muni_col]])) / 10),
         band         = raw[[age_col]],
         population   = suppressWarnings(as.numeric(raw[[val_col]]))

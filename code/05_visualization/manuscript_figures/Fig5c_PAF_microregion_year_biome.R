@@ -2,25 +2,16 @@
 # Project: TB air pollution
 # Author: Thi Mui Pham
 # Created: 2026-05-20
-# Title: Fig 5c — AFE composite (manuscript variant, biome-keyed Panel B)
+# Title: Fig 5c - AFE composite (manuscript variant, biome-keyed Panel B)
 # ---------------------------------------------------------------------------- #
-# Variant of Fig 5 (attributable fraction in the exposed, AFE). Panel B is
-# redrawn so each microregion is assigned to its dominant biome (largest-
-# overlap spatial join) and coloured on a biome-specific sequential ramp —
-# hue encodes biome, lightness/saturation encodes AFE. Map uses the full
-# 6-biome palette (Amazônia, Cerrado, Caatinga, Mata Atlântica, Pampa,
-# Pantanal) so Caatinga and Pampa retain their distinct identity on the map
-# even though the analysis pools them with Cerrado / Mata Atlântica
-# respectively (Panels C/D).
-#
-# Four-panel composite:
-#   A — AFE by calendar year (line + 95% CI ribbon).
-#   B — choropleth of AFE (%) by IBGE microregion, biome-keyed sequential
-#       ramps. Hue = dominant biome (6 categories), lightness = AFE.
-#   C — AFE by biome (forest plot; 80%/95% CI overlay where available),
+# Attributable fraction in the exposed (AFE), four panels:
+#   A - AFE by calendar year (line + 95% CI ribbon).
+#   B - AFE (%) by IBGE microregion. Hue = dominant biome (6 categories),
+#       lightness = AFE.
+#   C - AFE by biome (forest plot, 80%/95% CI where available), from the
 #       biome_stratified run (merged groups).
-#   D — Attributable case count by biome (forest plot; 80%/95% CI overlay
-#       where available), biome_stratified run (merged groups).
+#   D - Attributable cases by biome (forest plot, 80%/95% CI where
+#       available), from the biome_stratified run (merged groups).
 # ============================================================================ #
 
 source(here::here("00_config/init.R"))
@@ -106,15 +97,13 @@ biomes_sf <- cached_geobr_layer(
     dplyr::filter(name_biome != "Sistema Costeiro")
 
 # ==============================================================================
-# 3. PANEL B — Microregion AFE map (biome-keyed sequential ramps)
+# 3. PANEL B - Microregion AFE map (biome-keyed sequential ramps)
 # ==============================================================================
 # Each microregion is assigned to its dominant biome by largest-overlap
-# polygon join. Six ramps (one per biome) so Caatinga and Pampa keep their
-# distinct hues even though the analysis pools them with Cerrado / Mata
-# Atlântica. Pale = low AFE, deep saturated biome hue = high AFE. AFE is
-# normalized globally so lightness is comparable across biomes. Microregions
-# never exposed (paf_exposed = NA, undefined) are coerced to AFE = 0 and
-# land at the pale end of their biome ramp.
+# polygon join. The map uses six ramps, so Caatinga and Pampa keep their own
+# hues although the analysis pools them with Cerrado and Mata Atlântica.
+# Pale = low AFE, saturated biome hue = high AFE, with common limits across
+# biomes. Never-exposed microregions (paf_exposed = NA) are set to AFE = 0.
 
 micro_sf$code_micro  <- as.numeric(micro_sf$code_micro)
 paf_micro$code_micro <- as.numeric(paf_micro$code_micro)
@@ -177,10 +166,8 @@ p_map <- ggplot(map_dat) +
         plot.background = element_rect(fill = "white", color = NA)
     )
 
-# Multi-ramp legend: six short gradient bars stacked, shared AFE (%) axis.
-# All six ramps share identical (afe_min, afe_max) limits so equivalent
-# lightness across ramps maps to equivalent AFE magnitude. Four evenly-
-# spaced ticks (0 + 3 more) make magnitudes easy to read off.
+# Legend: six short gradient bars with a shared AFE (%) axis and the same
+# limits, so equal lightness means equal AFE. Four evenly spaced ticks.
 legend_breaks <- round(seq(afe_min, afe_max, length.out = 4), 1)
 legend_data <- expand.grid(
     name_biome = factor(RAMP_LEVELS, levels = RAMP_LEVELS),
@@ -214,11 +201,10 @@ p_legend <- ggplot(legend_data,
         plot.margin         = margin(2, 4, 2, 2)
     )
 
-# Tag explicitly on the base map BEFORE the inset is attached. After
-# `+ inset_element()` p_map becomes a patchwork; patchwork's auto-tagger
-# then recurses into it and either splits the tag between map and inset
-# or drops both. Pre-tagging + ignore_tag on the inset + dropping
-# tag_levels from plot_annotation gives one tag covering map + legend.
+# Tag the base map before the inset is attached. Afterwards p_map is a
+# patchwork, and the auto-tagger would split or drop the tag. With ignore_tag
+# on the inset and no tag_levels in plot_annotation, one tag covers map and
+# legend.
 p_map <- p_map + labs(tag = "B")
 p_map <- p_map +
     patchwork::inset_element(
@@ -229,10 +215,10 @@ p_map <- p_map +
     )
 
 # ==============================================================================
-# 4. PANEL A — AFE by calendar year
+# 4. PANEL A - AFE by calendar year
 # ==============================================================================
-# Neutral black line + grey CI band so the temporal trend reads as a
-# whole-country baseline against the biome-coloured Panels A, C, D.
+# Neutral black line and grey band, as a national baseline next to the
+# biome-coloured Panels B, C and D.
 
 .year_min <- max(min(paf_year$year, na.rm = TRUE), 2005)
 .year_max <- max(paf_year$year, na.rm = TRUE)
@@ -267,7 +253,7 @@ p_year <- ggplot(paf_year, aes(x = year, y = paf_exposed)) +
 p_year <- p_year + labs(tag = "A")
 
 # ==============================================================================
-# 5. PANEL C — AFE by biome (forest)
+# 5. PANEL C - AFE by biome (forest)
 # ==============================================================================
 
 paf_biome_plot <- paf_biome %>%
@@ -314,7 +300,7 @@ p_biome <- p_biome +
 p_biome <- p_biome + labs(tag = "C")
 
 # ==============================================================================
-# 6. PANEL D — Attributable case count by biome (forest)
+# 6. PANEL D - Attributable case count by biome (forest)
 # ==============================================================================
 
 HAS_INNER_AN <- "attributable_cases_lo_inner" %in% names(paf_biome)
@@ -372,8 +358,8 @@ composite_4panel <- left_col | right_col
 composite_4panel <- composite_4panel +
     patchwork::plot_layout(widths = c(1.1, 1)) +
     patchwork::plot_annotation(
-        # Tags are set explicitly per panel via `labs(tag = ...)` so the
-        # inset legend (a nested patchwork) doesn't fight the auto-tagger.
+        # Tags are set per panel with labs(tag = ...), so the inset legend
+        # (a nested patchwork) does not conflict with the auto-tagger.
         theme = theme(
             plot.tag          = element_text(face = "bold", size = 16),
             plot.tag.position = c(-0.1, 1.05),

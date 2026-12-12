@@ -1,31 +1,29 @@
 # ==============================================================================
 # Project: TB air pollution
 # Author: Thi Mui Pham
-# Title: RUN: Relative-humidity sensitivity for the penalized threshold DLM
+# Title: Relative-humidity sensitivity for the penalized threshold DLM
 # ------------------------------------------------------------------------------
 # Description:
-# Humidity-adjusted sensitivity of the headline penalized P-spline threshold DLM
-# (PM2.5 > 25 exceedance -> TB), in response to Reviewer 4 (comment 6). Fits a
-# SINGLE model that mirrors the headline Stage B (PM2.5 + temperature +
-# precipitation) and ADDS monthly mean relative humidity as a 1-24 month
-# natural-spline distributed-lag cross-basis (df=3) -- the same form
-# temperature/precipitation already take.
+# Humidity-adjusted version of the main penalized P-spline threshold DLM
+# (PM2.5 > 25 exceedance -> TB). Fits one model equal to the main Stage B
+# (PM2.5 + temperature + precipitation) plus monthly mean relative humidity
+# as a 1-24 month natural-spline lag cross-basis (df = 3), the same form as
+# temperature and precipitation.
 #
 #   Model: total_cases ~ PM2.5 exceedance (penalized P-spline over lag)
 #                        + temp (ns df=3) + precip (ns df=3)
-#                        + relative humidity (ns df=3)   <-- the adjustment
+#                        + relative humidity (ns df=3)   <-- adjustment
 #                        + prop_geneXpert + pandemic phase
 #                        + muni + state×year + state×month FE
 #                        + offset(log(population)),  Poisson log-link
 #
-# Unlike SPEI, humidity is not on the drought -> fire -> smoke pathway in any
-# strong sense, so this is a plain confounding check, not a lower bound.
+# Unlike SPEI, humidity is not clearly on the drought -> fire -> smoke
+# pathway, so this is a plain confounding check, not a lower bound.
 #
-# This script does NOT refit the non-humidity baseline -- compare the PM2.5
-# lag-response saved here to the EXISTING main-analysis output
+# The model without humidity is not refitted here. The PM2.5 lag-response is
+# saved in the same structure as the main analysis output
 # (run_spline_threshold_penalized.R Stage B: results/lag_response_stageB.rds)
-# with FigS_humidity_sensitivity.R. The PM2.5 lag-response is saved in the
-# identical structure.
+# and compared with it in FigS_humidity_sensitivity.R.
 #
 # Prereqs:
 #   data/processed/panel_regression_data/brazil_humidity_lags_municip_monthly.rds
@@ -47,7 +45,7 @@ source(here::here("00_config/init.R"))
 
 
 # ==============================================================================
-# USER CONFIGURATION  (held at headline-model primary settings)
+# USER CONFIGURATION (main-model settings)
 # ==============================================================================
 
 THRESHOLD      <- 25         # PM2.5 exceedance threshold
@@ -55,14 +53,14 @@ POLLUTANT_TYPE <- "PM2.5"
 TYPE_CLEAN     <- "pm25"
 MAX_LAG        <- 24
 MIN_LAG        <- 1
-LAG_K          <- 8          # PM2.5 penalized P-spline basis dim (headline k=8)
+LAG_K          <- 8          # PM2.5 penalized P-spline basis dimension
 LAG_RANGE      <- c(MIN_LAG, MAX_LAG)
 SCALE_PER      <- 14         # report PM2.5 effect per +14 high-exposure days
 TEMP_LAG_DF    <- 3          # unpenalized ns df for climate / humidity cross-bases
 PRECIP_LAG_DF  <- 3
 HUM_LAG_DF     <- 3
 SCALE_PER_HUM  <- 10         # report humidity effect per +10 percentage points RH
-CONLEY_CUTOFF  <- 300        # km; primary spatial-HAC cutoff
+CONLEY_CUTOFF  <- 300        # km, Conley spatial-HAC cutoff
 NTHREADS       <- 1
 INCLUDE_PANDEMIC_PHASE <- TRUE
 ADDITIONAL_COVARS <- c(
@@ -73,9 +71,9 @@ FE_TERMS   <- c("code_municip", "state_year", "state_month")
 FE_LABEL   <- "muni+state×year+state×month"
 family_obj <- poisson(link = "log")
 
-# Wiring smoke-test knob: comma-separated state abbreviations restrict the panel
-# to those states (e.g. "MT,PA,RO") to validate the pipeline cheaply before the
-# national run. "" (default) = full national sample.
+# Test option: comma-separated state abbreviations (e.g. "MT,PA,RO") restrict
+# the panel to those states for a quick pipeline check. "" (default) = all
+# states.
 SUBSET_STATES <- Sys.getenv("HUM_SUBSET_STATES", "")
 
 RUN_SUFFIX <- sprintf("rh_addon_exceed%d_k%d_lag%d_%d", THRESHOLD, LAG_K, MIN_LAG, MAX_LAG)
@@ -126,7 +124,7 @@ if (nzchar(SUBSET_STATES)) {
                   format(nrow(analysis_data), big.mark = ",")))
 }
 
-# Headline cleaning (identical settings to run_spline_threshold_penalized.R).
+# Same cleaning settings as run_spline_threshold_penalized.R.
 log_msg("Applying clean_panel_data() — full sample restrictions (headline settings).")
 cleaned_result <- clean_panel_data(
   data = analysis_data,
@@ -161,11 +159,11 @@ log_msg(sprintf("Joined humidity lags: +%d columns, rows unchanged (%s)",
 ACTUAL_START_DATE <- as.Date(min(analysis_df$date_month))
 ACTUAL_END_DATE   <- as.Date(max(analysis_df$date_month))
 
-# Factors for FEs + pandemic phase (same as headline).
+# Factors for FEs and pandemic phase (as in the main model).
 analysis_df <- prepare_bam_factors(analysis_df)
 if (INCLUDE_PANDEMIC_PHASE) analysis_df <- add_pandemic_phase(analysis_df)
 
-# Derived PM2.5 / climate distributed-lag columns (same as headline Stage B).
+# PM2.5 and climate lag columns (as in the main Stage B).
 EXCEED_LAG_VARS <- paste0(TYPE_CLEAN, "_exceed", THRESHOLD, "_dist_lag", 1:MAX_LAG, "mo")
 TEMP_LAG_VARS   <- paste0("avg_temp_mean_lag",   1:MAX_LAG, "mo")
 PRECIP_LAG_VARS <- paste0("avg_precip_mean_lag", 1:MAX_LAG, "mo")
@@ -173,16 +171,16 @@ stopifnot(all(EXCEED_LAG_VARS %in% names(analysis_df)),
           all(TEMP_LAG_VARS   %in% names(analysis_df)),
           all(PRECIP_LAG_VARS %in% names(analysis_df)))
 
-# Keep only the columns the fit needs (the panel carries ~1,050; dropping the
-# rest frees most of the memory before the cross-bases are built).
+# Keep only the columns the fit needs. The panel has about 1,050 columns, and
+# dropping the rest frees most of the memory before the cross-bases are built.
 analysis_df <- analysis_df %>%
   select(all_of(c(OUTCOME_VAR, "population", "lat", "lon", "date_month",
                   "abbrev_state", FE_TERMS, ADDITIONAL_COVARS,
                   EXCEED_LAG_VARS, TEMP_LAG_VARS, PRECIP_LAG_VARS, HUM_LAG_VARS)))
 invisible(gc())
 
-# Collinearity of the new term with the existing climate terms (lag-1 and the
-# 24-month mean, which is the longest rolling-mean window).
+# Collinearity of humidity with the existing climate terms (lag 1 and the
+# 24-month mean, the longest rolling-mean window).
 cor_tbl <- data.frame(
   window   = c("lag 1", "lag 1", "1-24 mo mean", "1-24 mo mean"),
   pair     = rep(c("RH vs temperature", "RH vs precipitation"), 2),
@@ -234,8 +232,8 @@ append_run_readme_section(run_dirs$run_dir, "Collinearity (Pearson r)",
 # ==============================================================================
 # 3. BUILD CROSS-BASIS BLOCKS
 # ==============================================================================
-# Only the PM2.5 block is penalized (paraPen); temp/precip/humidity are
-# unpenalized natural-spline cross-bases.
+# Only the PM2.5 block is penalized (paraPen). Temperature, precipitation and
+# humidity are unpenalized natural-spline cross-bases.
 
 log_msg("\nBuilding cross-basis blocks (PM2.5 penalized + temp/precip/RH ns)...")
 
@@ -259,7 +257,7 @@ model_data <- cb_hum$data
 rm(analysis_df); pl$data <- cb_temp$data <- cb_precip$data <- cb_hum$data <- NULL
 invisible(gc())
 
-# --- Complete-case sample: headline cleaning + humidity completeness ----------
+# --- Complete-case sample: main cleaning + humidity completeness --------------
 needed <- c(OUTCOME_VAR, "population", "lat", "lon",
             cb_temp$cb_names, cb_precip$cb_names, cb_hum$cb_names,
             ADDITIONAL_COVARS)
@@ -299,10 +297,10 @@ log_msg(sprintf("  fit done in %.1f min",
 
 
 # ==============================================================================
-# 5. LAG-RESPONSES (PM2.5 with Conley; humidity with Bayesian posterior)
+# 5. LAG-RESPONSES (PM2.5 with Conley, humidity with Bayesian posterior)
 # ==============================================================================
 
-# PM2.5 lag-response -- Conley spatial-HAC vcov on the dl_mat block.
+# PM2.5 lag-response with the Conley vcov on the dl_mat block.
 conley <- vcov_conley_bam(model = model, data = model_data,
                           cutoff = CONLEY_CUTOFF, dl_prefix = "dl_mat",
                           lat = "lat", lon = "lon", verbose = FALSE)
@@ -314,9 +312,8 @@ lag_curve_pm <- extract_lag_response_bam(
 cum_pm <- attr(lag_curve_pm, "cumulative")
 avg_pm <- avg_from_cumulative(cum_pm, nrow(lag_curve_pm))
 
-# Humidity lag-response -- adjustment term, default Bayesian posterior vcov (the
-# Conley vcov is built for the PM2.5 block only), matching the climate-covariate
-# treatment in extract_and_plot_climate_lag_response().
+# Humidity lag-response with the Bayesian posterior vcov, as for the climate
+# covariates. The Conley vcov covers only the PM2.5 block.
 lag_curve_hum <- extract_lag_response_bam(
   model = model, lag_basis = cb_hum$lag_basis, cb_names = cb_hum$cb_names,
   dl_prefix = "dl_mat", lag_positions = cb_hum$lag_positions,
@@ -324,7 +321,7 @@ lag_curve_hum <- extract_lag_response_bam(
 )
 cum_hum <- attr(lag_curve_hum, "cumulative")
 
-# Persist (PM2.5 curve in the SAME structure as the main analysis Stage B output).
+# Save the PM2.5 curve in the same structure as the main Stage B output.
 attr(model, "train_start_date") <- ACTUAL_START_DATE
 attr(model, "train_end_date")   <- ACTUAL_END_DATE
 saveRDS(slim_bam_model(model), file.path(run_dirs$models_dir, "model_rh_addon.rds"))

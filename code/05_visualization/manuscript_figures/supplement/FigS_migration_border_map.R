@@ -4,16 +4,16 @@
 # Title: Fig S - border strip, twin cities and immigrant TB notifications
 # ---------------------------------------------------------------------------- #
 # Description:
-#   Descriptive map companion to FigS_migration_sensitivity.R (S3.16, R3-3).
+#   Descriptive map companion to FigS_migration_sensitivity.R.
 #
 #     (A) Municipalities in the IBGE 2022 border strip (faixa de fronteira,
 #         150 km from the international land border), the 33 twin cities
-#         (cidades gemeas; marked with points so they are visible at national
-#         scale), and the outline of Roraima. These are the areas removed in
-#         the no_border_strip / no_twin_cities / no_roraima specs.
+#         (cidades gemeas, shown as points so they are visible at national
+#         scale) and the outline of Roraima. These are the areas removed in
+#         the no_border_strip / no_twin_cities / no_roraima specifications.
 #     (B) TB notifications recorded as immigrant cases in SINAN (POP_IMIG == 1),
-#         2015-2023 (the years the field is >= 84% complete), as bubbles at
-#         municipality centroids, over the border strip.
+#         2015-2023 (years in which the field is >= 84% complete), as bubbles
+#         at municipality centroids over the border strip.
 #
 # Inputs:
 #   data/processed/panel_regression_data/brazil_municip_border_migration_flags.rds
@@ -22,8 +22,8 @@
 # Outputs (FIGURES/manuscript/Supplementary/FigS_migration_border_map/):
 #   FigS_migration_border_map.{pdf,png}
 #   FigS_migration_border_map_data.csv
-#   FigS_migration_border_map_caption.txt          (results-free)
-#   FigS_migration_border_map_accompanying_text.txt (numbers)
+#   FigS_migration_border_map_caption.txt          (no results)
+#   FigS_migration_border_map_accompanying_text.txt (with numbers)
 # ============================================================================ #
 
 source(here::here("00_config/init.R"))
@@ -112,8 +112,8 @@ base_layers <- list(
   coord_sf(xlim = XLIM, ylim = YLIM, expand = FALSE)
 )
 
-# Label placement: labels sit in open space (ocean / outside Brazil) with a
-# leader line, so they never cover a bubble. Offsets in degrees (lon, lat).
+# Labels sit in open space (ocean or outside Brazil) with a leader line, so
+# they do not cover a bubble. Offsets in degrees (lon, lat).
 LABEL_OFFSETS <- list(
   "São Paulo"      = c( 1.5, -7.5),
   "Guarulhos"      = c( 1.5, -5.4),
@@ -198,7 +198,7 @@ csv_path <- file.path(OUTPUT_DIR, "FigS_migration_border_map_data.csv")
 write.csv(out_csv, csv_path, row.names = FALSE)
 
 # ==============================================================================
-# CAPTION (results-free) + ACCOMPANYING TEXT
+# CAPTION (no results) + ACCOMPANYING TEXT
 # ==============================================================================
 caption <- c(
   paste0(

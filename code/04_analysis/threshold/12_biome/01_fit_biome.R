@@ -1,33 +1,25 @@
 # ==============================================================================
 # Project: TB air pollution
 # Author: Thi Mui Pham
-# Title: FIT: Biome Interaction -- Spline DLM
+# Title: Biome interaction, spline DLM
 # ------------------------------------------------------------------------------
 # Description:
-# Fits a single Stage C model (PM2.5 exceedance + temperature + precipitation +
-# NO2 exceedance + prop_geneXpert, spline DLM) with an interaction between the
-# PM2.5 / NO2 lag blocks and the Brazilian biome (6 biomes).
+# Fits one distributed-lag model (PM2.5 exceedance + temperature +
+# precipitation + prop_geneXpert, optionally NO2 exceedance) in which each
+# pollutant lag block interacts with biome. Biomes come from the lookup built
+# by 04_assign_municipality_biomes.R and are merged into four groups by
+# default (BIOME_GROUPING=six fits the six IBGE biomes separately).
 #
-# Biomes are assigned via the municipality-biome lookup table created by
-# 04_assign_municipality_biomes.R. The six biomes are:
-#   Amazonia, Cerrado, Caatinga, Mata Atlantica, Pampa, Pantanal
+# The lag basis is a penalized P-spline (USE_PENALIZED = TRUE, smoothness by
+# fREML via paraPen) or a fixed-df natural spline (LAG_DF).
 #
-# The lag basis can be either:
-#   - Unpenalized natural splines (ns, default): parametric cross-basis with
-#     fixed degrees of freedom (LAG_DF). No paraPen needed.
-#   - Penalized P-splines (smoothCon + paraPen): REML-selected smoothness.
-#     Toggle via USE_PENALIZED.
-#
-# With 6 biomes x 2 pollutants = 12 interaction blocks.
-#
-# This script fits the model and saves results. Plots are created separately
-# in 02_plot_biome.R.
+# Plots are made in 02_plot_biome.R.
 #
 # Run order:
-#   1. Rscript code/02_data_processing/create_panel_data/04_assign_municipality_biomes.R
-#      (one-shot: creates {DATA_PROCESSED}/biomes/municipality_biome_lookup.rds)
-#   2. Rscript code/04_analysis/threshold/12_biome/01_fit_biome.R   (this file)
-#   3. Rscript code/04_analysis/threshold/12_biome/02_plot_biome.R  (reads results from step 2)
+#   1. code/02_data_processing/create_panel_data/04_assign_municipality_biomes.R
+#      (creates {DATA_PROCESSED}/biomes/municipality_biome_lookup.rds)
+#   2. code/04_analysis/threshold/12_biome/01_fit_biome.R   (this file)
+#   3. code/04_analysis/threshold/12_biome/02_plot_biome.R
 #
 # Outputs (each run in its own timestamped folder):
 #   {PANEL_RESULTS}/biome_stratified/
@@ -63,9 +55,7 @@ THRESHOLD      <- 25
 TYPE_CLEAN     <- tolower(gsub("[^A-Za-z0-9]", "", POLLUTANT_TYPE))
 
 # --- NO2 configuration ---
-# Toggle whether to include NO2 in the model as a second set of biome-specific
-# lag blocks. When FALSE, the model reduces to PM2.5 x biome + climate + FE
-# (plus ADDITIONAL_COVARS) and nothing NO2-related is built, tested, or saved.
+# TRUE adds a second set of biome-specific NO2 lag blocks.
 INCLUDE_NO2   <- F
 NO2_THRESHOLD <- 25
 NO2_LAG_DF    <- 4      # df for unpenalized NO2 basis
@@ -74,15 +64,13 @@ NO2_LAG_K     <- 8        # k  for penalized NO2 basis
 # --- Model parameters ---
 MAX_LAG    <- 24
 MIN_LAG    <- 1
-LAG_K      <- 8           # Basis dimension for penalized P-spline (used when USE_PENALIZED = TRUE); headline k=8
+LAG_K      <- 8           # Basis dimension for penalized P-spline (used when USE_PENALIZED = TRUE)
 SCALE_PER  <- 14
 NTHREADS   <- 1
 TEMP_LAG_DF   <- 3 # df for temperature cross-basis (unpenalized only)
 PRECIP_LAG_DF <- 3 # df for precipitation cross-basis (unpenalized only)
-# When TRUE, fit climate covariate as a penalized P-spline over the lag
-# index (paraPen, smoothness via fREML) using basis dimension *_LAG_K.
-# When FALSE, use the fixed-df natural-spline cross-basis (*_LAG_DF).
-# Independent of USE_PENALIZED (which controls the pollutant blocks).
+# TRUE fits the climate lag block as a penalized P-spline (k = *_LAG_K),
+# FALSE as a fixed-df natural spline (*_LAG_DF). Independent of USE_PENALIZED.
 TEMP_PENALIZED   <- F
 PRECIP_PENALIZED <- F
 TEMP_LAG_K       <- 8
@@ -90,14 +78,10 @@ PRECIP_LAG_K     <- 8
 SCALE_PER_TEMP   <- 5   # Display scale for temperature lag-response (per +5 C)
 SCALE_PER_PRECIP <- 10  # Display scale for precipitation lag-response (per +10 mm)
 CONLEY_CUTOFF <- 300
-# Posterior covariance for the cb block:
-#   FALSE = mgcv default Vp (conditional on smoothing parameters)
-#   TRUE  = Vc (Marra & Wood 2012; adds smoothing-parameter uncertainty).
-# Used as Conley sandwich bread AND for the non-cb block of the V_full
-# substitution that feeds omnibus / contrast inference.
+# Posterior covariance: FALSE = Vp (conditional on smoothing parameters),
+# TRUE = Vc (Marra & Wood 2012). Keep FALSE. Vc is not the inverse Hessian,
+# so it is not a valid Conley bread, and vcov_conley_bam() ignores TRUE.
 VCOV_UNCONDITIONAL <- FALSE
-# FALSE since 2026-11-23: Vc is not the inverse Hessian, so it is not a valid
-# Conley bread (paneldlm 4ea78af); vcov_conley_bam() ignores TRUE anyway.
 LAG_RANGE     <- c(MIN_LAG, MAX_LAG)
 
 # --- Population weighting ---
@@ -109,53 +93,33 @@ USE_POP_WEIGHTS <- FALSE
 CLEAN_MODE <- "full"
 
 # --- Covariates ---
-# INCLUDE_PANDEMIC_PHASE = TRUE adds a 5-level pandemic-phase factor
-# (pre_pandemic, wave1_ancestral, wave2_gamma, wave3_omicron, post_acute)
-# as a covariate. See add_pandemic_phase() for the date cutoffs.
+# INCLUDE_PANDEMIC_PHASE adds a 5-level pandemic-phase factor (pre_pandemic,
+# wave1_ancestral, wave2_gamma, wave3_omicron, post_acute). Date cutoffs are
+# in add_pandemic_phase().
 INCLUDE_PANDEMIC_PHASE <- T
 
-# Pandemic adjustment representation (only meaningful when
-# INCLUDE_PANDEMIC_PHASE = TRUE and INCLUDE_URBAN_PANDEMIC_INTERACTION = FALSE):
-#   "factor": discrete state x pandemic_phase fixed effects (5 phases). Default.
-#   "smooth": state-specific smooth in months_since_covid via the fs basis.
-#     Materialized as a matrix column + single paraPen entry (NOT an s() term)
-#     so it composes with bam's paraPen mechanism alongside the dl_pm_* and
-#     climate cb blocks. bam(discrete=TRUE) cannot combine paraPen + s() +
-#     matrix I() columns in one formula, but it handles N parallel single-
-#     penalty paraPen entries fine.
-#       months_since_covid = pmax(0, (date_month - 2020-03-01)/30.44)
-#       basis              = smoothCon(s(months_since_covid, abbrev_state,
-#                                       bs = "fs", k = 4))
-#       penalty            = the single fs penalty matrix (shared lambda
-#                            across all 27 states)
+# Pandemic adjustment (used when INCLUDE_URBAN_PANDEMIC_INTERACTION = FALSE):
+#   "factor": state x pandemic_phase fixed effects.
+#   "smooth": state-specific P-spline in months since March 2020, entered as
+#     one matrix column with one paraPen penalty (shared smoothness across
+#     states). bam(discrete = TRUE) cannot mix paraPen, s() and I() matrix
+#     columns in one formula, so an s() term is not used. Built in section 6.
 PANDEMIC_PHASE_MODE <- "factor"
 stopifnot(PANDEMIC_PHASE_MODE %in% c("factor", "smooth"))
 
-# INCLUDE_URBAN_PANDEMIC_INTERACTION = TRUE adds two pandemic-interaction
-# fixed effects to the model:
+# INCLUDE_URBAN_PANDEMIC_INTERACTION = TRUE adds two fixed effects:
 #   - urban_typology x pandemic_phase  (5 x 5 = up to 25 levels)
 #   - abbrev_state   x pandemic_phase  (27 x 5 = up to 135 levels)
-# Urban typology is the IBGE 2017 Tipologia Rural-Urbana classification
-# (Urbano, Intermediario Adjacente, Intermediario Remoto, Rural Adjacente,
-# Rural Remoto), built from population density, demographic concentration
-# and accessibility to urban centres. Lookup is created by
-# 02_data_processing/create_panel_data/08_assign_municipality_urban_typology.R
-# and lives at {DATA_PROCESSED}/urban_typology/municipality_urban_typology_lookup.rds.
-#
-# Rationale: TB notification dynamics during the pandemic differed sharply
-# between urban and rural settings (lockdown reach, primary-care access,
-# diagnostic disruption). The state x pandemic_phase term lets each state
-# carry its own pandemic trajectory; the urban_typology x pandemic_phase
-# term lets dense vs. remote municipalities carry their own trajectory on
-# top of state-level shifts.
-#
-# Set to FALSE for the simpler baseline that uses pandemic_phase as a
-# scalar covariate (no interactions). Requires INCLUDE_PANDEMIC_PHASE = TRUE.
+# Urban typology is the IBGE 2017 Tipologia Rural-Urbana (Urbano,
+# Intermediario Adjacente, Intermediario Remoto, Rural Adjacente, Rural
+# Remoto). The lookup is built by
+# 02_data_processing/create_panel_data/08_assign_municipality_urban_typology.R.
+# These terms let pandemic-era TB notification trends differ by state and
+# between urban and remote municipalities. Requires INCLUDE_PANDEMIC_PHASE.
 INCLUDE_URBAN_PANDEMIC_INTERACTION <- F
 
-# When the interaction flag is on, pandemic_phase main effect is absorbed by
-# both interaction factors and would be aliased. Drop it from
-# ADDITIONAL_COVARS in that case.
+# With the interaction on, the pandemic_phase main effect would be aliased,
+# so it is left out of ADDITIONAL_COVARS.
 ADDITIONAL_COVARS <- c(
     "prop_geneXpert",
     if (INCLUDE_PANDEMIC_PHASE &&
@@ -163,11 +127,10 @@ ADDITIONAL_COVARS <- c(
         PANDEMIC_PHASE_MODE == "factor") "state_pandemic_phase"
 )
 
-# --- Biome merging (optional) ---
-# Set to NULL for the original 6 biomes. Set to a named character vector to
-# merge biomes into larger groups. Names = original biome names, values = new
-# group names. Any biome not listed keeps its original name.
-# Example: merge Pantanal+Cerrado and Pampa+Mata Atlantica into 4 groups:
+# --- Biome merging ---
+# Named vector: names = original biome, values = merged group. Biomes not
+# listed keep their name. NULL keeps the six original biomes.
+# Default: four groups (Cerrado + Caatinga, Mata Atlântica + Pampa).
 BIOME_MERGE <- c(
     "Pantanal"       = "Pantanal",
     "Cerrado"        = "Cerrado + Caatinga",
@@ -186,29 +149,25 @@ BIOME_MERGE <- c(
 # Set to NULL for 6 original biomes:
 # BIOME_MERGE <- NULL
 
-# Env override (reviewer R3-5 sensitivity): BIOME_GROUPING=six fits the six
-# IBGE biomes separately; default "merged4" keeps the primary four groups.
+# Sensitivity: BIOME_GROUPING=six fits the six IBGE biomes separately.
+# The default "merged4" keeps the four groups above.
 BIOME_GROUPING <- Sys.getenv("BIOME_GROUPING", "merged4")
 stopifnot(BIOME_GROUPING %in% c("merged4", "six"))
 if (BIOME_GROUPING == "six") BIOME_MERGE <- NULL
 
-# Pampa-specific year fixed effects (sensitivity): Pampa municipalities all lie
-# in RS and share state_year with RS's Mata Atlântica municipalities, so a
-# Pampa-specific trend in TB is otherwise only absorbable by Pampa's own
-# exposure lags (its exposure is ~94% pre-2013). PAMPA_YEAR_FE=TRUE adds a
-# Pampa x year factor (base = first fitted Pampa year, pooled with all
-# non-Pampa rows; the Pampa level itself is carried by the municipality FE).
+# Sensitivity: PAMPA_YEAR_FE=TRUE adds a Pampa x year factor. Pampa
+# municipalities all lie in RS and share state_year with RS's Mata Atlântica
+# municipalities, so without it a Pampa-specific TB trend can only be
+# absorbed by Pampa's exposure lags (about 94% of its exposure is before 2013).
 PAMPA_YEAR_FE <- as.logical(Sys.getenv("PAMPA_YEAR_FE", "FALSE"))
 
-# Smoke test: SMOKE_MUNI_N=<n> keeps a random n municipalities per biome and
-# writes under _smoke_tests/ (NOT a production run). 0 = full panel.
+# Smoke test: SMOKE_MUNI_N=<n> keeps n random municipalities per biome and
+# writes under _smoke_tests/. 0 = full panel.
 SMOKE_MUNI_N <- as.integer(Sys.getenv("SMOKE_MUNI_N", "0"))
 
 # --- Biome colors ---
-# BIOME_COLORS_6 (and the BIOME_COLORS / BIOME_LEVELS aliases) are loaded
-# from 00_config/biome_palette.R via init.R. The merged-4 variant is
-# analysis-design-specific and stays here; it pulls per-component colours
-# from BIOME_COLORS_6 so palette updates propagate automatically.
+# BIOME_COLORS_6 comes from 00_config/biome_palette.R (via init.R). The
+# merged-group palette reuses its colours.
 BIOME_COLORS_4 <- c(
   "Amazônia"               = unname(BIOME_COLORS_6[["Amazônia"]]),
   "Cerrado + Caatinga"     = unname(BIOME_COLORS_6[["Cerrado"]]),
@@ -252,8 +211,8 @@ cat("==============================================================\n\n")
 output_base <- file.path(PANEL_RESULTS, "biome_stratified")
 if (SMOKE_MUNI_N > 0) output_base <- file.path(output_base, "_smoke_tests")
 
-# Run-dir pandemic tag: factor mode -> "_phaseFE" (backward compatible),
-# smooth mode -> "_phaseSmooth", flag off -> "_nophaseFE".
+# Run-dir pandemic tag: factor -> "_phaseFE", smooth -> "_phaseSmooth",
+# off -> "_nophaseFE".
 pandemic_tag <- if (!INCLUDE_PANDEMIC_PHASE) {
     FALSE  # helper expands to "_nophaseFE"
 } else if (PANDEMIC_PHASE_MODE == "smooth") {
@@ -392,7 +351,6 @@ log_msg(sprintf("Municipalities: %d", n_distinct(analysis_df$code_municip)))
 
 analysis_df <- prepare_bam_factors(analysis_df)
 
-# Optional: pandemic-phase factor covariate (controlled by INCLUDE_PANDEMIC_PHASE)
 if (INCLUDE_PANDEMIC_PHASE) {
     analysis_df <- add_pandemic_phase(analysis_df)
     analysis_df$pandemic_phase <- droplevels(analysis_df$pandemic_phase)
@@ -448,21 +406,16 @@ log_msg(sprintf(
 
 log_msg("\n--- Mapping municipalities to biomes ---")
 
-# Load biome lookup created by 04_assign_municipality_biomes.R
+# Lookup columns: code_municip, biome (character, e.g. "Amazônia").
 biome_lookup <- readRDS(file.path(DATA_PROCESSED, "biomes", "municipality_biome_lookup.rds"))
-
-# Merge biome onto analysis data by code_municip.
-# The lookup has columns (code_municip, biome) where biome is a character
-# string like "Amazônia", "Cerrado", etc.
 analysis_df <- merge(analysis_df, biome_lookup, by = "code_municip", all.x = TRUE)
 
-# Pampa flag from the ORIGINAL biome (before any merge); the Pampa x year
-# factor itself is built just before the fit, on the final fitted rows.
+# Pampa flag from the original biome, before merging. The Pampa x year factor
+# is built just before the fit, on the fitted rows.
 if (PAMPA_YEAR_FE) {
     analysis_df$is_pampa <- !is.na(analysis_df$biome) & analysis_df$biome == "Pampa"
 }
 
-# Apply biome merging if configured
 if (!is.null(BIOME_MERGE)) {
     log_msg(sprintf("  Merging biomes: %d original -> %d groups",
         length(unique(biome_lookup$biome)),
@@ -473,19 +426,16 @@ if (!is.null(BIOME_MERGE)) {
     }
 }
 
-# Convert to ordered factor (levels depend on whether merging was applied)
 biome_levels <- if (is.null(BIOME_MERGE)) {
     c("Amazônia", "Cerrado", "Caatinga", "Mata Atlântica", "Pampa", "Pantanal")
 } else {
-    # Preserve order: use the order of first appearance in the original level set,
-    # with merged names replacing their first constituent
+    # Merged groups take the position of their first constituent biome
     orig_order <- c("Amazônia", "Cerrado", "Caatinga", "Mata Atlântica", "Pampa", "Pantanal")
     mapped <- ifelse(orig_order %in% names(BIOME_MERGE), BIOME_MERGE[orig_order], orig_order)
     unique(mapped)
 }
 analysis_df$biome <- factor(analysis_df$biome, levels = biome_levels)
 
-# Drop rows where biome is NA (municipalities not in lookup)
 n_na_biome <- sum(is.na(analysis_df$biome))
 if (n_na_biome > 0) {
     log_msg(sprintf("  Dropping %d rows with NA biome (municipalities not in lookup)", n_na_biome))
@@ -506,7 +456,6 @@ if (SMOKE_MUNI_N > 0) {
         SMOKE_MUNI_N, format(nrow(analysis_df), big.mark = ","), format(n_before, big.mark = ",")))
 }
 
-# Log biome distribution
 GROUP_LEVELS <- levels(analysis_df$biome)
 
 biome_dist <- data.frame()
@@ -527,21 +476,14 @@ for (reg in GROUP_LEVELS) {
     ))
 }
 
-# Save biome distribution for plotting script
 saveRDS(biome_dist, file.path(run_dirs$results_dir, "biome_distribution.rds"))
 
 
 # ==============================================================================
 # 3b. OPTIONAL: URBAN TYPOLOGY x PANDEMIC + STATE x PANDEMIC INTERACTIONS
 # ==============================================================================
-# When INCLUDE_URBAN_PANDEMIC_INTERACTION is TRUE, build two factor variables
-# for entry as fixed-effect terms in the model formula:
-#   - urban_typ_pandemic = urban_typology x pandemic_phase
-#   - state_pandemic     = abbrev_state   x pandemic_phase
-# Both are added on top of the existing code_municip + state_year + state_month
-# FE structure. The pandemic_phase main effect is removed from
-# ADDITIONAL_COVARS at the top of the script when this flag is on (it would
-# otherwise be aliased with the interaction levels).
+# Builds urban_typ_pandemic and state_pandemic, added to the municipality,
+# state-year and state-month fixed effects.
 
 if (INCLUDE_URBAN_PANDEMIC_INTERACTION) {
     if (!INCLUDE_PANDEMIC_PHASE) {
@@ -567,7 +509,6 @@ if (INCLUDE_URBAN_PANDEMIC_INTERACTION) {
     }
     typology_lookup <- readRDS(typology_lookup_path)
 
-    # Merge typology onto analysis data by code_municip
     n_before <- nrow(analysis_df)
     analysis_df <- merge(
         analysis_df,
@@ -585,8 +526,7 @@ if (INCLUDE_URBAN_PANDEMIC_INTERACTION) {
     }
     log_msg(sprintf("  Rows: %d -> %d after typology merge", n_before, nrow(analysis_df)))
 
-    # Build the two interaction factors as plain string-derived factors so
-    # bam(discrete=TRUE) treats them as ordinary categorical FE terms.
+    # Plain factors, so bam(discrete = TRUE) treats them as ordinary FE terms.
     analysis_df$urban_typ_pandemic <- factor(paste(
         as.character(analysis_df$urban_typology),
         as.character(analysis_df$pandemic_phase),
@@ -604,7 +544,6 @@ if (INCLUDE_URBAN_PANDEMIC_INTERACTION) {
         nlevels(analysis_df$state_pandemic)
     ))
 
-    # Distribution of municipalities per typology (for the README / log)
     typ_dist <- analysis_df %>%
         group_by(urban_typology) %>%
         summarise(
@@ -732,8 +671,7 @@ if (INCLUDE_NO2) {
 }
 
 # ---- Create group-specific blocks ----
-# Explicit clean names to avoid encoding issues with accented characters
-# Generate clean names from the actual GROUP_LEVELS (handles both 6 and merged)
+# ASCII block names avoid encoding problems with accented biome names.
 region_clean <- tolower(gsub("[^a-zA-Z0-9]+", "_", GROUP_LEVELS))
 region_clean <- gsub("_$", "", region_clean)  # trim trailing underscores
 
@@ -808,22 +746,18 @@ if (PRECIP_PENALIZED) {
 
 analysis_df <- cb_precip$data
 
-# When climate is penalized, the matrix-term name (e.g. "temp_cb") goes
-# into the formula RHS and a penalty matrix joins paraPen_list; when
-# unpenalized, the expanded cb_b1...cb_bk scalar columns go in directly.
+# Penalized climate enters as one matrix term ("temp_cb") with a paraPen
+# entry. Unpenalized climate enters as separate cb_b1..cb_bk columns.
 if (TEMP_PENALIZED)   paraPen_list$temp_cb   <- list(as.matrix(cb_temp$penalty_S))
 if (PRECIP_PENALIZED) paraPen_list$precip_cb <- list(as.matrix(cb_precip$penalty_S))
 
-# Smooth pandemic adjustment: build a state-specific P-spline manually so the
-# whole thing is one matrix column + one penalty matrix. The mgcv "fs" basis
-# (which we'd use in a one-liner s() call) returns two penalty matrices —
-# wiggliness + null-space shrinkage — and bam's paraPen takes only one. We
-# replicate the spirit of fs without the null-space penalty:
-#   * marginal basis: P-spline on months_since_covid, absorb.cons = TRUE
-#     (no per-state intercept; state_year FE handles those)
-#   * tensor with state indicators -> n_states copies of the marginal basis
-#   * penalty: block_diag(S_marg, n_states times) -> one matrix, single lambda
-#     -> per-state wiggliness penalized with shared smoothness across states.
+# Smooth pandemic adjustment, built by hand as one matrix column with one
+# penalty. The mgcv "fs" basis has two penalties (wiggliness and null space)
+# and a paraPen entry takes only one, so the null-space penalty is dropped:
+#   * marginal P-spline in months_since_covid, absorb.cons = TRUE (state
+#     intercepts are absorbed by state_year)
+#   * one copy of the marginal basis per state
+#   * block-diagonal penalty with a single smoothing parameter
 sp_smooth_construct <- NULL
 if (INCLUDE_PANDEMIC_PHASE &&
     PANDEMIC_PHASE_MODE == "smooth" &&
@@ -850,8 +784,8 @@ if (INCLUDE_PANDEMIC_PHASE &&
     analysis_df$state_pandemic_smooth  <- I(X_full)
     paraPen_list$state_pandemic_smooth <- list(S_full)
 
-    # Stash lean construct for diagnostics. Drop X from sc_marg (rebuilt via
-    # PredictMat on a new grid); keep knots, constraint matrix, etc.
+    # Keep the construct (without X) so diagnostics can rebuild the basis
+    # with PredictMat.
     sc_marg$X <- NULL
     sp_smooth_construct <- list(
         marg_construct = sc_marg,
@@ -887,10 +821,10 @@ if (INCLUDE_URBAN_PANDEMIC_INTERACTION) {
     ))
 }
 if (PAMPA_YEAR_FE) {
-    # Base = first fitted Pampa year, pooled with all non-Pampa rows, so the
-    # Pampa x year dummies are not collinear with the Pampa municipality FE.
-    # Rows with incomplete lag history (the warm-up months) are dropped by
-    # bam's na.omit, so the base must be the first year that is actually fitted.
+    # Base level = first fitted Pampa year, pooled with all non-Pampa rows,
+    # so the dummies are not collinear with the Pampa municipality FE. bam
+    # drops warm-up rows with incomplete lags, so the base is the first year
+    # actually fitted.
     .yr <- as.integer(format(as.Date(analysis_df$date_month), "%Y"))
     .fitted <- rowSums(is.na(Z_pm)) == 0 &
         !is.na(analysis_df[[OUTCOME_VAR]]) & !is.na(analysis_df$population)
@@ -911,8 +845,6 @@ climate_covars <- c(
     ADDITIONAL_COVARS
 )
 
-# State-pandemic smooth (when active) is just another matrix column with a
-# paraPen entry; it sits in the RHS alongside temp_cb / precip_cb / dl_pm_*.
 sp_smooth_term <- if (!is.null(sp_smooth_construct)) "state_pandemic_smooth" else character()
 
 rhs_parts <- c(
@@ -945,18 +877,15 @@ bam_args <- list(
     drop.unused.levels = TRUE,
     control = gam.control(trace = TRUE)
 )
-# Attach paraPen whenever there's at least one penalty matrix — supports
-# climate-only penalization when USE_PENALIZED=FALSE, and carries the smooth
-# pandemic adjustment when PANDEMIC_PHASE_MODE = "smooth".
+# paraPen is needed whenever any block is penalized (pollutant, climate or
+# the smooth pandemic term).
 if (length(paraPen_list) > 0) bam_args$paraPen <- paraPen_list
 if (!is.null(pop_wts)) bam_args$weights <- pop_wts
 
 model <- do.call(bam, bam_args)
 
-# Stash the smooth construct so diagnostics can rebuild the prediction design
-# matrix. abbrev_state enters the formula only inside the I() matrix term, so
-# mgcv does not register it in model$xlevels — the construct holds its own
-# copy of the state levels and the marginal P-spline construct.
+# abbrev_state enters only inside the I() matrix term, so it is not in
+# model$xlevels. The stored construct carries the state levels instead.
 if (!is.null(sp_smooth_construct)) {
     attr(model, "sp_smooth_construct") <- sp_smooth_construct
 }
@@ -971,12 +900,9 @@ log_msg(sprintf(
 ))
 
 # ---- FE rank diagnostics --------------------------------------------------
-# Report nominal vs effective number of estimated coefficients for each
-# parametric FE. mgcv drops empty factor levels (drop.unused.levels = TRUE)
-# and perfectly-aliased columns appear as NA in coef(model). The reviewer
-# flagged that state_pandemic has nominal 27 x 5 = 135 levels but is
-# largely collinear with state_year outside the three split years
-# (2020/2021/2022); effective added rank should be ~80, not 135.
+# Nominal vs effective coefficients per FE. Aliased columns are NA in
+# coef(model). state_pandemic has 135 nominal levels but is largely collinear
+# with state_year outside 2020-2022, so its effective added rank is about 80.
 .coef_nm <- names(coef(model))
 .coef_na <- is.na(coef(model))
 fe_rank_summary <- function(prefix, nominal_levels) {
@@ -1004,33 +930,18 @@ log_msg(sprintf(
 
 
 # ==============================================================================
-# 8. CONLEY SPATIAL HAC VCOV — JOINT OVER ALL BIOME BLOCKS
+# 8. CONLEY SPATIAL HAC VCOV, JOINT OVER ALL BIOME BLOCKS
 # ==============================================================================
-# Per-block Conley sandwiches assume zero cross-block spatial covariance,
-# which would be wrong for biomes that share borders, weather systems, and
-# fire-season smoke transport (e.g. Pantanal x Cerrado). vcov_conley_bam()
-# already supports a vector dl_prefix: it stacks all matched design columns
-# into one X_dl, computes scores S = X_dl * raw_resid, aggregates by unique
-# (lat, lon), applies the haversine kernel ONCE on the full stack, and
-# returns one (sum_i k_i)^2 sandwich whose off-diagonal blocks are the
-# cross-block spatial covariances the omnibus test needs.
+# Biomes share borders, weather and smoke transport, so the biome blocks are
+# not spatially independent. Passing all block prefixes to vcov_conley_bam()
+# gives one joint sandwich whose off-diagonal blocks hold the cross-biome
+# covariances used by the omnibus test.
 #
-# Bread = Bayesian posterior vcov(model). For penalized bam() the
-# frequentist Hessian inverse is unstable on penalized terms; the Bayesian
-# posterior is the calibrated frequentist alternative under penalization.
-# Supplement citations:
-#   - Conley (1999, J Econometrics 92(1):1-45,
-#     https://doi.org/10.1016/S0304-4076(98)00084-0) — spatial HAC meat.
-#   - Marra & Wood (2012, Scand J Stat 39(1):53-74,
-#     https://doi.org/10.1111/j.1467-9469.2011.00760.x) — primary anchor
-#     for using the Bayesian posterior as a frequentist covariance under
-#     penalization (across-the-function coverage).
-#   - Wood, Pya & Saefken (2016, JASA 111(516):1548-1563,
-#     https://doi.org/10.1080/01621459.2016.1180986) — secondary.
-#   - Wood (2017) Generalized Additive Models, §6.10 — textbook secondary.
-# The bread × meat combination on a penalized GAM is a project-level
-# construction: cite by analogy with Marra & Wood; there is no canonical
-# published derivation of "Conley meat × Bayesian bread on a penalized GAM."
+# Bread = Bayesian posterior vcov(model), which has good frequentist coverage
+# for penalized terms (Marra & Wood 2012, Scand J Stat 39:53-74, and Wood, Pya &
+# Saefken 2016, JASA 111:1548-1563). Meat = Conley (1999, J Econometrics
+# 92:1-45) spatial HAC. Combining the two for a penalized GAM follows Marra &
+# Wood by analogy. There is no published derivation for this exact case.
 
 V_conley_pm  <- NULL
 V_conley_no2 <- NULL
@@ -1065,9 +976,9 @@ if (!is.null(CONLEY_CUTOFF)) {
         )
     }
 
-    # ---- Sanity check: cross-biome blocks must be non-trivially non-zero --
-    # If they came out near-zero, the kernel construction or the score
-    # aggregation is broken. Per-block diagonal magnitudes set the scale.
+    # ---- Sanity check: cross-biome blocks should not be near zero --
+    # Near-zero off-diagonal blocks would point to a kernel or score
+    # aggregation problem.
     diag_off_block_summary <- function(V, prefixes, label) {
         coef_nm <- attr(V, "dl_names")
         biome_of <- vapply(coef_nm, function(nm) {
@@ -1107,10 +1018,8 @@ if (!is.null(CONLEY_CUTOFF)) {
     )
 }
 
-# Backward-compat alias: extract_lag_response_bam() slices the supplied
-# vcov_override by coefficient name, so the same JOINT matrix serves all
-# six per-biome extractions. The list is kept for fit_metadata.rds
-# consumers but now stores the two joint matrices, not 6+6 per-block ones.
+# Joint matrices saved in fit_metadata.rds. extract_lag_response_bam() slices
+# them by coefficient name for each biome.
 conley_vcovs <- list(pm25 = V_conley_pm, no2 = V_conley_no2)
 
 
@@ -1130,10 +1039,7 @@ for (i in seq_along(GROUP_LEVELS)) {
     pm_prefix  <- paste0("dl_pm_", reg_clean)
     no2_prefix <- paste0("dl_no2_", reg_clean)
 
-    # PM2.5 lag-response. Pass the JOINT Conley matrix; the function slices
-    # vcov_override[gamma_names, gamma_names] by name, so each biome receives
-    # its own (k_pm)x(k_pm) diagonal block of the joint sandwich, which
-    # already incorporates cross-biome propagation through the joint bread.
+    # The function takes this biome's diagonal block of the joint matrix.
     lag_curve_pm <- extract_lag_response_bam(
         model         = model,
         lag_basis     = B_pm,
@@ -1149,7 +1055,6 @@ for (i in seq_along(GROUP_LEVELS)) {
         cum_pm$pct_change, cum_pm$pct_change_lower, cum_pm$pct_change_upper
     ))
 
-    # NO2 lag-response (skipped when NO2 is excluded)
     lag_curve_no2 <- NULL
     cum_no2 <- NULL
     edf_no2 <- NA_real_
@@ -1171,7 +1076,6 @@ for (i in seq_along(GROUP_LEVELS)) {
         edf_no2 <- sum(model$edf[grepl(no2_prefix, names(coef(model)))])
     }
 
-    # Store
     all_lag_curves_pm[[reg]]  <- lag_curve_pm %>% mutate(group = reg)
     if (INCLUDE_NO2) {
         all_lag_curves_no2[[reg]] <- lag_curve_no2 %>% mutate(group = reg)
@@ -1180,7 +1084,7 @@ for (i in seq_along(GROUP_LEVELS)) {
     n_grp <- sum(analysis_df$biome == reg, na.rm = TRUE)
     n_mun <- n_distinct(analysis_df$code_municip[analysis_df$biome == reg])
 
-    # Effective df per block (sum of edf for coefficients matching the prefix)
+    # Effective df per block
     edf_pm  <- sum(model$edf[grepl(pm_prefix, names(coef(model)))])
     if (INCLUDE_NO2) {
         log_msg(sprintf("  %s -- edf: PM2.5=%.1f/%d, NO2=%.1f/%d",
@@ -1216,7 +1120,6 @@ for (i in seq_along(GROUP_LEVELS)) {
         ))
     }
 
-    # --- Save per-biome results ---
     saveRDS(lag_curve_pm, file.path(run_dirs$results_dir, paste0("lag_response_pm25_", reg_clean, ".rds")))
     if (INCLUDE_NO2) {
         saveRDS(lag_curve_no2, file.path(run_dirs$results_dir, paste0("lag_response_no2_", reg_clean, ".rds")))
@@ -1244,8 +1147,8 @@ extract_and_plot_climate_lag_response(
     file_suffix      = "interaction"
 )
 saveRDS(cumulative_summary, file.path(run_dirs$results_dir, "cumulative_effects.rds"))
-# Save lag bases for the plotting script. B_no2 and NO2_THRESHOLD are NULL
-# when INCLUDE_NO2 = FALSE so downstream code can detect the no-NO2 case.
+# Lag bases for the plotting script. B_no2 and NO2_THRESHOLD are NULL when
+# INCLUDE_NO2 = FALSE.
 saveRDS(list(
     B_pm = B_pm, B_no2 = B_no2,
     lags = lags, region_clean = region_clean,
@@ -1274,17 +1177,12 @@ print(cumulative_summary)
 
 log_msg("\n--- Omnibus interaction test: PM2.5 effect heterogeneity across biomes ---")
 
-# Wald test: H0 = cumulative PM2.5 effect is equal across all 6 biomes
-# We test 5 contrasts (each biome vs. the reference, Amazonia) jointly.
-#
-# The test is performed on the log-scale (linear predictor), where the
-# normal approximation for the Wald statistic holds. The cumulative log-RR
-# for biome i is: theta_i = w' gamma_i, where w = colSums(B_pm) maps
-# the basis coefficients to the cumulative effect for a 1-unit increase in
-# high-exposure days. SCALE_PER is applied only for display, not in the test.
+# Wald test of H0: equal cumulative PM2.5 effect in all biome groups, using
+# the G - 1 contrasts against the reference (Amazônia) jointly.
+# Works on the log-RR scale: theta_i = w' gamma_i with w = colSums(B_pm),
+# per one high-exposure day. SCALE_PER is used only for display.
 w_pm <- colSums(B_pm)
 
-# Get coefficient indices for each biome's PM2.5 block
 all_coefs <- names(coef(model))
 region_idx <- list()
 region_cum_log <- numeric()  # cumulative on log-RR scale (per 1 exceedance day)
@@ -1297,18 +1195,13 @@ for (i in seq_along(GROUP_LEVELS)) {
     region_cum_log[i] <- sum(w_pm * gamma_i)
 }
 
-# Use reference biome = first (Amazonia)
+# Reference = first group (Amazônia)
 ref <- 1
 n_contrasts <- length(GROUP_LEVELS) - 1
 
-# Build contrast matrix on log-scale (each row: theta_j - theta_ref).
-# Substitute the JOINT Conley sandwich into the cb-block of V_full so the
-# Wald, Cochran Q, and DL within-stratum variances all inherit clustering
-# through the same L V L' projection used by per-biome cumulative SEs.
-# Critical: this is NOT a block-diagonal substitution — V_conley_pm carries
-# the cross-biome off-diagonal spatial covariances, exactly the terms a
-# block-diagonal would zero out. Without those, the omnibus would assume
-# Pantanal and Cerrado are spatially independent, defeating the purpose.
+# Contrast rows: theta_j - theta_ref. The joint Conley matrix replaces the
+# PM2.5 block of V_full, including the cross-biome covariances, so the Wald
+# test, Cochran Q and the DL variances all use spatial-HAC variances.
 V_full <- vcov(model, unconditional = VCOV_UNCONDITIONAL)
 if (!is.null(V_conley_pm)) {
     pm_coef_in_full <- attr(V_conley_pm, "dl_names")
@@ -1332,10 +1225,8 @@ for (j in seq_len(n_contrasts)) {
     contrast_diffs[j] <- region_cum_log[comp] - region_cum_log[ref]
 }
 
-# Safety: L V L' is identical to L_cb V_J L_cb' iff L is zero outside the cb
-# subspace. If a future contrast ever touches a non-cb coefficient (a biome
-# main effect, climate, ADDITIONAL_COVARS), the resulting SE would silently
-# mix Bayesian-bread and Conley-bread variance — a quiet inference bug.
+# Contrasts must touch only the PM2.5 lag coefficients. Otherwise the SE
+# would mix Bayesian and Conley variance blocks.
 if (!is.null(V_conley_pm)) {
     stopifnot(all(L_mat[, -joint_idx_pm] == 0))
 }
@@ -1345,10 +1236,9 @@ chi2_stat <- as.numeric(t(contrast_diffs) %*% solve(V_contrast) %*% contrast_dif
 p_val_omnibus <- pchisq(chi2_stat, df = n_contrasts, lower.tail = FALSE)
 
 # ---- DerSimonian-Laird heterogeneity (tau^2, I^2, Cochran Q) -----------
-# Treat each biome's cumulative log-RR (per 1 high-exposure day) as a stratum-
-# level effect estimate theta_i with within-stratum variance v_i = w' V_ii w.
-# Cross-biome covariance is ignored here (standard meta-analytic assumption);
-# the omnibus Wald above does account for it via L V L'.
+# Each biome's cumulative log-RR (per high-exposure day) is a stratum estimate
+# with variance v_i = w' V_ii w. Cross-biome covariance is ignored here, as in
+# a standard meta-analysis. The omnibus Wald test above includes it.
 region_cum_var <- vapply(seq_along(GROUP_LEVELS), function(i) {
     idx_i <- region_idx[[i]]
     V_i   <- V_full[idx_i, idx_i, drop = FALSE]
@@ -1389,7 +1279,6 @@ if (p_val_omnibus < 0.05) {
     log_msg("  => No significant heterogeneity at alpha = 0.05")
 }
 
-# Log per-biome cumulative effects (scaled for display)
 for (i in seq_along(GROUP_LEVELS)) {
     log_msg(sprintf(
         "  %s: cumulative %.3f%% per %d high-exposure days",

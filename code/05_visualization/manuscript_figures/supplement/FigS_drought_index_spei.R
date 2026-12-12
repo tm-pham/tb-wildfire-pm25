@@ -1,30 +1,29 @@
 # ============================================================================ #
 # Project: TB air pollution
 # Author: Thi Mui Pham
-# Title: Fig S - drought index (SPEI-12 and SPEI-3) over the study period
+# Title: Fig S: drought index (SPEI-12 and SPEI-3) over the study period
 # ---------------------------------------------------------------------------- #
 # Description:
-#   Two stand-alone supplementary figures describing the drought-index input
-#   used in the SPEI sensitivity analysis, one per accumulation timescale:
-#     FigS_drought_index_spei12  (12-month / hydrological drought)
-#     FigS_drought_index_spei3   ( 3-month / short-term agricultural drought)
+#   Two supplementary figures describing the drought-index input of the SPEI
+#   sensitivity analysis, one per accumulation timescale:
+#     FigS_drought_index_spei12  (12-month, hydrological drought)
+#     FigS_drought_index_spei3   ( 3-month, short-term agricultural drought)
 #
-#   Each figure is a composite (project house style: white bg, no grid,
-#   black axis lines, plain non-bold panel tags, no in-plot titles):
-#     (A) National-mean monthly SPEI across the analytic-sample municipalities,
-#         Jan 1, 2003 - Dec 31, 2023. Bars below zero (drier than the 1901-2020
-#         climatology) are red; bars above zero (wetter) are blue. The dashed
+#   Each figure has two panels:
+#     (A) National-mean monthly SPEI over the analytic-sample municipalities,
+#         Jan 1, 2003 - Dec 31, 2023. Bars below zero (drier than the
+#         1901-2020 climatology) are red, bars above zero blue. The dashed
 #         line at SPEI = -1 marks the moderate-drought threshold.
-#     (B) Municipality choropleth of the percentage of study-period months in
-#         (moderate-or-worse) drought, i.e. SPEI < -1.
+#     (B) Municipality choropleth of the percentage of study months in
+#         moderate or worse drought (SPEI < -1).
 #
 #   SPEI (Standardised Precipitation-Evapotranspiration Index) is a z-scored
-#   drought index (CSIC SPEIbase v2.11); negative = drier, positive = wetter.
+#   drought index (CSIC SPEIbase v2.11). Negative = drier, positive = wetter.
 #
 # Inputs:
-#   data/processed/SPEI/spei_municip_monthly.rds       (extract_muni_spei step)
+#   data/processed/SPEI/spei_municip_monthly.rds       (03_extract_muni_spei_drought.R)
 #   .../panel_regression_data/brazil_tb_pm25_GFED_fire_collapsed_analysis_data.rds
-#     (analytic-sample membership only; same source as the other analytic-sample supplementary figures)
+#     (analytic-sample membership only, as in the other supplementary figures)
 # Outputs (FIGURES/manuscript/Supplementary/<base_name>/):
 #   <base_name>.{png,pdf}, <base_name>_timeseries.csv,
 #   <base_name>_municipality_drought.csv, <base_name>_caption.txt
@@ -41,8 +40,7 @@ suppressPackageStartupMessages({
 # ==============================================================================
 # 0. CONFIG
 # ==============================================================================
-# Analytic-sample membership taken from the headline GFED panel (settled
-# primary exposure), matching the analytic-sample supplementary figures.
+# Analytic-sample membership from the main GFED panel.
 PM25_SOURCE <- "GFED_fire"
 panel_file  <- file.path(
     DATA_PROCESSED, "panel_regression_data",
@@ -53,11 +51,11 @@ SPEI_FILE <- file.path(DATA_PROCESSED, "SPEI", "spei_municip_monthly.rds")
 YEAR_START <- 2003
 YEAR_END   <- 2023
 
-# SPEI <= -1 = moderate drought (standard McKee/Vicente-Serrano classification).
+# SPEI < DROUGHT_THRESHOLD = moderate or worse drought (McKee/Vicente-Serrano).
 DROUGHT_THRESHOLD <- -1
 
-DROUGHT_COL <- "#B2182B"   # red   - drier than climatology (negative SPEI)
-WET_COL     <- "#2166AC"   # blue  - wetter than climatology (positive SPEI)
+DROUGHT_COL <- "#B2182B"   # red: drier than climatology (negative SPEI)
+WET_COL     <- "#2166AC"   # blue: wetter than climatology (positive SPEI)
 
 # Sequential ramp for the drought-frequency choropleth (light -> deep red).
 DROUGHT_RAMP <- c("#FFF7EC", "#FEE8C8", "#FDD49E", "#FDBB84",
@@ -81,12 +79,12 @@ SPEI_SPECS <- list(
 
 OUT_BASE <- file.path(FIGURES, "manuscript", "Supplementary")
 
-# Brazil display window (shared with the analytic-sample map (FigS_analytic_sample_biome_map)).
+# Brazil display window.
 MAP_XLIM <- c(-78, -28.85)
 MAP_YLIM <- c(-33.75, 5.27)
 
 # ==============================================================================
-# 1. ANALYTIC SAMPLE (codes only; the panel file is large - free it immediately)
+# 1. ANALYTIC SAMPLE (codes only. The panel file is large and is freed at once.)
 # ==============================================================================
 cat("Reading analytic-sample municipality codes (large panel file)...\n")
 analytic_codes <- local({
@@ -98,7 +96,7 @@ cat(sprintf("Analytic sample: %s municipalities\n",
             format(length(analytic_codes), big.mark = ",")))
 
 # ==============================================================================
-# 2. SPEI DATA (restricted to analytic sample + study years)
+# 2. SPEI DATA (analytic sample and study years)
 # ==============================================================================
 spei <- as.data.frame(readRDS(SPEI_FILE))
 spei <- spei[spei$year >= YEAR_START & spei$year <= YEAR_END &
@@ -136,7 +134,7 @@ states_sf <- cached_geobr_layer(
 states_sf <- sf::st_transform(states_sf, sf::st_crs(munis_sf))
 
 # ==============================================================================
-# 4. SHARED THEMES (project style)
+# 4. SHARED THEMES
 # ==============================================================================
 year_breaks      <- seq(YEAR_START, YEAR_END, by = 4)
 year_break_dates <- as.Date(paste0(year_breaks, "-01-01"))
@@ -162,7 +160,7 @@ theme_map <- theme_void(base_size = 12) +
     )
 
 # ==============================================================================
-# 5. BUILDER - one composite figure for a given SPEI timescale
+# 5. BUILDER: one composite figure per SPEI timescale
 # ==============================================================================
 build_spei_figure <- function(key, spec) {
     col <- spec$col
@@ -198,7 +196,7 @@ build_spei_figure <- function(key, spec) {
     map_dat <- munis_sf %>% left_join(freq, by = "code_municip")
 
     # Cap near the 99th percentile so a few extreme municipalities do not wash
-    # out the ramp; annotate the top tick with "+" (project convention).
+    # out the ramp. The top tick gets a "+".
     upper    <- quantile(map_dat$drought_pct, 0.99, na.rm = TRUE)
     upper    <- max(5, ceiling(upper / 5) * 5)
     squished <- any(map_dat$drought_pct > upper, na.rm = TRUE)
@@ -229,7 +227,7 @@ build_spei_figure <- function(key, spec) {
                                      title.hjust = 0.5)) +
         theme_map
 
-    # --- compose (A over B; plain non-bold tags, no in-plot titles) ----------
+    # --- compose (A over B) -------------------------------------------------
     composite <- (p_ts / p_map) +
         plot_layout(heights = c(0.85, 2.3)) +
         plot_annotation(
@@ -246,7 +244,7 @@ build_spei_figure <- function(key, spec) {
 }
 
 # ==============================================================================
-# 6. RENDER + SAVE both figures
+# 6. RENDER AND SAVE both figures
 # ==============================================================================
 for (key in names(SPEI_SPECS)) {
     spec <- SPEI_SPECS[[key]]

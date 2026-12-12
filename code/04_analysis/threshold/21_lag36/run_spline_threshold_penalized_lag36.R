@@ -1,33 +1,32 @@
 # ==============================================================================
 # Project: TB air pollution
 # Author: Thi Mui Pham
-# Title: RUN: Penalized Spline DLM - 36-MONTH LAG sensitivity (bam, paraPen)
+# Title: Penalized spline DLM, 36-month lag sensitivity (bam, paraPen)
 # ------------------------------------------------------------------------------
 # Description:
-# Sensitivity analysis that extends the distributed-lag window from the primary
-# 1-24 months to 1-36 months, holding EVERYTHING ELSE at the manuscript primary
-# specification:
-#   * penalized P-spline over the lag index (mgcv::bam, fREML, paraPen), k = 8
-#   * PM2.5 > 25 ug/m3 GFED4.1s wildfire exceedance days
-#   * municipality + state x year + state x month fixed effects (additive)
-#   * temperature + precipitation as unpenalized natural-spline cross-bases
-#   * log-population offset, Poisson log-link
-#   * post-hoc Conley spatial-HAC SEs, 300 km cutoff
-#   * prop_geneXpert + state x pandemic-phase covariates
+# Extends the lag window from 1-24 to 1-36 months. Everything else follows
+# the main specification:
+#   * penalized P-spline over lag (mgcv::bam, fREML, paraPen), k = 8
+#   * days with GFED4.1s wildfire PM2.5 > 25 ug/m3
+#   * municipality + state x year + state x month fixed effects
+#   * temperature and precipitation as unpenalized natural-spline cross-bases
+#   * log-population offset, Poisson log link
+#   * Conley spatial-HAC SEs, 300 km cutoff
+#   * prop_geneXpert and state x pandemic-phase covariates
 #
-# ONLY the lag window differs from run_spline_threshold_penalized.R (24 -> 36).
+# Apart from the lag window, the only difference from
+# run_spline_threshold_penalized.R is the longer warm-up that
+# clean_panel_data() trims (max_lag = 36).
 #
-# Input: the compact 36-month-lag panel produced by build_lag36_minimal_panel.R
-#   (brazil_tb_pm25_GFED_fire_lag36_minimal_analysis_data.rds). That file carries
-#   the pm25_exceed25_dist_lag{1..36}mo / avg_temp_mean_lag{1..36}mo /
-#   avg_precip_mean_lag{1..36}mo columns, which the full panel does not.
+# Input: the 36-month-lag panel from build_lag36_minimal_panel.R
+#   (brazil_tb_pm25_GFED_fire_lag36_minimal_analysis_data.rds), which has the
+#   pm25_exceed25_dist_lag{1..36}mo, avg_temp_mean_lag{1..36}mo and
+#   avg_precip_mean_lag{1..36}mo columns.
 #
-# Stages fitted here: A (exposure only, optional) and B (climate-adjusted,
-# primary). NO2 co-pollutant stages (C/D) are intentionally omitted -- the
-# minimal panel does not carry NO2 lags, and the lag-window sensitivity concerns
-# the PM2.5 lag structure only.
+# Stages: A (exposure only, optional) and B (climate-adjusted, primary). The
+# NO2 stages (C/D) are left out because the minimal panel has no NO2 lags.
 #
-# Output (its own timestamped folder, alongside the primary 24-month run):
+# Output (own timestamped folder, next to the 24-month run):
 #   {PANEL_RESULTS}/spline_dlm_threshold_penalized/
 #   └── {YYYYMMDD_HHMMSS}_penalized[_{suffix}]/
 # ==============================================================================
@@ -58,28 +57,28 @@ TYPE_CLEAN <- tolower(gsub("[^A-Za-z0-9]", "", POLLUTANT_TYPE)) # -> "pm25"
 MODEL_FAMILY <- "poisson"
 
 # --- Model parameters ---
-# The ONE change vs. the primary run: MAX_LAG 24 -> 36.
+# MAX_LAG is 36 here (24 in the main run).
 MAX_LAG <- 36
 MIN_LAG <- 1
-LAG_K <- 8           # penalized P-spline basis dimension (= headline k=8)
+LAG_K <- 8           # penalized P-spline basis dimension (as in the main run)
 SCALE_PER <- 14      # per +14 high-exposure days (P25->P95 contrast)
 NTHREADS <- 1
 TEMP_LAG_DF <- 3     # df for temperature cross-basis (unpenalized)
-PRECIP_LAG_DF <- 3   # df for precipitation cross-basis (unpenalized; = headline)
+PRECIP_LAG_DF <- 3   # df for precipitation cross-basis (unpenalized)
 TEMP_PENALIZED   <- FALSE
 PRECIP_PENALIZED <- FALSE
 TEMP_LAG_K       <- 8
 PRECIP_LAG_K     <- 8
 SCALE_PER_TEMP   <- 5
 SCALE_PER_PRECIP <- 10
-CONLEY_CUTOFF <- 300 # Conley spatial-HAC SE cutoff (km); manuscript default
+CONLEY_CUTOFF <- 300 # Conley spatial-HAC SE cutoff (km)
 LAG_RANGE <- c(MIN_LAG, MAX_LAG)
 
 # --- Population weighting ---
 USE_POP_WEIGHTS <- FALSE
 
-# --- Fixed-effect structure (manuscript primary = additive) ---
-#   "additive"          : muni + state x year + state x month (the settled spec)
+# --- Fixed-effect structure ---
+#   "additive"          : muni + state x year + state x month (main analysis)
 #   "region_year_month" : saturated region x year x month
 #   "state_year_month"  : saturated state x year x month (memory-heavy at 36 lags)
 TIME_FE <- "additive"
@@ -98,7 +97,7 @@ ADDITIONAL_COVARS <- c(
 # --- Input panel (36-month-lag minimal build) ---
 LAG36_PANEL <- "brazil_tb_pm25_GFED_fire_lag36_minimal_analysis_data.rds"
 
-# --- Family object (derived) ---
+# --- Family object ---
 stopifnot(MODEL_FAMILY %in% c("poisson", "nb"))
 family_obj <- switch(MODEL_FAMILY,
     poisson = poisson(link = "log"),
@@ -174,7 +173,7 @@ if (CLEAN_MODE == "full") {
         min_population = 1000,
         max_zero_frac = 1.0,
         min_pm25_coverage = 0.5,
-        max_lag = MAX_LAG,               # 36 — trims 36-month warm-up window
+        max_lag = MAX_LAG,               # trims the 36-month warm-up
         require_full_panel = TRUE,
         analysis_start_year = 2003
     )
@@ -193,7 +192,7 @@ if (CLEAN_MODE == "full") {
         n_before, nrow(analysis_df), n_before - nrow(analysis_df)))
 }
 
-# Actual fit window: the rows bam will see after CLEAN_MODE processing.
+# Actual fit window after CLEAN_MODE processing.
 ACTUAL_START_DATE <- as.Date(min(analysis_df$date_month))
 ACTUAL_END_DATE   <- as.Date(max(analysis_df$date_month))
 
@@ -248,7 +247,6 @@ log_msg(sprintf("Municipalities: %d", n_distinct(analysis_df$code_municip)))
 log_msg(sprintf("TB cases covered (sum of %s): %s", OUTCOME_VAR,
     format(N_TB_CASES, big.mark = ",")))
 
-# Ensure factor columns for fixed effects
 analysis_df <- prepare_bam_factors(analysis_df)
 
 # --- Fixed-effect term set (selected by TIME_FE) ---
@@ -303,7 +301,7 @@ if (INCLUDE_PANDEMIC_PHASE) {
     ))
 }
 
-# Population weights (normalized)
+# Population weights (normalized to mean 1)
 pop_wts <- if (USE_POP_WEIGHTS) analysis_df$population / mean(analysis_df$population) else NULL
 if (USE_POP_WEIGHTS) log_msg("Population weighting: ENABLED")
 
@@ -480,7 +478,7 @@ if (run_stageB) {
         )
     }
 
-    # --- Build formula + paraPen dynamically ---
+    # --- Formula and paraPen ---
     rhs_terms_B <- c(
         "0 + dl_mat",
         if (TEMP_PENALIZED)   "temp_cb"   else cb_temp$cb_names,
@@ -495,7 +493,7 @@ if (run_stageB) {
     if (TEMP_PENALIZED)   paraPen_B$temp_cb   <- list(as.matrix(cb_temp$penalty_S))
     if (PRECIP_PENALIZED) paraPen_B$precip_cb <- list(as.matrix(cb_precip$penalty_S))
 
-    # Pre-fit data sanity check
+    # Pre-fit data checks
     {
         dat <- cb_precip$data
         dl_block <- if ("dl_mat" %in% names(dat)) dat$dl_mat else NULL

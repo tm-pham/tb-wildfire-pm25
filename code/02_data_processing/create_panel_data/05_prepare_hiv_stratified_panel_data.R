@@ -4,24 +4,21 @@
 # Title: Create HIV-stratified panel regression data
 # ------------------------------------------------------------------------------
 # Description:
-# Loads the raw SINAN TB data, stratifies by HIV status, and creates
-# municipality-month case counts for HIV-positive and HIV-negative groups.
-# These are then merged onto the existing panel regression dataset (which
-# already contains exposure lags, climate covariates, and fixed-effect
-# variables), producing an analysis-ready HIV-stratified panel.
+# Stratifies the raw SINAN TB data by HIV status, counts cases per
+# municipality-month for HIV-positive and HIV-negative groups, and merges the
+# counts onto the existing panel regression dataset.
 #
 # HIV status coding in SINAN:
 #   1 = Positive (HIV+)
 #   2 = Negative (HIV-)
 #   0, 3, 4, 9, NA = Not tested / Unknown / Other
 #
-# Stratification convention (decided 2026-05-01):
+# Stratification:
 #   HIV+  = hiv_status == 1
-#   HIV-  = everything else (2, 0, 3, 4, 9, NA) — i.e. cases NOT confirmed HIV+
-# Untested / unknown TB cases are pooled with confirmed-negative because
-# Brazil's HIV prevalence is low and assigning them to the negative group
-# is the conservative null-biasing choice. Under this rule the sum
-# cases_hiv_positive + cases_hiv_negative equals total_cases by construction.
+#   HIV-  = everything else (2, 0, 3, 4, 9, NA), i.e. cases not confirmed HIV+
+# Untested and unknown cases are pooled with confirmed-negative cases. HIV
+# prevalence in Brazil is low, so this choice biases towards the null. The
+# two groups sum to total_cases by construction.
 #
 # Output:
 #   {DATA_PROCESSED}/panel_regression_data/
@@ -68,7 +65,7 @@ tb_raw <- tb_raw %>%
         year         = as.integer(format(diag_date, "%Y")),
         date_month   = as.Date(format(diag_date, "%Y-%m-01")),
         # Residence at notification (ID_MN_RESI), else current residence
-        # (ID_MUNIC_2), else notification municipality (ID_MUNICIP); see
+        # (ID_MUNIC_2), else notification municipality (ID_MUNICIP). See
         # coalesce_municip.R.
         code_municip = coalesce_municip(ID_MN_RESI, ID_MUNIC_2, ID_MUNICIP),
         hiv_status   = as.integer(as.character(HIV))
@@ -77,13 +74,10 @@ tb_raw <- tb_raw %>%
 
 cat(sprintf("  Raw TB records: %s\n", format(nrow(tb_raw), big.mark = ",")))
 
-# HIV status distribution
 cat("  HIV status distribution:\n")
 print(table(tb_raw$hiv_status, useNA = "ifany"))
 
-# Define HIV groups (NA / untested -> negative, see header note)
-# HIV+: hiv_status == 1
-# HIV-: !is.na(hiv_status) & hiv_status != 1, OR is.na(hiv_status)
+# HIV groups (untested/unknown count as negative, see header)
 HIV_GROUPS <- c("hiv_positive", "hiv_negative")
 
 HIV_GROUP_LABELS <- c(
@@ -91,8 +85,7 @@ HIV_GROUP_LABELS <- c(
     "hiv_negative" = "HIV- (negative or unknown)"
 )
 
-# Build per-group filter expressions explicitly so the assignment rule is
-# auditable in one place.
+# Group filters, kept in one place so the assignment rule is easy to check.
 hiv_filter <- list(
     hiv_positive = function(x) !is.na(x) & x == 1,
     hiv_negative = function(x) is.na(x) | x != 1
@@ -115,7 +108,7 @@ for (grp in HIV_GROUPS) {
         format(total, big.mark = ",")))
 }
 
-# Coverage check (under the new convention this should be 100%)
+# Coverage check: every case should be assigned to a group
 total_hiv_cases <- sum(sapply(HIV_GROUPS, function(grp) {
     case_col <- paste0("cases_", grp)
     sum(hiv_counts_list[[grp]][[case_col]], na.rm = TRUE)
@@ -131,8 +124,8 @@ if (abs(pct_assigned - 100) > 0.01) {
     ))
 }
 
-# Confirmed-positive fraction is the key ascertainment indicator under
-# the new convention: it varies with HIV testing rollout over time.
+# The confirmed-positive fraction tracks HIV testing coverage, which changes
+# over time.
 n_confirmed_pos <- sum(hiv_counts_list[["hiv_positive"]][["cases_hiv_positive"]],
     na.rm = TRUE)
 cat(sprintf(
@@ -156,15 +149,12 @@ panel_data <- readRDS(file.path(DATA_PROCESSED, "panel_regression_data", REGRESS
 cat(sprintf("  Panel: %s rows x %d cols\n",
     format(nrow(panel_data), big.mark = ","), ncol(panel_data)))
 
-# Merge HIV-stratified counts
 for (grp in HIV_GROUPS) {
     panel_data <- panel_data %>%
         left_join(hiv_counts_list[[grp]], by = c("code_municip", "date_month"))
 }
 
-# Fill NA counts with 0. Under the new convention NAs only occur where
-# there were no TB cases at all — the HIV+/HIV- partition is exact when
-# at least one case exists.
+# Fill NA counts with 0. NAs occur only in months with no TB cases.
 for (grp in HIV_GROUPS) {
     case_col <- paste0("cases_", grp)
     panel_data[[case_col]][is.na(panel_data[[case_col]])] <- 0L
@@ -172,8 +162,8 @@ for (grp in HIV_GROUPS) {
 
 rm(hiv_counts_list)
 
-# Strict partition check: HIV+ + HIV- must equal total_cases on every row
-# where total_cases is observed. Any deviation indicates a bug.
+# Partition check: HIV+ plus HIV- should equal total_cases on every row where
+# total_cases is observed.
 hiv_cols <- paste0("cases_", HIV_GROUPS)
 panel_data$cases_hiv_sum <- rowSums(panel_data[, hiv_cols, drop = FALSE])
 mismatch_idx <- which(

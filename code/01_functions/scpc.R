@@ -18,14 +18,14 @@
 #
 #   SCPC:   SE = sqrt( q^-1 sum_j (r_j' phi)^2 ),  r_j = top-q eigenvectors of
 #           M1 Sigma(c_min) M1 with r_j'r_j = n, Sigma(c)_lk = exp(-c d_lk)
-#           (great-circle km); CI = theta_hat +/- cv * SE with cv chosen so
+#           (great-circle km). CI = theta_hat +/- cv * SE with cv chosen so
 #           that size <= alpha for every c >= c_min, where c_min gives average
 #           pairwise correlation rho_max (eq. 5, Sec. 5.1).
 #   C-SCPC: cv = max(cv_SCPC, cv_V), cv_V controlling size conditional on the
-#           regressors under e_l = x_l^s a_l (Sec. 2.3, 5.1). GLM version uses
-#           the working-weight transform x*_i = sqrt(w_i) xb_i (see
+#           regressors under e_l = x_l^s a_l (Sec. 2.3, 5.1). The GLM version
+#           uses the working-weight transform x*_i = sqrt(w_i) xb_i (see
 #           scpc_cond_W()). The penalized / GLM adaptation is ours, not the
-#           paper's; validate with 03_diagnostics/sim_conley_cutoff_coverage.R.
+#           paper's.
 #
 # Rejection probabilities of the Gaussian quadratic form are computed exactly
 # with Imhof's (1961) formula.
@@ -140,18 +140,18 @@ scpc_setup <- function(lat, lon, rho_max, q_max = 40, grid_fac = 1.2,
     setup
 }
 
-#' Conditional W-tilde for C-SCPC (GLM working-weight version), in two steps
-#' mirroring the reference set_Wx_cluster (Stata; scpcR .orthogonalize_W_cluster):
-#' (1) scpc_cond_V(): worst-case error directions, the regressor unit-normalized
-#'     WITHIN each location, x*_i / ||x*_l|| times R[l, j], with
-#'     x*_i = sqrt(w_i) xb_i (returned on the unweighted scale, divided by sqrt(w));
-#' (2) the caller partials ALL model terms out of V (weighted projection,
-#'     .conley_residualize(model, V, dl)); (3) scpc_cond_W() aggregates the
-#'     influence of those errors per location: sum_i w_i xb_i V_res_ij.
-#' The normalization must come BEFORE the residualization: residualizing mixes
-#' rows across locations (state x year / state x month FEs), so dividing
-#' afterwards (the pre-2026-11-23 version) is not equivalent and lets the
-#' worst-case errors scale with |x|, inflating cv_C-SCPC.
+#' Conditional W-tilde for C-SCPC (GLM working-weight version), following the
+#' reference set_Wx_cluster (Stata, scpcR .orthogonalize_W_cluster):
+#' (1) scpc_cond_V(): worst-case error directions, with the regressor
+#'     unit-normalized within each location, x*_i / ||x*_l|| times R[l, j],
+#'     x*_i = sqrt(w_i) xb_i (returned on the unweighted scale, divided by sqrt(w)).
+#' (2) The caller partials all model terms out of V (weighted projection,
+#'     .conley_residualize(model, V, dl)).
+#' (3) scpc_cond_W() sums the influence of those errors per location:
+#'     sum_i w_i xb_i V_res_ij.
+#' The normalization must come before the residualization. Residualizing mixes
+#' rows across locations (state x year and state x month FEs), so normalizing
+#' afterwards lets the worst-case errors scale with |x| and inflates cv_C-SCPC.
 #' @param xb N-vector, effective scalar regressor c' A z_i (other terms out).
 #' @param w N-vector of working weights.
 #' @param loc_idx N-vector of location indices (1..n, setup order).
@@ -161,7 +161,7 @@ scpc_cond_V <- function(xb, w, loc_idx, R) {
     s <- ifelse(nrm[loc_idx] > 0, xb / nrm[loc_idx], 0)
     s * R[loc_idx, , drop = FALSE]
 }
-#' @param V_res N x q matrix: scpc_cond_V() output with ALL model terms
+#' @param V_res N x q matrix: scpc_cond_V() output with all model terms
 #'   (FEs, covariates, every penalized block) partialled out by the fit's
 #'   weighted penalized projection.
 scpc_cond_W <- function(xb, w, loc_idx, V_res, n) {

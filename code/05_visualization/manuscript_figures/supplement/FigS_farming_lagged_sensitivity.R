@@ -4,35 +4,29 @@
 # Title: Fig S - lagged farming-proportion sensitivity vs baseline
 # ---------------------------------------------------------------------------- #
 # Description:
-#   Supplement figure comparing the penalized-DLM PM2.5 -> TB lag-response with
-#   and without adjustment for the lagged farming proportion and its
-#   year-over-year change (delta). The sensitivity model ADDS, for each year-lag
-#   K in FARMING_LAG_YEARS (default {1, 2}, covering the 1-24 month PM2.5 window
-#   at annual resolution):
-#       farming_prop_lagK   = MapBiomas (Collection 10) Farming proportion at K
+#   Compares the penalized-DLM PM2.5 -> TB lag-response with and without
+#   adjustment for the lagged farming proportion and its year-on-year change.
+#   For each year-lag K in FARMING_LAG_YEARS (default 1, 2, covering the
+#   1-24 month window) the adjusted model adds:
+#       farming_prop_lagK   = MapBiomas (Collection 10) farming proportion at K
 #       delta_farming_lagK  = Farming_lag_K - Farming_lag_{K+1}
 #
-#     (A) Overlaid lag-response curves (baseline vs lagged-farming adjusted),
-#         per +14 high-exposure days, with Conley 95% CIs.
-#     (B) Average monthly effect for each model (point + 80%/95% CI).
-#     (C) Posterior peak-lag month distribution for each model (half-boxplot +
-#         jitter beside it), showing the timing is unchanged by the adjustment.
+#     (A) Lag-response curves (baseline vs farming-adjusted), per +14
+#         high-exposure days, with Conley 95% CIs.
+#     (B) Average monthly effect for each model (80%/95% CI).
+#     (C) Posterior peak-lag distribution for each model.
 #
-#   Both curves are read from a SINGLE farming-lagged run, in which the baseline
-#   and the farming-adjusted model are fit on the IDENTICAL farming-restricted
-#   sample. The comparison therefore isolates the effect of adding lagged
-#   farming -- it does NOT conflate the adjustment with the sample restriction
-#   (this run drops the first 24 months per municipality, so it starts in 2005).
+#   Both curves come from one run, fitted on the same farming-restricted
+#   sample (starting 2005), so the comparison isolates the adjustment.
 #
-#   Farming / land-use change is partly UPSTREAM of wildfire smoke (agricultural
-#   expansion and deforestation drive biomass burning -> PM2.5 -> TB), so
-#   adjusting for it partly blocks the causal channel; the farming-adjusted
-#   estimate is a CONSERVATIVE LOWER BOUND rather than the preferred estimate.
-#   Same logic as the SPEI drought spec.
+#   Land-use change is partly upstream of wildfire smoke (agricultural
+#   expansion and deforestation drive burning), so adjusting for it partly
+#   blocks the causal path. The adjusted estimate is a conservative lower
+#   bound, as for the SPEI drought adjustment.
 #
-# Inputs (override before sourcing if needed):
-#   FARM_RUN_DIR   -- farming-lagged run directory; defaults to the most recent
-#                     run under farming_sensitivity_lagged. Must contain
+# Inputs (set before sourcing to override):
+#   FARM_RUN_DIR   -- farming-lagged run directory (default: most recent
+#                     completed run under farming_sensitivity_lagged). Needs
 #                     results/lag_response_baseline_pm25.rds and
 #                     results/lag_response_farming_lagged_pm25.rds.
 # Outputs (OUTPUT_DIR; default FIGURES/manuscript/Supplementary/FigS_farming_lagged):
@@ -52,8 +46,7 @@ library(patchwork)
 if (!exists("FARM_RUN_DIR")) {
   base <- file.path(PANEL_RESULTS, "farming_sensitivity_lagged")
   runs <- list.dirs(base, recursive = FALSE)
-  # Only completed runs: the 2026-10-29/30 panel-v3 attempts timed out before
-  # writing results/ (lonepeak 72 h wall) and must not be picked up.
+  # Only runs that wrote results/ (runs that timed out have none)
   runs <- runs[file.exists(file.path(runs, "results", "lag_response_farming_lagged_pm25.rds"))]
   if (length(runs) == 0) stop("No completed farming-lagged run directories found under ", base)
   FARM_RUN_DIR <- runs[which.max(file.info(runs)$mtime)]   # most recent completed
@@ -61,12 +54,10 @@ if (!exists("FARM_RUN_DIR")) {
 if (!exists("BASE_RESPONSE")) BASE_RESPONSE <- "lag_response_baseline_pm25.rds"
 if (!exists("FARM_RESPONSE")) FARM_RESPONSE <- "lag_response_farming_lagged_pm25.rds"
 if (!exists("SCALE_PER"))     SCALE_PER     <- 14
-# Date range of this run's analytic sample (CLEAN_MODE drops the first 24 months
-# per municipality, so the observed extent starts in 2005, not 2003). Override
-# if a different farming-lagged run is supplied.
+# Date range of the fitted sample. The first 24 months per municipality are
+# lag warm-up, so it starts in 2005. Change if another run is used.
 if (!exists("DATE_RANGE_LABEL")) DATE_RANGE_LABEL <- "Jan 1, 2005 - Dec 31, 2023"
-# Peak-lag posterior simulation (defaults match Fig3_threshold_comparison.R and
-# FigS_spei_drought_sensitivity.R so the curves are directly comparable).
+# Peak-lag simulation settings, as in Fig3_threshold_comparison.R
 if (!exists("N_SIM"))            N_SIM            <- 10000
 if (!exists("SEED"))             SEED             <- 42
 if (!exists("PEAK_SEARCH_LAGS")) PEAK_SEARCH_LAGS <- c(3, 22)   # interior argmax
@@ -75,8 +66,8 @@ if (!exists("OUTPUT_DIR"))    OUTPUT_DIR    <- file.path(FIGURES, "manuscript",
                                                          "Supplementary",
                                                          "FigS_farming_lagged")
 
-# Recover the farming year-lags from the run-directory name (e.g. "...farmlagY1-2")
-# for the caption; falls back to "1, 2" if the tag is absent.
+# Farming year-lags from the run-directory name (e.g. "...farmlagY1-2"),
+# default "1, 2".
 .tag <- regmatches(basename(FARM_RUN_DIR),
                    regexpr("farmlagY[0-9-]+", basename(FARM_RUN_DIR)))
 FARMING_LAG_DISP <- if (length(.tag) == 1L) {
@@ -97,8 +88,8 @@ dir.create(OUTPUT_DIR, recursive = TRUE, showWarnings = FALSE)
 lc_base <- readRDS(locate_in_run(FARM_RUN_DIR, BASE_RESPONSE))
 lc_farm <- readRDS(locate_in_run(FARM_RUN_DIR, FARM_RESPONSE))
 
-# Both must be on the same per-month exposure contrast for the overlay to be
-# meaningful. scale_per is stored as an attribute by extract_lag_response_bam().
+# Both curves must use the same exposure contrast (scale_per attribute set
+# by extract_lag_response_bam()).
 sp_base <- attr(lc_base, "scale_per"); sp_farm <- attr(lc_farm, "scale_per")
 if (!is.null(sp_base) && !is.null(sp_farm) && !isTRUE(all.equal(sp_base, sp_farm))) {
   stop(sprintf("scale_per mismatch: baseline=%s, farming=%s -- curves are not comparable.",
@@ -120,7 +111,7 @@ cat(sprintf("Farming : cumulative %+.1f%% [%+.1f, %+.1f], peak lag %d\n",
             cum_farm$pct_change, cum_farm$pct_change_lower, cum_farm$pct_change_upper, pk_farm))
 
 # ==============================================================================
-# SHARED THEME (project style: white bg, no grid, black panel border, plain text)
+# SHARED THEME
 # ==============================================================================
 theme_fig <- theme_template() +
   theme(
@@ -169,15 +160,14 @@ p_curve <- ggplot(curve_df, aes(x = lag, y = pct_change,
     plot.margin          = margin(t = 6, r = 10, b = 6, l = 8)
   )
 
-# short x labels so the two categories don't crowd the narrow panels
+# short x labels for the narrow panels
 short_lab <- setNames(c("Baseline", "Farming\nadjusted"), MODEL_LEVELS)
 
 # ==============================================================================
-# PANEL B - average monthly effect (point + 95% CI), both models
+# PANEL B - average monthly effect (80%/95% CI), both models
 # ==============================================================================
-# avg_* is the geometric-mean per-month rate ratio over the 24-month lag window
-# (compute_avg, with 80% and 95% CIs), expressed as percent change -- same
-# quantity as Fig 3A.
+# Geometric-mean monthly rate ratio over the 24-month lag window
+# (compute_avg), as percent change. Same quantity as Fig 3A.
 avg_df <- rbind(
   data.frame(model = BASE_LABEL, est = avg_base$pct_change,
              lo80 = avg_base$lo80, hi80 = avg_base$hi80,
@@ -200,8 +190,7 @@ p_avg <- ggplot(avg_df, aes(x = model, y = est, color = model)) +
   theme(plot.margin = margin(t = 6, r = 8, b = 4, l = 6))
 
 # ==============================================================================
-# PANEL C - peak-lag month distribution (posterior), both models
-# Half-boxplot with the jitter cloud BESIDE the box (Fig 3 panel B convention).
+# PANEL C - peak-lag posterior, both models (half-boxplot, as in Fig 3B)
 # ==============================================================================
 peak_base <- simulate_peaks(lc_base, N_SIM, SEED, PEAK_SEARCH_LAGS, PEAK_PROMINENCE_RATIO)
 peak_farm <- simulate_peaks(lc_farm, N_SIM, SEED, PEAK_SEARCH_LAGS, PEAK_PROMINENCE_RATIO)
@@ -219,8 +208,7 @@ peak_df <- peak_df[!peak_df$low_prominence, , drop = FALSE]
 peak_df$model <- factor(peak_df$model, levels = MODEL_LEVELS)
 peak_df$x_num <- as.numeric(peak_df$model)
 
-# Box stats: median + IQR box, whiskers at the 2.5/97.5 percentiles (matches
-# Fig 3's peak-lag boxplot convention rather than the default 1.5*IQR whiskers).
+# Box: median and IQR. Whiskers at the 2.5/97.5 percentiles, as in Fig 3.
 BOX_MIN_HEIGHT <- 0.4
 box_stats <- do.call(rbind, lapply(split(peak_df, peak_df$model), function(d) {
   qs   <- quantile(d$peak_lag, c(0.025, 0.25, 0.5, 0.75, 0.975), names = FALSE)
@@ -239,7 +227,7 @@ jit_df <- do.call(rbind, lapply(split(peak_df, peak_df$model), function(d) {
   if (nrow(d) > JIT_N) d[sample.int(nrow(d), JIT_N), ] else d
 }))
 
-# Box sits left of each category centre; jitter cloud sits to its right.
+# Box left of each category centre, jitter to its right
 BOX_HALF_WIDTH <- 0.10
 BOX_GAP        <- 0.03
 BOX_CENTER     <- -(BOX_HALF_WIDTH + BOX_GAP)
@@ -250,7 +238,7 @@ y_lo <- 1                              # y-axis starts at lag 1
 y_hi <- PEAK_SEARCH_LAGS[2] + 0.5
 
 p_peak <- ggplot() +
-  # whisker + caps
+  # whiskers and caps
   geom_segment(data = box_stats,
     aes(x = x_num + BOX_CENTER, xend = x_num + BOX_CENTER,
         y = ymin, yend = ymax, color = model), linewidth = 0.5) +
@@ -260,7 +248,7 @@ p_peak <- ggplot() +
   geom_segment(data = box_stats,
     aes(x = x_num + BOX_CENTER - CAP_HALF, xend = x_num + BOX_CENTER + CAP_HALF,
         y = ymax, yend = ymax, color = model), linewidth = 0.5) +
-  # IQR box + median
+  # IQR box and median
   geom_rect(data = box_stats,
     aes(xmin = x_num + BOX_CENTER - BOX_HALF_WIDTH,
         xmax = x_num + BOX_CENTER + BOX_HALF_WIDTH,
@@ -285,7 +273,7 @@ p_peak <- ggplot() +
   theme_fig +
   theme(plot.margin = margin(t = 4, r = 8, b = 6, l = 6))
 
-# Peak-lag summary (median + 95% interval) for the CSV / caption.
+# Peak-lag summary (median, 95% interval) for the CSV and caption
 peak_summary <- do.call(rbind, lapply(split(peak_df, peak_df$model), function(d) {
   qs <- quantile(d$peak_lag, c(0.025, 0.5, 0.975), names = FALSE)
   data.frame(model = as.character(d$model[1]), n_draws = nrow(d),
@@ -299,7 +287,7 @@ for (i in seq_len(nrow(peak_summary))) {
 }
 
 # ==============================================================================
-# COMPOSE + SAVE (plain non-bold panel tags; no in-plot titles)
+# COMPOSE + SAVE
 # ==============================================================================
 right_col <- (p_avg / p_peak) + plot_layout(heights = c(1, 1.15))
 composite <- (p_curve | right_col) +
@@ -327,7 +315,7 @@ peak_csv <- transform(peak_summary,
 peak_csv_path <- file.path(OUTPUT_DIR, "FigS_farming_lagged_sensitivity_peak_lag.csv")
 write.csv(peak_csv, peak_csv_path, row.names = FALSE)
 
-# (ii) Effect-size summary (cumulative + average monthly) kept for reference.
+# (ii) Effect summary (cumulative and average monthly).
 effect_csv <- rbind(
   data.frame(model = BASE_LABEL, metric = "Cumulative",
              pct_change = cum_base$pct_change, ci95_lo = cum_base$pct_change_lower, ci95_hi = cum_base$pct_change_upper),

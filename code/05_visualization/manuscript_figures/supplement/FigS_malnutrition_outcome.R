@@ -4,33 +4,30 @@
 # Title: Fig S - malnutrition hospitalisations as an alternative-pathway outcome
 # ---------------------------------------------------------------------------- #
 # Description:
-#   Supplement figure for Reviewer 3, comment 1 (fire -> livelihood / food
-#   system -> nutrition -> TB). Compares the headline penalized-DLM PM2.5 -> TB
-#   lag-response with the SAME model re-fitted on monthly SIH-RD admissions
-#   with a principal diagnosis of protein-energy malnutrition (ICD-10 E40-E46).
-#   Both fits use the TB analytic sample, fixed effects, offset, covariates
-#   (GeneXpert coverage and pandemic phase are kept in the malnutrition fit),
-#   lag basis and Conley SEs; only the outcome count differs.
+#   Fire -> livelihood / food system -> nutrition -> TB pathway. Compares the
+#   main PM2.5 -> TB lag-response with the same model fitted to monthly SIH-RD
+#   admissions with a principal diagnosis of protein-energy malnutrition
+#   (ICD-10 E40-E46). Sample, fixed effects, offset, covariates, lag basis
+#   and Conley SEs are the same. Only the outcome differs.
 #
 #     (A) Lag-response curves in stacked facets (TB above, malnutrition below)
 #         on a shared y-axis, per +14 high-exposure days, Conley 95% CIs.
 #     (B) Average monthly effect for each outcome (point + 80%/95% CI).
 #     (C) Posterior peak-lag distribution for each outcome.
 #
-#   Malnutrition is NOT a negative-control outcome: wildfire can plausibly
-#   raise it through crop loss, income loss and food-system disruption. It
-#   probes the pathway itself. A smoke-associated rise in malnutrition admissions
-#   at lags comparable to TB would mean the nutrition pathway could carry part
-#   of the TB signal; a null argues against it. Admissions capture only severe
-#   malnutrition, so a null is weak evidence on its own.
-#   Caption is results-free; numbers go to the CSVs and accompanying text.
+#   Malnutrition is not a negative-control outcome. Fires can raise it through
+#   crop loss, income loss and food-system disruption, so this tests the
+#   pathway itself. A rise at lags similar to TB would mean the pathway could
+#   carry part of the TB signal. A null argues against it, but weakly, since
+#   admissions capture only severe malnutrition.
+#   The caption has no results. Numbers go to the CSVs and accompanying text.
 #
 # Inputs (override before sourcing if needed):
-#   MAIN_RUN_DIR    -- headline v3 threshold run (lag_response_stageB.rds)
-#   MALNUT_RUN_DIR  -- malnutrition run (lag_response_pm25_malnutrition.rds),
-#                      from code/04_analysis/threshold/24_malnutrition/
-#                      run_malnutrition_outcome.R (defaults to the most recent
-#                      production run with MALNUT_OUTCOME = principal)
+#   MAIN_RUN_DIR    : main threshold run (lag_response_stageB.rds)
+#   MALNUT_RUN_DIR  : malnutrition run (lag_response_pm25_malnutrition.rds)
+#                     from code/04_analysis/threshold/24_malnutrition/
+#                     run_malnutrition_outcome.R. Default: the most recent
+#                     national run with MALNUT_OUTCOME = principal.
 # Outputs (OUTPUT_DIR; default FIGURES/manuscript/Supplementary/FigS_malnutrition_outcome):
 #   FigS_malnutrition_outcome.{pdf,png}
 #   FigS_malnutrition_outcome_effects.csv      (average monthly effect)
@@ -52,8 +49,8 @@ if (!exists("MAIN_RUN_DIR")) {
     "20261122_210802_GFED_fire_penalized_poisson_exceed25_k8_lag1_24_feSY_SM_phaseFE"
   )
 }
-# Most recent production run (timestamped names sort chronologically). The
-# regex skips _smoke_tests/ and the adult / any-diagnosis variants.
+# Most recent run. The regex skips _smoke_tests/ and the adult and
+# any-diagnosis variants.
 if (!exists("MALNUT_RUN_DIR")) {
   malnut_root <- file.path(PANEL_RESULTS, "spline_dlm_threshold_penalized_malnutrition")
   runs <- if (dir.exists(malnut_root)) list.dirs(malnut_root, recursive = FALSE) else character()
@@ -70,7 +67,7 @@ if (!exists("MALNUT_RESPONSE")) MALNUT_RESPONSE <- "lag_response_pm25_malnutriti
 if (!exists("SCALE_PER"))       SCALE_PER       <- 14
 if (!exists("THRESHOLD"))       THRESHOLD       <- 25
 if (!exists("CONLEY_CUTOFF"))   CONLEY_CUTOFF   <- 300
-# Peak-lag posterior simulation (same defaults as Fig 3 and the NCO figures).
+# Peak-lag simulation settings, as in Fig 3
 if (!exists("N_SIM"))            N_SIM            <- 10000
 if (!exists("SEED"))             SEED             <- 42
 if (!exists("PEAK_SEARCH_LAGS")) PEAK_SEARCH_LAGS <- c(3, 22)
@@ -112,7 +109,7 @@ cat(sprintf("Malnutrition: avg monthly %+.2f%% [%+.2f, %+.2f]\n",
             avg_malnut$pct_change, avg_malnut$lo95, avg_malnut$hi95))
 
 # ==============================================================================
-# SHARED THEME (project style: white bg, no grid, black panel border, plain text)
+# SHARED THEME
 # ==============================================================================
 theme_fig <- theme_template() +
   theme(
@@ -132,9 +129,8 @@ theme_fig <- theme_template() +
   )
 
 # ==============================================================================
-# PANEL A - lag-response curves, stacked facets (TB above, malnutrition below)
-# Shared y-axis so the malnutrition curve is read directly against the TB
-# signal. Each curve is the % change in that outcome's own rate.
+# PANEL A - lag-response curves, TB above and malnutrition below
+# Shared y-axis. Each curve is the % change in that outcome's own rate.
 # ==============================================================================
 curve_cols <- c("lag", "pct_change", "pct_change_lower", "pct_change_upper")
 curve_df <- rbind(
@@ -194,8 +190,8 @@ p_avg <- ggplot(avg_df, aes(x = model, y = est, color = model)) +
 
 # ==============================================================================
 # PANEL C - posterior peak-lag distribution (half-boxplot + jitter beside it)
-# Draws with a non-positive within-window mean have no interior peak and are
-# dropped, so a near-null outcome keeps few draws by construction.
+# Draws with a non-positive mean in the window have no interior peak and are
+# dropped, so a near-null outcome keeps few draws.
 # ==============================================================================
 peak_main   <- simulate_peaks(lc_main,   N_SIM, SEED, PEAK_SEARCH_LAGS, PEAK_PROMINENCE_RATIO)
 peak_malnut <- simulate_peaks(lc_malnut, N_SIM, SEED, PEAK_SEARCH_LAGS, PEAK_PROMINENCE_RATIO)
@@ -213,7 +209,7 @@ peak_df <- peak_df[!peak_df$low_prominence, , drop = FALSE]
 peak_df$model <- factor(peak_df$model, levels = MODEL_LEVELS)
 peak_df$x_num <- as.numeric(peak_df$model)
 
-# Median + IQR box, whiskers at the 2.5/97.5 percentiles (Fig 3 convention).
+# Median and IQR box, whiskers at the 2.5/97.5 percentiles (as in Fig 3)
 BOX_MIN_HEIGHT <- 0.4
 box_stats <- do.call(rbind, lapply(split(peak_df, peak_df$model), function(d) {
   qs   <- quantile(d$peak_lag, c(0.025, 0.25, 0.5, 0.75, 0.975), names = FALSE)
@@ -289,7 +285,7 @@ for (i in seq_len(nrow(peak_summary))) {
 }
 
 # ==============================================================================
-# COMPOSE + SAVE (plain non-bold panel tags; no in-plot titles)
+# COMPOSE + SAVE
 # ==============================================================================
 right_col <- (p_avg / p_peak) + plot_layout(heights = c(1, 1.15))
 composite <- (p_curve | right_col) +
@@ -308,7 +304,7 @@ ggsave(pdf_path, composite, width = 13, height = 6.2, device = cairo_pdf, bg = "
 ggsave(png_path, composite, width = 13, height = 6.2, dpi = 300, bg = "white")
 
 # ==============================================================================
-# CSV OUTPUTS (average monthly effect + peak lag; no cumulative effect)
+# CSV OUTPUTS (average monthly effect + peak lag)
 # ==============================================================================
 peak_csv <- peak_summary
 num_cols <- grep("peak_lag", names(peak_csv))

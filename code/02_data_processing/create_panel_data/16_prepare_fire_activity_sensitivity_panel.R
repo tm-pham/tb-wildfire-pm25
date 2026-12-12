@@ -3,18 +3,17 @@
 # Author: Thi Mui Pham
 # Title: Build local-fire-activity lag sidecar for the fire-vs-smoke sensitivity
 # Description:
-#   Produces a small sidecar keyed by (code_municip, date_month) carrying local
-#   fire activity (Global Fire Atlas) and its 1-24 month distributed-lag
-#   columns, so the fire-vs-smoke sensitivity run can left_join it onto the
-#   primary regression panel without rebuilding it.
+#   Builds a small table keyed by (code_municip, date_month) with local fire
+#   activity (Global Fire Atlas) and its 1-24 month lag columns, which the
+#   fire-vs-smoke sensitivity run left-joins onto the main regression panel.
 #
-#   Two transformed monthly fire measures (burned area is extremely skewed and
-#   ~88% of municipality-months are zero):
-#     avg_fire  = log(1 + % of municipality area burned)   (primary; scale-free
-#                 across municipalities of very different size)
+#   Two transformed monthly fire measures (burned area is very skewed and ~88%
+#   of municipality-months are zero):
+#     avg_fire  = log(1 + % of municipality area burned)   (main measure,
+#                 comparable across municipalities of different size)
 #     avg_nfire = log(1 + number of fires ignited)
-#   Lags use the SAME machinery and naming as the model's temperature /
-#   precipitation lags (add_dose_metrics_all + metric "mean"):
+#   Lags are built as for temperature and precipitation (add_dose_metrics_all,
+#   metric "mean", i.e. the rolling mean over lags 1..k):
 #     avg_fire_mean_lag{1..24}mo, avg_nfire_mean_lag{1..24}mo
 #
 # Input:  data/processed/fire_activity/gfa_fire_municip_monthly.rds
@@ -84,7 +83,7 @@ sidecar <- fire_lagged %>%
 # ==============================================================================
 cat("\n--- Quality checks ---\n")
 
-# (a) lag-1 rolling mean over a single month == previous month's value.
+# (a) The lag-1 rolling mean equals the previous month's value.
 chk <- fire_lagged %>%
   group_by(code_municip) %>%
   arrange(date_month, .by_group = TRUE) %>%
@@ -97,12 +96,12 @@ if (max_abs_diff > 1e-8) {
   warning("lag-1 rolling mean does not equal previous-month value — check ordering/contiguity.")
 }
 
-# (b) key uniqueness (no fan-out on the downstream join).
+# (b) Unique keys (no fan-out on the downstream join).
 n_dup <- sidecar %>% count(code_municip, date_month) %>% filter(n > 1) %>% nrow()
 cat(sprintf("(b) duplicate (code_municip, date_month) keys: %d (expect 0)\n", n_dup))
 stopifnot(n_dup == 0)
 
-# (c) lag-24 completeness from 2005-01 (first month the PM2.5 lags are complete).
+# (c) Lag-24 completeness from 2005-01 (first month with complete PM2.5 lags).
 cat(sprintf("(c) lag24 NA from 2005-01: %.2f%% (expect 0)\n",
             100 * mean(is.na(sidecar$avg_fire_mean_lag24mo[sidecar$date_month >= as.Date("2005-01-01")]))))
 

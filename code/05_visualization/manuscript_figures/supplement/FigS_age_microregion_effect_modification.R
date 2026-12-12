@@ -8,28 +8,27 @@
 #   age group, from the single stacked interaction model fitted by
 #   04_analysis/threshold/16_microregion/05_run_age_interaction_microregion.R.
 #
-#   Panels (mapped to age groups in the caption; no in-plot titles):
+#   Panels (age groups named in the caption, no in-plot titles):
 #     (A) Lag-response for Pediatric (0-14)
 #     (B) Lag-response for Working-age (15-59)
 #     (C) Lag-response for Elderly (60+)
-#         Each: mean % change in TB notification rate per +SCALE_PER
-#         high-exposure days at each lag, with 95% joint-Conley CIs; free
-#         y-axes because the three age strata differ markedly in magnitude.
-#     (D) Average monthly effect (geometric mean over the 1-24 month window)
-#         per age group on a common axis: point + 80% (thick) and 95% (thin)
-#         intervals, the head-to-head comparison.
+#         Each: % change in TB notification rate per +SCALE_PER high-exposure
+#         days at each lag, with 95% joint-Conley CIs. Free y-axes, because
+#         the age groups differ in magnitude.
+#     (D) Average monthly effect (geometric mean over lags 1-24) per age group
+#         on a common axis, with 80% (thick) and 95% (thin) intervals.
 #
 # Inputs (override before sourcing if needed):
 #   AGE_RUN_DIR  - run directory of 05_run_age_interaction_microregion.R
 #                  (default: latest age_interaction_microregion run under
 #                   {PANEL_RESULTS}/age_stratified_microregion/)
-# Outputs (OUTPUT_DIR; default {FIGURES}/manuscript/Supplementary/
+# Outputs (OUTPUT_DIR, default {FIGURES}/manuscript/Supplementary/
 #          FigS_age_microregion_effect_modification/):
 #   FigS_age_microregion_effect_modification.pdf
 #   FigS_age_microregion_effect_modification.png
 #   FigS_age_microregion_effect_modification_effects.csv
-#   FigS_age_microregion_effect_modification_caption.txt          (results-free)
-#   FigS_age_microregion_effect_modification_accompanying_text.txt  (w/ numbers)
+#   FigS_age_microregion_effect_modification_caption.txt          (no results)
+#   FigS_age_microregion_effect_modification_accompanying_text.txt  (with numbers)
 # ============================================================================ #
 
 source(here::here("00_config/init.R"))
@@ -103,7 +102,7 @@ avg_df$group <- factor(avg_df$group, levels = rev(label_levels))  # youngest at 
 
 
 # ==============================================================================
-# SHARED THEME (project style: white bg, no grid, black panel border, plain text)
+# SHARED THEME
 # ==============================================================================
 theme_fig <- theme_template() +
   theme(
@@ -133,15 +132,13 @@ build_lag_panel <- function(label, show_y, show_x, show_legend) {
     geom_hline(yintercept = 0, linetype = "dashed", color = "gray50") +
     geom_ribbon(aes(ymin = pct_change_lower, ymax = pct_change_upper),
                 alpha = 0.18, color = NA) +
-    # show.legend = TRUE: since ggplot2 3.5 the key of a level absent from a
-    # layer's data is drawn empty unless show.legend is TRUE. Each panel holds
-    # one age group, so without it the collected legend shows a glyph only for
-    # the legend panel's own group (Paediatric).
+    # show.legend = TRUE: since ggplot2 3.5 a legend key for a level absent
+    # from the layer's data is drawn empty. Each panel holds one age group, so
+    # without it the collected legend would show only one glyph.
     geom_line(linewidth = 1.0, show.legend = TRUE) +
     geom_point(size = 1.5, show.legend = TRUE) +
-    # Only one panel emits the colour key (drop = FALSE + breaks keeps all 3
-    # entries); the others suppress it so guides="collect" yields ONE legend
-    # instead of three stacked copies.
+    # Only one panel draws the colour key (drop = FALSE + breaks keep all 3
+    # entries), so guides = "collect" gives one legend.
     scale_color_manual(values = GROUP_COLORS, breaks = label_levels, drop = FALSE,
                        guide = if (show_legend) "legend" else "none") +
     scale_fill_manual(values = GROUP_COLORS, breaks = label_levels, drop = FALSE,
@@ -152,10 +149,9 @@ build_lag_panel <- function(label, show_y, show_x, show_legend) {
     theme_fig
 }
 
-# Panels are stacked vertically (A/B/C top-to-bottom): the middle panel carries
-# the shared y-axis title (so it sits at the vertical centre of the lag-response
-# trio), only the bottom lag panel repeats the x-axis title, and a single panel
-# emits the colour key for guides="collect".
+# Panels stacked A/B/C top to bottom. The middle panel carries the shared
+# y-axis title, only the bottom lag panel shows the x-axis title, and one
+# panel draws the colour key.
 n_lag <- length(label_levels)
 lag_panels <- lapply(seq_along(label_levels), function(i) {
   build_lag_panel(
@@ -188,14 +184,12 @@ p_avg <- ggplot(avg_df, aes(x = est, y = group, color = group)) +
 
 
 # ==============================================================================
-# COMPOSE + SAVE (plain non-bold panel tags; no in-plot titles)
+# COMPOSE + SAVE
 # ==============================================================================
 
-# Stack all four panels in a single column (A/B/C lag-response, then D forest).
-# free() the forest's left side so its long categorical y-labels
-# ("Working-age (15-59)") do NOT stretch the shared left gutter -- without this,
-# patchwork aligns all left panel edges and pushes the lag panels' y-axis title
-# far from their short numeric tick labels.
+# All four panels in one column. free() the forest's left side so its long
+# y-labels do not widen the shared left gutter, which would push the lag
+# panels' y-axis title away from their tick labels.
 composite <- wrap_plots(
   c(lag_panels, list(patchwork::free(p_avg, side = "l"))),
   ncol = 1
@@ -249,7 +243,7 @@ message("Saved effects table: ", csv_path)
 
 
 # ==============================================================================
-# RESULTS-FREE CAPTION
+# CAPTION (no results)
 # ==============================================================================
 
 caption <- c(
@@ -294,34 +288,33 @@ message("Saved caption: ", caption_path)
 
 
 # ==============================================================================
-# ACCOMPANYING TEXT (descriptive + injected-number interpretation; unbroken
-# lines for clean docx paste). Mirrors the sex-stratified FigS sibling.
+# ACCOMPANYING TEXT (descriptive text with numbers, unbroken lines for pasting
+# into Word). Same structure as the sex-stratified figure.
 # ==============================================================================
 
 fmt_ci <- function(est, lo, hi) {
   sprintf("%.1f%% (95%% CI %.1f to %.1f)", est, lo, hi)
 }
-# Returns the comparison operator with the value ("< 0.0001" / "= 0.0123") so
-# the surrounding text reads "p < 0.0001" rather than "p = < 0.0001".
+# Returns the operator with the value ("< 0.0001" / "= 0.0123"), so the text
+# reads "p < 0.0001" rather than "p = < 0.0001".
 fmt_p <- function(p) {
   if (is.na(p)) "= NA" else if (p < 1e-4) "< 0.0001" else sprintf("= %.4f", p)
 }
 
-# label_levels is ordered ped, working-age, elderly (model row order); pull each.
+# label_levels is ordered pediatric, working-age, elderly (model row order)
 ped <- effect_csv[effect_csv$age_group == label_levels[1], ]
 wrk <- effect_csv[effect_csv$age_group == label_levels[2], ]
 eld <- effect_csv[effect_csv$age_group == label_levels[3], ]
 
-# Does the working-age average-effect interval include the null? (derived, not
-# hard-coded, so the sentence stays correct if the run changes).
+# Does the working-age average-effect interval include the null? Derived from
+# the results so the sentence stays correct if the run changes.
 wrk_null <- if (wrk$avg_lo95 <= 0 && wrk$avg_hi95 >= 0) {
   ", whose 95% interval includes the null"
 } else {
   ", whose 95% interval excludes the null"
 }
 
-# Do BOTH the elderly and pediatric average-effect intervals exclude the null?
-# (derived so the headline clause cannot go stale if a future run shifts.)
+# Do both the elderly and pediatric intervals exclude the null? (derived)
 eld_ped_excl <- if (eld$avg_lo95 > 0 && ped$avg_lo95 > 0) {
   "both with 95% intervals excluding the null"
 } else {

@@ -4,9 +4,8 @@
 # Title: clean_panel_data: Sample Restriction for PM2.5-TB Panel Analysis
 # ------------------------------------------------------------------------------
 # Description:
-# Applies a sequence of sample restriction criteria to the municipality-month
-# panel dataset, producing a cleaned analysis-ready dataset with a detailed
-# summary report of observations removed at each step.
+# Applies sample restrictions in sequence to the municipality-month panel
+# and reports the observations removed at each step.
 #
 # Criteria implemented:
 #   1. Minimum population threshold
@@ -15,16 +14,14 @@
 #   4. Lag completeness (sufficient pre-period for lag construction)
 #   5. Reporting consistency (municipalities present from study start)
 #
-# Dependencies: data.table (or dplyr), lubridate
+# Dependencies: base R
 # ==============================================================================
 
 
 #' Apply Sample Restrictions to Panel Data
 #'
-#' Sequentially applies inclusion/exclusion criteria to a municipality-month
-#' panel dataset. Returns the cleaned dataset along with a detailed report
-#' documenting how many municipalities and observations were removed at each
-#' step.
+#' Applies inclusion criteria in sequence to a municipality-month panel and
+#' reports how many municipalities and observations each step removes.
 #'
 #' @param data A data.frame or data.table containing the municipality-month
 #'   panel. Must include columns for municipality ID, date, outcome, population,
@@ -38,22 +35,21 @@
 #'   Default: "total_cases".
 #' @param pop_var Character. Column name for population.
 #'   Default: "population".
-#' @param pm25_var Character. Column name for the PM2.5 variable used to
-#'   assess data availability. Default: "pm25_mean".
+#' @param pm25_var Character. PM2.5 column used to assess data availability.
+#'   Default: "avg_pm25".
 #' @param min_population Numeric. Minimum municipality population for inclusion.
 #'   Default: 500.
 #' @param max_zero_frac Numeric. Maximum fraction of months with zero cases
 #'   allowed per municipality (0 to 1). Default: 0.5.
 #' @param min_pm25_coverage Numeric. Minimum fraction of months with non-missing
 #'   PM2.5 required per municipality (0 to 1). Default: 0.9.
-#' @param max_lag Integer. Maximum lag in months used in the analysis. Determines
-#'   how many months of lead-in data are required. Default: 18.
-#' @param require_full_panel Logical. If TRUE, require municipalities to be
-#'   present from the first year of data (reporting consistency check). If FALSE,
-#'   allow municipalities that enter mid-panel. Default: TRUE.
-#' @param analysis_start_year Integer or NULL. First year of the analysis period.
-#'   Municipalities must be reporting by this year if \code{require_full_panel = TRUE}.
-#'   If NULL, inferred from the data. Default: NULL.
+#' @param max_lag Integer. Maximum lag in months. Sets the minimum number of
+#'   months a municipality needs. Default: 18.
+#' @param require_full_panel Logical. If TRUE, drop municipalities that enter
+#'   after the start of the panel. Default: TRUE.
+#' @param analysis_start_year Integer or NULL. First year of the analysis
+#'   period, recorded in \code{params}. If NULL, inferred from the data.
+#'   Default: NULL.
 #' @param verbose Logical. Print progress messages and summary table.
 #'   Default: TRUE.
 #'
@@ -69,26 +65,25 @@
 #'   }
 #'
 #' @details
-#' Steps are applied in the following order:
+#' Steps, in order:
 #'
 #' \enumerate{
 #'   \item \strong{Starting panel}: Record initial dimensions.
 #'   \item \strong{Minimum population}: Remove municipalities whose \emph{median}
-#'     population across all observed months falls below \code{min_population}.
-#'     Median is used to be robust to annual interpolation artifacts.
+#'     population across months is below \code{min_population}. The median
+#'     limits the effect of annual interpolation artefacts.
 #'   \item \strong{Zero-case sparsity}: Remove municipalities where more than
 #'     \code{max_zero_frac} of months have zero cases.
 #'   \item \strong{PM2.5 availability}: Remove municipalities with PM2.5 data
 #'     available for fewer than \code{min_pm25_coverage} of their months.
-#'   \item \strong{Lag completeness}: Remove observations in the first
-#'     \code{max_lag} months of each municipality's time series, since valid
-#'     lagged exposure cannot be constructed for these rows. Then remove
-#'     municipalities that have no remaining observations after trimming.
+#'   \item \strong{Lag completeness}: Remove municipalities with
+#'     \code{max_lag} or fewer months of data. Early rows are kept because
+#'     they feed the lagged exposure of later rows.
 #'   \item \strong{Reporting consistency} (if \code{require_full_panel = TRUE}):
-#'     Remove municipalities whose first observed month is after January of
-#'     \code{analysis_start_year}. This guards against municipalities that
-#'     "appear" mid-panel due to delayed adoption of the SINAN reporting
-#'     system rather than genuine absence of TB.
+#'     Remove municipalities whose first observed month is more than about
+#'     2 months (62 days) after the start of the panel. This drops
+#'     municipalities that enter mid-panel because of late SINAN adoption
+#'     rather than true absence of TB.
 #' }
 #'
 #' @examples
@@ -139,18 +134,15 @@ clean_panel_data <- function(data,
          "\nAvailable columns: ", paste(head(names(data), 20), collapse = ", "))
   }
 
-  # Ensure date column is Date class
   if (!inherits(data[[date_var]], "Date")) {
     data[[date_var]] <- as.Date(data[[date_var]])
   }
 
-  # Infer year if year_var not present
   if (!year_var %in% names(data)) {
     if (verbose) cat("  Creating year variable from", date_var, "\n")
     data[[year_var]] <- as.integer(format(data[[date_var]], "%Y"))
   }
 
-  # Infer analysis start year if not provided
   if (is.null(analysis_start_year)) {
     analysis_start_year <- min(data[[year_var]], na.rm = TRUE)
     if (verbose) cat("  Inferred analysis_start_year:", analysis_start_year, "\n")
@@ -218,7 +210,7 @@ clean_panel_data <- function(data,
   prev_munis <- length(unique(data[[muni_var]]))
   prev_obs <- nrow(data)
 
-  # Use median population per municipality (robust to interpolation artifacts)
+  # Median population (less sensitive to interpolation artefacts)
   muni_pop <- tapply(data[[pop_var]], data[[muni_var]], median, na.rm = TRUE)
   keep_munis <- names(muni_pop[!is.na(muni_pop) & muni_pop >= min_population])
   drop_munis <- setdiff(unique(data[[muni_var]]), keep_munis)
@@ -243,7 +235,6 @@ clean_panel_data <- function(data,
   prev_munis <- length(unique(data[[muni_var]]))
   prev_obs <- nrow(data)
 
-  # Compute fraction of zero-case months per municipality
   zero_frac <- tapply(data[[outcome_var]] == 0, data[[muni_var]], mean, na.rm = TRUE)
   keep_munis <- names(zero_frac[!is.na(zero_frac) & zero_frac <= max_zero_frac])
   drop_munis <- setdiff(unique(data[[muni_var]]), keep_munis)
@@ -289,16 +280,14 @@ clean_panel_data <- function(data,
   # ---------------------------------------------------------------------------
   # Step 4: Lag completeness
   # ---------------------------------------------------------------------------
-  # Municipalities need at least max_lag + 1 months of data so that at least
-  # one outcome row can have a complete lag window. The early rows (months 1
-  # through max_lag) are retained because their PM2.5 values feed into the
-  # lagged exposure for later outcome rows. Row-level trimming is left to
-  # the lag creation functions and femlm (which drops NA rows automatically).
+  # Keep municipalities with more than max_lag months, so at least one
+  # outcome row has a complete lag window. Early rows stay because their
+  # PM2.5 feeds later lags. Incomplete rows are dropped later by the lag
+  # functions and the model fit.
   # ---------------------------------------------------------------------------
   prev_munis <- length(unique(data[[muni_var]]))
   prev_obs <- nrow(data)
 
-  # Count months per municipality
   months_per_muni <- tapply(data[[date_var]], data[[muni_var]], length)
   keep_munis <- names(months_per_muni[months_per_muni > max_lag])
   drop_munis <- setdiff(unique(data[[muni_var]]), keep_munis)
@@ -324,20 +313,16 @@ clean_panel_data <- function(data,
     prev_munis <- length(unique(data[[muni_var]]))
     prev_obs <- nrow(data)
 
-    # Find earliest observed date per municipality (in original sorted data)
+    # First observed date per municipality
     first_date <- tapply(data[[date_var]], data[[muni_var]], min, na.rm = TRUE)
     first_date <- as.Date(first_date, origin = "1970-01-01")
 
-    # Require municipalities to have data by January of the analysis start year
-    # (allowing max_lag months before analysis_start_year for lead-in)
-    # The cutoff is: the municipality must have data starting at or before
-    # the earliest possible date that would allow a complete lag window
-    # by the analysis start
+    # Not used below.
     earliest_allowed <- as.Date(paste0(analysis_start_year - ceiling(max_lag / 12) - 1,
                                        "-01-01"))
 
-    # More lenient: just require the muni to be present from the start of data
-    # i.e., first_date should be within the first 2 months of the dataset
+    # Rule applied: the municipality appears within about 2 months of the
+    # panel start.
     data_start <- min(data[[date_var]], na.rm = TRUE)
     reporting_cutoff <- data_start + 62  # ~2 months grace period
 
@@ -378,9 +363,6 @@ clean_panel_data <- function(data,
     cat(strrep("=", 70), "\n\n")
   }
 
-  # ---------------------------------------------------------------------------
-  # Return
-  # ---------------------------------------------------------------------------
   params <- list(
     muni_var = muni_var,
     date_var = date_var,
@@ -412,9 +394,7 @@ clean_panel_data <- function(data,
 
 #' Run Sample Restrictions Across Multiple Threshold Values
 #'
-#' Convenience function to evaluate how different restriction thresholds
-#' affect the sample size. Useful for documenting sensitivity of results
-#' to sample selection.
+#' Reports the sample size left under different restriction thresholds.
 #'
 #' @param data The raw panel data.
 #' @param zero_frac_thresholds Numeric vector. Values of \code{max_zero_frac}

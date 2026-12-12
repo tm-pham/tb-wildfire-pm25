@@ -1,24 +1,24 @@
 # ==============================================================================
 # Project: TB air pollution
 # Author: Thi Mui Pham
-# Title: RUN: Distant PM2.5 NCE - substitution/placebo PERMUTATION test
+# Title: Distant PM2.5 NCE: substitution placebo permutation test
 # ------------------------------------------------------------------------------
 # Description:
-# Placebo permutation negative-control test for the collapsed-lag PM2.5 -> TB
-# threshold model (fixest::fepois). SUBSTITUTION design: in each of N_DRAWS
-# random donor assignments, the real exposure is REPLACED by a distant donor
-# municipality's exceedance history (>= MIN_DIST_KM away) and the model is
-# refitted on the donor exposure ALONE (no local term). This yields the
-# empirical (permutation) distribution of the placebo coefficient, which is
-# compared to the real-exposure coefficient from a reference fit.
+# Placebo permutation test for the collapsed-lag PM2.5 -> TB threshold model
+# (fixest::fepois). In each of N_DRAWS random donor assignments, the real
+# exposure is replaced by the exceedance history of a donor municipality at
+# least MIN_DIST_KM away, and the model is refitted with the donor exposure
+# alone (no local term). The placebo coefficients form a permutation null
+# that is compared with the coefficient from a fit on the real exposure.
 #
-# This is the fast-engine companion to the single-fit penalized placebo
-# (11_distant_PM25/penalized/run_distant_penalized_nce.R): the collapsed-lag
-# fepois fit costs seconds, so 1,000 refits are feasible here (each penalized
-# fit is ~6-7 h, so only one is run there).
+# Companion to the single-fit penalized placebo
+# (11_distant_PM25/penalized/run_distant_penalized_nce.R). A collapsed-lag
+# fepois fit takes seconds, so many refits are feasible here, whereas one
+# penalized fit takes about 6-7 h.
 #
-# Backend: fixest::fepois() with Conley spatial SEs, FE = code_municip +
-# state_year + state_month, climate = 3-month grouped ns splines, log-pop offset.
+# Model: fixest::fepois() with Conley spatial SEs, FE = code_municip +
+# state_year + state_month, climate as ns splines of 3-month grouped means,
+# log-population offset.
 #
 # Outputs:
 #   {PANEL_RESULTS}/spline_dlm_distant/{ts}_subst_perm_exceed{T}_lag{L}mo_mind{D}_B{N}/
@@ -41,25 +41,23 @@ source(here::here("00_config/init.R"))
 # ==============================================================================
 
 THRESHOLD     <- 25       # PM2.5 exceedance threshold (precomputed column)
-COLLAPSED_LAG <- 12       # months. Must be in PM25_LAG_MONTHS = c(3,6,9,12,15,18,24)
+COLLAPSED_LAG <- 12       # months. Must be one of PM25_LAG_MONTHS (config.R)
 MIN_DIST_KM   <- 1500     # minimum acceptable donor distance
 N_DRAWS       <- 500     # number of placebo permutation draws
-CONLEY_CUTOFF <- 300      # Conley spatial SE cutoff in km (matches headline);
-                          # used for the REFERENCE real-effect CI.
-DRAW_CONLEY   <- FALSE    # compute Conley vcov on each placebo draw? The
-                          # permutation null reads point estimates only, so per-
-                          # draw Conley is unnecessary (placebo COEFFICIENTS are
-                          # identical either way). NB it is NOT the bottleneck:
-                          # per draw is dominated by the Poisson fit (~30 s on the
-                          # full panel), so ~1,000 draws ~ 8-9 h regardless.
+CONLEY_CUTOFF <- 300      # Conley cutoff in km (as in the main analysis), used
+                          # for the CI of the real-exposure fit.
+DRAW_CONLEY   <- FALSE    # Conley vcov on each placebo draw? Not needed: the
+                          # permutation null uses point estimates only. Run time
+                          # is dominated by the Poisson fit (~30 s per draw).
 SCALE_PER     <- 14       # report effects per +SCALE_PER high-exposure days
 BASE_SEED     <- 1L       # draws use seeds BASE_SEED, BASE_SEED+1, ...
-MIN_COVERAGE_FRAC <- 0.9  # min monthly coverage for a muni to be eligible as DONOR
+MIN_COVERAGE_FRAC <- 0.9  # min monthly coverage for a municipality to be a donor
 
 # --- Sample restrictions ---
-# "full" : apply all clean_panel_data() filters (matches the penalized placebo
-#          run for sample comparability).
-# "none" : drop first COLLAPSED_LAG months per muni + NA lat/lon only.
+# "full" : apply all clean_panel_data() filters (same sample as the penalized
+#          placebo run).
+# "none" : drop only the first COLLAPSED_LAG months per municipality and rows
+#          with NA lat/lon.
 CLEAN_MODE <- "full"
 
 RUN_SUFFIX <- sprintf(
@@ -177,13 +175,12 @@ if (!LOCAL_COL %in% names(analysis_df)) {
 }
 
 # --- Column pruning (memory) ---------------------------------------------------
-# The collapsed panel carries hundreds of columns (~3.3 GB) and the randomization
-# loop copies the whole panel on every draw (attach_distant_exposure), so the
-# transient footprint is several GB * B and OOM-kills the process. We keep EVERY
-# municipality and row (the "no population filter" rule stands) and instead drop
-# the columns the placebo permutation never touches: it needs only the keys, the
-# offset, coordinates, the FE factors, the collapsed exposure, and the 3-month
-# grouped climate columns referenced by default_collapsed_climate_vars().
+# The collapsed panel has hundreds of columns (~3.3 GB), and each draw copies
+# the panel (attach_distant_exposure), which can run out of memory. All
+# municipalities and rows are kept. Only the columns the permutation needs
+# are retained: keys, offset, coordinates, FE factors, the collapsed exposure
+# and the 3-month grouped climate columns used by
+# default_collapsed_climate_vars().
 CLIMATE_BLOCKS  <- c("1_3", "4_6", "7_9", "10_12", "13_15", "16_18")
 KEEP_COLS <- unique(c(
     "code_municip", "date_month", OUTCOME_VAR, "population", "lat", "lon",
@@ -250,14 +247,14 @@ results <- run_nce_randomization(
     collapsed_lag = COLLAPSED_LAG,
     min_dist_km   = MIN_DIST_KM,
     n_draws       = N_DRAWS,
-    # NA -> skip per-draw Conley (permutation null uses point estimates only).
+    # NA skips per-draw Conley (the permutation null uses point estimates only).
     conley_cutoff = if (DRAW_CONLEY) CONLEY_CUTOFF else NA,
     base_seed     = BASE_SEED,
-    design        = "substitution",   # donor REPLACES real exposure each draw
+    design        = "substitution",   # donor replaces the real exposure in each draw
     min_coverage_frac = MIN_COVERAGE_FRAC
 )
-# In substitution mode the donor (placebo) coefficient is reported in the
-# distant_* columns; local_* are NA (no local term in the fit).
+# In substitution mode the donor (placebo) coefficient is in the distant_*
+# columns. local_* are NA because the fit has no local term.
 arrow::write_parquet(results,
     file.path(run_dirs$results_dir,
         sprintf("draws_T%d_lag%dmo_mind%d.parquet", THRESHOLD, COLLAPSED_LAG, MIN_DIST_KM)))
@@ -279,8 +276,8 @@ if (diag_summary$n_converged == 0L) {
 pct <- function(b) (exp(b * SCALE_PER) - 1) * 100
 ref_pct <- pct(ref_beta)
 
-# Permutation p-values (placebo distribution vs the real-exposure coefficient):
-#   two-sided : Pr(|placebo| >= |real|);  one-sided : Pr(placebo >= real).
+# Permutation p-values against the real-exposure coefficient:
+#   two-sided: Pr(|placebo| >= |real|). One-sided: Pr(placebo >= real).
 log_msg("\n============================================================")
 log_msg("PLACEBO PERMUTATION RESULT")
 log_msg("============================================================")

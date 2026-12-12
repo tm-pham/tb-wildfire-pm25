@@ -5,10 +5,10 @@
 #        notified cases, under both sensitivity-analysis confirmation rules
 # ---------------------------------------------------------------------------- #
 # Description:
-#   Descriptive companion to FigS_bac_confirmed_sensitivity.R. Shows the annual
-#   share of bacteriologically-confirmed cases among notified TB cases, Brazil
-#   overall and by state, 2003-2023, under the two rules used in the
-#   sensitivity analyses (reviewer comment R2-3):
+#   Descriptive companion to FigS_bac_confirmed_sensitivity.R. Annual share of
+#   bacteriologically confirmed cases among notified TB cases, Brazil overall
+#   and by state, 2003-2023, under the two confirmation rules used in the
+#   sensitivity analyses:
 #
 #     Culture or Xpert        = positive sputum culture (CULTURA_ES == 1)
 #                             | positive other-material culture (CULTURA_OU == 1)
@@ -23,13 +23,13 @@
 #     (B) By state: small-multiple time series, one panel per state.
 #
 #   The rules match BAC_INCLUDE_FIELDS in 09_prepare_bac_confirmed_panel_data.R.
-#   As in that script: new and relapse cases only (TB_ENTRY_TYPES), NA on a
-#   confirmation field is treated as "not confirmed" (conservative), municipality
-#   is coalesce_municip(ID_MN_RESI, ID_MUNIC_2, ID_MUNICIP), and the case date is
-#   the diagnosis date (DT_DIAG). BACILOS_E2 is excluded from both rules (v4-only
-#   field that drops to ~0 from 2015).
+#   As there: new and relapse cases only (TB_ENTRY_TYPES), NA on a confirmation
+#   field counts as not confirmed, municipality is
+#   coalesce_municip(ID_MN_RESI, ID_MUNIC_2, ID_MUNICIP), and the case date is
+#   the diagnosis date (DT_DIAG). BACILOS_E2 is excluded from both rules (a
+#   v4-only field that drops to ~0 from 2015).
 #
-# Output (OUTPUT_DIR; default FIGURES/manuscript/Supplementary/FigS_bac_confirmed):
+# Output (OUTPUT_DIR, default FIGURES/manuscript/Supplementary/FigS_bac_confirmed):
 #   FigS_bac_confirmed_proportion.{pdf,png}
 #   FigS_bac_confirmed_proportion_brazil.csv  (one row per rule x year)
 #   FigS_bac_confirmed_proportion_state.csv   (one row per rule x state x year)
@@ -42,7 +42,7 @@ suppressPackageStartupMessages(library(patchwork))
 # ==============================================================================
 # CONFIGURATION
 # ==============================================================================
-# Confirmation rules -- keep in sync with BAC_INCLUDE_FIELDS in
+# Confirmation rules, as BAC_INCLUDE_FIELDS in
 # 09_prepare_bac_confirmed_panel_data.R.
 RULE_CULTURE_XPERT <- "Culture or Xpert"
 RULE_SMEAR         <- "Culture, Xpert or smear"
@@ -188,7 +188,7 @@ p_states <- ggplot(state_ts, aes(x = year, y = proportion, color = rule)) +
         panel.spacing.x = unit(14, "pt"))
 
 # ==============================================================================
-# 4. COMPOSE + SAVE (plain non-bold panel tags; no in-plot titles)
+# 4. COMPOSE + SAVE
 # ==============================================================================
 composite <- p_brazil / p_states +
   plot_layout(heights = c(1, 2)) +
@@ -215,7 +215,7 @@ write.csv(state_ts[, c("rule", "code_state", "abbrev_state", "name_state", "year
           row.names = FALSE)
 
 # ==============================================================================
-# 6. CAPTION (results-free: describes the figure and the rules)
+# 6. CAPTION (describes the figure and the rules, no results)
 # ==============================================================================
 caption <- c(
   paste0(

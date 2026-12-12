@@ -3,22 +3,19 @@
 # Author: Thi Mui Pham
 # Date: Oct 2025
 # Title: Create wildfire PM2.5 datasets for further analysis
-# Data provided by Weeberb
+# Description: Aggregates municipality-level daily wildfire PM2.5 (data
+#   provided by Weeberb) to daily, weekly and monthly municipality summaries
+#   and to monthly and yearly state summaries.
 # ============================================================================ #
 remove(list = ls())
 
-# Intial setup -----------------------------------------------------------------
+# Initial setup ----------------------------------------------------------------
 source(here::here("00_config/init.R"))
 
 # ------------------------------------------------------------------------------
-# Load daily PM2.5 wildfire data (from 2003 to 2023) in Parquet format
-# Folder: <project root>/data/raw/PM25_WILDFIRE_MUNICIPALITIES
-
-# R script: aggregate_wildfire_pm25_to_states.R
-# Aggregates municipality-level daily wildfire PM2.5 to state means.
+# Daily wildfire PM2.5 by municipality, 2003-2023, one Parquet file per year.
 data_dir <- "data/raw/PM25_WILDFIRE_MUNICIPALITIES"
 
-# All yearly parquet files
 files <- list.files(
   data_dir,
   pattern = "^WILDFIRE_PM25_MUN_\\d{4}\\.parquet$",
@@ -27,10 +24,10 @@ files <- list.files(
 
 stopifnot(length(files) > 0)
 
-# Stream all files as one dataset (fast + memory efficient)
+# Read all files as one Arrow dataset
 ds <- open_dataset(files, format = "parquet")
 
-# (Optional) sanity check that required columns exist
+# Check that the required columns exist
 required_cols <- c("abbrev_state","name_state","date","PM25_wildfire")
 missing_cols <- setdiff(required_cols, names(ds))
 if (length(missing_cols)) {
@@ -41,16 +38,14 @@ if (length(missing_cols)) {
 # CREATE SUMMARIES 
 # ------------------------------------------------------------------------------
 # MUNICIPALITY-LEVEL SUMMARIES -------------------------------------------------
-# DAILY mean PM2.5 by municipality
-# The resulting dataset will have the following columns:
-# date: Date in the format: YYYY-MM-DD
-# abbrev_state: State abbreviation
-# name_state: Full State name
-# code_municip7: Municipality code (7 digits, new version)
-# name_municip: Full Municipality name
-# mean_pm25: Mean PM2.5 from wildfires
-# code_municip: Municipality code (6 digits, old version)
-# This could take a while (since it's a large dataset)
+# Daily mean PM2.5 by municipality. Columns:
+# date: date (YYYY-MM-DD)
+# abbrev_state, name_state: state abbreviation and name
+# code_municip7: municipality code (7 digits)
+# name_municip: municipality name
+# mean_pm25: mean wildfire PM2.5
+# code_municip: municipality code (6 digits)
+# Slow on the full dataset.
 pm25_wildfire_municip_daily <-  ds %>%
   group_by(date, abbrev_state, name_state, code_muni, name_muni) %>%
   summarise(mean_pm25 = mean(PM25_wildfire, na.rm = TRUE)) %>%
@@ -88,7 +83,6 @@ pm25_wildfire_municip_weekly <- ds %>%
   mutate(code_municip = as.numeric(str_sub(code_muni, 1, 6)), 
          date_week = as.Date(date_week, format = "%Y-%m-%d")) %>% 
   rename(code_municip7 = code_muni)
-# Save as RDS
 saveRDS(pm25_wildfire_municip_weekly, file = paste0(DATA_PROCESSED, "/pm25/pm25_wildfire_municip_weekly.rds"))
 
 # ------------------------------------------------------------------------------
@@ -115,7 +109,6 @@ pm25_wildfire_municip_monthly <- ds %>%
   mutate(code_municip = as.numeric(str_sub(code_muni, 1, 6)), 
          date_month = as.Date(date_month, format = "%Y-%m-%d")) %>% 
   rename(code_municip7 = code_muni)
-# Save as RDS
 saveRDS(pm25_wildfire_municip_monthly, file = paste0(DATA_PROCESSED, "/pm25/pm25_wildfire_municip_monthly.rds"))
 
 # STATE-LEVEL SUMMARIES --------------------------------------------------------

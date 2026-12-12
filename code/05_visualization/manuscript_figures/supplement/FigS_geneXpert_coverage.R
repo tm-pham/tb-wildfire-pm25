@@ -6,14 +6,13 @@
 #        among notified TB cases, Brazil overall and by state, 2003-2023
 # ---------------------------------------------------------------------------- #
 # Description:
-# Annual GeneXpert / TMR-TB coverage across the analytic sample of Brazilian
-# municipalities, 2003-2023. Coverage is defined as the share of notified TB
-# cases (SINAN, TEST_MOLEC variable) for which a rapid molecular test result
-# was recorded - i.e. TEST_MOLEC in {Detectable - sensitive, Detectable -
-# resistant, Not detectable, Inconclusive}. Cases coded "Not performed" or
-# missing are treated as not covered.
-#   (A) Brazil overall: case-weighted national coverage (sum of cases with a
-#       result divided by sum of notified cases each year).
+# Annual GeneXpert (TMR-TB) coverage in the analytic sample of municipalities,
+# 2003-2023. Coverage is the share of notified TB cases (SINAN TEST_MOLEC)
+# with a recorded rapid molecular test result: detectable sensitive,
+# detectable resistant, not detectable or inconclusive. "Not performed" and
+# missing count as not covered.
+#   (A) Brazil overall: cases with a result divided by notified cases, per
+#       year.
 #   (B) By state: small-multiple time series, one panel per state.
 # ============================================================================ #
 
