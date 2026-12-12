@@ -102,7 +102,27 @@ nodes). Data preparation, microregion fits and figures run on a desktop.
 There is no build step. Clone the repository and source
 `code/00_config/packages.R` once to install missing packages.
 
-## 3. Demo
+## 3. Data sources
+
+| Data | Source | Access |
+| --- | --- | --- |
+| TB notifications | SINAN, Brazilian Ministry of Health, via [DATASUS](https://datasus.saude.gov.br/transferencia-de-arquivos/) | Public (de-identified records), not redistributed |
+| Leprosy notifications | SINAN (HANS), DATASUS | Public, not redistributed |
+| Appendicitis and malnutrition admissions | SIH-SUS, DATASUS | Public, not redistributed |
+| Population | IBGE estimates and census ([SIDRA](https://sidra.ibge.gov.br)) | Public |
+| Boundaries, microregions, biomes | IBGE via the `geobr` package | Public |
+| Wildfire-related PM<sub>2.5</sub> | Hu et al. 2025, [ESSD](https://doi.org/10.5194/essd-17-3741-2025): GFED4.1s ([Zenodo](https://doi.org/10.5281/zenodo.15493914)), QFED2.5 ([Zenodo](https://doi.org/10.5281/zenodo.15496596)) | Public |
+| Temperature, relative humidity, NO2, O3 | CAMS EAC4 reanalysis, Copernicus Atmosphere Data Store | Public (registration) |
+| Precipitation | ERA5, Copernicus Climate Data Store | Public (registration) |
+| Land use | MapBiomas Collection 10 | Public |
+| Drought | SPEIbase v2.11 (CSIC) | Public |
+| Fire activity | Global Fire Atlas, Andela et al. 2019 ([ESSD](https://doi.org/10.5194/essd-11-529-2019), [Zenodo](https://zenodo.org/records/11400062)) | Public |
+
+No individual health records are included. The committed data are aggregated
+(state-month TB counts, population, the biome lookup), and `data/README.md`
+says where each input goes.
+
+## 4. Demo
 
 Figures 1, 3 and 4 run from a clean clone:
 
@@ -120,10 +140,10 @@ values and caption to `output/figures/manuscript/`, and the plotted values
 match the committed CSV files. Each takes under a minute. The first run needs
 a network connection to download map boundaries with `geobr`.
 
-Figure 2 needs the daily exposure data (step 1), and the supplementary figures
-need the fitted models, which are too large to include.
+Figure 2 needs the daily exposure data (step 1 in section 5), and the
+supplementary figures need the fitted models, which are too large to include.
 
-## 4. How to run the analysis
+## 5. How to run the analysis
 
 Each analysis script writes a time-stamped folder under
 `output/models/panel_regression/<analysis>/` with its settings (`README.txt`),
@@ -277,26 +297,6 @@ run folders they read near the top.
 | 53 | `FigS_sex_stratified_effect_modification.R` |
 | 54 | `FigS_biome_specific_contrast.R` |
 | 55-59 | `FigS_model_diagnostics.R` |
-
-## 5. Data sources
-
-| Data | Source | Access |
-| --- | --- | --- |
-| TB notifications | SINAN, Brazilian Ministry of Health, via [DATASUS](https://datasus.saude.gov.br/transferencia-de-arquivos/) | Public (de-identified records), not redistributed |
-| Leprosy notifications | SINAN (HANS), DATASUS | Public, not redistributed |
-| Appendicitis and malnutrition admissions | SIH-SUS, DATASUS | Public, not redistributed |
-| Population | IBGE estimates and census ([SIDRA](https://sidra.ibge.gov.br)) | Public |
-| Boundaries, microregions, biomes | IBGE via the `geobr` package | Public |
-| Wildfire-related PM<sub>2.5</sub> | Hu et al. 2025, [ESSD](https://doi.org/10.5194/essd-17-3741-2025): GFED4.1s ([Zenodo](https://doi.org/10.5281/zenodo.15493914)), QFED2.5 ([Zenodo](https://doi.org/10.5281/zenodo.15496596)) | Public |
-| Temperature, relative humidity, NO2, O3 | CAMS EAC4 reanalysis, Copernicus Atmosphere Data Store | Public (registration) |
-| Precipitation | ERA5, Copernicus Climate Data Store | Public (registration) |
-| Land use | MapBiomas Collection 10 | Public |
-| Drought | SPEIbase v2.11 (CSIC) | Public |
-| Fire activity | Global Fire Atlas, Andela et al. 2019 ([ESSD](https://doi.org/10.5194/essd-11-529-2019), [Zenodo](https://zenodo.org/records/11400062)) | Public |
-
-No individual health records are included. The committed data are aggregated
-(state-month TB counts, population, the biome lookup), and `data/README.md`
-says where each input goes.
 
 ## 6. Saved model results
 
